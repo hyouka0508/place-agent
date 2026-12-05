@@ -146,6 +146,7 @@ export const placeTheme = defineTheme({
 
     // 입력창
     '--pa-composer-bg': 'rgba(245, 246, 248, 0.5)',
+    '--pa-composer-bg-entry': 'rgba(255, 255, 255, 0.85)', // 첫 화면(A01) 입력창 배경. 파란 그러데이션 위에서 떠 보이지 않도록 더 하얗게 둡니다(2026-12-05 팀 요청)
     '--pa-composer-shadow':
       '0 0 2px rgba(0, 0, 0, 0.25), 0 0 8px rgba(0, 0, 0, 0.12), 0 0 24px rgba(0, 0, 0, 0.12), inset 0 4px 4px rgba(255, 255, 255, 0.25)',
     '--pa-send-button-size': '32px',
@@ -172,11 +173,12 @@ export const placeTheme = defineTheme({
     '--pa-final-photo-height': '110px', // 최종 확정 카드 사진 높이
 
     '--pa-photo-size': '120px', // 후보 카드 사진
-    '--pa-frame-width': '402px', // 기준 화면 너비
-    '--pa-frame-height': '874px', // 기준 화면 높이
-    '--pa-header-height': '100px', // 헤더 높이
-    '--pa-sheet-max-width': '402px', // 바텀 시트 너비 (데스크톱의 휴대폰 틀 너비)
-    '--pa-chat-top': '165px', // 대화가 시작하는 위치 (캐릭터와 이름표가 헤더 아래로 넘침)
+    // 데스크톱에서 화면 틀의 최대 너비입니다. 높이는 브라우저 높이를 채웁니다(2026-12-05 팀 요청). 피그마 기준 화면은 402×874입니다.
+    '--pa-frame-width': '600px',
+    // 상태 표시줄(52px) 그림을 그리지 않으므로 피그마(헤더 100, 대화 시작 165)보다 52px씩 올렸습니다.
+    '--pa-header-height': '48px', // 헤더 높이
+    '--pa-sheet-max-width': 'var(--pa-frame-width)', // 바텀 시트 너비 (데스크톱의 화면 틀 너비)
+    '--pa-chat-top': '113px', // 대화가 시작하는 위치 (캐릭터와 이름표가 헤더 아래로 넘침)
     '--pa-composer-height': '100px', // 입력 영역 높이 (위 16, 좌우 20, 아래 40)
   },
 
@@ -184,12 +186,11 @@ export const placeTheme = defineTheme({
     rules: [
       {
         // 휴대폰에서도 피그마와 같은 글자 크기로 되돌립니다. (본문 14, 작은 글자 12, 카드 제목 20)
-        // 휴대폰에서는 헤더의 상태 표시줄(52px)을 그리지 않으므로 헤더와 대화 시작 위치를 그만큼 올립니다.
-        // 이 조건은 src/components/useIsPhoneScreen.ts와 같아야 합니다.
+        // 휴대폰에서는 바텀 시트를 화면 너비로 엽니다.
         when: {width: {below: 'lg'}, pointer: 'coarse'},
         value: {
           tokens: fontSizes,
-          localTokens: {'--pa-header-height': '48px', '--pa-chat-top': '113px', '--pa-sheet-max-width': '100%'},
+          localTokens: {'--pa-sheet-max-width': '100%'},
         },
       },
     ],
@@ -489,7 +490,7 @@ export const placeTheme = defineTheme({
 
     // 바텀 시트: 위쪽 모서리 28, 손잡이 40×4
     'bottom-sheet': {
-      // 데스크톱에서는 휴대폰 틀(402) 너비로 열고, 휴대폰에서는 화면 너비로 엽니다(--pa-sheet-max-width).
+      // 데스크톱에서는 화면 틀(최대 600) 너비로 열고, 휴대폰에서는 화면 너비로 엽니다(--pa-sheet-max-width).
       base: {
         borderTopLeftRadius: 'var(--radius-page)',
         borderTopRightRadius: 'var(--radius-page)',

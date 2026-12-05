@@ -27,10 +27,9 @@ import {MeetingRows} from '../cards/InviteCards';
 import {CardTitle} from '../components/cards';
 import ChatInput from '../components/ChatInput';
 import {ChoiceChips} from '../components/chips';
-import {AgentMessage} from '../components/messages';
+import {AgentMessage, AgentText} from '../components/messages';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import SelectionMark from '../components/SelectionMark';
-import StatusBar from '../components/StatusBar';
 import type {Action} from '../shared/actions';
 import {HOST, MEETING, PEOPLE, PROFILE_OPTIONS, budgetText, type Profile, type UserId} from '../shared/people';
 import type {Person} from '../shared/room';
@@ -62,7 +61,8 @@ const ENTRY_GRADIENT: CSSProperties = {
   backgroundImage: 'var(--pa-entry-gradient)',
   pointerEvents: 'none',
 };
-const ENTRY_BODY: CSSProperties = {position: 'relative', flex: '1 1 0', minHeight: 0};
+// 첫 화면의 입력창은 파란 그러데이션 위에 있어서 배경을 더 하얗게 합니다(입력창 Card가 읽는 --pa-composer-bg를 이 화면에서만 바꿈).
+const ENTRY_BODY = {position: 'relative', flex: '1 1 0', minHeight: 0, '--pa-composer-bg': 'var(--pa-composer-bg-entry)'} as CSSProperties;
 const GREETING: CSSProperties = {fontSize: 'var(--pa-font-size-greeting)', lineHeight: 1.4};
 // 추천 줄은 버튼이지만 피그마처럼 왼쪽 끝(좌우 여백 20)에 붙입니다.
 const SUGGESTION: CSSProperties = {justifyContent: 'flex-start', paddingInline: 0, height: 'auto'};
@@ -82,7 +82,6 @@ function EntryScreen({me, person, send, isSending}: StepProps) {
   return (
     <VStack height="100%" style={ENTRY_BODY}>
       <VStack style={ENTRY_GRADIENT} />
-      <StatusBar />
       <HStack height={52} paddingInline={5} hAlign="between" vAlign="center">
         <Text style={ENTRY_TITLE}>AI 플레이스 에이전트</Text>
         <HStack gap={4} aria-hidden>
@@ -179,9 +178,11 @@ function InviteMessage({send, isSending}: InviteProps) {
   return (
     <AgentMessage>
       <VStack gap={3} width="100%">
-        <Text>
-          {`${host} 님이 ${MEETING.date} ${MEETING.purpose} 모임 장소를 함께 정하자고 초대했어요. 간단한 정보를 확인한 뒤 초대 내용을 보여 드릴게요.`}
-        </Text>
+        <AgentText>
+          <Text>
+            {`${host} 님이 ${MEETING.date} ${MEETING.purpose} 모임 장소를 함께 정하자고 초대했어요. 간단한 정보를 확인한 뒤 초대 내용을 보여 드릴게요.`}
+          </Text>
+        </AgentText>
         <Card width="100%">
           <VStack gap={4}>
             <CardTitle title={MEETING.title} />

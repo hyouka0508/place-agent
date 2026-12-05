@@ -17,7 +17,12 @@ import type {AgentEntry, Room} from '../src/shared/room.js';
 import {buildPrompt, replySchema, type Reply} from './agent-prompt.js';
 import type {RoomStore} from './room-service.js';
 
-export const DEFAULT_MODEL = 'gpt-6-luna';
+export const DEFAULT_MODEL = 'gpt-6.2-sol';
+/**
+ * 생각하는 단계를 끌 수 있는(reasoningEffort 'none') 모델입니다(node_modules/@ai-sdk/openai/docs/03-openai.mdx).
+ * 나머지 모델(gpt-6.2-sol 등)은 가장 낮은 단계가 'low'라서 'low'로 부릅니다.
+ */
+const NO_REASONING_MODELS = new Set(['gpt-6-luna', 'gpt-6-sol', 'gpt-6.1-terra', 'gpt-5.6']);
 /** 만드는 중인 답을 이 시간(밀리초)이 지나도록 저장하지 못했으면 멈춘 것으로 보고 다시 만듭니다. */
 const STALE_MS = 60_000;
 
@@ -102,15 +107,18 @@ export async function streamReply(store: RoomStore, input: unknown, env: ChatEnv
         reply = {text: NO_KEY_REPLY, mascot: 'Default', place: 'none'};
       } else {
         try {
-          const model = env.testModel ?? createOpenAI({apiKey: env.apiKey})(env.model || DEFAULT_MODEL);
+          const modelId = env.model || DEFAULT_MODEL;
+          const model = env.testModel ?? createOpenAI({apiKey: env.apiKey})(modelId);
+          const canSkipReasoning = NO_REASONING_MODELS.has(modelId);
           const result = streamText({
             model,
             system,
             prompt,
             output: Output.object({schema: replySchema(places.map((p) => p.item.place))}),
-            // 짧은 답이라 생각하는 단계를 끄고 바로 답하게 합니다.
-            providerOptions: {openai: {reasoningEffort: 'none', store: false}},
-            maxOutputTokens: 400,
+            // 짧은 답이라 생각하는 단계를 가장 낮게 둡니다. 끌 수 있는 모델은 끄고 바로 답하게 합니다.
+            providerOptions: {openai: {reasoningEffort: canSkipReasoning ? 'none' : 'low', store: false}},
+            // 생각하는 데 쓴 토큰도 이 한도에 들어가므로, 생각하는 모델은 한도를 넉넉히 둡니다.
+            maxOutputTokens: canSkipReasoning ? 400 : 2000,
           });
           // 3. 답 글(text)이 늘어난 만큼만 화면에 보냅니다.
           for await (const partial of result.partialOutputStream) {

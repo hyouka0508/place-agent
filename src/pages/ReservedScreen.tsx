@@ -13,13 +13,14 @@ import {Text} from '@astryxdesign/core/Text';
 import {Check} from 'lucide-react';
 import {CheckCircle, PlaceMap} from '../cards/common';
 import {InfoRow} from '../components/cards';
-import StatusBar from '../components/StatusBar';
 import {HOST, MEETING, PEOPLE} from '../shared/people';
 import {PLACES} from '../shared/places';
 import {members} from '../shared/room';
 import {useChat} from '../state/room';
 
+// 지도가 들어가서 내용이 화면보다 길어지면 넘기는 영역 안에서 원이 눌려 잘렸습니다. 줄어들지 않게 합니다.
 const DONE_ICON: CSSProperties = {
+  flexShrink: 0,
   width: '64px',
   height: '64px',
   borderRadius: 'var(--pa-radius-full)',
@@ -57,7 +58,6 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
 
   return (
     <VStack height="100%">
-      <StatusBar />
       <VStack gap={4} paddingInline={5} paddingBlockStart={10} style={SCROLL}>
         <HStack hAlign="center" vAlign="center" style={DONE_ICON}>
           <Check aria-hidden size={34} strokeWidth={3} color="var(--color-on-accent)" />

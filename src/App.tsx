@@ -10,8 +10,8 @@ import StartPage from './pages/StartPage';
  * - admin: 진행자 화면 (넓은 화면)
  * - 없음: 링크를 모은 첫 화면
  *
- * 휴대폰 화면 틀입니다.
- * 데스크톱 브라우저에서는 기준 크기(402×874)로 가운데에 보여 주고,
+ * 화면 틀입니다(2026-12-05 팀 요청으로 브라우저에 꽉 차게 바꿈).
+ * 높이는 브라우저 높이를 채우고, 너비는 창에 따라 늘어나되 글을 읽기 좋게 최대 600px(--pa-frame-width)까지만 늘립니다.
  * 휴대폰에서는 화면을 꽉 채웁니다.
  *
  * 인라인 스타일 두 곳은 일부러 넣었습니다. Astryx에는 화면 틀의 배경을 정하는 속성이 없어서
@@ -36,7 +36,7 @@ export default function App() {
       <VStack
         width="var(--pa-frame-width)"
         maxWidth="100%"
-        height="min(100dvh, var(--pa-frame-height))"
+        height="100dvh"
         style={{
           position: 'relative',
           backgroundColor: 'var(--color-background-body)',

@@ -15,7 +15,6 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {ChevronLeft} from 'lucide-react';
-import StatusBar from './StatusBar';
 
 const SCROLL: CSSProperties = {flex: '1 1 0', minHeight: 0, overflowY: 'auto'};
 const TRACK: CSSProperties = {
@@ -38,7 +37,6 @@ type OnboardingFrameProps = {
 export function OnboardingFrame({onBack, step, children, footer}: OnboardingFrameProps) {
   return (
     <VStack height="100%">
-      <StatusBar />
       <HStack height={52} paddingInline={5} hAlign="between" vAlign="center">
         {onBack ? (
           <Button

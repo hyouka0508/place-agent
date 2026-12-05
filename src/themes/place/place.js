@@ -258,6 +258,7 @@ export const placeTheme = {
     "--pa-shadow-mascot": "0 0 16px rgba(0, 0, 0, 0.25)",
     "--pa-shadow-tag": "0 0 12px rgba(0, 0, 0, 0.12)",
     "--pa-composer-bg": "rgba(245, 246, 248, 0.5)",
+    "--pa-composer-bg-entry": "rgba(255, 255, 255, 0.85)",
     "--pa-composer-shadow": "0 0 2px rgba(0, 0, 0, 0.25), 0 0 8px rgba(0, 0, 0, 0.12), 0 0 24px rgba(0, 0, 0, 0.12), inset 0 4px 4px rgba(255, 255, 255, 0.25)",
     "--pa-send-button-size": "32px",
     "--pa-color-input-text": "#222222",
@@ -279,11 +280,10 @@ export const placeTheme = {
     "--pa-photo-size-sm": "72px",
     "--pa-final-photo-height": "110px",
     "--pa-photo-size": "120px",
-    "--pa-frame-width": "402px",
-    "--pa-frame-height": "874px",
-    "--pa-header-height": "100px",
-    "--pa-sheet-max-width": "402px",
-    "--pa-chat-top": "165px",
+    "--pa-frame-width": "600px",
+    "--pa-header-height": "48px",
+    "--pa-sheet-max-width": "var(--pa-frame-width)",
+    "--pa-chat-top": "113px",
     "--pa-composer-height": "100px"
   },
   __localTokenOwners: {
@@ -321,6 +321,7 @@ export const placeTheme = {
     "--pa-shadow-mascot": "place",
     "--pa-shadow-tag": "place",
     "--pa-composer-bg": "place",
+    "--pa-composer-bg-entry": "place",
     "--pa-composer-shadow": "place",
     "--pa-send-button-size": "place",
     "--pa-color-input-text": "place",
@@ -343,7 +344,6 @@ export const placeTheme = {
     "--pa-final-photo-height": "place",
     "--pa-photo-size": "place",
     "--pa-frame-width": "place",
-    "--pa-frame-height": "place",
     "--pa-header-height": "place",
     "--pa-sheet-max-width": "place",
     "--pa-chat-top": "place",
@@ -995,8 +995,6 @@ export const placeTheme = {
             "--text-supporting-size": "0.8125rem"
           },
           "localTokens": {
-            "--pa-header-height": "48px",
-            "--pa-chat-top": "113px",
             "--pa-sheet-max-width": "100%"
           }
         }

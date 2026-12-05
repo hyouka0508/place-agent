@@ -5,8 +5,8 @@
  * - 캐릭터와 이름표는 헤더 아래로 넘쳐 있습니다. 그래서 대화는 위에서 165px(--pa-chat-top)부터 시작합니다.
  * - 헤더는 대화 위에 겹쳐 놓습니다. 대화를 위로 올리면 헤더의 흰 그러데이션 아래로 지나갑니다.
  *   버튼만 누를 수 있고, 나머지 부분은 아래 대화를 누를 수 있게 비워 둡니다.
- * - 상태 표시줄(9:41, 신호, 와이파이, 배터리)은 데스크톱의 휴대폰 틀에서만 보여 줍니다.
- *   휴대폰에서는 휴대폰의 상태 표시줄이 이미 있으므로 그리지 않습니다.
+ * - 피그마의 상태 표시줄(9:41, 신호, 와이파이, 배터리)은 그리지 않습니다. 휴대폰에는 휴대폰의 상태 표시줄이 있고,
+ *   데스크톱에서는 화면 틀이 브라우저에 꽉 차서 휴대폰 모양이 아니기 때문입니다(2026-12-05 팀 요청).
  *
  * 겹쳐 놓기 위한 위치 값은 인라인 스타일로 넣었습니다. Astryx에는 겹치는 헤더를 만드는 부품이 없습니다.
  * 이 부품을 쓰는 화면의 바깥 틀은 position: relative여야 합니다(src/App.tsx).
@@ -18,9 +18,8 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Token} from '@astryxdesign/core/Token';
 import {Menu} from 'lucide-react';
-import {uiImages, type MascotState} from '../assets';
+import type {MascotState} from '../assets';
 import Mascot from './Mascot';
-import {useIsPhoneScreen} from './useIsPhoneScreen';
 
 const HEADER: CSSProperties = {
   position: 'absolute',
@@ -63,13 +62,8 @@ export default function AppHeader({
   onMenuClick,
   endButton,
 }: AppHeaderProps) {
-  const isPhoneScreen = useIsPhoneScreen();
-
   return (
     <VStack as="header" style={HEADER}>
-      {!isPhoneScreen && (
-        <img src={uiImages.statusBar} alt="" width={402} height={52} />
-      )}
       <HStack
         height="var(--pa-header-button-size)"
         paddingInline={5}

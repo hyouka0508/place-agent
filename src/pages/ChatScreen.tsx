@@ -15,7 +15,7 @@ import {Text} from '@astryxdesign/core/Text';
 import AppHeader from '../components/AppHeader';
 import ChatInput from '../components/ChatInput';
 import {NoticeBand} from '../components/cards';
-import {AgentMessage, UserMessage} from '../components/messages';
+import {AgentMessage, AgentText, UserMessage} from '../components/messages';
 import {PlaceCandidate} from '../cards/common';
 import {ConditionInputCard, MySubmittedCard, SavedConditionsCard} from '../cards/ConditionCards';
 import {InvitationCard, InviteStatusCard, MeetingSummaryCard} from '../cards/InviteCards';
@@ -106,7 +106,7 @@ function AgentEntryView({entry}: {entry: AgentEntry}) {
     <AgentMessage>
       <VStack gap={3} width="100%">
         {entry.notice && <NoticeBand tone={entry.notice.tone}>{entry.notice.text}</NoticeBand>}
-        {entry.gpt ? <GptText entry={entry} /> : entry.text && <Text>{entry.text}</Text>}
+        {(entry.gpt || entry.text) && <AgentText>{entry.gpt ? <GptText entry={entry} /> : <Text>{entry.text}</Text>}</AgentText>}
         {renderCard(entry)}
         {entry.note && (
           <Text size="sm" weight="medium" color="secondary">

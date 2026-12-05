@@ -342,6 +342,7 @@
     --pa-shadow-mascot: 0 0 16px rgba(0, 0, 0, 0.25);
     --pa-shadow-tag: 0 0 12px rgba(0, 0, 0, 0.12);
     --pa-composer-bg: rgba(245, 246, 248, 0.5);
+    --pa-composer-bg-entry: rgba(255, 255, 255, 0.85);
     --pa-composer-shadow: 0 0 2px rgba(0, 0, 0, 0.25), 0 0 8px rgba(0, 0, 0, 0.12), 0 0 24px rgba(0, 0, 0, 0.12), inset 0 4px 4px rgba(255, 255, 255, 0.25);
     --pa-send-button-size: 32px;
     --pa-color-input-text: #222222;
@@ -363,11 +364,10 @@
     --pa-photo-size-sm: 72px;
     --pa-final-photo-height: 110px;
     --pa-photo-size: 120px;
-    --pa-frame-width: 402px;
-    --pa-frame-height: 874px;
-    --pa-header-height: 100px;
-    --pa-sheet-max-width: 402px;
-    --pa-chat-top: 165px;
+    --pa-frame-width: 600px;
+    --pa-header-height: 48px;
+    --pa-sheet-max-width: var(--pa-frame-width);
+    --pa-chat-top: 113px;
     --pa-composer-height: 100px;
   }
 
@@ -1233,8 +1233,6 @@
     --_scaled-font-size-5xl: calc(2.625rem * var(--_dynamic-type-large-title, 1));
     --font-size-5xl: var(--_scaled-font-size-5xl);
     --text-supporting-size: calc(0.8125rem * var(--_dynamic-type-footnote, 1));
-    --pa-header-height: 48px;
-    --pa-chat-top: 113px;
     --pa-sheet-max-width: 100%;
   }
   }
