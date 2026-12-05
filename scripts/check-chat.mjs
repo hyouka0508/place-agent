@@ -29,7 +29,7 @@ try {
   }
   for (const user of ['ara', 'jaeyeon', 'jiwon']) {
     await act(user, {type: 'useSaved', start: '출발지'});
-    await act(user, {type: 'submitConditions', food: user === 'jaeyeon' ? '따뜻한 국물' : '회'});
+    await act(user, {type: 'submitConditions', foods: user === 'jaeyeon' ? ['따뜻한 국물'] : ['회']});
   }
   await act('ara', {type: 'requestRecommend'});
   await act('ara', {type: 'chooseRegion', region: 'gangnam'});

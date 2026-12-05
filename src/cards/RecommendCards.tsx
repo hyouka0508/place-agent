@@ -33,10 +33,12 @@ import {
   notSubmitted,
   ownConditionCount,
   submitted,
+  voteHostId,
   type Widen,
 } from '../shared/room';
 import {useChat} from '../state/room';
 import {CompactCandidate, OptionCard, PlaceCandidate, RankRow, useIsLatest} from './common';
+import {VotingCandidates} from './VoteCards';
 import {ProgressSummary} from './progress';
 
 /* ---------- D01 조건 취합 현황 ---------- */
@@ -244,6 +246,9 @@ export function RecommendCard({
   const person = room.people[me];
   const isLatest = useIsLatest(entryId, 'recommend');
   const canPeek = isLatest && !person.peeked && room.voting === 'none' && places.length >= 3 && !room.rejected;
+  // 투표를 진행하는 카드이면, 투표를 시작한 뒤에는 이 자리에서 투표합니다.
+  const isVoteHost = hasVoteButton && voteHostId(person) === entryId;
+  if (isVoteHost && person.voteStarted) return <VotingCandidates />;
 
   return (
     <VStack gap={3}>
@@ -262,7 +267,7 @@ export function RecommendCard({
           </Button>
         </HStack>
       )}
-      {hasVoteButton && isLatest && <VoteStartButton count={places.length} />}
+      {isVoteHost && <VoteStartButton count={places.length} />}
     </VStack>
   );
 }
@@ -366,8 +371,10 @@ export function AdjustCard({entryId}: {entryId: number}) {
 /* ---------- E03 재탐색 결과 ---------- */
 
 export function ResearchCard({entryId, widened, places}: {entryId: number; widened: Widen; places: Ranked[]}) {
-  const {room} = useChat();
+  const {room, me} = useChat();
   const isLatest = useIsLatest(entryId, 'research');
+  const isVoteHost = voteHostId(room.people[me]) === entryId;
+  if (isVoteHost && room.people[me].voteStarted) return <VotingCandidates />;
   const newIndex = places.findIndex((item) => item.change === 'new');
   const kept = places.map((item, index) => ({item, rank: index + 1})).filter(({item}) => item.change !== 'new');
 
@@ -384,7 +391,7 @@ export function ResearchCard({entryId, widened, places}: {entryId: number; widen
           ))}
         </VStack>
       </Card>
-      {isLatest && room.recommend === 'final' && <VoteStartButton count={places.length} />}
+      {isVoteHost && room.recommend === 'final' && <VoteStartButton count={places.length} />}
       {isLatest && room.recommend === 'provisional' && (
         <StatusBand title="아직 모든 조건이 모이지 않았어요" description="모든 분의 조건이 모이면 투표를 시작할 수 있어요." />
       )}

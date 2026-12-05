@@ -32,7 +32,12 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({type: z.literal('useSaved'), start: z.string().max(40)}),
   z.object({type: z.literal('editSaved')}),
   // prefs: '불러온 내 취향' 중 고른 것입니다. 없으면 모두 고른 것으로 봅니다.
-  z.object({type: z.literal('submitConditions'), food: z.string().max(20), prefs: z.array(z.string().max(40)).max(12).optional()}),
+  // foods: 먹고 싶은 음식입니다(여러 개). '상관없어요'만 고를 수도 있습니다.
+  z.object({
+    type: z.literal('submitConditions'),
+    foods: z.array(z.string().max(20)).min(1).max(6),
+    prefs: z.array(z.string().max(40)).max(12).optional(),
+  }),
   z.object({type: z.literal('editConditions')}),
   z.object({type: z.literal('remind')}),
   z.object({type: z.literal('wait')}),

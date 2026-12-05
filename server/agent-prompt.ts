@@ -9,7 +9,7 @@
 import {z} from 'zod';
 import {HOST, MEETING, PEOPLE, budgetText, type UserId} from '../src/shared/people.js';
 import {PLACES, type PlaceId, type Ranked} from '../src/shared/places.js';
-import {conditionRows, currentPlaces, loadedPrefs, members, submitted, type Card, type Entry, type Room} from '../src/shared/room.js';
+import {conditionRows, currentPlaces, loadedPrefs, members, submitted, wantedFoods, type Card, type Entry, type Room} from '../src/shared/room.js';
 
 /** GPT가 고를 수 있는 캐릭터 상태입니다. 예약(Paying)처럼 흐름이 정하는 상태는 뺐습니다. */
 export const REPLY_MASCOTS = ['Talking', 'Noticing', 'Thinking', 'Enjoying', 'Default'] as const;
@@ -105,14 +105,14 @@ function stageText(room: Room, user: UserId): string {
   }
   if (room.voting === 'revote') return "표가 같아서 동점인 후보끼리 다시 투표하는 중입니다. 다시 투표 카드에서 한 곳을 고르고 '다시 투표하기'를 누릅니다.";
   if (room.voting === 'open') {
-    if (me.voteDone) return "투표를 마치고 다른 사람을 기다리는 중입니다. 투표 완료 카드의 '투표 바꾸기'로 다시 고를 수 있습니다.";
-    if (me.voteStarted) return "투표하는 중입니다. 투표 카드의 후보마다 있는 '투표하기'를 누르고(여러 곳 가능), 화면 아래 '투표 완료하기'를 누릅니다.";
+    if (me.voteDone) return "투표를 마치고 다른 사람을 기다리는 중입니다. 추천 카드 아래 '투표 바꾸기'로 다시 고를 수 있습니다.";
+    if (me.voteStarted) return "투표하는 중입니다. 추천 카드의 후보마다 있는 '투표하기'를 누르고(여러 곳 가능), 화면 아래 '투표 완료하기'를 누릅니다.";
     return `다른 사람이 투표를 시작했습니다. 추천 카드 아래 '후보 ${count}곳 비교하고 투표하기'를 누르면 투표할 수 있습니다.`;
   }
   if (room.recommend === 'region') {
     return isHost ? "만남 지역 카드에서 '강남으로 정하기'나 '다른 지역 보기'를 누르면 됩니다." : '주최자가 만남 지역을 정하는 중입니다.';
   }
-  const vote = `추천 카드 아래 '후보 ${count}곳 비교하고 투표하기'를 누르면 투표를 시작합니다. 후보마다 '상세보기'와 '추천 근거' 버튼이 있습니다.`;
+  const vote = `추천 카드 아래 '후보 ${count}곳 비교하고 투표하기'를 누르면 투표를 시작합니다. 후보마다 '상세보기'와 '추천 근거' 버튼이 있고, 투표를 시작하면 '추천 근거' 자리가 '투표하기'로 바뀝니다.`;
   if (room.recommend === 'provisional') return `두 사람 조건으로 먼저 추천한 후보를 보는 중입니다. 나머지 한 사람의 조건이 오면 순위가 바뀔 수 있습니다. ${vote}`;
   if (room.recommend === 'final') return `모든 사람의 조건으로 추천한 후보를 보는 중입니다. ${vote}`;
   if (me.cond === 'submitted') {
@@ -176,7 +176,7 @@ export function buildPrompt(room: Room, user: UserId, entryId: number) {
   const facts = [
     `말하는 사람: ${info.fullName}(${info.name} 님), ${user === HOST ? '주최자' : '동행자'}.`,
     `만남: ${MEETING.title}, ${MEETING.dateTime}, ${MEETING.size}명, ${MEETING.purpose}. 주최자는 ${PEOPLE[HOST].fullName}.`,
-    `이 사람의 정보: 출발 ${me.start ?? info.start}, 이동 수단 ${me.profile.transport}, 못 먹는 음식 ${me.profile.cantEat.join(', ')}, 피하고 싶은 것 ${me.profile.avoid.join(', ') || '없음'}, 예산 ${budgetText(me.profile.budget)}, 좋아하는 것 ${info.likes.join(', ')}${me.food ? `, 이번에 먹고 싶은 음식 ${me.food}` : ''}${me.prefs ? `, 이번 만남에 쓰기로 고른 취향 ${loadedPrefs(me, user).join(', ') || '없음'}` : ''}. 강남까지 약 ${info.minutesToGangnam}분.`,
+    `이 사람의 정보: 출발 ${me.start ?? info.start}, 이동 수단 ${me.profile.transport}, 못 먹는 음식 ${me.profile.cantEat.join(', ')}, 피하고 싶은 것 ${me.profile.avoid.join(', ') || '없음'}, 예산 ${budgetText(me.profile.budget)}, 좋아하는 것 ${info.likes.join(', ')}${wantedFoods(me).length > 0 ? `, 이번에 먹고 싶은 음식 ${wantedFoods(me).join(', ')}` : ''}${me.prefs ? `, 이번 만남에 쓰기로 고른 취향 ${loadedPrefs(me, user).join(', ') || '없음'}` : ''}. 강남까지 약 ${info.minutesToGangnam}분.`,
     others.length > 0
       ? `함께하는 사람: ${others.map((id) => `${PEOPLE[id].name} 님(${publicConditions(room, id)})`).join(', ')}.`
       : '아직 함께하기로 한 사람이 없습니다.',

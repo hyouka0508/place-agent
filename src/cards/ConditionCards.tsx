@@ -13,11 +13,20 @@ import {Text} from '@astryxdesign/core/Text';
 import {ButtonRow, CardTitle, InfoRow, SectionLabel, StatusBand} from '../components/cards';
 import {ChoiceChips} from '../components/chips';
 import {HOST, MEETING, PEOPLE, budgetText, joinNames, type Profile} from '../shared/people';
-import {invitedPeople, loadedPrefs, notSubmitted, submitted} from '../shared/room';
+import {invitedPeople, loadedPrefs, notSubmitted, submitted, wantedFoods} from '../shared/room';
 import {useChat} from '../state/room';
 import {useIsLatest} from './common';
 
-const FOODS = ['회', '따뜻한 국물', '고기', '상관없어요'];
+const ANY_FOOD = '상관없어요';
+const FOODS = ['회', '따뜻한 국물', '고기', ANY_FOOD];
+
+/** 먹고 싶은 음식은 여러 개 고를 수 있습니다. '상관없어요'를 고르면 다른 음식을 빼고, 다른 음식을 고르면 '상관없어요'를 뺍니다. */
+function nextFoods(before: string[], after: string[]): string[] {
+  const added = after.find((item) => !before.includes(item));
+  if (added === ANY_FOOD) return [ANY_FOOD];
+  const foods = after.filter((item) => item !== ANY_FOOD);
+  return foods.length > 0 ? foods : [ANY_FOOD];
+}
 
 function withoutNone(items: string[]): string[] {
   return items.filter((item) => item !== '없음');
@@ -70,7 +79,8 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
   const {room, me, send, isSending} = useChat();
   const person = room.people[me];
   const info = PEOPLE[me];
-  const [food, setFood] = useState<string>(person.food ?? info.defaultFood);
+  const saved = wantedFoods(person);
+  const [foods, setFoods] = useState<string[]>(person.foods ?? (saved.length > 0 ? saved : [info.defaultFood]));
   const isActive = useIsLatest(entryId, 'conditionInput') && person.cond === 'input';
   const allPrefs = loadedPrefs({...person, prefs: undefined}, me);
   // 처음에는 모두 고른 상태입니다. 조건을 고치러 다시 오면 지난번에 고른 것을 보여 줍니다.
@@ -87,13 +97,18 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
         </VStack>
       </Card>
       <Text>이번 만남에서 빠진 정보가 1개 있어요. 먹고 싶은 음식이 있나요?</Text>
-      <ChoiceChips
-        label="먹고 싶은 음식"
-        type="single"
-        options={FOODS.map((value) => ({value, label: value}))}
-        value={food}
-        onChange={(value) => isActive && value && setFood(value)}
-      />
+      <VStack gap={2}>
+        <ChoiceChips
+          label="먹고 싶은 음식"
+          type="multiple"
+          options={FOODS.map((value) => ({value, label: value}))}
+          value={foods}
+          onChange={(value) => isActive && setFoods(nextFoods(foods, value))}
+        />
+        <Text size="sm" weight="medium" color="secondary">
+          여러 개를 고를 수 있어요
+        </Text>
+      </VStack>
       <VStack gap={2}>
         <Text size="sm" weight="medium" color="secondary">
           불러온 내 취향
@@ -114,7 +129,7 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
         label="조건 보내기"
         width="100%"
         isDisabled={!isActive || isSending}
-        onClick={() => send({type: 'submitConditions', food, prefs})}
+        onClick={() => send({type: 'submitConditions', foods, prefs})}
       />
     </VStack>
   );
@@ -138,7 +153,7 @@ export function MySubmittedCard({entryId}: {entryId: number}) {
         <VStack gap={5}>
           <CardTitle title="내가 보낸 조건" description="자세한 내용은 나에게만 보여요. 다른 분에게는 공개한 조건만 전달돼요." />
           <VStack gap={3}>
-            <InfoRow label="먹고 싶은 것" value={person.food ?? '상관없어요'} />
+            <InfoRow label="먹고 싶은 것" value={wantedFoods(person).join(', ') || ANY_FOOD} />
             <InfoRow label="분위기" value={kept.includes(mood) ? mood : '상관없어요'} />
             <InfoRow label="피하는 것" value={avoid.join(', ') || '없음'} />
             <InfoRow label="예산" value={budgetText(person.profile.budget)} />

@@ -157,7 +157,8 @@ function apply(room: Room, user: UserId, action: Action): boolean {
     case 'submitConditions': {
       if (me.cond !== 'input') return false;
       me.cond = 'submitted';
-      me.food = action.food;
+      me.foods = action.foods;
+      me.food = undefined;
       me.prefs = action.prefs;
       agent(room, user, {
         text: `조건을 받았어요. ${countWord(invitedPeople(room).length)} 분의 조건이 모이면 만날 지역부터 제안할게요.`,
@@ -298,14 +299,9 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       if (room.voting !== 'none' && room.voting !== 'open') return false;
       if (room.rejected && !room.widened) return false;
       if (!audience(room).includes(user)) return false;
+      // 새 카드를 붙이지 않습니다. 추천 카드 안의 버튼이 '투표하기'로 바뀝니다(voteHostId).
       me.voteStarted = true;
       room.voting = 'open';
-      const places = currentPlaces(room);
-      agent(room, user, {
-        text: `${countWord(audience(room).length)} 분의 조건으로 후보 ${countWord(places.length)} 곳을 추천드려요.`,
-        card: {kind: 'vote', places},
-        mascot: 'Default',
-      });
       return true;
     }
     case 'toggleVote': {
@@ -318,27 +314,15 @@ function apply(room: Room, user: UserId, action: Action): boolean {
     }
     case 'finishVote': {
       if (room.voting !== 'open' || !me.voteStarted || me.voteDone || me.votes.length === 0) return false;
+      // 진행 상황은 추천 카드 안의 상태 줄로 보여 주고, 새 말을 붙이지 않습니다.
       me.voteDone = true;
       const waiting = audience(room).filter((id) => !room.people[id].voteDone);
-      agent(room, user, {
-        text:
-          waiting.length > 0
-            ? `${me.votes.length}곳에 투표했어요. ${joinNames(waiting)}의 투표를 기다리고 있어요.`
-            : `${me.votes.length}곳에 투표했어요. 모두 투표를 마쳐서 결과를 정리할게요.`,
-        card: {kind: 'voteWait', places: currentPlaces(room)},
-        mascot: 'Default',
-      });
       if (waiting.length === 0) tally(room);
       return true;
     }
     case 'changeVote': {
       if (room.voting !== 'open' || !me.voteDone) return false;
       me.voteDone = false;
-      agent(room, user, {
-        text: '투표를 바꿀 수 있어요. 다시 고른 뒤 완료해 주세요.',
-        card: {kind: 'vote', places: currentPlaces(room)},
-        mascot: 'Default',
-      });
       return true;
     }
     case 'revote': {
@@ -349,7 +333,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       agent(room, user, {
         text:
           waiting.length > 0
-            ? `${josa(PLACES[action.place].name, '으로', '로')} 다시 투표했어요. ${joinNames(waiting)}의 투표를 기다리고 있어요.`
+            ? `${josa(PLACES[action.place].name, '으로', '로')} 다시 투표했어요. ${waiting.length}명의 투표를 기다리고 있어요.`
             : `${josa(PLACES[action.place].name, '으로', '로')} 다시 투표했어요.`,
         mascot: 'Default',
       });

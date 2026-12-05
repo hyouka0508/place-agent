@@ -1,6 +1,9 @@
 /**
  * 투표, 확정, 예약 카드입니다(F01~F03).
  *
+ * - VotingCandidates (F01-1, F02-1): 추천 카드 안에서 투표합니다. 투표를 시작하면 '추천 근거' 버튼이 '투표하기'로 바뀌고,
+ *   투표를 마치면 같은 자리에 진행 상황 띠와 '투표 바꾸기'가 나옵니다(2026-12-05 팀 요청). 새 카드를 붙이지 않습니다.
+ * - VoteCard, VoteWaitCard: 예전 방(투표 카드를 따로 붙이던 때)의 대화를 그리기 위해 남겨 둡니다.
  * - VoteCard (F01-1 후보 비교와 투표): 카드마다 '투표하기'를 눌러 여러 곳에 투표합니다.
  * - VoteFooter (F01-1 아래 고정 영역): 'N곳 투표 완료하기'. 투표하는 동안 입력창 자리에 놓습니다.
  * - VoteWaitCard (F02-1 투표 대기): 다른 사람이 투표하면 진행 상황 띠가 바로 바뀝니다.
@@ -23,11 +26,71 @@ import {BulletList, InfoRow, StatusBand} from '../components/cards';
 import {ChoiceChips, StatusChip} from '../components/chips';
 import {HOST, MEETING, PEOPLE, josa, type UserId} from '../shared/people';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
-import {currentPlaces, supporters, voters, type Room} from '../shared/room';
+import {currentPlaces, supporters, voters, wantedFoods, type Room} from '../shared/room';
 import {useChat} from '../state/room';
 import {CompactCandidate, OptionCard, PlaceCandidate, placePhoto, useIsLatest} from './common';
 
-/* ---------- F01-1 투표 ---------- */
+/* ---------- F01-1, F02-1 추천 카드 안의 투표 ---------- */
+
+function VoteToggle({place, isVoted, isDisabled}: {place: PlaceId; isVoted: boolean; isDisabled: boolean}) {
+  const {send} = useChat();
+  return (
+    <Button
+      size="sm"
+      variant={isVoted ? 'primary' : 'soft'}
+      label={isVoted ? '투표함' : '투표하기'}
+      width="100%"
+      isDisabled={isDisabled}
+      onClick={() => send({type: 'toggleVote', place})}>
+      <HStack gap={1.5} vAlign="center">
+        {isVoted && <Icon icon={Check} size="sm" color="inherit" />}
+        <Text size="sm" weight="bold" color="inherit">
+          {isVoted ? '투표함' : '투표하기'}
+        </Text>
+      </HStack>
+    </Button>
+  );
+}
+
+/** 투표를 시작한 뒤의 추천 카드 내용입니다. 후보는 지금 남은 후보 전부입니다. */
+export function VotingCandidates() {
+  const {room, me, send, isSending} = useChat();
+  const person = room.people[me];
+  const places = currentPlaces(room);
+  const canVote = room.voting === 'open' && !person.voteDone && !isSending;
+  const people = voters(room);
+  const done = people.filter((id) => room.people[id].voteDone);
+  const waiting = people.filter((id) => !room.people[id].voteDone);
+
+  return (
+    <VStack gap={3}>
+      {places.map((item, index) => {
+        const isVoted = person.votes.includes(item.place);
+        return (
+          <PlaceCandidate
+            key={item.place}
+            item={item}
+            rank={index + 1}
+            isVoted={isVoted}
+            hasChange={false}
+            action={<VoteToggle place={item.place} isVoted={isVoted} isDisabled={!canVote} />}
+          />
+        );
+      })}
+      {person.voteDone && (
+        <StatusBand
+          title={`${people.length}명 중 ${done.length}명 투표 완료`}
+          end={waiting.length > 0 ? `${waiting.map((id) => PEOPLE[id].name).join(', ')} 대기 중` : '모두 완료'}
+        />
+      )}
+      {person.voteDone && room.voting === 'open' && (
+        <Button variant="outline" label="투표 바꾸기" width="100%" isDisabled={isSending} onClick={() => send({type: 'changeVote'})} />
+      )}
+    </VStack>
+  );
+}
+
+/* ---------- F01-1 투표 (예전 방) ---------- */
 
 export function VoteCard({entryId, places}: {entryId: number; places: Ranked[]}) {
   const {room, me, send, isSending} = useChat();
@@ -127,18 +190,32 @@ export function VoteWaitCard({entryId, places}: {entryId: number; places: Ranked
 
 /* ---------- F02-2 동점 재투표 ---------- */
 
-/** 보는 사람에게 맞춘 설명입니다. 다른 사람이 원하는 음식과 맞는 곳을 알려 줍니다. */
+/**
+ * 보는 사람에게 맞춘 설명입니다. 다른 사람이 원하는 음식과 맞는 곳을 알려 줍니다.
+ * 다른 사람의 이름은 쓰지 않고 몇 명인지만 씁니다(2026-12-05 팀 요청).
+ */
 function revoteHints(room: Room, me: UserId, tie: PlaceId[]): string[] {
-  const hints: string[] = [];
+  // 한 사람은 원하는 음식과 맞는 첫 후보 한 곳에만 셉니다.
+  const fits = new Map<PlaceId, {count: number; foods: string[]}>();
   for (const id of voters(room)) {
     if (id === me) continue;
-    const food = room.people[id].food;
-    if (!food || food === '상관없어요') continue;
-    const fit = tie.find((place) => PLACES[place].foods.includes(food));
+    const foods = wantedFoods(room.people[id]);
+    const fit = tie.find((place) => foods.some((food) => PLACES[place].foods.includes(food)));
     if (!fit) continue;
-    const short = PLACES[fit].name.split(' ')[0];
-    hints.push(`${PEOPLE[id].name} 님은 ${josa(food, '을', '를')} 원해서 ${josa(short, '이', '가')} 더 맞아요.`);
+    const entry = fits.get(fit) ?? {count: 0, foods: []};
+    entry.count += 1;
+    for (const food of foods) {
+      if (PLACES[fit].foods.includes(food) && !entry.foods.includes(food)) entry.foods.push(food);
+    }
+    fits.set(fit, entry);
   }
+  const hints = tie.flatMap((place) => {
+    const entry = fits.get(place);
+    if (!entry) return [];
+    const short = PLACES[place].name.split(' ')[0];
+    const foods = entry.foods.join(', ');
+    return [`${entry.count}명은 ${josa(foods, '을', '를')} 원해서 ${josa(short, '이', '가')} 더 맞아요.`];
+  });
   hints.push(`${PEOPLE[me].name} 님의 예산과 이동 시간은 ${tie.length === 2 ? '두' : '모든'} 곳 모두 맞아요.`);
   return hints;
 }

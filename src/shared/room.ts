@@ -80,6 +80,9 @@ export type Person = {
   /** 조건 모으기 단계입니다. saved: 저장된 조건 확인(C01), input: 이번 만남 조건(C02), submitted: 보냄(C03) */
   cond: 'none' | 'saved' | 'input' | 'submitted';
   start?: string;
+  /** 이번 만남에 먹고 싶은 음식입니다(여러 개 고를 수 있습니다). 읽을 때는 wantedFoods를 씁니다. */
+  foods?: string[];
+  /** 예전 방에서 하나만 고르던 값입니다. 새로 저장하지 않습니다. */
   food?: string;
   /** 이번 만남 조건(C02)의 '불러온 내 취향' 중 고른 것입니다. 없으면 모두 고른 것으로 봅니다. */
   prefs?: string[];
@@ -172,9 +175,15 @@ export function notSubmitted(room: Room): UserId[] {
   return invitedPeople(room).filter((id) => room.people[id].cond !== 'submitted');
 }
 
+/** 먹고 싶은 음식입니다. '상관없어요'는 빼고, 예전 방의 food 값도 읽습니다. */
+export function wantedFoods(person: Person): string[] {
+  const foods = person.foods ?? (person.food ? [person.food] : []);
+  return foods.filter((item) => item !== '상관없어요');
+}
+
 /** 한 사람이 정한 조건 수입니다(조건 취합 현황 D01). 먹고 싶은 음식, 분위기, 피하는 것, 못 먹는 음식, 예산을 셉니다. */
 export function ownConditionCount(person: Person, id: UserId): number {
-  const food = person.food && person.food !== '상관없어요' ? 1 : 0;
+  const food = wantedFoods(person).length;
   const cantEat = person.profile.cantEat.filter((item) => item !== '없음').length;
   const budget = person.profile.budget === '상관없어요' ? 0 : 1;
   return food + 1 + person.profile.avoid.length + cantEat + budget + PEOPLE[id].privateConditions;
@@ -220,6 +229,19 @@ export function pendingReply(person: Person): AgentEntry | undefined {
   return undefined;
 }
 
+/**
+ * 투표를 시작하고 진행하는 카드의 번호입니다. 마지막 추천 카드(투표 버튼이 있는 것)나 재탐색 결과 카드입니다.
+ * 투표를 시작하면 새 카드를 붙이지 않고, 이 카드 안에서 '추천 근거' 버튼이 '투표하기'로 바뀝니다(2026-12-05 팀 요청).
+ */
+export function voteHostId(person: Person): number | undefined {
+  for (let i = person.feed.length - 1; i >= 0; i -= 1) {
+    const entry = person.feed[i];
+    if (entry.from !== 'agent' || !entry.card) continue;
+    if (entry.card.kind === 'research' || (entry.card.kind === 'recommend' && entry.card.hasVoteButton)) return entry.id;
+  }
+  return undefined;
+}
+
 /** 대화 목록에서 같은 종류의 카드 중 마지막 카드인지 봅니다. 버튼은 마지막 카드에서만 누를 수 있습니다. */
 export function isLatestCard(person: Person, entryId: number, kind: Card['kind']): boolean {
   for (let i = person.feed.length - 1; i >= 0; i -= 1) {
@@ -258,9 +280,10 @@ export function conditionRows(room: Room, owners: UserId[]): ConditionRow[] {
     const person = room.people[owner];
     const info = PEOPLE[owner];
     if (owner === HOST && hasPref(person, info.likes[0])) rows.push({owner, label: info.likes[0], status: 'done'});
-    if (person.food && person.food !== '상관없어요' && !foods.has(person.food)) {
-      foods.add(person.food);
-      rows.push({owner, label: person.food, status: person.food === '따뜻한 국물' ? 'partial' : 'done'});
+    for (const food of wantedFoods(person)) {
+      if (foods.has(food)) continue;
+      foods.add(food);
+      rows.push({owner, label: food, status: food === '따뜻한 국물' ? 'partial' : 'done'});
     }
     if (info.publicBudget) rows.push({owner, label: info.publicBudget, status: 'done'});
     if (info.privateConditions > 0) {
