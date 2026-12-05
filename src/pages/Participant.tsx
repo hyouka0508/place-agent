@@ -1,6 +1,6 @@
 /**
  * 참가자 한 사람의 화면입니다(?user=ara, jaeyeon, jiwon).
- * 방을 1초마다 불러오고, 참가자 상태에 따라 온보딩, 예약 완료, 음식점 상세, 대화 화면 중 하나를 보여 줍니다.
+ * 방을 1초마다 불러오고, 참가자 상태에 따라 온보딩, 예약 완료(주최자)나 예약 확인(수락자), 음식점 상세, 대화 화면 중 하나를 보여 줍니다.
  */
 import {useMemo, useState} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
@@ -19,6 +19,7 @@ export default function Participant({me}: {me: UserId}) {
   const action = useRoomAction(me);
   const [detail, setDetail] = useState<'gugudang' | 'jamaesusan' | null>(null);
   const [isReasonsOpen, setIsReasonsOpen] = useState(false);
+  const [isReservedOpen, setIsReservedOpen] = useState(false);
   const room = query.data;
   const streaming = useAgentReply(me, room);
 
@@ -32,6 +33,7 @@ export default function Participant({me}: {me: UserId}) {
             isSending: action.isPending,
             openDetail: setDetail,
             openReasons: () => setIsReasonsOpen(true),
+            openReserved: () => setIsReservedOpen(true),
             streaming,
           }
         : null,
@@ -56,6 +58,8 @@ export default function Participant({me}: {me: UserId}) {
     screen = <Onboarding me={me} person={person} send={value.send} isSending={value.isSending} />;
   } else if (me === HOST && room.reservation && !person.reservedSeen) {
     screen = <ReservedScreen />;
+  } else if (me !== HOST && room.reservation && isReservedOpen) {
+    screen = <ReservedScreen onClose={() => setIsReservedOpen(false)} />;
   } else if (detail) {
     screen = <PlaceDetailScreen place={detail} onClose={() => setDetail(null)} />;
   } else {

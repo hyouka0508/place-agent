@@ -24,7 +24,7 @@ import {ProgressSummary} from './progress';
 // B 카드의 제목과 항목 사이 간격은 28입니다. Stack의 간격 단계에 없어서 토큰을 인라인 스타일로 씁니다.
 const B_CARD_GAP: CSSProperties = {gap: 'var(--spacing-7)'};
 
-function MeetingRows({withHost = false}: {withHost?: boolean}) {
+export function MeetingRows({withHost = false}: {withHost?: boolean}) {
   return (
     <VStack gap={3}>
       {withHost && <InfoRow label="주최자" value={PEOPLE[HOST].fullName} weight="semibold" />}

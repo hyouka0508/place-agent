@@ -1,5 +1,7 @@
 /**
  * 예약 완료 화면입니다(F03-3, 738:1978). 주최자가 '이대로 예약하기'를 누르면 대화 대신 이 화면을 보여 줍니다.
+ * 수락자는 대화의 예약 알림에서 '예약 확인하기'를 누르면 같은 모양의 예약 확인 화면을 봅니다(onClose를 넘김).
+ * 피그마에는 주최자 화면만 있어서, 수락자 화면은 같은 모양에 글만 바꿨습니다(2026-12-05 팀 요청).
  * 시연용 화면이라 실제 예약, 결제, 캘린더 등록은 하지 않습니다.
  */
 import type {CSSProperties} from 'react';
@@ -42,13 +44,16 @@ function DoneRow({title, description}: {title: string; description: string}) {
   );
 }
 
-export default function ReservedScreen() {
-  const {room, send, isSending} = useChat();
+/** onClose가 있으면 수락자의 예약 확인 화면입니다. 닫아도 공유 상태는 바꾸지 않고, 다시 열 수 있습니다. */
+export default function ReservedScreen({onClose}: {onClose?: () => void}) {
+  const {room, me, send, isSending} = useChat();
   const reservation = room.reservation;
   const place = room.finalPlace;
   if (!reservation || !place) return null;
   const companions = members(room).filter((id) => id !== HOST);
-  const close = () => send({type: 'closeReserved'});
+  const isGuest = onClose !== undefined;
+  const close = onClose ?? (() => send({type: 'closeReserved'}));
+  const others = members(room).filter((id) => id !== HOST && id !== me);
 
   return (
     <VStack height="100%">
@@ -59,10 +64,10 @@ export default function ReservedScreen() {
         </HStack>
         <VStack gap={1.5}>
           <Text as="h1" weight="bold" style={TITLE}>
-            예약을 마쳤어요
+            {isGuest ? `${PEOPLE[HOST].name} 님이 예약했어요` : '예약을 마쳤어요'}
           </Text>
           <Text weight="medium" color="secondary">
-            동행자 {companions.length}명에게도 알렸어요
+            {isGuest ? '아래 내용으로 예약했어요' : `동행자 ${companions.length}명에게도 알렸어요`}
           </Text>
         </VStack>
         <Card variant="muted" width="100%">
@@ -71,18 +76,27 @@ export default function ReservedScreen() {
             <InfoRow size="sm" label="일시" value={MEETING.dateTime} />
             <InfoRow size="sm" label="인원" value={`${companions.length + 1}명`} />
             <InfoRow size="sm" label="좌석" value={`${reservation.seat} · ${reservation.mood}`} />
-            <InfoRow size="sm" label="예약금" value="10,000원 결제 완료" />
+            <InfoRow size="sm" label="예약금" value={isGuest ? `10,000원 (${PEOPLE[HOST].name} 님 결제)` : '10,000원 결제 완료'} />
           </VStack>
         </Card>
         <DoneRow title="네이버 캘린더에 등록했어요" description={`${MEETING.dateTime} ${MEETING.title}`} />
-        <DoneRow
-          title="동행자에게 공유했어요"
-          description={`${companions.map((id) => PEOPLE[id].name).join(', ')} 님의 채팅에 표시`}
-        />
+        {isGuest ? (
+          <DoneRow
+            title="함께 가는 사람"
+            description={`${[HOST, ...others].map((id) => PEOPLE[id].name).join(', ')} 님과 함께 가요`}
+          />
+        ) : (
+          <DoneRow
+            title="동행자에게 공유했어요"
+            description={`${companions.map((id) => PEOPLE[id].name).join(', ')} 님의 채팅에 표시`}
+          />
+        )}
       </VStack>
       <HStack gap={2} paddingInline={5} paddingBlockStart={4} paddingBlockEnd={10}>
-        <Button size="lg" variant="outline" label="예약 내역 보기" width="100%" isDisabled={isSending} onClick={close} />
-        <Button size="lg" variant="primary" label="채팅으로 돌아가기" width="100%" isDisabled={isSending} onClick={close} />
+        {!isGuest && (
+          <Button size="lg" variant="outline" label="예약 내역 보기" width="100%" isDisabled={isSending} onClick={close} />
+        )}
+        <Button size="lg" variant="primary" label="채팅으로 돌아가기" width="100%" isDisabled={!isGuest && isSending} onClick={close} />
       </HStack>
     </VStack>
   );

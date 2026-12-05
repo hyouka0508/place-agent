@@ -45,6 +45,8 @@ export type Card =
   | {kind: 'revote'; places: PlaceId[]}
   | {kind: 'final'; place: PlaceId}
   | {kind: 'reservation'}
+  /** 수락자에게 보내는 예약 알림. '예약 확인하기'로 예약 확인 화면을 엽니다. */
+  | {kind: 'reservedNotice'}
   /** GPT 답 아래에 붙이는 후보 카드입니다. 그 사람에게 이미 보여 준 후보만 붙입니다. */
   | {kind: 'place'; item: Ranked; rank: number};
 
@@ -79,6 +81,8 @@ export type Person = {
   cond: 'none' | 'saved' | 'input' | 'submitted';
   start?: string;
   food?: string;
+  /** 이번 만남 조건(C02)의 '불러온 내 취향' 중 고른 것입니다. 없으면 모두 고른 것으로 봅니다. */
+  prefs?: string[];
   /** '후보 1곳 더 보기'를 눌렀는지 정합니다. */
   peeked: boolean;
   votes: PlaceId[];
@@ -233,13 +237,27 @@ export type ConditionRow = {owner: UserId; label: string; status: 'done' | 'part
  * 먹고 싶은 음식은 같은 음식을 이미 다른 사람이 골랐으면 한 번만 씁니다.
  * 따뜻한 국물은 회와 함께 맞는 곳이 적어서 '일부만 반영'으로 표시합니다.
  */
+/** '불러온 내 취향'(C02) 중 한 사람이 쓸 취향입니다. 저장된 조건에서 만들고, 고르지 않은 것은 뺍니다. */
+export function loadedPrefs(person: Person, owner: UserId): string[] {
+  const all = [
+    PEOPLE[owner].likes[0],
+    ...person.profile.cantEat.filter((item) => item !== '없음').map((item) => `${item} 제외`),
+    ...person.profile.avoid.filter((item) => item !== '없음').map((item) => `${item} 피하기`),
+  ];
+  return person.prefs ? all.filter((item) => person.prefs?.includes(item)) : all;
+}
+
+function hasPref(person: Person, label: string): boolean {
+  return !person.prefs || person.prefs.includes(label);
+}
+
 export function conditionRows(room: Room, owners: UserId[]): ConditionRow[] {
   const rows: ConditionRow[] = [];
   const foods = new Set<string>();
   for (const owner of owners) {
     const person = room.people[owner];
     const info = PEOPLE[owner];
-    if (owner === HOST) rows.push({owner, label: info.likes[0], status: 'done'});
+    if (owner === HOST && hasPref(person, info.likes[0])) rows.push({owner, label: info.likes[0], status: 'done'});
     if (person.food && person.food !== '상관없어요' && !foods.has(person.food)) {
       foods.add(person.food);
       rows.push({owner, label: person.food, status: person.food === '따뜻한 국물' ? 'partial' : 'done'});

@@ -9,7 +9,7 @@
 import {z} from 'zod';
 import {HOST, MEETING, PEOPLE, budgetText, type UserId} from '../src/shared/people.js';
 import {PLACES, type PlaceId, type Ranked} from '../src/shared/places.js';
-import {conditionRows, currentPlaces, members, submitted, type Card, type Entry, type Room} from '../src/shared/room.js';
+import {conditionRows, currentPlaces, loadedPrefs, members, submitted, type Card, type Entry, type Room} from '../src/shared/room.js';
 
 /** GPT가 고를 수 있는 캐릭터 상태입니다. 예약(Paying)처럼 흐름이 정하는 상태는 뺐습니다. */
 export const REPLY_MASCOTS = ['Talking', 'Noticing', 'Thinking', 'Enjoying', 'Default'] as const;
@@ -65,8 +65,8 @@ const CARD_NAMES: Record<Card['kind'], string> = {
   meetingSummary: '만남 요약 카드(초대하기 버튼)',
   invitation: '초대 카드(수락, 거절 버튼)',
   inviteStatus: '초대 현황 카드',
-  savedConditions: '저장된 조건 카드(출발 장소 고르기)',
-  conditionInput: '이번 만남 조건 카드(먹고 싶은 음식 고르기)',
+  savedConditions: '저장된 조건 카드',
+  conditionInput: '이번 만남 조건 카드(먹고 싶은 음식과 불러온 취향 고르기)',
   mySubmitted: '보낸 조건 카드',
   aggregate: '조건 모음 현황 카드',
   region: '만남 지역 카드(강남으로 정하기 버튼)',
@@ -80,6 +80,7 @@ const CARD_NAMES: Record<Card['kind'], string> = {
   revote: '다시 투표 카드',
   final: '최종 장소 카드',
   reservation: '예약 카드',
+  reservedNotice: '예약 알림(예약 확인하기 버튼)',
   place: '후보 카드',
 };
 
@@ -96,9 +97,9 @@ function stageText(room: Room, user: UserId): string {
   if (me.invite === 'pending') return "초대를 받았습니다. 초대 카드의 '수락하기'나 '거절하기'를 누르면 됩니다.";
   if (me.invite === 'declined') return '초대를 거절했습니다.';
   if (isHost && !room.invited) return "만남을 만들었습니다. 만남 요약 카드의 '초대하기'를 눌러 동행자를 초대합니다.";
-  if (me.cond === 'saved') return "저장된 조건 카드에서 출발 장소를 고르고 '그대로 쓰기'나 '고치기'를 누르면 됩니다.";
-  if (me.cond === 'input') return "이번 만남 조건 카드에서 먹고 싶은 음식을 고르고 '조건 보내기'를 누르면 됩니다.";
-  if (room.reservation) return '최종 장소를 예약했습니다.';
+  if (me.cond === 'saved') return "저장된 조건 카드에서 '그대로 쓰기'나 '고치기'를 누르면 됩니다.";
+  if (me.cond === 'input') return "이번 만남 조건 카드에서 먹고 싶은 음식을 고르고, 불러온 내 취향 중 이번에 쓸 것만 남긴 뒤 '조건 보내기'를 누르면 됩니다.";
+  if (room.reservation) return isHost ? '최종 장소를 예약했습니다.' : "주최자가 최종 장소를 예약했습니다. 예약 알림의 '예약 확인하기'를 누르면 예약 내용을 볼 수 있습니다.";
   if (room.voting === 'done') {
     return isHost && room.finalPlace ? "투표로 최종 장소를 정했습니다. 최종 장소 카드의 '예약하기'로 예약할 수 있습니다." : '투표로 최종 장소를 정했습니다. 주최자가 예약합니다.';
   }
@@ -175,7 +176,7 @@ export function buildPrompt(room: Room, user: UserId, entryId: number) {
   const facts = [
     `말하는 사람: ${info.fullName}(${info.name} 님), ${user === HOST ? '주최자' : '동행자'}.`,
     `만남: ${MEETING.title}, ${MEETING.dateTime}, ${MEETING.size}명, ${MEETING.purpose}. 주최자는 ${PEOPLE[HOST].fullName}.`,
-    `이 사람의 정보: 출발 ${me.start ?? info.start}, 이동 수단 ${me.profile.transport}, 못 먹는 음식 ${me.profile.cantEat.join(', ')}, 피하고 싶은 것 ${me.profile.avoid.join(', ') || '없음'}, 예산 ${budgetText(me.profile.budget)}, 좋아하는 것 ${info.likes.join(', ')}${me.food ? `, 이번에 먹고 싶은 음식 ${me.food}` : ''}. 강남까지 약 ${info.minutesToGangnam}분.`,
+    `이 사람의 정보: 출발 ${me.start ?? info.start}, 이동 수단 ${me.profile.transport}, 못 먹는 음식 ${me.profile.cantEat.join(', ')}, 피하고 싶은 것 ${me.profile.avoid.join(', ') || '없음'}, 예산 ${budgetText(me.profile.budget)}, 좋아하는 것 ${info.likes.join(', ')}${me.food ? `, 이번에 먹고 싶은 음식 ${me.food}` : ''}${me.prefs ? `, 이번 만남에 쓰기로 고른 취향 ${loadedPrefs(me, user).join(', ') || '없음'}` : ''}. 강남까지 약 ${info.minutesToGangnam}분.`,
     others.length > 0
       ? `함께하는 사람: ${others.map((id) => `${PEOPLE[id].name} 님(${publicConditions(room, id)})`).join(', ')}.`
       : '아직 함께하기로 한 사람이 없습니다.',

@@ -1,20 +1,19 @@
 /**
  * 조건 모으기 카드입니다(C01~C03). 참가자마다 따로 보고, 자세한 조건은 본인에게만 보입니다.
  *
- * - SavedConditionsCard (C01 저장된 조건 확인): 출발 장소 칩과 저장된 조건. '그대로 쓰기'로 다음 단계로 갑니다.
- * - ConditionInputCard (C02 이번 만남 조건 입력): 주최자가 정한 조건, 먹고 싶은 음식, 불러온 내 취향
+ * - SavedConditionsCard (C01 저장된 조건 확인): 저장된 조건. '그대로 쓰기'로 다음 단계로 갑니다.
+ * - ConditionInputCard (C02 이번 만남 조건 입력): 주최자가 정한 조건, 먹고 싶은 음식, 불러온 내 취향(눌러서 빼거나 다시 넣기)
  * - MySubmittedCard (C03 조건 제출 완료): 내가 보낸 조건과 진행 상황 띠
  */
 import {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
-import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {ButtonRow, CardTitle, InfoRow, SectionLabel, StatusBand} from '../components/cards';
-import {ChoiceChips, StatusChip} from '../components/chips';
+import {ChoiceChips} from '../components/chips';
 import {HOST, MEETING, PEOPLE, budgetText, joinNames, type Profile} from '../shared/people';
-import {invitedPeople, notSubmitted, submitted} from '../shared/room';
+import {invitedPeople, loadedPrefs, notSubmitted, submitted} from '../shared/room';
 import {useChat} from '../state/room';
 import {useIsLatest} from './common';
 
@@ -38,42 +37,32 @@ function ProfileRows({profile}: {profile: Profile}) {
 export function SavedConditionsCard({entryId}: {entryId: number}) {
   const {room, me, send, isSending} = useChat();
   const person = room.people[me];
-  const info = PEOPLE[me];
-  const [start, setStart] = useState<string>(person.start ?? info.start);
   const isActive = useIsLatest(entryId, 'savedConditions') && person.cond === 'saved';
 
+  // 출발 장소를 고르는 칩은 2026-12-05 팀 요청으로 뺐습니다. 처음에 정한 출발 장소를 그대로 씁니다.
   return (
-    <VStack gap={3}>
-      <ChoiceChips
-        label="출발 장소"
-        type="single"
-        options={[info.start, info.otherStart, '현재 위치'].map((value) => ({value, label: value}))}
-        value={start}
-        onChange={(value) => isActive && value && setStart(value)}
-      />
-      <Card width="100%">
-        <VStack gap={5}>
-          <CardTitle title="저장된 조건" description="처음에 정리한 정보예요. 이번 만남에도 그대로 쓸까요?" />
-          <ProfileRows profile={person.profile} />
-          <ButtonRow>
-            <Button
-              variant="secondary"
-              label="고치기"
-              width="100%"
-              isDisabled={!isActive || isSending}
-              onClick={() => send({type: 'editSaved'})}
-            />
-            <Button
-              variant="primary"
-              label="그대로 쓰기"
-              width="100%"
-              isDisabled={!isActive || isSending}
-              onClick={() => send({type: 'useSaved', start})}
-            />
-          </ButtonRow>
-        </VStack>
-      </Card>
-    </VStack>
+    <Card width="100%">
+      <VStack gap={5}>
+        <CardTitle title="저장된 조건" description="처음에 정리한 정보예요. 이번 만남에도 그대로 쓸까요?" />
+        <ProfileRows profile={person.profile} />
+        <ButtonRow>
+          <Button
+            variant="secondary"
+            label="고치기"
+            width="100%"
+            isDisabled={!isActive || isSending}
+            onClick={() => send({type: 'editSaved'})}
+          />
+          <Button
+            variant="primary"
+            label="그대로 쓰기"
+            width="100%"
+            isDisabled={!isActive || isSending}
+            onClick={() => send({type: 'useSaved', start: person.start ?? PEOPLE[me].start})}
+          />
+        </ButtonRow>
+      </VStack>
+    </Card>
   );
 }
 
@@ -83,11 +72,9 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
   const info = PEOPLE[me];
   const [food, setFood] = useState<string>(person.food ?? info.defaultFood);
   const isActive = useIsLatest(entryId, 'conditionInput') && person.cond === 'input';
-  const prefs = [
-    info.likes[0],
-    ...withoutNone(person.profile.cantEat).map((item) => `${item} 제외`),
-    ...withoutNone(person.profile.avoid).map((item) => `${item} 피하기`),
-  ];
+  const allPrefs = loadedPrefs({...person, prefs: undefined}, me);
+  // 처음에는 모두 고른 상태입니다. 조건을 고치러 다시 오면 지난번에 고른 것을 보여 줍니다.
+  const [prefs, setPrefs] = useState<string[]>(person.prefs ?? allPrefs);
 
   return (
     <VStack gap={3}>
@@ -111,18 +98,23 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
         <Text size="sm" weight="medium" color="secondary">
           불러온 내 취향
         </Text>
-        <HStack gap={1.5} wrap="wrap">
-          {prefs.map((label) => (
-            <StatusChip key={label} label={label} kind="pref" />
-          ))}
-        </HStack>
+        <ChoiceChips
+          label="불러온 내 취향"
+          type="multiple"
+          options={allPrefs.map((value) => ({value, label: value}))}
+          value={prefs}
+          onChange={(value) => isActive && setPrefs(value)}
+        />
+        <Text size="sm" weight="medium" color="secondary">
+          이번 만남에 쓰지 않을 취향은 눌러서 뺄 수 있어요
+        </Text>
       </VStack>
       <Button
         variant="primary"
         label="조건 보내기"
         width="100%"
         isDisabled={!isActive || isSending}
-        onClick={() => send({type: 'submitConditions', food})}
+        onClick={() => send({type: 'submitConditions', food, prefs})}
       />
     </VStack>
   );
@@ -135,7 +127,10 @@ export function MySubmittedCard({entryId}: {entryId: number}) {
   const total = invitedPeople(room).length;
   const done = submitted(room).length;
   const missing = notSubmitted(room);
-  const avoid = [...withoutNone(person.profile.avoid), ...withoutNone(person.profile.cantEat)];
+  // '불러온 내 취향'에서 뺀 것은 보여 주지 않습니다.
+  const kept = loadedPrefs(person, me);
+  const mood = PEOPLE[me].likes[0];
+  const avoid = kept.filter((item) => item !== mood).map((item) => item.replace(/ (제외|피하기)$/, ''));
 
   return (
     <VStack gap={3}>
@@ -144,7 +139,7 @@ export function MySubmittedCard({entryId}: {entryId: number}) {
           <CardTitle title="내가 보낸 조건" description="자세한 내용은 나에게만 보여요. 다른 분에게는 공개한 조건만 전달돼요." />
           <VStack gap={3}>
             <InfoRow label="먹고 싶은 것" value={person.food ?? '상관없어요'} />
-            <InfoRow label="분위기" value={PEOPLE[me].likes[0]} />
+            <InfoRow label="분위기" value={kept.includes(mood) ? mood : '상관없어요'} />
             <InfoRow label="피하는 것" value={avoid.join(', ') || '없음'} />
             <InfoRow label="예산" value={budgetText(person.profile.budget)} />
           </VStack>

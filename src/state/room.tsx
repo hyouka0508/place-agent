@@ -135,6 +135,8 @@ export type ChatContextValue = {
   openDetail: (place: 'gugudang' | 'jamaesusan') => void;
   /** 추천 근거 시트(D05)를 엽니다. */
   openReasons: () => void;
+  /** 수락자의 예약 확인 화면을 엽니다. */
+  openReserved: () => void;
   /** GPT가 지금 쓰고 있는 답입니다. */
   streaming: StreamingReply | null;
 };

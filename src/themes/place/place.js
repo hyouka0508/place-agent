@@ -234,6 +234,11 @@ export const placeTheme = {
     "--pa-color-outline-text": "#484848",
     "--pa-color-button-neutral": "#F3F4F6",
     "--pa-color-map-center": "#00BC46",
+    "--pa-color-place-tab": "#707070",
+    "--pa-color-place-tab-selected": "#000000",
+    "--pa-color-place-tab-divider": "#E8E8E8",
+    "--pa-font-size-place-tab": "13px",
+    "--pa-place-tab-padding": "15px",
     "--pa-color-person-blue-bg": "#E8F1FF",
     "--pa-color-person-blue-text": "#2B7BF7",
     "--pa-color-person-green-bg": "#E6F6EC",
@@ -287,6 +292,11 @@ export const placeTheme = {
     "--pa-color-outline-text": "place",
     "--pa-color-button-neutral": "place",
     "--pa-color-map-center": "place",
+    "--pa-color-place-tab": "place",
+    "--pa-color-place-tab-selected": "place",
+    "--pa-color-place-tab-divider": "place",
+    "--pa-font-size-place-tab": "place",
+    "--pa-place-tab-padding": "place",
     "--pa-color-person-blue-bg": "place",
     "--pa-color-person-blue-text": "place",
     "--pa-color-person-green-bg": "place",
@@ -868,6 +878,28 @@ export const placeTheme = {
       "base": {
         "paddingBlockStart": "calc(var(--pa-chat-top) - var(--spacing-4))",
         "paddingInline": "var(--spacing-1)"
+      }
+    },
+    "tab-list": {
+      "base": {
+        "backgroundColor": "var(--color-background-surface)"
+      }
+    },
+    "tab": {
+      "base": {
+        "color": "var(--pa-color-place-tab)",
+        "fontSize": "var(--pa-font-size-place-tab)",
+        "fontWeight": "var(--font-weight-medium)",
+        "paddingInline": "var(--pa-place-tab-padding)"
+      },
+      "selected:true": {
+        "color": "var(--pa-color-place-tab-selected)",
+        "fontWeight": "var(--font-weight-bold)"
+      }
+    },
+    "tab-indicator": {
+      "base": {
+        "backgroundColor": "var(--pa-color-place-tab-selected)"
       }
     },
     "chat-message-bubble": {

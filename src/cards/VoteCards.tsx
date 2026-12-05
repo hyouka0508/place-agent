@@ -7,6 +7,7 @@
  * - RevoteCard (F02-2 동점 재투표): 보는 사람에게 맞춘 설명과 동점인 곳 고르기
  * - FinalCard (F03-1 최종 장소 확정): '나에게 맞는 점'은 사람마다 다릅니다. 예약은 주최자만 합니다.
  * - ReservationCard (F03-2 예약 내용 검토, 주최자): 시연용이라 실제로 예약하지 않습니다.
+ * - ReservedNoticeCard (수락자): 주최자가 예약하면 '예약 확인하기'로 예약 확인 화면을 엽니다.
  */
 import {useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
@@ -307,4 +308,12 @@ export function ReservationCard() {
       </VStack>
     </Card>
   );
+}
+
+/* ---------- 수락자의 예약 알림 ---------- */
+
+/** 주최자가 예약하면 수락자 대화에 붙습니다. 누를 때마다 예약 확인 화면을 엽니다(2026-12-05 팀 요청). */
+export function ReservedNoticeCard() {
+  const {openReserved} = useChat();
+  return <Button variant="primary" label="예약 확인하기" width="100%" onClick={openReserved} />;
 }

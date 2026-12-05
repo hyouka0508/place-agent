@@ -158,6 +158,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       if (me.cond !== 'input') return false;
       me.cond = 'submitted';
       me.food = action.food;
+      me.prefs = action.prefs;
       agent(room, user, {
         text: `조건을 받았어요. ${countWord(invitedPeople(room).length)} 분의 조건이 모이면 만날 지역부터 제안할게요.`,
         card: {kind: 'mySubmitted'},
@@ -385,6 +386,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
         if (id === HOST) continue;
         agent(room, id, {
           text: `${name(HOST)} 님이 ${josa(placeName, '을', '를')} 예약했어요. ${MEETING.dateTime}, ${MEETING.size}명 · ${action.seat} · ${josa(action.mood, '이에요', '예요')}.`,
+          card: {kind: 'reservedNotice'},
           mascot: 'Enjoying',
         });
       }
@@ -446,7 +448,7 @@ function guessReason(text: string): string {
 function startConditions(room: Room, user: UserId) {
   room.people[user].cond = 'saved';
   agent(room, user, {
-    text: '이번 만남에 쓸 조건을 확인할게요. 출발 장소부터 골라 주세요.',
+    text: '이번 만남에 쓸 조건을 확인할게요.',
     card: {kind: 'savedConditions'},
     mascot: 'Typing',
   });

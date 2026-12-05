@@ -29,7 +29,7 @@ import {
   RejectReasonCard,
   ResearchCard,
 } from '../cards/RecommendCards';
-import {FinalCard, ReservationCard, RevoteCard, VoteCard, VoteFooter, VoteWaitCard} from '../cards/VoteCards';
+import {FinalCard, ReservationCard, ReservedNoticeCard, RevoteCard, VoteCard, VoteFooter, VoteWaitCard} from '../cards/VoteCards';
 import {HOST} from '../shared/people';
 import {currentMascot, pendingReply, type AgentEntry} from '../shared/room';
 import {useChat} from '../state/room';
@@ -75,6 +75,8 @@ function renderCard(entry: AgentEntry): ReactNode {
       return <FinalCard entryId={id} place={card.place} />;
     case 'reservation':
       return <ReservationCard />;
+    case 'reservedNotice':
+      return <ReservedNoticeCard />;
     case 'place':
       return <PlaceCandidate item={card.item} rank={card.rank} hasChange={false} />;
   }

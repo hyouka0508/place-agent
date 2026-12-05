@@ -31,7 +31,8 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({type: z.literal('respondInvite'), accept: z.boolean()}),
   z.object({type: z.literal('useSaved'), start: z.string().max(40)}),
   z.object({type: z.literal('editSaved')}),
-  z.object({type: z.literal('submitConditions'), food: z.string().max(20)}),
+  // prefs: '불러온 내 취향' 중 고른 것입니다. 없으면 모두 고른 것으로 봅니다.
+  z.object({type: z.literal('submitConditions'), food: z.string().max(20), prefs: z.array(z.string().max(40)).max(12).optional()}),
   z.object({type: z.literal('editConditions')}),
   z.object({type: z.literal('remind')}),
   z.object({type: z.literal('wait')}),

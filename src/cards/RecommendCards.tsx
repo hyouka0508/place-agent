@@ -395,9 +395,17 @@ export function ResearchCard({entryId, widened, places}: {entryId: number; widen
 /* ---------- D05 추천 근거 확인 ---------- */
 
 export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (isOpen: boolean) => void}) {
-  const {room, me} = useChat();
+  const {room} = useChat();
   const audience = members(room).filter((id) => room.people[id].cond === 'submitted');
-  const rows = conditionRows(room, audience);
+  // 이름은 보여 주지 않습니다(2026-12-05 팀 요청). 같은 조건은 한 줄로 합치고, 공개하지 않은 조건은 개수를 더해 한 줄로 씁니다.
+  const all = conditionRows(room, audience);
+  const privateCount = all
+    .filter((row) => row.label.startsWith('공개하지 않은'))
+    .reduce((sum, row) => sum + PEOPLE[row.owner].privateConditions, 0);
+  const rows = [
+    ...all.filter((row, index) => !row.label.startsWith('공개하지 않은') && all.findIndex((other) => other.label === row.label) === index),
+    ...(privateCount > 0 ? [{label: `공개하지 않은 조건 ${privateCount}개`, status: 'done' as const}] : []),
+  ];
   const partial = rows.filter((row) => row.status === 'partial');
 
   return (
@@ -417,8 +425,7 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
         <VStack gap={3}>
           <SectionLabel>취향 반영 결과</SectionLabel>
           {rows.map((row) => (
-            <HStack key={`${row.owner}-${row.label}`} gap={2} vAlign="center">
-              <StatusChip label={row.owner === me ? '나' : PEOPLE[row.owner].name} kind="condition" />
+            <HStack key={row.label} gap={2} vAlign="center">
               <Text size="lg" weight="bold" style={{flex: '1 1 0'}}>
                 {row.label}
               </Text>

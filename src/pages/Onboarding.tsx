@@ -2,11 +2,12 @@
  * 온보딩 화면입니다. 참가자마다 따로 진행하고, 지금 단계는 공유 상태(person.onboarding)에 저장합니다.
  * 그래서 진행자 화면에서 각 참가자가 어디까지 왔는지 볼 수 있습니다.
  *
- * - A01 서비스 진입(736:974): 인사와 추천 줄, 입력창. 입력한 글은 온보딩을 마친 뒤 대화로 보냅니다.
+ * - A01 서비스 진입(736:974, 주최자만): 인사와 추천 줄, 입력창. 입력한 글은 온보딩을 마친 뒤 대화로 보냅니다.
+ * - 수락자의 첫 화면: A01 대신 에이전트의 요청 메시지입니다(RequestScreen).
  * - A02 서비스 소개(736:1020): 큰 그림과 '시작하기'
  * - A03 네이버 서비스 연결(736:1036): 서비스 6개를 고릅니다.
  * - A04-1 기본 정보 입력(736:1114): 출발 장소와 선택 칩 5줄
- * - A04-2 정리한 정보 확인(736:1201): 정리한 정보 6줄. 연필을 누르면 A04-1로 돌아갑니다.
+ * - A04-2 정리한 정보 확인(736:1201): 정리한 정보 6줄. 아래 '이전으로'를 누르면 A04-1로 돌아갑니다(연필은 2026-12-05 팀 요청으로 뺐습니다).
  *
  * 피그마 글 중 자리만 채운 글(A03 설명 '응애', A04-2 제목 둘째 줄 '000')은 넣지 않았습니다.
  */
@@ -18,15 +19,20 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {History, House, Pencil, X} from 'lucide-react';
+import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
+import {History, House, X} from 'lucide-react';
 import {naverServiceIcons, onboardingImages} from '../assets';
+import {MeetingRows} from '../cards/InviteCards';
+import AppHeader from '../components/AppHeader';
+import {CardTitle} from '../components/cards';
 import ChatInput from '../components/ChatInput';
 import {ChoiceChips} from '../components/chips';
+import {AgentMessage} from '../components/messages';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import SelectionMark from '../components/SelectionMark';
 import StatusBar from '../components/StatusBar';
 import type {Action} from '../shared/actions';
-import {PEOPLE, PROFILE_OPTIONS, budgetText, type Profile, type UserId} from '../shared/people';
+import {HOST, MEETING, PEOPLE, PROFILE_OPTIONS, budgetText, type Profile, type UserId} from '../shared/people';
 import type {Person} from '../shared/room';
 
 type StepProps = {me: UserId; person: Person; send: (action: Action) => void; isSending: boolean};
@@ -34,7 +40,7 @@ type StepProps = {me: UserId; person: Person; send: (action: Action) => void; is
 export default function Onboarding(props: StepProps) {
   switch (props.person.onboarding) {
     case 'entry':
-      return <EntryScreen {...props} />;
+      return props.me === HOST ? <EntryScreen {...props} /> : <RequestScreen {...props} />;
     case 'intro':
       return <IntroScreen {...props} />;
     case 'connect':
@@ -108,6 +114,64 @@ function EntryScreen({me, send, isSending}: StepProps) {
       </VStack>
       <ChatInput onSubmit={start} isDisabled={isSending} />
     </VStack>
+  );
+}
+
+/* ---------- 수락자의 첫 화면: 에이전트의 요청 메시지 ---------- */
+
+// 아래 버튼 칸은 투표 버튼 칸(VoteFooter)과 같은 모양입니다.
+const REQUEST_FOOTER: CSSProperties = {
+  borderBlockStart: 'var(--border-width) solid var(--color-border)',
+  backgroundColor: 'var(--color-background-surface)',
+};
+
+/**
+ * 수락자(재연, 지원)는 A01 첫 화면 대신 에이전트가 보낸 요청 메시지로 시작합니다(2026-12-05 팀 요청).
+ * 메시지의 버튼을 누르면 A02 소개부터 온보딩을 하고, 마치면 대화에서 초대 카드를 봅니다.
+ * 주최자가 아직 초대하지 않았으면 기다리는 안내만 보여 줍니다.
+ */
+function RequestScreen({person, send, isSending}: StepProps) {
+  const host = PEOPLE[HOST].name;
+  const isInvited = person.invite !== 'none';
+
+  return (
+    <>
+      <AppHeader mascotState={isInvited ? 'Noticing' : 'Default'} hasMenuButton={false} />
+      <ChatLayout
+        scrollButton={null}
+        composer={
+          <VStack paddingInline={2} paddingBlockStart={3} paddingBlockEnd={4} style={REQUEST_FOOTER}>
+            <Button
+              size="lg"
+              variant="primary"
+              label={isInvited ? '함께 정하러 가기' : '요청을 기다리고 있어요'}
+              width="100%"
+              isDisabled={!isInvited || isSending}
+              onClick={() => send({type: 'goOnboarding', step: 'intro'})}
+            />
+          </VStack>
+        }>
+        <ChatMessageList align="top" gap={3}>
+          {isInvited ? (
+            <AgentMessage>
+              <VStack gap={3} width="100%">
+                <Text>
+                  {`${host} 님이 ${MEETING.date} ${MEETING.purpose} 모임 장소를 함께 정하자고 요청했어요. 간단한 정보를 확인한 뒤 초대 내용을 보여 드릴게요.`}
+                </Text>
+                <Card width="100%">
+                  <VStack gap={4}>
+                    <CardTitle title={MEETING.title} />
+                    <MeetingRows withHost />
+                  </VStack>
+                </Card>
+              </VStack>
+            </AgentMessage>
+          ) : (
+            <AgentMessage text="아직 받은 요청이 없어요. 요청이 오면 여기에 보여 드릴게요." />
+          )}
+        </ChatMessageList>
+      </ChatLayout>
+    </>
   );
 }
 
@@ -185,9 +249,9 @@ function ConnectScreen({person, send, isSending}: StepProps) {
         <Button
           variant="primary"
           size="lg"
-          label="선택한 서비스 연결하기"
+          label={selected.length > 0 ? `${selected.length}개 서비스 연결하기` : '연결할 서비스를 골라 주세요'}
           width="100%"
-          isDisabled={isSending}
+          isDisabled={selected.length === 0 || isSending}
           onClick={() => send({type: 'saveServices', services: selected})}
         />
       }>
@@ -337,41 +401,34 @@ function ReviewScreen({me, person, send, isSending}: StepProps) {
       step={3}
       onBack={edit}
       footer={
-        <Button
-          variant="primary"
-          size="lg"
-          label="문제없어요"
-          width="100%"
-          isDisabled={isSending}
-          onClick={() => send({type: 'finishOnboarding'})}
-        />
+        <HStack gap={2}>
+          <Button variant="secondary" size="lg" label="이전으로" width="100%" isDisabled={isSending} onClick={edit} />
+          <Button
+            variant="primary"
+            size="lg"
+            label="문제없어요"
+            width="100%"
+            isDisabled={isSending}
+            onClick={() => send({type: 'finishOnboarding'})}
+          />
+        </HStack>
       }>
-      <OnboardingTitle title="이렇게 정리했어요" description="틀린 내용은 눌러서 고칠 수 있어요" />
+      <OnboardingTitle title="이렇게 정리했어요" description="틀린 내용이 있으면 '이전으로'를 눌러 고칠 수 있어요" />
       <VStack gap={4} paddingInline={5} paddingBlockEnd={4}>
         {rows.map((row) => (
           <Card key={row.label} variant="muted" width="100%" padding={4}>
-            <HStack gap={3} vAlign="center" hAlign="between">
-              <HStack gap={3} vAlign="end">
-                <VStack gap={2}>
-                  <Text size="sm" weight="medium" color="secondary">
-                    {row.label}
-                  </Text>
-                  <Text size="lg" weight="bold">
-                    {row.value}
-                  </Text>
-                </VStack>
-                <Text size="xsm" weight="medium" color="placeholder">
-                  출처: {row.source}
+            <HStack gap={3} vAlign="end">
+              <VStack gap={2}>
+                <Text size="sm" weight="medium" color="secondary">
+                  {row.label}
                 </Text>
-              </HStack>
-              <Button
-                variant="ghost"
-                size="sm"
-                isIconOnly
-                label={`${row.label} 고치기`}
-                icon={<Icon icon={Pencil} size="md" color="secondary" />}
-                onClick={edit}
-              />
+                <Text size="lg" weight="bold">
+                  {row.value}
+                </Text>
+              </VStack>
+              <Text size="xsm" weight="medium" color="placeholder">
+                출처: {row.source}
+              </Text>
             </HStack>
           </Card>
         ))}

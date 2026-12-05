@@ -114,6 +114,13 @@ export const placeTheme = defineTheme({
     '--pa-color-button-neutral': '#F3F4F6', // 회색 버튼 (기다리기, 취소, 고치기)
     '--pa-color-map-center': '#00BC46', // 지도 중심
 
+    // 음식점 상세(네이버 플레이스 캡처) 위에 겹치는 탭 줄. 캡처 속 탭과 같은 색과 크기입니다.
+    '--pa-color-place-tab': '#707070', // 고르지 않은 탭 글자
+    '--pa-color-place-tab-selected': '#000000', // 고른 탭 글자와 밑줄
+    '--pa-color-place-tab-divider': '#E8E8E8', // 탭 줄 아래 선
+    '--pa-font-size-place-tab': '13px',
+    '--pa-place-tab-padding': '15px', // 탭 글자 양옆 여백 (탭 사이 간격 30)
+
     // 참가자 아바타 색 (D01 조건 취합 현황)
     '--pa-color-person-blue-bg': '#E8F1FF',
     '--pa-color-person-blue-text': '#2B7BF7',
@@ -480,6 +487,23 @@ export const placeTheme = defineTheme({
         paddingBlockStart: 'calc(var(--pa-chat-top) - var(--spacing-4))',
         paddingInline: 'var(--spacing-1)',
       },
+    },
+
+    // 음식점 상세 화면의 탭 줄(이 앱에서 TabList는 이 화면에만 씁니다). 캡처 속 네이버 플레이스 탭과 같은 모양입니다.
+    'tab-list': {
+      base: {backgroundColor: 'var(--color-background-surface)'},
+    },
+    tab: {
+      base: {
+        color: 'var(--pa-color-place-tab)',
+        fontSize: 'var(--pa-font-size-place-tab)',
+        fontWeight: 'var(--font-weight-medium)',
+        paddingInline: 'var(--pa-place-tab-padding)',
+      },
+      'selected:true': {color: 'var(--pa-color-place-tab-selected)', fontWeight: 'var(--font-weight-bold)'},
+    },
+    'tab-indicator': {
+      base: {backgroundColor: 'var(--pa-color-place-tab-selected)'},
     },
 
     // 내 말풍선: 배경 #EDEDED, 모서리 24, 안쪽 여백 12/16

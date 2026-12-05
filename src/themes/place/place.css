@@ -318,6 +318,11 @@
     --pa-color-outline-text: #484848;
     --pa-color-button-neutral: #F3F4F6;
     --pa-color-map-center: #00BC46;
+    --pa-color-place-tab: #707070;
+    --pa-color-place-tab-selected: #000000;
+    --pa-color-place-tab-divider: #E8E8E8;
+    --pa-font-size-place-tab: 13px;
+    --pa-place-tab-padding: 15px;
     --pa-color-person-blue-bg: #E8F1FF;
     --pa-color-person-blue-text: #2B7BF7;
     --pa-color-person-green-bg: #E6F6EC;
@@ -1024,6 +1029,26 @@
   .astryx-chat-message-list {
     padding-block-start: calc(var(--pa-chat-top) - var(--spacing-4));
     padding-inline: var(--spacing-1);
+  }
+
+  .astryx-tab-list {
+    background-color: var(--color-background-surface);
+  }
+
+  .astryx-tab {
+    color: var(--pa-color-place-tab);
+    font-size: var(--pa-font-size-place-tab);
+    font-weight: var(--font-weight-medium);
+    padding-inline: var(--pa-place-tab-padding);
+  }
+
+  .astryx-tab[data-selected="true"] {
+    color: var(--pa-color-place-tab-selected);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .astryx-tab-indicator {
+    background-color: var(--pa-color-place-tab-selected);
   }
 
   .astryx-chat-message-bubble[data-sender="user"] {
