@@ -32,6 +32,7 @@
   - C02 먹고 싶은 음식은 여러 개 고를 수 있습니다. '상관없어요'를 고르면 다른 음식이 빠지고, 다른 음식을 고르면 '상관없어요'가 빠집니다.
   - 투표는 새 카드를 붙이지 않고 마지막 추천 카드(또는 재탐색 결과 카드) 안에서 진행합니다. '비교하고 투표하기'를 누르면 '추천 근거' 버튼이 '투표하기'로 바뀌고, 투표를 마치면 같은 카드에 진행 상황 띠와 '투표 바꾸기'가 나옵니다. 따로 안내 말을 붙이지 않습니다. 재투표와 최종 확정은 새 메시지로 붙습니다.
   - 재투표에서는 다른 사람의 이름 대신 몇 명인지만 씁니다(설명 문장, 기다리는 사람 안내). 내 이름이 들어간 제목과 문장은 그대로 둡니다.
+  - 네이버 지도를 D02 지역 카드(피그마 그림 자리), 추천 카드 위(후보 순위 이름표), 최종 확정 카드(사진 아래), 예약 확인 화면에 넣었습니다. 대화를 넘길 때 방해되지 않도록 지도를 끌거나 확대할 수 없습니다. 주소가 없는 '새 후보'는 지도에 나오지 않습니다.
 
 **기술**
 - 라이브러리는 README의 '쓰는 라이브러리' 표대로 정했습니다.
@@ -77,6 +78,7 @@
 - 휴대폰인지 판단할 때는 `src/components/useIsPhoneScreen.ts`를 씁니다. 테마 adaptation과 같은 조건이고, 첫 화면에서 깜빡이지 않습니다.
 - 피그마 MCP의 export 그림은 휴대폰 틀(높이 874) 밖을 잘라서 그립니다. 틀 아래에 있는 노드는 1×1 빈 그림으로 나옵니다. 그림을 어떻게 잘랐는지 알아야 하면 `use_figma`로 이미지 채우기 설정(`scaleMode`, `imageTransform`)을 읽습니다.
 - 팀 테마는 대화 목록(`chat-message-list`) 위에 떠 있는 헤더 자리를 `--pa-chat-top`만큼 비워 둡니다. 헤더가 떠 있지 않은 화면(수락자의 첫 화면 대화창)에서는 그 화면에서 `--pa-chat-top`을 좁힙니다.
+- 네이버 지도는 `src/components/NaverMapView.tsx`에 있고, 좌표는 `src/shared/locations.ts`에 있습니다. 키는 `VITE_NAVER_MAP_KEY_ID`(Client ID)이고, Client Secret은 쓰지 않습니다. 지도는 네이버 클라우드 콘솔의 Web 서비스 URL에 등록한 주소에서만 뜹니다. 등록됐는지는 `curl -H "Referer: <주소>" "https://oapi.map.naver.com/v3/auth?ncpKeyId=<키>&url=<인코딩한 주소>"`로 확인합니다(실패하면 'Authentication Failed').
 - 투표를 진행하는 카드는 `room.ts`의 `voteHostId`로 정합니다. 예전 방에 남은 'vote', 'voteWait' 카드를 그리려고 `VoteCard`, `VoteWaitCard`를 남겨 두었습니다. 먹고 싶은 음식은 `wantedFoods`로 읽습니다(예전 방의 `food` 값도 읽습니다).
 - 테마의 상태 키는 부품이 내보내는 속성 값과 같아야 합니다. SelectableCard는 `data-selected="true"`를 내보내므로 `'selected:true'`, ToggleButton은 `data-is-pressed="true"`이므로 `'isPressed:true'`로 씁니다. `selected`처럼 값 없이 쓰면 `[data-selected="selected"]`가 만들어져 맞지 않습니다.
 - Text `type="supporting"`은 기본 색이 회색(secondary)입니다. 검은 글자가 필요하면 `color="primary"`를 적습니다.

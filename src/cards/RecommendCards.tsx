@@ -37,7 +37,9 @@ import {
   type Widen,
 } from '../shared/room';
 import {useChat} from '../state/room';
-import {CompactCandidate, OptionCard, PlaceCandidate, RankRow, useIsLatest} from './common';
+import NaverMapView from '../components/NaverMapView';
+import {GANGNAM, START_LOCATIONS} from '../shared/locations';
+import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, RankRow, useIsLatest} from './common';
 import {VotingCandidates} from './VoteCards';
 import {ProgressSummary} from './progress';
 
@@ -158,15 +160,25 @@ export function RegionCard({entryId}: {entryId: number}) {
   return (
     <Card width="100%">
       <VStack gap={4}>
-        <VStack style={MAP} hAlign="center">
-          <VStack style={MAP_CANVAS}>
-            <img src={uiImages.regionMap} alt="" width={330} height={170} style={MAP_IMAGE} />
-            {done.map((id) => (
-              <MapLabel key={id} label={PEOPLE[id].name} at={LABEL_POSITION[id]} />
-            ))}
-            <MapLabel label="강남" at={LABEL_POSITION.center} isCenter />
-          </VStack>
-        </VStack>
+        {/* 실제 네이버 지도에 출발 장소와 강남을 표시합니다. 지도를 그릴 수 없으면 피그마의 지도 그림을 보여 줍니다. */}
+        <NaverMapView
+          label="출발 장소와 만남 지역 지도"
+          markers={[
+            ...done.map((id) => ({key: id, position: START_LOCATIONS[id], label: PEOPLE[id].name})),
+            {key: 'center', position: GANGNAM, label: '강남', isCenter: true},
+          ]}
+          fallback={
+            <VStack style={MAP} hAlign="center">
+              <VStack style={MAP_CANVAS}>
+                <img src={uiImages.regionMap} alt="" width={330} height={170} style={MAP_IMAGE} />
+                {done.map((id) => (
+                  <MapLabel key={id} label={PEOPLE[id].name} at={LABEL_POSITION[id]} />
+                ))}
+                <MapLabel label="강남" at={LABEL_POSITION.center} isCenter />
+              </VStack>
+            </VStack>
+          }
+        />
         <HStack gap={2} vAlign="center">
           <Text size="lg" weight="bold">
             강남역 근처
@@ -252,6 +264,7 @@ export function RecommendCard({
 
   return (
     <VStack gap={3}>
+      <CandidateMap places={places} />
       {places.slice(0, 2).map((item, index) => (
         <PlaceCandidate key={item.place} item={item} rank={index + 1} />
       ))}

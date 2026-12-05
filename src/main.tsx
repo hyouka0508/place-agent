@@ -9,6 +9,7 @@ import '@astryxdesign/core/astryx.css';
 import {defaultThemeSlug, themeModes, themes} from './astryx-themes';
 
 import App from './App';
+import {MapProvider} from './components/NaverMapView';
 
 const queryClient = new QueryClient();
 
@@ -16,7 +17,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? 'system'}>
-        <App />
+        <MapProvider>
+          <App />
+        </MapProvider>
       </Theme>
     </QueryClientProvider>
   </StrictMode>,

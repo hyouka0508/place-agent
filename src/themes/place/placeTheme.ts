@@ -154,6 +154,7 @@ export const placeTheme = defineTheme({
 
     // 지역 카드, 선택 표시, 확정 카드
     '--pa-color-map-bg': '#EAF0F6', // 지역 카드 지도 바탕
+    '--pa-map-height': '170px', // 지도 높이(지역 카드 피그마 737:1335와 같음)
     '--pa-color-radio-border': '#C3C8D1', // 고르지 않은 동그라미 선택 표시의 선
     '--pa-color-photo-empty': '#ECEEF2', // 사진이 없는 후보의 회색 칸
     '--pa-color-fit-text': '#00A63E', // '나에게 맞는 점' 제목

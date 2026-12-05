@@ -17,7 +17,9 @@ import {Text} from '@astryxdesign/core/Text';
 import {placePhotos} from '../assets';
 import CandidateCard from '../components/CandidateCard';
 import {StatusChip} from '../components/chips';
+import NaverMapView, {type MapMarker} from '../components/NaverMapView';
 import SelectionMark from '../components/SelectionMark';
+import {PLACE_LOCATIONS} from '../shared/locations';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
 import {isLatestCard, type Card as FeedCard} from '../shared/room';
 import {useChat} from '../state/room';
@@ -197,3 +199,23 @@ export function OptionCard({
 export function CheckCircle() {
   return <SelectionMark isSelected />;
 }
+
+/* ---------- 음식점 위치 지도 ---------- */
+
+/** 후보 음식점을 순위 이름표로 한 지도에 보여 줍니다. 주소가 없는 후보는 빼고, 지도를 그릴 수 없으면 아무것도 보여 주지 않습니다. */
+export function CandidateMap({places}: {places: Ranked[]}) {
+  const markers: MapMarker[] = places.flatMap((item, index) => {
+    const position = PLACE_LOCATIONS[item.place];
+    if (!position) return [];
+    return [{key: item.place, position, label: `${index + 1}순위 ${PLACES[item.place].name.split(' ')[0]}`, isCenter: index === 0}];
+  });
+  return <NaverMapView markers={markers} label="후보 음식점 위치 지도" />;
+}
+
+/** 음식점 한 곳의 지도입니다(최종 확정 카드, 예약 확인 화면). */
+export function PlaceMap({place}: {place: PlaceId}) {
+  const position = PLACE_LOCATIONS[place];
+  const markers: MapMarker[] = position ? [{key: place, position, label: PLACES[place].name, isCenter: true}] : [];
+  return <NaverMapView markers={markers} label={`${PLACES[place].name} 위치 지도`} />;
+}
+

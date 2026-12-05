@@ -11,7 +11,7 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Check} from 'lucide-react';
-import {CheckCircle} from '../cards/common';
+import {CheckCircle, PlaceMap} from '../cards/common';
 import {InfoRow} from '../components/cards';
 import StatusBar from '../components/StatusBar';
 import {HOST, MEETING, PEOPLE} from '../shared/people';
@@ -79,6 +79,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
             <InfoRow size="sm" label="예약금" value={isGuest ? `10,000원 (${PEOPLE[HOST].name} 님 결제)` : '10,000원 결제 완료'} />
           </VStack>
         </Card>
+        <PlaceMap place={place} />
         <DoneRow title="네이버 캘린더에 등록했어요" description={`${MEETING.dateTime} ${MEETING.title}`} />
         {isGuest ? (
           <DoneRow

@@ -77,6 +77,7 @@ Vercel에 들어 있는 환경 변수는 아래와 같습니다. Production과 P
 | `OPENAI_API_KEY` | 팀원이 `vercel env add`로 직접 넣었습니다(비밀 값). |
 | `OPENAI_MODEL` | `gpt-6-luna` |
 | `ADMIN_PASSWORD` | 진행자 화면 비밀번호입니다. 팀원이 직접 넣었습니다(비밀 값). |
+| `VITE_NAVER_MAP_KEY_ID` | 네이버 지도 Client ID입니다(네이버 클라우드 콘솔의 Application `navermap-placeagent`). 브라우저 주소에 실리는 값이라 비밀 값이 아닙니다. Client Secret은 쓰지 않습니다. |
 
 코드는 비공개 GitHub 저장소 https://github.com/hyouka0508/place-agent 에 있습니다. Vercel 프로젝트가 이 저장소에 연결되어 있어서, `main` 브랜치에 올리면 Vercel이 자동으로 배포합니다. 급할 때는 이 폴더에서 아래 명령으로 직접 배포할 수도 있습니다.
 
@@ -121,7 +122,7 @@ vercel deploy --prod
 | 형식 정의 | Zod 4 | GPT 답과 공유 상태의 형식을 정하고 검사합니다. |
 | 공유 상태 저장 | Upstash Redis (`@upstash/redis`) | Vercel 마켓플레이스에서 연결합니다. |
 | 공유 상태 불러오기 | TanStack Query 5 | 각 화면이 1초마다 상태를 다시 불러옵니다. |
-| 만남 지역 지도 | react-naver-maps 0.4 | 실제 네이버 지도를 보여 줍니다. 네이버 클라우드 플랫폼의 지도 키가 필요합니다. |
+| 지도 | react-naver-maps 0.4 | 실제 네이버 지도를 D02 지역 카드, 추천 카드 위, 최종 확정 카드, 예약 확인 화면에 보여 줍니다. 지도 키가 없거나 인증에 실패하면 D02는 피그마 그림을 보여 주고, 나머지는 지도를 빼고 보여 줍니다. 지도를 띄울 주소는 네이버 클라우드 콘솔의 Web 서비스 URL에 등록해야 합니다. |
 | 아이콘 | Lucide (`lucide-react`) | Astryx 부품 안의 기본 아이콘도 테마에서 Lucide로 바꿨습니다. |
 | 움직임 | Motion (`motion`) | 메시지와 카드가 나타나는 움직임, 순위가 바뀔 때 카드가 자리를 옮기는 움직임에 씁니다. |
 | 글꼴 | Pretendard (`pretendard`) | 팀 글꼴입니다. |

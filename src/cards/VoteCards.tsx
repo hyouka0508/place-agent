@@ -28,7 +28,7 @@ import {HOST, MEETING, PEOPLE, josa, type UserId} from '../shared/people';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
 import {currentPlaces, supporters, voters, wantedFoods, type Room} from '../shared/room';
 import {useChat} from '../state/room';
-import {CompactCandidate, OptionCard, PlaceCandidate, placePhoto, useIsLatest} from './common';
+import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, PlaceMap, placePhoto, useIsLatest} from './common';
 
 /* ---------- F01-1, F02-1 추천 카드 안의 투표 ---------- */
 
@@ -64,6 +64,7 @@ export function VotingCandidates() {
 
   return (
     <VStack gap={3}>
+      <CandidateMap places={places} />
       {places.map((item, index) => {
         const isVoted = person.votes.includes(item.place);
         return (
@@ -301,6 +302,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
           </Text>
           <StatusChip label={`동의 ${supporters(room, place).length} / ${people.length}`} kind="done" />
         </HStack>
+        <PlaceMap place={place} />
         <BulletList title="선택 근거" items={info.final.reasons} />
         <BulletList
           title={`${PEOPLE[me].name} 님에게 맞는 점`}
