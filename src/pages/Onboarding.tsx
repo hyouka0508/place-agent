@@ -2,8 +2,8 @@
  * 온보딩 화면입니다. 참가자마다 따로 진행하고, 지금 단계는 공유 상태(person.onboarding)에 저장합니다.
  * 그래서 진행자 화면에서 각 참가자가 어디까지 왔는지 볼 수 있습니다.
  *
- * - A01 서비스 진입(736:974, 주최자만): 인사와 추천 줄, 입력창. 입력한 글은 온보딩을 마친 뒤 대화로 보냅니다.
- * - 수락자의 첫 화면: A01 대신 에이전트의 요청 메시지입니다(RequestScreen).
+ * - A01 서비스 진입(736:974, 모든 참가자): 인사와 추천 줄, 입력창. 입력한 글은 온보딩을 마친 뒤 대화로 보냅니다.
+ *   수락자는 주최자가 초대하면 이 화면 위에 초대 알림(InviteNotice)이 뜨고, 알림에서 온보딩을 시작합니다.
  * - A02 서비스 소개(736:1020): 큰 그림과 '시작하기'
  * - A03 네이버 서비스 연결(736:1036): 서비스 6개를 고릅니다.
  * - A04-1 기본 정보 입력(736:1114): 출발 장소와 선택 칩 5줄
@@ -19,15 +19,10 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
 import {History, House, X} from 'lucide-react';
 import {naverServiceIcons, onboardingImages} from '../assets';
-import {MeetingRows} from '../cards/InviteCards';
-import AppHeader from '../components/AppHeader';
-import {CardTitle} from '../components/cards';
 import ChatInput from '../components/ChatInput';
 import {ChoiceChips} from '../components/chips';
-import {AgentMessage} from '../components/messages';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import SelectionMark from '../components/SelectionMark';
 import StatusBar from '../components/StatusBar';
@@ -40,7 +35,7 @@ type StepProps = {me: UserId; person: Person; send: (action: Action) => void; is
 export default function Onboarding(props: StepProps) {
   switch (props.person.onboarding) {
     case 'entry':
-      return props.me === HOST ? <EntryScreen {...props} /> : <RequestScreen {...props} />;
+      return <EntryScreen {...props} />;
     case 'intro':
       return <IntroScreen {...props} />;
     case 'connect':
@@ -68,7 +63,7 @@ const GREETING: CSSProperties = {fontSize: 'var(--pa-font-size-greeting)', lineH
 const SUGGESTION: CSSProperties = {justifyContent: 'flex-start', paddingInline: 0, height: 'auto'};
 const ENTRY_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', fontWeight: 800};
 
-function EntryScreen({me, send, isSending}: StepProps) {
+function EntryScreen({me, person, send, isSending}: StepProps) {
   const info = PEOPLE[me];
   const suggestions = [
     {icon: onboardingImages.mapPinIcon, text: '친구들과 만날 곳 함께 정하기'},
@@ -87,7 +82,8 @@ function EntryScreen({me, send, isSending}: StepProps) {
           <Icon icon={X} size="lg" />
         </HStack>
       </HStack>
-      <VStack hAlign="center" vAlign="center" style={{flex: '1 1 0'}}>
+      <VStack hAlign="center" vAlign="center" style={{flex: '1 1 0', position: 'relative'}}>
+        {me !== HOST && person.invite === 'pending' && <InviteNotice send={send} isSending={isSending} />}
         <Text as="h1" weight="semibold" justify="center" style={GREETING}>
           {info.fullName} 님,
           <br />
@@ -117,61 +113,39 @@ function EntryScreen({me, send, isSending}: StepProps) {
   );
 }
 
-/* ---------- 수락자의 첫 화면: 에이전트의 요청 메시지 ---------- */
+/* ---------- 수락자의 초대 알림 ---------- */
 
-// 아래 버튼 칸은 투표 버튼 칸(VoteFooter)과 같은 모양입니다.
-const REQUEST_FOOTER: CSSProperties = {
-  borderBlockStart: 'var(--border-width) solid var(--color-border)',
-  backgroundColor: 'var(--color-background-surface)',
+// 헤더 바로 아래에 휴대폰 알림처럼 떠 있습니다. 첫 화면의 다른 부분은 그대로 보입니다.
+const INVITE_NOTICE: CSSProperties = {
+  position: 'absolute',
+  insetInline: 'var(--spacing-4)',
+  insetBlockStart: 'var(--spacing-2)',
+  zIndex: 1,
+  boxShadow: 'var(--pa-shadow-float)',
 };
 
 /**
- * 수락자(재연, 지원)는 A01 첫 화면 대신 에이전트가 보낸 요청 메시지로 시작합니다(2026-12-05 팀 요청).
- * 메시지의 버튼을 누르면 A02 소개부터 온보딩을 하고, 마치면 대화에서 초대 카드를 봅니다.
- * 주최자가 아직 초대하지 않았으면 기다리는 안내만 보여 줍니다.
+ * 주최자가 초대하면 수락자의 첫 화면(A01) 위에 뜨는 알림입니다(2026-12-05 팀 요청).
+ * '초대 확인하기'를 누르면 A02 소개부터 온보딩을 하고, 마치면 대화에서 초대 카드(수락하기, 거절하기)를 봅니다.
  */
-function RequestScreen({person, send, isSending}: StepProps) {
+function InviteNotice({send, isSending}: Pick<StepProps, 'send' | 'isSending'>) {
   const host = PEOPLE[HOST].name;
-  const isInvited = person.invite !== 'none';
-
   return (
-    <>
-      <AppHeader mascotState={isInvited ? 'Noticing' : 'Default'} hasMenuButton={false} />
-      <ChatLayout
-        scrollButton={null}
-        composer={
-          <VStack paddingInline={2} paddingBlockStart={3} paddingBlockEnd={4} style={REQUEST_FOOTER}>
-            <Button
-              size="lg"
-              variant="primary"
-              label={isInvited ? '함께 정하러 가기' : '요청을 기다리고 있어요'}
-              width="100%"
-              isDisabled={!isInvited || isSending}
-              onClick={() => send({type: 'goOnboarding', step: 'intro'})}
-            />
-          </VStack>
-        }>
-        <ChatMessageList align="top" gap={3}>
-          {isInvited ? (
-            <AgentMessage>
-              <VStack gap={3} width="100%">
-                <Text>
-                  {`${host} 님이 ${MEETING.date} ${MEETING.purpose} 모임 장소를 함께 정하자고 요청했어요. 간단한 정보를 확인한 뒤 초대 내용을 보여 드릴게요.`}
-                </Text>
-                <Card width="100%">
-                  <VStack gap={4}>
-                    <CardTitle title={MEETING.title} />
-                    <MeetingRows withHost />
-                  </VStack>
-                </Card>
-              </VStack>
-            </AgentMessage>
-          ) : (
-            <AgentMessage text="아직 받은 요청이 없어요. 요청이 오면 여기에 보여 드릴게요." />
-          )}
-        </ChatMessageList>
-      </ChatLayout>
-    </>
+    <Card width="auto" style={INVITE_NOTICE} role="status">
+      <VStack gap={3}>
+        <VStack gap={1}>
+          <Text weight="semibold">{`${host} 님이 ${MEETING.title}에 초대했어요`}</Text>
+          <Text type="supporting">{`${MEETING.dateTime}에 만날 장소를 함께 정해요.`}</Text>
+        </VStack>
+        <Button
+          variant="primary"
+          label="초대 확인하기"
+          width="100%"
+          isDisabled={isSending}
+          onClick={() => send({type: 'goOnboarding', step: 'intro'})}
+        />
+      </VStack>
+    </Card>
   );
 }
 
