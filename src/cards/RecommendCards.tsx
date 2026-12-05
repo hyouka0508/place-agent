@@ -164,9 +164,11 @@ export function RegionCard({entryId}: {entryId: number}) {
         <NaverMapView
           label="출발 장소와 만남 지역 지도"
           markers={[
-            ...done.map((id) => ({key: id, position: START_LOCATIONS[id], label: PEOPLE[id].name})),
-            {key: 'center', position: GANGNAM, label: '강남', isCenter: true},
+            ...done.map((id) => ({key: id, position: START_LOCATIONS[id], label: PEOPLE[id].name, hasDot: true})),
+            // 강남 이름표는 점 아래에 둡니다. 위에 두면 북쪽에서 오는 점선(재연, 지원)을 가립니다.
+            {key: 'center', position: GANGNAM, label: '강남', isCenter: true, hasDot: true, isLabelBelow: true},
           ]}
+          routes={done.map((id) => ({key: id, from: START_LOCATIONS[id], to: GANGNAM}))}
           fallback={
             <VStack style={MAP} hAlign="center">
               <VStack style={MAP_CANVAS}>

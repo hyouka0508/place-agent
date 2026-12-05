@@ -348,6 +348,10 @@
     --pa-color-contacts-bg: #F5F6F8;
     --pa-color-map-bg: #EAF0F6;
     --pa-map-height: 170px;
+    --pa-color-map-route: #2B7BF7;
+    --pa-map-dot-size: 16px;
+    --pa-map-dot-center-size: 24px;
+    --pa-map-dot-border: 3px;
     --pa-color-radio-border: #C3C8D1;
     --pa-color-photo-empty: #ECEEF2;
     --pa-color-fit-text: #00A63E;
@@ -943,19 +947,28 @@
   .astryx-token[data-color="map"] {
     background-color: var(--color-background-surface);
     color: var(--color-text-primary);
+    border-color: var(--pa-color-map-route);
+    border-width: 1.5px;
+    border-style: solid;
+    box-shadow: var(--pa-shadow-tag);
   }
 
   .astryx-token[data-color="mapCenter"] {
     background-color: var(--pa-color-map-center);
     color: var(--color-on-accent);
+    box-shadow: var(--pa-shadow-tag);
   }
 
   .astryx-token[data-size="sm"][data-color="map"] {
-    height: 21px;
+    height: 24px;
+    font-size: var(--font-size-sm);
+    padding-inline: var(--spacing-2);
   }
 
   .astryx-token[data-size="sm"][data-color="mapCenter"] {
-    height: 21px;
+    height: 24px;
+    font-size: var(--font-size-sm);
+    padding-inline: var(--spacing-2);
   }
 
   .astryx-token[data-size="md"][data-color="outline"] {

@@ -5,11 +5,13 @@
  *   네이버 클라우드 콘솔에 등록한 Web 서비스 URL에서만 지도가 뜹니다. Client Secret은 쓰지 않습니다.
  * - 키가 없거나 인증에 실패하면(주소 미등록 등) 지도 대신 fallback을 보여 줍니다.
  * - 대화 화면 안에 들어가는 지도라서 끌기와 확대를 막았습니다. 손가락으로 대화를 넘길 때 지도가 움직이지 않습니다.
- * - 이름표는 지역 카드의 이름표와 같은 StatusChip이고, 좌표의 가운데에 오도록 반씩 옮겼습니다.
+ * - 이름표는 지역 카드의 이름표와 같은 StatusChip입니다. 점이 없으면 좌표의 가운데에, 점이 있으면 점 바로 위에 둡니다.
+ * - 지역 카드에는 출발 장소에서 만남 지역까지 점선을 그립니다. 실제 이동 경로가 아니라 곧은 선입니다(피그마 지역 지도와 같음).
  */
-import {createContext, useContext, useState, type CSSProperties, type ReactNode} from 'react';
+import {createContext, useContext, useLayoutEffect, useState, type CSSProperties, type ReactNode} from 'react';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Container, CustomOverlay, NaverMap, NavermapsProvider} from 'react-naver-maps';
+import {VStack} from '@astryxdesign/core/Stack';
+import {Container, CustomOverlay, NaverMap, NavermapsProvider, Polyline} from 'react-naver-maps';
 import type {LatLng} from '../shared/locations';
 import {StatusChip} from './chips';
 
@@ -29,7 +31,19 @@ export function MapProvider({children}: {children: ReactNode}) {
   );
 }
 
-export type MapMarker = {key: string; position: LatLng; label: string; isCenter?: boolean};
+export type MapMarker = {
+  key: string;
+  position: LatLng;
+  label: string;
+  isCenter?: boolean;
+  /** true이면 좌표에 점을 찍고 이름표를 점 위(또는 아래)에 둡니다(지역 카드의 출발 장소와 만남 지역). */
+  hasDot?: boolean;
+  /** 점이 있을 때 이름표를 점 아래에 둡니다. 점선을 가리지 않게 할 때 씁니다. */
+  isLabelBelow?: boolean;
+};
+
+/** 두 점을 잇는 점선입니다(지역 카드의 출발 장소 → 만남 지역). 실제 이동 경로가 아니라 곧은 선입니다. */
+export type MapRoute = {key: string; from: LatLng; to: LatLng};
 
 const FRAME: CSSProperties = {
   position: 'relative',
@@ -41,6 +55,26 @@ const FRAME: CSSProperties = {
 };
 // CustomOverlay는 요소의 왼쪽 위를 좌표에 맞춥니다. 이름표의 가운데가 좌표에 오도록 옮깁니다.
 const LABEL: CSSProperties = {transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap'};
+// 점이 있으면 이름표를 점 바로 위에 둡니다.
+const LABEL_ABOVE_DOT: CSSProperties = {transform: 'translate(-50%, calc(-100% - var(--spacing-3)))', whiteSpace: 'nowrap'};
+const LABEL_BELOW_DOT: CSSProperties = {transform: 'translate(-50%, var(--spacing-4))', whiteSpace: 'nowrap'};
+// 피그마 지역 지도의 점과 같은 모양입니다(파란 점 지름 16, 초록 점 지름 24, 흰 테두리).
+const DOT: CSSProperties = {
+  transform: 'translate(-50%, -50%)',
+  width: 'var(--pa-map-dot-size)',
+  height: 'var(--pa-map-dot-size)',
+  borderRadius: 'var(--pa-radius-full)',
+  backgroundColor: 'var(--pa-color-map-route)',
+  border: 'var(--pa-map-dot-border) solid var(--color-background-surface)',
+  boxShadow: 'var(--pa-shadow-tag)',
+  boxSizing: 'border-box',
+};
+const DOT_CENTER: CSSProperties = {
+  ...DOT,
+  width: 'var(--pa-map-dot-center-size)',
+  height: 'var(--pa-map-dot-center-size)',
+  backgroundColor: 'var(--pa-color-map-center)',
+};
 
 /** 모든 점이 보이도록 위아래, 왼쪽 오른쪽에 여백을 둔 영역입니다. */
 function boundsOf(points: LatLng[]) {
@@ -56,21 +90,37 @@ function boundsOf(points: LatLng[]) {
   };
 }
 
+/**
+ * 지도 SDK는 선 색에 CSS 변수를 받지 않으므로, 화면에 적용된 팀 테마 값을 읽어서 넘깁니다.
+ * 처음 그릴 때는 아직 값을 읽지 못해서 선을 그리지 않고, 읽은 뒤에 그립니다.
+ */
+function useRouteColor(isNeeded: boolean) {
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const [color, setColor] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (!isNeeded || !element) return;
+    setColor(getComputedStyle(element).getPropertyValue('--pa-color-map-route').trim() || null);
+  }, [isNeeded, element]);
+  return {color, ref: setElement};
+}
+
 type NaverMapViewProps = {
   markers: MapMarker[];
+  routes?: MapRoute[];
   /** 화면 읽기 프로그램이 읽는 지도 설명입니다. 예: '후보 음식점 위치 지도' */
   label: string;
   /** 지도를 그릴 수 없을 때와 불러오는 동안 보여 줄 것입니다. 없으면 아무것도 보여 주지 않습니다. */
   fallback?: ReactNode;
 };
 
-export default function NaverMapView({markers, label, fallback = null}: NaverMapViewProps) {
+export default function NaverMapView({markers, routes = [], label, fallback = null}: NaverMapViewProps) {
   const isAvailable = useContext(MapAvailable);
+  const route = useRouteColor(isAvailable && routes.length > 0);
   if (!isAvailable || markers.length === 0) return <>{fallback}</>;
   const isSingle = markers.length === 1;
 
   return (
-    <Container role="img" aria-label={label} style={FRAME} fallback={fallback}>
+    <Container ref={route.ref} role="img" aria-label={label} style={FRAME} fallback={fallback}>
       <NaverMap
         {...(isSingle ? {defaultCenter: markers[0].position, defaultZoom: 16} : {defaultBounds: boundsOf(markers.map((marker) => marker.position))})}
         draggable={false}
@@ -83,9 +133,27 @@ export default function NaverMapView({markers, label, fallback = null}: NaverMap
         zoomControl={false}
         scaleControl={false}
         mapDataControl={false}>
+        {route.color &&
+          routes.map((item) => (
+            <Polyline
+              key={item.key}
+              path={[item.from, item.to]}
+              strokeColor={route.color ?? undefined}
+              strokeWeight={3}
+              strokeStyle="shortdash"
+              strokeLineCap="round"
+            />
+          ))}
+        {markers.map((marker) =>
+          marker.hasDot ? (
+            <CustomOverlay key={`${marker.key}-dot`} position={marker.position} zIndex={marker.isCenter ? 2 : 1}>
+              <VStack style={marker.isCenter ? DOT_CENTER : DOT} />
+            </CustomOverlay>
+          ) : null,
+        )}
         {markers.map((marker) => (
-          <CustomOverlay key={marker.key} position={marker.position} zIndex={marker.isCenter ? 2 : 1}>
-            <HStack style={LABEL}>
+          <CustomOverlay key={marker.key} position={marker.position} zIndex={marker.isCenter ? 4 : 3}>
+            <HStack style={!marker.hasDot ? LABEL : marker.isLabelBelow ? LABEL_BELOW_DOT : LABEL_ABOVE_DOT}>
               <StatusChip label={marker.label} kind={marker.isCenter ? 'mapCenter' : 'map'} />
             </HStack>
           </CustomOverlay>

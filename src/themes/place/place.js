@@ -264,6 +264,10 @@ export const placeTheme = {
     "--pa-color-contacts-bg": "#F5F6F8",
     "--pa-color-map-bg": "#EAF0F6",
     "--pa-map-height": "170px",
+    "--pa-color-map-route": "#2B7BF7",
+    "--pa-map-dot-size": "16px",
+    "--pa-map-dot-center-size": "24px",
+    "--pa-map-dot-border": "3px",
     "--pa-color-radio-border": "#C3C8D1",
     "--pa-color-photo-empty": "#ECEEF2",
     "--pa-color-fit-text": "#00A63E",
@@ -323,6 +327,10 @@ export const placeTheme = {
     "--pa-color-contacts-bg": "place",
     "--pa-color-map-bg": "place",
     "--pa-map-height": "place",
+    "--pa-color-map-route": "place",
+    "--pa-map-dot-size": "place",
+    "--pa-map-dot-center-size": "place",
+    "--pa-map-dot-border": "place",
     "--pa-color-radio-border": "place",
     "--pa-color-photo-empty": "place",
     "--pa-color-fit-text": "place",
@@ -792,17 +800,26 @@ export const placeTheme = {
       },
       "color:map": {
         "backgroundColor": "var(--color-background-surface)",
-        "color": "var(--color-text-primary)"
+        "color": "var(--color-text-primary)",
+        "borderColor": "var(--pa-color-map-route)",
+        "borderWidth": "1.5px",
+        "borderStyle": "solid",
+        "boxShadow": "var(--pa-shadow-tag)"
       },
       "color:mapCenter": {
         "backgroundColor": "var(--pa-color-map-center)",
-        "color": "var(--color-on-accent)"
+        "color": "var(--color-on-accent)",
+        "boxShadow": "var(--pa-shadow-tag)"
       },
       "size:sm+color:map": {
-        "height": "21px"
+        "height": "24px",
+        "fontSize": "var(--font-size-sm)",
+        "paddingInline": "var(--spacing-2)"
       },
       "size:sm+color:mapCenter": {
-        "height": "21px"
+        "height": "24px",
+        "fontSize": "var(--font-size-sm)",
+        "paddingInline": "var(--spacing-2)"
       },
       "size:md+color:outline": {
         "height": "25px"

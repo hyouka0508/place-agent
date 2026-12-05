@@ -155,6 +155,10 @@ export const placeTheme = defineTheme({
     // 지역 카드, 선택 표시, 확정 카드
     '--pa-color-map-bg': '#EAF0F6', // 지역 카드 지도 바탕
     '--pa-map-height': '170px', // 지도 높이(지역 카드 피그마 737:1335와 같음)
+    '--pa-color-map-route': '#2B7BF7', // 지역 카드 지도의 출발 점과 점선(피그마 737:1335)
+    '--pa-map-dot-size': '16px', // 출발 점 지름
+    '--pa-map-dot-center-size': '24px', // 만남 지역 점 지름
+    '--pa-map-dot-border': '3px', // 점 둘레의 흰 테두리
     '--pa-color-radio-border': '#C3C8D1', // 고르지 않은 동그라미 선택 표시의 선
     '--pa-color-photo-empty': '#ECEEF2', // 사진이 없는 후보의 회색 칸
     '--pa-color-fit-text': '#00A63E', // '나에게 맞는 점' 제목
@@ -398,12 +402,24 @@ export const placeTheme = defineTheme({
       // 불러온 내 취향 (조용한 곳, 견과류 제외): 연한 파랑, 글자 11 Bold, 높이 25
       'color:pref': {backgroundColor: 'var(--color-accent-muted)', color: 'var(--pa-color-chip-text)'},
       'size:sm+color:pref': {height: '25px', paddingInline: '10px'},
-      // 지도 위 이름표 (재연, 아라): 흰 바탕, 글자 11 Bold #111, 높이 21
-      'color:map': {backgroundColor: 'var(--color-background-surface)', color: 'var(--color-text-primary)'},
-      // 지도 위 만날 지역 이름표 (강남): 초록 바탕, 흰 글자
-      'color:mapCenter': {backgroundColor: 'var(--pa-color-map-center)', color: 'var(--color-on-accent)'},
-      'size:sm+color:map': {height: '21px'},
-      'size:sm+color:mapCenter': {height: '21px'},
+      // 지도 위 이름표 (재연, 아라): 흰 바탕에 파란 선과 그림자, 글자 12 Bold #111, 높이 24
+      // 실제 지도 위에서도 잘 보이도록 피그마(글자 11, 높이 21)보다 키우고 선과 그림자를 더했습니다(2026-12-05 팀 요청).
+      'color:map': {
+        backgroundColor: 'var(--color-background-surface)',
+        color: 'var(--color-text-primary)',
+        borderColor: 'var(--pa-color-map-route)',
+        borderWidth: '1.5px',
+        borderStyle: 'solid',
+        boxShadow: 'var(--pa-shadow-tag)',
+      },
+      // 지도 위 만날 지역 이름표 (강남): 초록 바탕, 흰 글자, 그림자
+      'color:mapCenter': {
+        backgroundColor: 'var(--pa-color-map-center)',
+        color: 'var(--color-on-accent)',
+        boxShadow: 'var(--pa-shadow-tag)',
+      },
+      'size:sm+color:map': {height: '24px', fontSize: 'var(--font-size-sm)', paddingInline: 'var(--spacing-2)'},
+      'size:sm+color:mapCenter': {height: '24px', fontSize: 'var(--font-size-sm)', paddingInline: 'var(--spacing-2)'},
       // 조건 충족 칩은 선이 있어서 높이 25
       'size:md+color:outline': {height: '25px'},
     },
