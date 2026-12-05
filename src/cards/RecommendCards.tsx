@@ -264,7 +264,8 @@ export function RecommendCard({
 
   return (
     <VStack gap={3}>
-      <CandidateMap places={places} />
+      {/* 화면에 보이는 후보(위의 두 곳)만 지도에 표시합니다. 셋째 후보는 '후보 1곳 더 보기'를 누르기 전까지 보여 주지 않습니다. */}
+      <CandidateMap places={places.slice(0, 2)} />
       {places.slice(0, 2).map((item, index) => (
         <PlaceCandidate key={item.place} item={item} rank={index + 1} />
       ))}

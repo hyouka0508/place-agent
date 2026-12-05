@@ -202,12 +202,17 @@ export function CheckCircle() {
 
 /* ---------- 음식점 위치 지도 ---------- */
 
+/** 지도 이름표에 쓰는 짧은 이름입니다. 끝의 지점 이름(강남본점, 강남역점)을 뺍니다. */
+function shortPlaceName(place: PlaceId): string {
+  return PLACES[place].name.replace(/ 강남\S*점$/, '');
+}
+
 /** 후보 음식점을 순위 이름표로 한 지도에 보여 줍니다. 주소가 없는 후보는 빼고, 지도를 그릴 수 없으면 아무것도 보여 주지 않습니다. */
 export function CandidateMap({places}: {places: Ranked[]}) {
   const markers: MapMarker[] = places.flatMap((item, index) => {
     const position = PLACE_LOCATIONS[item.place];
     if (!position) return [];
-    return [{key: item.place, position, label: `${index + 1}순위 ${PLACES[item.place].name.split(' ')[0]}`, isCenter: index === 0}];
+    return [{key: item.place, position, label: `${index + 1}순위 ${shortPlaceName(item.place)}`, isCenter: index === 0}];
   });
   return <NaverMapView markers={markers} label="후보 음식점 위치 지도" />;
 }

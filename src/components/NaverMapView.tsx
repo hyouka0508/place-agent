@@ -46,8 +46,8 @@ const LABEL: CSSProperties = {transform: 'translate(-50%, -50%)', whiteSpace: 'n
 function boundsOf(points: LatLng[]) {
   const lats = points.map((point) => point.lat);
   const lngs = points.map((point) => point.lng);
-  const latPad = (Math.max(...lats) - Math.min(...lats)) * 0.25;
-  const lngPad = (Math.max(...lngs) - Math.min(...lngs)) * 0.25;
+  const latPad = (Math.max(...lats) - Math.min(...lats)) * 0.15;
+  const lngPad = (Math.max(...lngs) - Math.min(...lngs)) * 0.15;
   return {
     south: Math.min(...lats) - latPad,
     north: Math.max(...lats) + latPad,
