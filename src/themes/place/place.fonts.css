@@ -1,0 +1,2 @@
+/* 팀 글꼴 Pretendard를 불러옵니다. 한글을 쓰는 글자만 나눠 받는 파일(dynamic subset)이라 처음 열 때 가볍습니다. */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';

@@ -1,0 +1,199 @@
+/**
+ * 대화 카드들이 함께 쓰는 조각입니다.
+ *
+ * - useIsLatest: 같은 종류의 카드 중 마지막 카드인지 봅니다. 버튼은 마지막 카드에서만 누를 수 있습니다.
+ * - PlaceCandidate: 후보 한 곳의 큰 카드(사진 120)입니다. 상세보기와 추천 근거 버튼이 붙습니다.
+ * - CompactCandidate: 후보 한 곳의 작은 카드(사진 72)입니다(후보 1곳 더 보기, 투표 대기).
+ * - RankRow: 순위 칩, 이름, 조건 충족 글이 한 줄인 목록 줄입니다(그대로인 후보).
+ * - CheckCircle: 파란 원 안의 흰 체크(지름 22)입니다.
+ */
+import type {CSSProperties, ReactNode} from 'react';
+import {Button} from '@astryxdesign/core/Button';
+import {Card} from '@astryxdesign/core/Card';
+import {HStack} from '@astryxdesign/core/HStack';
+import {SelectableCard} from '@astryxdesign/core/SelectableCard';
+import {VStack} from '@astryxdesign/core/Stack';
+import {Text} from '@astryxdesign/core/Text';
+import {placePhotos} from '../assets';
+import CandidateCard from '../components/CandidateCard';
+import {StatusChip} from '../components/chips';
+import SelectionMark from '../components/SelectionMark';
+import {PLACES, type PlaceId, type Ranked} from '../shared/places';
+import {isLatestCard, type Card as FeedCard} from '../shared/room';
+import {useChat} from '../state/room';
+
+export function useIsLatest(entryId: number, kind: FeedCard['kind']): boolean {
+  const {room, me} = useChat();
+  return isLatestCard(room.people[me], entryId, kind);
+}
+
+export function placePhoto(id: PlaceId): string | undefined {
+  return id === 'gugudang' || id === 'jamaesusan' ? placePhotos[id] : undefined;
+}
+
+/** 상세보기 버튼입니다. 상세 화면은 구구당 강남본점과 자매수산에만 있습니다. */
+export function DetailButton({place}: {place: PlaceId}) {
+  const {openDetail} = useChat();
+  const hasDetail = place === 'gugudang' || place === 'jamaesusan';
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      label="상세보기"
+      width="100%"
+      isDisabled={!hasDetail}
+      onClick={() => {
+        if (hasDetail) openDetail(place);
+      }}
+    />
+  );
+}
+
+type PlaceCandidateProps = {
+  item: Ranked;
+  rank: number;
+  isVoted?: boolean;
+  /** 아래 버튼 줄의 오른쪽 버튼입니다. 없으면 '추천 근거'를 넣습니다. */
+  action?: ReactNode;
+  /** 순위 변화 칩을 보여 줄지 정합니다. */
+  hasChange?: boolean;
+};
+
+export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: PlaceCandidateProps) {
+  const {openReasons} = useChat();
+  const place = PLACES[item.place];
+  return (
+    <CandidateCard
+      name={place.name}
+      category={place.category}
+      reason={item.reason}
+      conditionText={item.condition}
+      photo={placePhoto(item.place)}
+      rank={rank}
+      change={hasChange ? item.change : undefined}
+      isVoted={isVoted}
+      actions={
+        <>
+          <DetailButton place={item.place} />
+          {action ?? <Button size="sm" variant="soft" label="추천 근거" width="100%" onClick={openReasons} />}
+        </>
+      }
+    />
+  );
+}
+
+const SMALL_PHOTO: CSSProperties = {
+  width: 'var(--pa-photo-size-sm)',
+  height: 'var(--pa-photo-size-sm)',
+  flexShrink: 0,
+  borderRadius: 'var(--pa-radius-photo)',
+  objectFit: 'cover',
+};
+
+const SMALL_EMPTY: CSSProperties = {
+  flexShrink: 0,
+  borderRadius: 'var(--pa-radius-photo)',
+  backgroundColor: 'var(--pa-color-photo-empty)',
+};
+
+/** 사진 72 칸입니다. 사진이 없는 후보는 회색 칸에 '사진'이라고 씁니다. */
+export function SmallPhoto({place}: {place: PlaceId}) {
+  const photo = placePhoto(place);
+  if (photo) return <img src={photo} alt={`${PLACES[place].name} 사진`} style={SMALL_PHOTO} />;
+  return (
+    <VStack width="var(--pa-photo-size-sm)" height="var(--pa-photo-size-sm)" hAlign="center" vAlign="center" style={SMALL_EMPTY}>
+      <Text size="xsm" weight="medium" color="secondary">
+        사진
+      </Text>
+    </VStack>
+  );
+}
+
+export function CompactCandidate({item, rank, isMine = false}: {item: Ranked; rank: number; isMine?: boolean}) {
+  const place = PLACES[item.place];
+  return (
+    <Card variant={isMine ? 'voted' : 'candidate'} width="100%">
+      <HStack gap={3} vAlign="center">
+        <SmallPhoto place={item.place} />
+        <VStack gap={1.5} width="100%">
+          <HStack gap={1.5} vAlign="center" hAlign="between">
+            <HStack gap={1.5} vAlign="center">
+              <StatusChip label={`${rank}순위`} kind={rank === 1 ? 'rank' : 'rankSoft'} />
+              <Text size="sm" weight="medium" color="secondary" maxLines={1}>
+                {place.category}
+              </Text>
+            </HStack>
+            {isMine && <StatusChip label="내 투표" kind="rank" />}
+          </HStack>
+          <Text size="lg" weight="bold">
+            {place.name}
+          </Text>
+          <Text size="sm" weight="medium" color="secondary">
+            {item.condition} · 이동 {place.minutes}분
+          </Text>
+        </VStack>
+      </HStack>
+    </Card>
+  );
+}
+
+export function RankRow({item, rank}: {item: Ranked; rank: number}) {
+  return (
+    <HStack gap={2} vAlign="center">
+      <StatusChip label={`${rank}순위`} kind={rank === 1 ? 'rank' : 'rankSoft'} />
+      <Text weight="bold" maxLines={1} style={{flex: '1 1 0'}}>
+        {PLACES[item.place].name}
+      </Text>
+      <Text size="sm" weight="medium" color="secondary">
+        {item.short}
+      </Text>
+    </HStack>
+  );
+}
+
+/** 고를 수 있는 줄입니다(조건 조정, 다시 투표). 제목, 설명, 오른쪽 동그라미 표시가 있습니다. */
+export function OptionCard({
+  label,
+  title,
+  description,
+  isSelected,
+  onSelect,
+  isDisabled,
+  end,
+}: {
+  label: string;
+  title: string;
+  description: string;
+  isSelected: boolean;
+  onSelect: () => void;
+  isDisabled?: boolean;
+  /** 동그라미 왼쪽에 붙는 작은 글입니다. 예: 추천 */
+  end?: string;
+}) {
+  return (
+    <SelectableCard isSelected={isSelected} label={label} onChange={onSelect} isDisabled={isDisabled} padding={3} width="100%">
+      <HStack gap={2} vAlign="center">
+        <VStack gap={0.5} width="100%">
+          <Text weight="bold" color={isSelected ? 'accent' : 'primary'}>
+            {title}
+          </Text>
+          <Text size="sm" weight="medium" color="secondary">
+            {description}
+          </Text>
+        </VStack>
+        {end && (
+          <Text size="sm" weight="bold" color="secondary" style={{flexShrink: 0}}>
+            {end}
+          </Text>
+        )}
+        <SelectionMark isSelected={isSelected} />
+      </HStack>
+    </SelectableCard>
+  );
+}
+
+
+/** 파란 원 안의 흰 체크입니다(예약 완료 화면의 등록 줄). */
+export function CheckCircle() {
+  return <SelectionMark isSelected />;
+}

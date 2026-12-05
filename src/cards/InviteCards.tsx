@@ -1,0 +1,206 @@
+/**
+ * 만남 만들기와 초대 카드입니다(B01~B04). B 줄은 팀이 완성한 화면이라 항목 값이 SemiBold입니다.
+ *
+ * - MeetingSummaryCard (B01 만남 요약, 주최자): '초대하기'를 누르면 InviteSheet가 열립니다.
+ * - InviteSheet (B02 동행자 초대): 대화에서 찾은 이름을 골라 초대합니다.
+ * - InvitationCard (B03 초대 수락, 동행자): 수락하기와 거절하기
+ * - InviteStatusCard (B04 초대 현황, 주최자): 동행자가 응답하면 바로 바뀝니다.
+ */
+import {useState, type CSSProperties} from 'react';
+import {Button} from '@astryxdesign/core/Button';
+import {Card} from '@astryxdesign/core/Card';
+import {HStack} from '@astryxdesign/core/HStack';
+import {VStack} from '@astryxdesign/core/Stack';
+import {Text} from '@astryxdesign/core/Text';
+import {naverServiceIcons, uiImages} from '../assets';
+import {ButtonRow, CardTitle, InfoRow} from '../components/cards';
+import {ChoiceChips, StatusChip} from '../components/chips';
+import PersonRow from '../components/PersonRow';
+import PlaceSheet from '../components/PlaceSheet';
+import {HOST, MEETING, PEOPLE, USER_IDS, type UserId} from '../shared/people';
+import {useChat} from '../state/room';
+import {ProgressSummary} from './progress';
+
+// B 카드의 제목과 항목 사이 간격은 28입니다. Stack의 간격 단계에 없어서 토큰을 인라인 스타일로 씁니다.
+const B_CARD_GAP: CSSProperties = {gap: 'var(--spacing-7)'};
+
+function MeetingRows({withHost = false}: {withHost?: boolean}) {
+  return (
+    <VStack gap={3}>
+      {withHost && <InfoRow label="주최자" value={PEOPLE[HOST].fullName} weight="semibold" />}
+      <InfoRow label="날짜" value={MEETING.dateTime} weight="semibold" />
+      <InfoRow label="지역" value="초대 후 확정" weight="semibold" />
+      <InfoRow label="인원" value={`${MEETING.size}명`} weight="semibold" />
+    </VStack>
+  );
+}
+
+export function MeetingSummaryCard() {
+  const {room, me} = useChat();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const isDone = room.invited || me !== HOST;
+
+  return (
+    <Card width="100%">
+      <VStack style={B_CARD_GAP}>
+        <CardTitle title="만남 요약" description="연락처에서 초대 후 상세 일정을 확인할 수 있어요." />
+        <MeetingRows />
+        <Button variant="primary" label={isDone ? '초대를 보냈어요' : '초대하기'} width="100%" isDisabled={isDone} onClick={() => setIsSheetOpen(true)}>
+          {!isDone && (
+            <HStack gap={2} vAlign="center">
+              <img src={uiImages.userPlus} alt="" width={20} height={20} />
+              <Text size="lg" weight="semibold" color="inherit">
+                초대하기
+              </Text>
+            </HStack>
+          )}
+        </Button>
+      </VStack>
+      <InviteSheet isOpen={isSheetOpen && !isDone} onOpenChange={setIsSheetOpen} />
+    </Card>
+  );
+}
+
+const COMPANIONS = USER_IDS.filter((id) => id !== HOST);
+
+function InviteSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (isOpen: boolean) => void}) {
+  const {send, isSending} = useChat();
+  const [invitees, setInvitees] = useState<string[]>([...COMPANIONS]);
+
+  const invite = () => {
+    send({type: 'invite', invitees: invitees as UserId[]});
+    onOpenChange(false);
+  };
+
+  return (
+    <PlaceSheet
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      title="동행자 초대"
+      description="이름을 말하거나 연락처에서 골라 주세요"
+      footer={
+        <Button
+          size="lg"
+          variant="primary"
+          label={`${invitees.length}명 초대하기`}
+          width="100%"
+          isDisabled={invitees.length === 0 || isSending}
+          onClick={invite}
+        />
+      }>
+      <VStack gap={6} paddingInline={5}>
+        <VStack gap={3}>
+          <Text type="supporting" weight="bold">
+            대화에서 찾은 이름
+          </Text>
+          <ChoiceChips
+            label="대화에서 찾은 이름"
+            type="multiple"
+            options={COMPANIONS.map((id) => ({
+              value: id,
+              label: invitees.includes(id) ? `${PEOPLE[id].fullName} ✓` : PEOPLE[id].fullName,
+            }))}
+            value={invitees}
+            onChange={setInvitees}
+          />
+        </VStack>
+        {/* 연락처 불러오기는 시연하지 않습니다. 모양만 보여 줍니다. */}
+        <Card variant="contacts" width="100%">
+          <HStack gap={3} vAlign="center">
+            <Card variant="iconSlot" padding={1.5}>
+              <img src={naverServiceIcons.contacts} alt="" width={24} height={24} />
+            </Card>
+            <VStack gap={0.5} width="100%">
+              <Text weight="bold">네이버 주소록에서 고르기</Text>
+              <Text size="sm" color="secondary">
+                연락처를 불러와 선택해요
+              </Text>
+            </VStack>
+            <Text size="xl" color="secondary">
+              ›
+            </Text>
+          </HStack>
+        </Card>
+      </VStack>
+    </PlaceSheet>
+  );
+}
+
+export function InvitationCard() {
+  const {room, me, send, isSending} = useChat();
+  const invite = room.people[me].invite;
+  const isPending = invite === 'pending';
+
+  return (
+    <Card width="100%">
+      <VStack gap={4}>
+        <HStack>
+          <StatusChip label="초대" kind="done" />
+        </HStack>
+        <CardTitle title={MEETING.title} description="수락하면 내가 공개한 조건만 전달돼요" />
+        <MeetingRows withHost />
+        {isPending ? (
+          <ButtonRow>
+            <Button
+              variant="secondary"
+              label="거절하기"
+              width="100%"
+              isDisabled={isSending}
+              onClick={() => send({type: 'respondInvite', accept: false})}
+            />
+            <Button
+              variant="primary"
+              label="수락하기"
+              width="100%"
+              isDisabled={isSending}
+              onClick={() => send({type: 'respondInvite', accept: true})}
+            />
+          </ButtonRow>
+        ) : (
+          <Button variant="secondary" label={invite === 'declined' ? '거절했어요' : '수락했어요'} width="100%" isDisabled />
+        )}
+      </VStack>
+    </Card>
+  );
+}
+
+const INVITE_CHIP = {
+  host: {label: '수락', kind: 'done'},
+  accepted: {label: '수락', kind: 'done'},
+  pending: {label: '대기', kind: 'waiting'},
+  declined: {label: '거절', kind: 'waiting'},
+  none: {label: '초대 안 함', kind: 'waiting'},
+} as const;
+
+export function InviteStatusCard() {
+  const {room} = useChat();
+  const people = USER_IDS.filter((id) => room.people[id].invite !== 'none');
+  const accepted = people.filter((id) => ['host', 'accepted'].includes(room.people[id].invite)).length;
+
+  return (
+    <Card width="100%">
+      <VStack gap={6}>
+        <VStack gap={3}>
+          <Text as="h3" size="xl" weight="bold">
+            초대 현황
+          </Text>
+          <ProgressSummary label="초대를 받아들인 사람" text={`현재 ${accepted}명이 초대됐어요.`} value={accepted} max={people.length} />
+        </VStack>
+        <VStack gap={3}>
+          {people.map((id) => {
+            const chip = INVITE_CHIP[room.people[id].invite];
+            return (
+              <PersonRow
+                key={id}
+                name={PEOPLE[id].fullName}
+                description={id === HOST ? '초대자' : '동행자'}
+                color={PEOPLE[id].avatarColor}
+                end={<StatusChip label={chip.label} kind={chip.kind} />}
+              />
+            );
+          })}
+        </VStack>
+      </VStack>
+    </Card>
+  );
+}

@@ -1,0 +1,495 @@
+/**
+ * 팀 테마입니다. 피그마 `12주차_화면`의 완성 화면에서 읽은 색, 모서리, 높이, 글꼴을 넣었습니다.
+ * (값의 출처: docs/handoff-2026-12-05.md의 7번 "디자인 수치")
+ *
+ * 이 파일을 고친 다음에는 아래 명령으로 다시 빌드해야 화면에 반영됩니다.
+ *   npm run theme:build
+ *
+ * 간격은 Astryx 기본값이 팀 값과 같아서 바꾸지 않았습니다.
+ *   --spacing-3 = 12px (대화 항목 간격), --spacing-4 = 16px (카드 안쪽 여백), --spacing-5 = 20px (좌우 여백)
+ *
+ * 피그마는 화면 묶음마다 버튼 글자 크기와 굵기가 조금씩 다릅니다(15 Bold, 16 SemiBold, 18 SemiBold).
+ * 인계 문서 7번에 정리한 값(큰 버튼 16 SemiBold)으로 맞췄습니다.
+ */
+import {defineTheme} from '@astryxdesign/core/theme';
+import {neutralTheme} from '@astryxdesign/theme-neutral';
+import {placeIcons} from './icons';
+
+/** 팀 화면은 밝은 화면만 있으므로, 휴대폰이 다크 모드여도 밝은 화면으로 보여 줍니다. */
+export const colorModes = ['light'];
+
+/**
+ * 피그마에서 쓰는 글자 크기입니다. 데스크톱과 휴대폰에서 같은 값을 씁니다.
+ * 이어받은 neutral 테마는 휴대폰(터치 화면, 너비 1024 미만)에서 글자를 iOS 기본 크기처럼 키우므로,
+ * 아래 adaptations에서 같은 값을 한 번 더 넣어 피그마 크기로 되돌립니다.
+ */
+const fontSizes = {
+  '--font-size-4xs': '0.375rem',
+  '--font-size-3xs': '0.4375rem',
+  '--font-size-2xs': '0.5rem',
+  '--font-size-xs': '0.6875rem', // 11: 순위 칩, 사람 이름 아래 작은 글자
+  '--font-size-sm': '0.75rem', // 12: 작은 글자, 상태 칩, 후보 카드 안 버튼
+  '--font-size-base': '0.875rem', // 14: 본문, 선택 칩
+  '--font-size-lg': '1rem', // 16: 후보 이름, 큰 버튼, 입력창
+  '--font-size-xl': '1.25rem', // 20: 카드 제목
+  '--font-size-2xl': '1.5rem',
+  '--font-size-3xl': '1.8125rem',
+  '--font-size-4xl': '2.1875rem',
+  '--font-size-5xl': '2.625rem',
+  '--text-supporting-size': '0.8125rem', // 13: 카드 설명 (Text type="supporting")
+};
+
+export const placeTheme = defineTheme({
+  name: 'place',
+  extends: neutralTheme,
+  icons: placeIcons,
+
+  typography: {
+    scale: {base: 14, ratio: 1.2},
+    body: {
+      family: 'Pretendard Variable',
+      // 글꼴 파일은 같은 폴더의 place.fonts.css가 npm 패키지 pretendard에서 불러옵니다.
+      fallbacks: '-apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif',
+    },
+    heading: {weight: 'bold'},
+  },
+
+  tokens: {
+    ...fontSizes,
+
+    // 글자
+    '--color-text-primary': '#111111',
+    '--color-text-secondary': '#8A8F98',
+    '--color-icon-primary': '#111111',
+    '--color-icon-secondary': '#8A8F98',
+
+    // 주 색 (기본 버튼, 선택한 칩의 글자)
+    '--color-accent': '#006EFF',
+    '--color-on-accent': '#FFFFFF',
+    '--color-accent-muted': '#E8F1FF',
+    '--color-text-accent': '#006EFF',
+    '--color-icon-accent': '#006EFF',
+
+    // 배경
+    '--color-background-body': '#FFFFFF',
+    '--color-background-surface': '#FFFFFF',
+    '--color-background-card': '#FFFFFF',
+    '--color-background-muted': '#F5F6F8',
+    '--color-overlay': 'rgba(0, 0, 0, 0.35)', // 바텀 시트 뒤 배경
+
+    // 선
+    '--color-border': '#E5E7EB',
+    '--color-border-emphasized': '#DADDE2', // 후보 카드 선
+    '--border-width': '1.5px', // 카드와 선택 칩의 선 두께
+
+    // 주의
+    '--color-text-warning': '#B26A00',
+    '--color-warning-muted': '#FFF4E0',
+    '--color-on-warning-muted': '#B26A00',
+
+    // 모서리
+    '--radius-element': '16px', // 큰 버튼
+    '--radius-container': '16px', // 카드
+    '--radius-page': '28px', // 바텀 시트 위쪽
+    '--radius-chat': '24px', // 내 말풍선, 입력창
+
+    // 버튼과 입력창 높이
+    '--size-element-sm': '36px', // 후보 카드 안 작은 버튼, 선택 칩
+    '--size-element-md': '44px', // 큰 버튼, 입력창
+    '--size-element-lg': '52px', // 시트와 아래 고정 영역의 버튼
+
+    // 본문 줄 높이 150%
+    '--text-body-leading': '1.5',
+  },
+
+  /** Astryx 토큰에 없는 팀 값입니다. 화면 코드에서는 var(--pa-...)로 씁니다. */
+  localTokens: {
+    '--pa-color-text-mid': '#444444', // 중간 글자 (선택 안 한 칩, 조건 칩)
+    '--pa-color-text-tag': '#555555', // 캐릭터 이름표, 대기 칩의 글자
+    '--pa-color-bubble-me': '#EDEDED', // 내 말풍선
+    '--pa-color-selected-border': '#2B7BF7', // 선택 테두리, 1순위 칩 배경
+    '--pa-color-chip-text': '#2B7BF7', // 상태 칩 글자
+    '--pa-color-outline-border': '#CFCFCF', // 후보 카드 안 외곽선 버튼의 선
+    '--pa-color-outline-text': '#484848', // 후보 카드 안 외곽선 버튼의 글자
+    '--pa-color-button-neutral': '#F3F4F6', // 회색 버튼 (기다리기, 취소, 고치기)
+    '--pa-color-map-center': '#00BC46', // 지도 중심
+
+    // 참가자 아바타 색 (D01 조건 취합 현황)
+    '--pa-color-person-blue-bg': '#E8F1FF',
+    '--pa-color-person-blue-text': '#2B7BF7',
+    '--pa-color-person-green-bg': '#E6F6EC',
+    '--pa-color-person-green-text': '#1E9E57',
+    '--pa-color-person-orange-bg': '#FFF0E0',
+    '--pa-color-person-orange-text': '#E07B00',
+
+    '--pa-radius-photo': '12px', // 후보 카드 사진
+    '--pa-radius-button-sm': '8px', // 후보 카드 안 작은 버튼
+    '--pa-radius-notice': '12px', // 알림 띠
+    '--pa-radius-full': '999px', // 칩, 원형 버튼
+
+    // 헤더
+    '--pa-header-gradient': 'linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0))',
+    '--pa-status-bar-height': '52px', // 상태 표시줄 (데스크톱 확인용 틀에서만 보여 줌)
+    '--pa-header-button-size': '48px', // 왼쪽과 오른쪽 원형 버튼
+    '--pa-mascot-size': '64px', // 캐릭터 원
+    '--pa-name-tag-height': '28px', // 캐릭터 이름표
+    '--pa-shadow-float': '0 0 24px rgba(0, 0, 0, 0.12)', // 원형 버튼 그림자
+    '--pa-shadow-mascot': '0 0 16px rgba(0, 0, 0, 0.25)', // 캐릭터 원 그림자
+    '--pa-shadow-tag': '0 0 12px rgba(0, 0, 0, 0.12)', // 캐릭터와 이름표 묶음 그림자
+
+    // 입력창
+    '--pa-composer-bg': 'rgba(245, 246, 248, 0.5)',
+    '--pa-composer-shadow':
+      '0 0 2px rgba(0, 0, 0, 0.25), 0 0 8px rgba(0, 0, 0, 0.12), 0 0 24px rgba(0, 0, 0, 0.12), inset 0 4px 4px rgba(255, 255, 255, 0.25)',
+    '--pa-send-button-size': '32px',
+    '--pa-color-input-text': '#222222', // 입력창에 쓴 글자
+    '--pa-color-contacts-bg': '#F5F6F8', // 초대 시트의 연락처 줄, 회색 정보 칸 바탕
+
+    // 지역 카드, 선택 표시, 확정 카드
+    '--pa-color-map-bg': '#EAF0F6', // 지역 카드 지도 바탕
+    '--pa-color-radio-border': '#C3C8D1', // 고르지 않은 동그라미 선택 표시의 선
+    '--pa-color-photo-empty': '#ECEEF2', // 사진이 없는 후보의 회색 칸
+    '--pa-color-fit-text': '#00A63E', // '나에게 맞는 점' 제목
+    '--pa-entry-gradient': 'linear-gradient(to bottom, rgba(255, 255, 255, 0), #CCDEFF)', // 서비스 진입(A01) 아래 그러데이션 (높이 380)
+    // 글자 크기 단계에 없는 피그마 크기입니다.
+    '--pa-font-size-intro': '2rem', // 32: 서비스 소개(A02) 제목
+    '--pa-font-size-greeting': '1.625rem', // 26: 서비스 진입(A01) 인사
+    '--pa-font-size-done': '1.375rem', // 22: 예약 완료(F03-3) 제목
+    '--pa-font-size-title-sm': '1.125rem', // 18: 서비스 진입 제목, 시작하기 버튼, 최종 장소 이름
+    '--pa-photo-size-sm': '72px', // 작은 후보 카드 사진
+    '--pa-final-photo-height': '110px', // 최종 확정 카드 사진 높이
+
+    '--pa-photo-size': '120px', // 후보 카드 사진
+    '--pa-frame-width': '402px', // 기준 화면 너비
+    '--pa-frame-height': '874px', // 기준 화면 높이
+    '--pa-header-height': '100px', // 헤더 높이
+    '--pa-sheet-max-width': '402px', // 바텀 시트 너비 (데스크톱의 휴대폰 틀 너비)
+    '--pa-chat-top': '165px', // 대화가 시작하는 위치 (캐릭터와 이름표가 헤더 아래로 넘침)
+    '--pa-composer-height': '100px', // 입력 영역 높이 (위 16, 좌우 20, 아래 40)
+  },
+
+  adaptations: {
+    rules: [
+      {
+        // 휴대폰에서도 피그마와 같은 글자 크기로 되돌립니다. (본문 14, 작은 글자 12, 카드 제목 20)
+        // 휴대폰에서는 헤더의 상태 표시줄(52px)을 그리지 않으므로 헤더와 대화 시작 위치를 그만큼 올립니다.
+        // 이 조건은 src/components/useIsPhoneScreen.ts와 같아야 합니다.
+        when: {width: {below: 'lg'}, pointer: 'coarse'},
+        value: {
+          tokens: fontSizes,
+          localTokens: {'--pa-header-height': '48px', '--pa-chat-top': '113px', '--pa-sheet-max-width': '100%'},
+        },
+      },
+    ],
+  },
+
+  components: {
+    // 카드: 흰 배경, 선 1.5, 모서리 16, 안쪽 여백 16 (neutral 테마는 12)
+    card: {
+      base: {padding: 'var(--spacing-4)'},
+      // 후보 카드: 선이 조금 더 진합니다.
+      // Card는 default 말고 다른 종류에서 선을 그리지 않으므로 선 굵기와 모양도 함께 정합니다.
+      'variant:candidate': {
+        backgroundColor: 'var(--color-background-surface)',
+        borderColor: 'var(--color-border-emphasized)',
+        borderWidth: 'var(--border-width)',
+        borderStyle: 'solid',
+      },
+      // 투표한 후보 카드: 연한 파란 배경과 파란 선
+      'variant:voted': {
+        backgroundColor: 'var(--color-accent-muted)',
+        borderColor: 'var(--pa-color-selected-border)',
+        borderWidth: 'var(--border-width)',
+        borderStyle: 'solid',
+      },
+      // 알림 띠: 연한 주황 배경, 선 없음, 모서리 12, 안쪽 여백 위아래 10 좌우 14
+      'variant:notice': {
+        backgroundColor: 'var(--color-warning-muted)',
+        borderColor: 'transparent',
+        borderRadius: 'var(--pa-radius-notice)',
+        padding: '10px 14px',
+        color: 'var(--color-text-warning)',
+      },
+      // 입력창 바탕: 반투명 회색, 모서리 24, 그림자, 안쪽 여백 위아래 6 좌우 8 (높이 44)
+      'variant:composer': {
+        backgroundColor: 'var(--pa-composer-bg)',
+        borderColor: 'transparent',
+        borderRadius: 'var(--radius-chat)',
+        boxShadow: 'var(--pa-composer-shadow)',
+        padding: '6px var(--spacing-2)',
+      },
+      // 회색 정보 칸 (주최자가 정한 조건, 예약 완료 요약): 회색 바탕, 선 없음
+      'variant:muted': {
+        backgroundColor: 'var(--pa-color-contacts-bg)',
+        borderColor: 'transparent',
+      },
+      // 진행 상황 띠 (3명 중 2명이 조건을 보냈어요): 회색 바탕, 모서리 14, 안쪽 여백 12/14
+      'variant:band': {
+        backgroundColor: 'var(--pa-color-contacts-bg)',
+        borderColor: 'transparent',
+        borderRadius: '14px',
+        padding: '12px 14px',
+      },
+      // 파란 알림 띠 (지원 님 조건이 도착해 추천을 다시 정리했어요)
+      'variant:noticeInfo': {
+        backgroundColor: 'var(--color-accent-muted)',
+        borderColor: 'transparent',
+        borderRadius: 'var(--pa-radius-notice)',
+        padding: '10px 14px',
+        color: 'var(--pa-color-chip-text)',
+      },
+      // 사람마다 다른 설명 칸 (아라 님에게 드리는 설명): 연한 파란 바탕, 선 없음
+      'variant:explain': {
+        backgroundColor: 'var(--color-accent-muted)',
+        borderColor: 'transparent',
+      },
+      // 최종 확정 카드: 흰 바탕에 파란 선
+      'variant:final': {
+        backgroundColor: 'var(--color-background-surface)',
+        borderColor: 'var(--pa-color-selected-border)',
+        borderWidth: 'var(--border-width)',
+        borderStyle: 'solid',
+      },
+      // 초대 시트의 '연락처 불러오기' 줄: 회색 바탕, 선 없음, 높이 64, 모서리 16, 좌우 16
+      'variant:contacts': {
+        backgroundColor: 'var(--pa-color-contacts-bg)',
+        borderColor: 'transparent',
+        minHeight: '64px',
+        justifyContent: 'center',
+        paddingBlock: 'var(--spacing-3)',
+        paddingInline: 'var(--spacing-4)',
+      },
+      // 위 줄의 아이콘 칸: 흰 바탕 36×36, 모서리 10, 아이콘 24는 가운데
+      'variant:iconSlot': {
+        backgroundColor: 'var(--color-background-surface)',
+        borderColor: 'transparent',
+        borderRadius: '10px',
+        width: '36px',
+        height: '36px',
+        flexShrink: '0',
+      },
+    },
+
+    button: {
+      base: {fontWeight: 'var(--font-weight-semibold)'},
+      // 후보 카드 안 작은 버튼: 높이 36, 모서리 8, 글자 12
+      'size:sm': {borderRadius: 'var(--pa-radius-button-sm)', fontSize: 'var(--font-size-sm)'},
+      // 큰 버튼(높이 44)과 시트·아래 고정 영역의 버튼(높이 52): 글자 16
+      'size:md': {fontSize: 'var(--font-size-lg)'},
+      'size:lg': {fontSize: 'var(--font-size-lg)'},
+      // 회색 버튼 (기다리기, 취소, 고치기). variant를 적지 않은 버튼도 이 모양입니다.
+      'variant:secondary': {
+        backgroundColor: 'var(--pa-color-button-neutral)',
+        color: 'var(--color-text-primary)',
+      },
+      // 큰 외곽선 버튼 (조건 고치기, 다른 지역 보기, 투표 바꾸기)
+      'variant:outline': {
+        backgroundColor: 'var(--color-background-surface)',
+        borderColor: 'var(--color-border)',
+        borderWidth: 'var(--border-width)',
+        borderStyle: 'solid',
+        color: 'var(--pa-color-text-mid)',
+      },
+      // 후보 카드 안 작은 외곽선 버튼 (상세보기): 선과 글자 색이 큰 외곽선 버튼과 다릅니다.
+      'size:sm+variant:outline': {
+        borderColor: 'var(--pa-color-outline-border)',
+        borderWidth: '1px',
+        color: 'var(--pa-color-outline-text)',
+      },
+      // 연한 파란 버튼 (추천 근거)
+      'variant:soft': {
+        backgroundColor: 'var(--color-accent-muted)',
+        color: 'var(--color-text-accent)',
+      },
+      // 칩 모양의 작은 버튼 (다시 알리기): 높이 25, 흰 바탕에 선, 글자 12 Medium. 늘 작은 크기(sm)로 씁니다.
+      'size:sm+variant:chip': {
+        height: '25px',
+        paddingInline: '10px',
+        borderRadius: 'var(--pa-radius-full)',
+        backgroundColor: 'var(--color-background-surface)',
+        borderColor: 'var(--color-border)',
+        borderWidth: 'var(--border-width)',
+        borderStyle: 'solid',
+        color: 'var(--pa-color-text-mid)',
+        fontSize: 'var(--font-size-sm)',
+        fontWeight: 'var(--font-weight-medium)',
+      },
+      // 글자만 있는 파란 버튼 (후보 1곳 더 보기): 글자 12 Bold. 늘 작은 크기(sm)로 씁니다.
+      'size:sm+variant:more': {
+        backgroundColor: 'transparent',
+        color: 'var(--color-text-accent)',
+        fontSize: 'var(--font-size-sm)',
+        fontWeight: 'var(--font-weight-bold)',
+      },
+      // 헤더의 흰 원형 버튼 (메뉴): 지름 48, 그림자
+      'variant:float': {
+        backgroundColor: 'var(--color-background-surface)',
+        color: 'var(--color-icon-primary)',
+        borderRadius: 'var(--pa-radius-full)',
+        boxShadow: 'var(--pa-shadow-float)',
+        width: 'var(--pa-header-button-size)',
+        height: 'var(--pa-header-button-size)',
+      },
+      // 원형 버튼은 작은 크기로 쓰지 않지만, 두 규칙이 겹칠 때 어느 모서리를 쓸지 정해 둡니다.
+      'size:sm+variant:float': {borderRadius: 'var(--pa-radius-full)'},
+      // 입력창의 보내기 버튼: 지름 32. 파란 원과 화살표는 피그마 그림(src/assets/ui/send-*.svg)에 들어 있습니다.
+      'variant:send': {
+        backgroundColor: 'transparent',
+        borderRadius: 'var(--pa-radius-full)',
+        width: 'var(--pa-send-button-size)',
+        height: 'var(--pa-send-button-size)',
+        padding: '0',
+        flexShrink: '0',
+      },
+      'size:sm+variant:send': {borderRadius: 'var(--pa-radius-full)'},
+    },
+
+    // 상태 칩: 모서리 999, 글자 12 Bold, 안쪽 여백 위아래 4 좌우 10
+    token: {
+      // 칩은 줄이 좁아져도 글자를 자르지 않습니다(flexShrink 0). 대신 옆의 글이 줄어듭니다.
+      base: {
+        flexShrink: '0',
+        borderRadius: 'var(--pa-radius-full)',
+        fontSize: 'var(--font-size-sm)',
+        fontWeight: 'var(--font-weight-bold)',
+        paddingInline: '10px',
+      },
+      // 상태 칩(완료, 대기 등): 높이 22
+      'size:md': {height: '22px'},
+      // 순위 칩: 높이 19, 글자 11, 좌우 8
+      'size:sm': {height: '19px', fontSize: 'var(--font-size-xs)', paddingInline: 'var(--spacing-2)'},
+      // 완료, 수락, 반영, 순위 올라감
+      'color:blue': {backgroundColor: 'var(--color-accent-muted)', color: 'var(--pa-color-chip-text)'},
+      // 대기
+      'color:gray': {backgroundColor: 'var(--color-border)', color: 'var(--pa-color-text-tag)'},
+      // 1순위
+      'color:accent': {backgroundColor: 'var(--pa-color-selected-border)', color: 'var(--color-on-accent)'},
+      // 주의: 후보 3곳 중 2곳
+      'color:warning': {
+        backgroundColor: 'var(--color-warning-muted)',
+        color: 'var(--color-text-warning)',
+        fontWeight: 'var(--font-weight-medium)',
+      },
+      // 헤더의 캐릭터 이름표: 흰 배경, 높이 28, 좌우 12, 글자 12 Bold #555
+      'color:tag': {
+        backgroundColor: 'var(--color-background-surface)',
+        color: 'var(--pa-color-text-tag)',
+        boxShadow: 'var(--pa-shadow-tag)',
+      },
+      // 이름표는 늘 큰 크기(lg)로 씁니다. 높이 28, 좌우 여백 12
+      'size:lg+color:tag': {height: 'var(--pa-name-tag-height)', paddingInline: 'var(--spacing-3)'},
+      // 조건 충족 칩: 흰 배경에 선
+      'color:outline': {
+        backgroundColor: 'var(--color-background-surface)',
+        borderColor: 'var(--color-border)',
+        borderWidth: 'var(--border-width)',
+        borderStyle: 'solid',
+        color: 'var(--pa-color-text-mid)',
+        fontWeight: 'var(--font-weight-medium)',
+      },
+      // 불러온 내 취향 (조용한 곳, 견과류 제외): 연한 파랑, 글자 11 Bold, 높이 25
+      'color:pref': {backgroundColor: 'var(--color-accent-muted)', color: 'var(--pa-color-chip-text)'},
+      'size:sm+color:pref': {height: '25px', paddingInline: '10px'},
+      // 지도 위 이름표 (재연, 아라): 흰 바탕, 글자 11 Bold #111, 높이 21
+      'color:map': {backgroundColor: 'var(--color-background-surface)', color: 'var(--color-text-primary)'},
+      // 지도 위 만날 지역 이름표 (강남): 초록 바탕, 흰 글자
+      'color:mapCenter': {backgroundColor: 'var(--pa-color-map-center)', color: 'var(--color-on-accent)'},
+      'size:sm+color:map': {height: '21px'},
+      'size:sm+color:mapCenter': {height: '21px'},
+      // 조건 충족 칩은 선이 있어서 높이 25
+      'size:md+color:outline': {height: '25px'},
+    },
+
+    // 선택 칩: 높이 36, 모서리 999, 좌우 14, 글자 14
+    'toggle-button-group': {base: {gap: 'var(--spacing-2)', flexWrap: 'wrap'}},
+    // 고를 수 있는 카드 (서비스 연결, 조건 조정, 다시 투표): 흰 바탕, 선 1.5 #E5E7EB, 모서리 12
+    // 고르면 연한 파란 바탕에 파란 선으로 바뀝니다.
+    'selectable-card': {
+      base: {
+        backgroundColor: 'var(--color-background-surface)',
+        borderColor: 'var(--color-border)',
+        borderWidth: 'var(--border-width)',
+        borderStyle: 'solid',
+        borderRadius: 'var(--pa-radius-notice)',
+        boxShadow: 'none',
+      },
+      // SelectableCard는 data-selected에 'true' 또는 'false'를 씁니다. 그래서 키를 'selected:true'로 적습니다.
+      'selected:true': {
+        backgroundColor: 'var(--color-accent-muted)',
+        borderColor: 'var(--pa-color-selected-border)',
+      },
+    },
+
+    'toggle-button': {
+      base: {
+        height: 'var(--size-element-sm)',
+        borderRadius: 'var(--pa-radius-full)',
+        paddingInline: '14px',
+        backgroundColor: 'var(--color-background-surface)',
+        borderColor: 'var(--color-border)',
+        borderWidth: 'var(--border-width)',
+        borderStyle: 'solid',
+        color: 'var(--pa-color-text-mid)',
+        fontSize: 'var(--font-size-base)',
+        fontWeight: 'var(--font-weight-medium)',
+      },
+      // 묶음(ToggleButtonGroup) 안에서는 Astryx가 모서리와 글자 크기를 바꾸므로 피그마 값으로 되돌립니다.
+      grouped: {
+        height: 'var(--size-element-sm)',
+        borderRadius: 'var(--pa-radius-full)',
+        paddingInline: '14px',
+        fontSize: 'var(--font-size-base)',
+      },
+      // ToggleButton은 data-is-pressed에 'true' 또는 'false'를 씁니다.
+      'isPressed:true': {
+        backgroundColor: 'var(--color-accent-muted)',
+        borderColor: 'var(--pa-color-selected-border)',
+        color: 'var(--color-text-accent)',
+        fontWeight: 'var(--font-weight-bold)',
+      },
+    },
+
+    // 참가자 아바타: 지름 36, 이름 첫 글자 13 Bold. 색은 감싼 곳에서 --pa-avatar-bg와 --pa-avatar-text로 정합니다.
+    'avatar-fallback': {
+      base: {
+        backgroundColor: 'var(--pa-avatar-bg, var(--pa-color-person-blue-bg))',
+        color: 'var(--pa-avatar-text, var(--pa-color-person-blue-text))',
+        fontSize: '0.8125rem',
+        fontWeight: 'var(--font-weight-bold)',
+      },
+    },
+
+    // 진행 막대: 높이 6, 모서리 3, 바탕 #E5E7EB
+    'progress-bar-track': {base: {height: '6px', borderRadius: '3px', backgroundColor: 'var(--color-border)'}},
+    'progress-bar-fill': {base: {borderRadius: '3px'}},
+
+    // 바텀 시트: 위쪽 모서리 28, 손잡이 40×4
+    'bottom-sheet': {
+      // 데스크톱에서는 휴대폰 틀(402) 너비로 열고, 휴대폰에서는 화면 너비로 엽니다(--pa-sheet-max-width).
+      base: {
+        borderTopLeftRadius: 'var(--radius-page)',
+        borderTopRightRadius: 'var(--radius-page)',
+        maxWidth: 'var(--pa-sheet-max-width)',
+      },
+    },
+
+    // 대화 목록: 위에서 165px(--pa-chat-top)부터 시작하고, 좌우 여백은 20입니다.
+    // 목록 안쪽에 Astryx가 넣는 여백 16을 뺀 값입니다(ChatLayout density가 balanced일 때).
+    'chat-message-list': {
+      base: {
+        paddingBlockStart: 'calc(var(--pa-chat-top) - var(--spacing-4))',
+        paddingInline: 'var(--spacing-1)',
+      },
+    },
+
+    // 내 말풍선: 배경 #EDEDED, 모서리 24, 안쪽 여백 12/16
+    'chat-message-bubble': {
+      'sender:user': {
+        backgroundColor: 'var(--pa-color-bubble-me)',
+        color: 'var(--color-text-primary)',
+        padding: 'var(--spacing-3) var(--spacing-4)',
+        borderRadius: 'var(--radius-chat)',
+      },
+    },
+  },
+});

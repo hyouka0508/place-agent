@@ -1,0 +1,199 @@
+/**
+ * 대화 화면입니다. 참가자 한 사람의 대화 목록(feed)을 위에서부터 그립니다.
+ *
+ * - 헤더의 캐릭터 상태는 마지막으로 상태를 정한 에이전트 말을 따릅니다.
+ * - 에이전트 말 하나는 알림 띠 → 글 → 카드 → 작은 회색 글 순서입니다.
+ * - 투표하는 동안에는 입력창 자리에 'N곳 투표 완료하기' 버튼을 놓습니다(F01-1).
+ * - 추천 근거 시트(D05)는 이 화면이 엽니다.
+ * - GPT 답은 Markdown으로 그립니다. 답을 쓰는 동안에는 오는 글자를 차례로 보여 주고(isStreaming), 그동안 입력창을 막습니다.
+ */
+import {useEffect, useRef, type ReactNode} from 'react';
+import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
+import {Markdown} from '@astryxdesign/core/Markdown';
+import {VStack} from '@astryxdesign/core/Stack';
+import {Text} from '@astryxdesign/core/Text';
+import AppHeader from '../components/AppHeader';
+import ChatInput from '../components/ChatInput';
+import {NoticeBand} from '../components/cards';
+import {AgentMessage, UserMessage} from '../components/messages';
+import {PlaceCandidate} from '../cards/common';
+import {ConditionInputCard, MySubmittedCard, SavedConditionsCard} from '../cards/ConditionCards';
+import {InvitationCard, InviteStatusCard, MeetingSummaryCard} from '../cards/InviteCards';
+import {
+  AdjustCard,
+  AggregateCard,
+  PeekCard,
+  ReasonsSheet,
+  RecommendCard,
+  RegionCard,
+  RejectReasonCard,
+  ResearchCard,
+} from '../cards/RecommendCards';
+import {FinalCard, ReservationCard, RevoteCard, VoteCard, VoteFooter, VoteWaitCard} from '../cards/VoteCards';
+import {HOST} from '../shared/people';
+import {currentMascot, pendingReply, type AgentEntry} from '../shared/room';
+import {useChat} from '../state/room';
+
+function renderCard(entry: AgentEntry): ReactNode {
+  const card = entry.card;
+  if (!card) return null;
+  const id = entry.id;
+  switch (card.kind) {
+    case 'meetingSummary':
+      return <MeetingSummaryCard />;
+    case 'invitation':
+      return <InvitationCard />;
+    case 'inviteStatus':
+      return <InviteStatusCard />;
+    case 'savedConditions':
+      return <SavedConditionsCard entryId={id} />;
+    case 'conditionInput':
+      return <ConditionInputCard entryId={id} />;
+    case 'mySubmitted':
+      return <MySubmittedCard entryId={id} />;
+    case 'aggregate':
+      return <AggregateCard entryId={id} />;
+    case 'region':
+      return <RegionCard entryId={id} />;
+    case 'recommend':
+      return <RecommendCard entryId={id} places={card.places} hasVoteButton={card.hasVoteButton} />;
+    case 'peek':
+      return <PeekCard item={card.item} rank={card.rank} />;
+    case 'rejectReason':
+      return <RejectReasonCard entryId={id} place={card.place} reason={card.reason} />;
+    case 'adjust':
+      return <AdjustCard entryId={id} />;
+    case 'research':
+      return <ResearchCard entryId={id} widened={card.widened} places={card.places} />;
+    case 'vote':
+      return <VoteCard entryId={id} places={card.places} />;
+    case 'voteWait':
+      return <VoteWaitCard entryId={id} places={card.places} />;
+    case 'revote':
+      return <RevoteCard entryId={id} places={card.places} />;
+    case 'final':
+      return <FinalCard entryId={id} place={card.place} />;
+    case 'reservation':
+      return <ReservationCard />;
+    case 'place':
+      return <PlaceCandidate item={card.item} rank={card.rank} hasChange={false} />;
+  }
+}
+
+/** GPT 답 글입니다. 쓰는 중이면 지금까지 온 글자를, 아직 한 글자도 오지 않았으면 안내를 보여 줍니다. */
+function GptText({entry}: {entry: AgentEntry}) {
+  const {streaming} = useChat();
+  if (entry.gpt?.state === 'done') return entry.text ? <Markdown density="compact">{entry.text}</Markdown> : null;
+  const text = streaming?.entryId === entry.id ? streaming.text : '';
+  if (!text) {
+    return (
+      <Text color="secondary" role="status">
+        답을 쓰고 있어요
+      </Text>
+    );
+  }
+  return (
+    <Markdown density="compact" isStreaming>
+      {text}
+    </Markdown>
+  );
+}
+
+function AgentEntryView({entry}: {entry: AgentEntry}) {
+  return (
+    <AgentMessage>
+      <VStack gap={3} width="100%">
+        {entry.notice && <NoticeBand tone={entry.notice.tone}>{entry.notice.text}</NoticeBand>}
+        {entry.gpt ? <GptText entry={entry} /> : entry.text && <Text>{entry.text}</Text>}
+        {renderCard(entry)}
+        {entry.note && (
+          <Text size="sm" weight="medium" color="secondary">
+            {entry.note}
+          </Text>
+        )}
+      </VStack>
+    </AgentMessage>
+  );
+}
+
+/**
+ * 대화 목록을 맨 아래로 내립니다. scrollIntoView는 바깥 창까지 함께 움직여서
+ * 화면이 휴대폰 틀보다 낮으면 끝까지 내려가지 않으므로, 가장 가까운 넘기는 영역만 움직입니다.
+ */
+function scrollToEnd(element: HTMLElement | null, behavior: ScrollBehavior) {
+  let node = element?.parentElement ?? null;
+  while (node && !['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) node = node.parentElement;
+  node?.scrollTo({top: node.scrollHeight, behavior});
+}
+
+/** 아직 대화가 없을 때 보여 주는 안내입니다. */
+function EmptyHint() {
+  const {me} = useChat();
+  return (
+    <AgentMessage
+      text={
+        me === HOST
+          ? '누구와 언제 만나는지 말씀해 주시면 장소 찾기를 시작할게요.'
+          : '아직 받은 초대가 없어요. 초대가 오면 여기에 보여 드릴게요.'
+      }
+    />
+  );
+}
+
+export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReasonsOpen: boolean; onReasonsOpenChange: (isOpen: boolean) => void}) {
+  const {room, me, send, isSending, streaming} = useChat();
+  const person = room.people[me];
+  const isVoting = room.voting === 'open' && person.voteStarted && !person.voteDone;
+  const pending = pendingReply(person);
+  const streamedText = pending && streaming?.entryId === pending.id ? streaming.text : '';
+
+  // 새 말이 오면 맨 아래로 내립니다.
+  const endRef = useRef<HTMLDivElement>(null);
+  const lastSeenRef = useRef(0);
+  const lastId = person.feed[person.feed.length - 1]?.id ?? 0;
+  useEffect(() => {
+    if (lastId === lastSeenRef.current) return;
+    const isFirst = lastSeenRef.current === 0;
+    lastSeenRef.current = lastId;
+    scrollToEnd(endRef.current, isFirst ? 'instant' : 'smooth');
+  }, [lastId]);
+  // GPT 답이 길어지는 동안에도 맨 아래를 보여 줍니다.
+  useEffect(() => {
+    if (streamedText) scrollToEnd(endRef.current, 'instant');
+  }, [streamedText]);
+  // GPT 답이 저장되면서 후보 카드가 붙으면 그만큼 더 내립니다.
+  const lastEntry = person.feed[person.feed.length - 1];
+  const lastIsDone = lastEntry?.from === 'agent' && lastEntry.gpt?.state === 'done';
+  useEffect(() => {
+    if (lastIsDone) scrollToEnd(endRef.current, 'smooth');
+  }, [lastIsDone, lastId]);
+
+  return (
+    <>
+      <AppHeader mascotState={streamedText ? 'Talking' : currentMascot(person)} />
+      {/* 새 말이 오면 직접 맨 아래로 내리므로, Astryx의 영어 'New messages' 버튼은 끕니다. */}
+      <ChatLayout
+        scrollButton={null}
+        composer={
+          isVoting ? (
+            <VoteFooter />
+          ) : (
+            <ChatInput onSubmit={(text) => send({type: 'say', text})} isDisabled={isSending || pending !== undefined} />
+          )
+        }>
+        <ChatMessageList align="top" gap={3}>
+          {person.feed.length === 0 && <EmptyHint />}
+          {person.feed.map((entry) =>
+            entry.from === 'user' ? (
+              <UserMessage key={entry.id}>{entry.text}</UserMessage>
+            ) : (
+              <AgentEntryView key={entry.id} entry={entry} />
+            ),
+          )}
+          <VStack ref={endRef} aria-hidden />
+        </ChatMessageList>
+      </ChatLayout>
+      <ReasonsSheet isOpen={isReasonsOpen} onOpenChange={onReasonsOpenChange} />
+    </>
+  );
+}

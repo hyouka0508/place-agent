@@ -1,0 +1,70 @@
+/**
+ * 화면에서 서버로 보내는 행동의 형식입니다. 서버는 받은 값을 이 형식으로 검사한 뒤 방을 바꿉니다.
+ */
+import {z} from 'zod';
+import {USER_IDS} from './people.js';
+import {PLACE_IDS} from './places.js';
+
+const place = z.enum(PLACE_IDS);
+const shortText = z.string().max(500);
+
+export const actionSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('goOnboarding'),
+    step: z.enum(['entry', 'intro', 'connect', 'info', 'review']),
+    pendingText: shortText.optional(),
+  }),
+  z.object({type: z.literal('saveServices'), services: z.array(z.string().max(20)).max(10)}),
+  z.object({
+    type: z.literal('saveProfile'),
+    profile: z.object({
+      transport: z.string().max(20),
+      cantEat: z.array(z.string().max(20)).max(10),
+      avoid: z.array(z.string().max(20)).max(10),
+      budget: z.string().max(20),
+      areas: z.array(z.string().max(20)).max(10),
+    }),
+  }),
+  z.object({type: z.literal('finishOnboarding')}),
+  z.object({type: z.literal('say'), text: shortText}),
+  z.object({type: z.literal('invite'), invitees: z.array(z.enum(USER_IDS)).min(1).max(USER_IDS.length)}),
+  z.object({type: z.literal('respondInvite'), accept: z.boolean()}),
+  z.object({type: z.literal('useSaved'), start: z.string().max(40)}),
+  z.object({type: z.literal('editSaved')}),
+  z.object({type: z.literal('submitConditions'), food: z.string().max(20)}),
+  z.object({type: z.literal('editConditions')}),
+  z.object({type: z.literal('remind')}),
+  z.object({type: z.literal('wait')}),
+  z.object({type: z.literal('requestRecommend')}),
+  z.object({type: z.literal('chooseRegion'), region: z.enum(['gangnam', 'other'])}),
+  z.object({type: z.literal('peek')}),
+  z.object({type: z.literal('reject'), place, reasons: z.array(z.string().max(40)).min(1).max(6)}),
+  z.object({type: z.literal('cancelReject'), entryId: z.number().int()}),
+  z.object({type: z.literal('adjust'), option: z.enum(['area', 'budget', 'waiting', 'keep'])}),
+  z.object({type: z.literal('startVote')}),
+  z.object({type: z.literal('toggleVote'), place}),
+  z.object({type: z.literal('finishVote')}),
+  z.object({type: z.literal('changeVote')}),
+  z.object({type: z.literal('revote'), place}),
+  z.object({type: z.literal('startReservation')}),
+  z.object({
+    type: z.literal('reserve'),
+    seat: z.string().max(20),
+    mood: z.string().max(20),
+    request: z.string().max(200),
+  }),
+  z.object({type: z.literal('closeReserved')}),
+  z.object({type: z.literal('reset')}),
+  /** 진행자 비밀번호가 맞는지만 확인합니다. 방은 바꾸지 않습니다. */
+  z.object({type: z.literal('checkAdmin')}),
+]);
+
+export type Action = z.infer<typeof actionSchema>;
+
+/** 서버로 보내는 요청 본문입니다. user가 'admin'이면 진행자이고, password에 진행자 비밀번호를 담습니다. */
+export const requestSchema = z.object({
+  user: z.enum(['ara', 'jaeyeon', 'jiwon', 'admin']),
+  action: actionSchema,
+  password: z.string().max(200).optional(),
+});
+export type RoomRequest = z.infer<typeof requestSchema>;

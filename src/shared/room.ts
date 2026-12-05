@@ -1,0 +1,271 @@
+/**
+ * 세 사람이 함께 보는 방(공유 상태)의 모양입니다.
+ *
+ * - 방은 하나뿐입니다. 서버(Upstash Redis, 개발 중에는 개발 서버의 메모리)에 JSON 하나로 저장합니다.
+ * - 사람마다 대화 목록(feed)이 따로 있습니다. 화면은 자기 대화 목록을 위에서부터 그립니다.
+ * - 카드는 그릴 때마다 지금 방 상태를 읽습니다. 그래서 초대 현황 카드처럼 다른 사람이 누른 결과가 바로 바뀝니다.
+ * - 방을 바꾸는 일은 모두 reducer.ts의 applyAction이 합니다.
+ */
+import {HOST, PEOPLE, USER_IDS, type Profile, type UserId} from './people.js';
+import {rankPlaces, type PlaceId, type Ranked} from './places.js';
+
+/** 캐릭터 상태 이름입니다. src/assets의 MascotState와 같습니다. */
+export type Mascot =
+  | 'Default'
+  | 'Thinking'
+  | 'Noticing'
+  | 'Enjoying'
+  | 'Paying'
+  | 'Talking'
+  | 'Typing'
+  | 'Calling'
+  | 'Tired';
+
+export type OnboardingStep = 'entry' | 'intro' | 'connect' | 'info' | 'review' | 'done';
+
+/** 조건을 넓히는 방법입니다(E02). keep은 넓히지 않고 그대로 두는 것입니다. */
+export type Widen = 'area' | 'budget' | 'waiting' | 'keep';
+
+export type Card =
+  | {kind: 'meetingSummary'}
+  | {kind: 'invitation'}
+  | {kind: 'inviteStatus'}
+  | {kind: 'savedConditions'}
+  | {kind: 'conditionInput'}
+  | {kind: 'mySubmitted'}
+  | {kind: 'aggregate'}
+  | {kind: 'region'}
+  | {kind: 'recommend'; phase: 'provisional' | 'final'; places: Ranked[]; hasVoteButton: boolean}
+  | {kind: 'peek'; item: Ranked; rank: number}
+  | {kind: 'rejectReason'; place: PlaceId; reason: string}
+  | {kind: 'adjust'}
+  | {kind: 'research'; widened: Widen; places: Ranked[]}
+  | {kind: 'vote'; places: Ranked[]}
+  | {kind: 'voteWait'; places: Ranked[]}
+  | {kind: 'revote'; places: PlaceId[]}
+  | {kind: 'final'; place: PlaceId}
+  | {kind: 'reservation'}
+  /** GPT 답 아래에 붙이는 후보 카드입니다. 그 사람에게 이미 보여 준 후보만 붙입니다. */
+  | {kind: 'place'; item: Ranked; rank: number};
+
+export type UserEntry = {id: number; from: 'user'; text: string};
+export type AgentEntry = {
+  id: number;
+  from: 'agent';
+  /** 글 위에 붙는 알림 띠입니다. info는 파란 띠, warning은 주황 띠입니다. */
+  notice?: {tone: 'info' | 'warning'; text: string};
+  text?: string;
+  card?: Card;
+  /** 카드 아래에 붙는 작은 회색 글입니다. */
+  note?: string;
+  /** 이 말을 할 때 헤더의 캐릭터 상태입니다. */
+  mascot?: Mascot;
+  /**
+   * GPT가 답하는 말입니다. waiting: 답을 기다림, streaming: 서버가 답을 만드는 중(at은 시작한 시각, 밀리초), done: 답을 받음.
+   * 이 값이 없으면 정해진 흐름의 말입니다.
+   */
+  gpt?: {state: 'waiting'} | {state: 'streaming'; at: number} | {state: 'done'};
+};
+export type Entry = UserEntry | AgentEntry;
+
+export type Person = {
+  onboarding: OnboardingStep;
+  /** 첫 화면(A01)에서 입력한 글입니다. 온보딩을 마치면 대화로 보냅니다. */
+  pendingText?: string;
+  services: string[];
+  profile: Profile;
+  invite: 'none' | 'pending' | 'accepted' | 'declined' | 'host';
+  /** 조건 모으기 단계입니다. saved: 저장된 조건 확인(C01), input: 이번 만남 조건(C02), submitted: 보냄(C03) */
+  cond: 'none' | 'saved' | 'input' | 'submitted';
+  start?: string;
+  food?: string;
+  /** '후보 1곳 더 보기'를 눌렀는지 정합니다. */
+  peeked: boolean;
+  votes: PlaceId[];
+  voteStarted: boolean;
+  voteDone: boolean;
+  revote?: PlaceId;
+  /** 예약 완료 화면(F03-3)을 닫았는지 정합니다. */
+  reservedSeen: boolean;
+  /** 닫은 카드(취소한 '빼는 이유' 카드 등)의 대화 번호입니다. */
+  closed: number[];
+  feed: Entry[];
+};
+
+export type Room = {
+  /** 방을 만든 시각(밀리초)입니다. 진행자가 되돌리면 바뀌므로, 화면은 이 값으로 되돌렸는지 압니다. */
+  createdAt: number;
+  version: number;
+  nextId: number;
+  meeting: boolean;
+  invited: boolean;
+  aggregateShown: boolean;
+  /** region: 지역 카드를 보여 주고 정하기를 기다림, provisional: 두 사람 조건으로 추천, final: 세 사람 조건으로 추천 */
+  recommend: 'none' | 'region' | 'provisional' | 'final';
+  rejected?: {place: PlaceId; by: UserId; reasons: string[]};
+  widened?: Widen;
+  voting: 'none' | 'open' | 'revote' | 'done';
+  tie?: PlaceId[];
+  finalPlace?: PlaceId;
+  reservation?: {seat: string; mood: string; request: string};
+  people: Record<UserId, Person>;
+};
+
+function initialPerson(id: UserId): Person {
+  return {
+    onboarding: 'entry',
+    services: ['calendar', 'contacts'],
+    profile: structuredClone(PEOPLE[id].defaultProfile),
+    invite: id === HOST ? 'host' : 'none',
+    cond: 'none',
+    peeked: false,
+    votes: [],
+    voteStarted: false,
+    voteDone: false,
+    reservedSeen: false,
+    closed: [],
+    feed: [],
+  };
+}
+
+export function initialRoom(): Room {
+  return {
+    createdAt: Date.now(),
+    version: 0,
+    nextId: 1,
+    meeting: false,
+    invited: false,
+    aggregateShown: false,
+    recommend: 'none',
+    voting: 'none',
+    people: {
+      ara: initialPerson('ara'),
+      jaeyeon: initialPerson('jaeyeon'),
+      jiwon: initialPerson('jiwon'),
+    },
+  };
+}
+
+/* ---------- 방 상태에서 값을 읽는 함수 ---------- */
+
+/** 초대를 받아들인 사람(주최자 포함)입니다. */
+export function members(room: Room): UserId[] {
+  return USER_IDS.filter((id) => ['host', 'accepted'].includes(room.people[id].invite));
+}
+
+/** 조건을 보낸 사람입니다. */
+export function submitted(room: Room): UserId[] {
+  return USER_IDS.filter((id) => room.people[id].cond === 'submitted');
+}
+
+/** 만남에 함께하는 사람입니다. 주최자, 초대를 받아들인 사람, 아직 응답하지 않은 사람입니다. */
+export function invitedPeople(room: Room): UserId[] {
+  return USER_IDS.filter((id) => ['host', 'accepted', 'pending'].includes(room.people[id].invite));
+}
+
+/** 아직 조건을 보내지 않은 사람입니다(초대하지 않은 사람과 거절한 사람은 뺍니다). */
+export function notSubmitted(room: Room): UserId[] {
+  return invitedPeople(room).filter((id) => room.people[id].cond !== 'submitted');
+}
+
+/** 한 사람이 정한 조건 수입니다(조건 취합 현황 D01). 먹고 싶은 음식, 분위기, 피하는 것, 못 먹는 음식, 예산을 셉니다. */
+export function ownConditionCount(person: Person, id: UserId): number {
+  const food = person.food && person.food !== '상관없어요' ? 1 : 0;
+  const cantEat = person.profile.cantEat.filter((item) => item !== '없음').length;
+  const budget = person.profile.budget === '상관없어요' ? 0 : 1;
+  return food + 1 + person.profile.avoid.length + cantEat + budget + PEOPLE[id].privateConditions;
+}
+
+/** 투표하는 사람입니다. 초대를 받아들이고 조건을 보낸 사람입니다. */
+export function voters(room: Room): UserId[] {
+  return members(room).filter((id) => room.people[id].cond === 'submitted');
+}
+
+/** 그 장소를 고른 사람입니다. 다시 투표를 했으면 다시 투표에서 고른 곳을, 아니면 처음 투표에서 고른 곳을 봅니다. */
+export function supporters(room: Room, place: PlaceId): UserId[] {
+  return voters(room).filter((id) => {
+    const person = room.people[id];
+    return room.tie ? person.revote === place : person.votes.includes(place);
+  });
+}
+
+/** 지금 투표할 수 있는 후보 목록입니다. */
+export function currentPlaces(room: Room): Ranked[] {
+  const phase = room.recommend === 'provisional' ? 'provisional' : 'final';
+  return rankPlaces(phase, {
+    rejected: room.rejected?.place,
+    hasNewPlace: room.widened !== undefined && room.widened !== 'keep',
+  });
+}
+
+/** 헤더의 캐릭터 상태입니다. 마지막으로 상태를 정한 에이전트 말을 따릅니다. */
+export function currentMascot(person: Person): Mascot {
+  for (let i = person.feed.length - 1; i >= 0; i -= 1) {
+    const entry = person.feed[i];
+    if (entry.from === 'agent' && entry.mascot) return entry.mascot;
+  }
+  return 'Default';
+}
+
+/** GPT 답을 기다리는 말입니다. 없으면 undefined입니다. */
+export function pendingReply(person: Person): AgentEntry | undefined {
+  for (let i = person.feed.length - 1; i >= 0; i -= 1) {
+    const entry = person.feed[i];
+    if (entry.from === 'agent' && entry.gpt && entry.gpt.state !== 'done') return entry;
+  }
+  return undefined;
+}
+
+/** 대화 목록에서 같은 종류의 카드 중 마지막 카드인지 봅니다. 버튼은 마지막 카드에서만 누를 수 있습니다. */
+export function isLatestCard(person: Person, entryId: number, kind: Card['kind']): boolean {
+  for (let i = person.feed.length - 1; i >= 0; i -= 1) {
+    const entry = person.feed[i];
+    if (entry.from === 'agent' && entry.card?.kind === kind) return entry.id === entryId;
+  }
+  return false;
+}
+
+/** 공개한 조건 한 줄입니다(추천 근거 시트 D05). */
+export type ConditionRow = {owner: UserId; label: string; status: 'done' | 'partial'};
+
+/**
+ * 추천에 반영한 공개 조건 목록입니다.
+ * 먹고 싶은 음식은 같은 음식을 이미 다른 사람이 골랐으면 한 번만 씁니다.
+ * 따뜻한 국물은 회와 함께 맞는 곳이 적어서 '일부만 반영'으로 표시합니다.
+ */
+export function conditionRows(room: Room, owners: UserId[]): ConditionRow[] {
+  const rows: ConditionRow[] = [];
+  const foods = new Set<string>();
+  for (const owner of owners) {
+    const person = room.people[owner];
+    const info = PEOPLE[owner];
+    if (owner === HOST) rows.push({owner, label: info.likes[0], status: 'done'});
+    if (person.food && person.food !== '상관없어요' && !foods.has(person.food)) {
+      foods.add(person.food);
+      rows.push({owner, label: person.food, status: person.food === '따뜻한 국물' ? 'partial' : 'done'});
+    }
+    if (info.publicBudget) rows.push({owner, label: info.publicBudget, status: 'done'});
+    if (info.privateConditions > 0) {
+      rows.push({owner, label: `공개하지 않은 조건 ${info.privateConditions}개`, status: 'done'});
+    }
+  }
+  return rows;
+}
+
+/** 한 사람이 더한 조건 수입니다. 공개하지 않은 조건도 셉니다. */
+export function conditionCount(room: Room, owner: UserId, others: UserId[]): number {
+  const before = conditionRows(room, others);
+  const after = conditionRows(room, [...others, owner]).slice(before.length);
+  return after.reduce((sum, row) => sum + (row.label.startsWith('공개하지 않은') ? PEOPLE[owner].privateConditions : 1), 0);
+}
+
+/** 평균 이동 시간(분)입니다. */
+export function averageMinutes(ids: UserId[]): number {
+  if (ids.length === 0) return 0;
+  return Math.round(ids.reduce((sum, id) => sum + PEOPLE[id].minutesToGangnam, 0) / ids.length);
+}
+
+/** 2 → '두', 3 → '세'처럼 사람이나 곳을 세는 말입니다. */
+export function countWord(n: number): string {
+  return ['영', '한', '두', '세', '네', '다섯'][n] ?? String(n);
+}

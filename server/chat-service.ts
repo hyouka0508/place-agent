@@ -1,0 +1,149 @@
+/**
+ * GPT 답을 만드는 서버 쪽 코드입니다. Vercel 서버 함수(api/chat.ts)와 개발 서버(vite.config.ts)가 함께 씁니다.
+ *
+ * 순서는 이렇습니다.
+ * 1. 화면이 '답을 기다리는 말'의 번호를 보냅니다(POST {user, entryId}).
+ * 2. 그 말을 '만드는 중'으로 바꿔 저장합니다. 같은 사람이 창을 두 개 열어도 GPT를 두 번 부르지 않게 하려는 것입니다.
+ * 3. GPT 답을 받는 대로 글자만 화면에 흘려 보냅니다.
+ * 4. 답이 끝나면 글, 캐릭터 상태, 후보 카드를 방에 저장합니다. 다른 화면은 1초마다 방을 불러와서 같은 답을 봅니다.
+ *
+ * OpenAI 키가 없으면 GPT를 부르지 않고 안내 글을 답으로 저장합니다.
+ */
+import {createOpenAI} from '@ai-sdk/openai';
+import {Output, streamText, type LanguageModel} from 'ai';
+import {z} from 'zod';
+import {USER_IDS, type UserId} from '../src/shared/people.js';
+import type {AgentEntry, Room} from '../src/shared/room.js';
+import {buildPrompt, replySchema, type Reply} from './agent-prompt.js';
+import type {RoomStore} from './room-service.js';
+
+export const DEFAULT_MODEL = 'gpt-6-luna';
+/** 만드는 중인 답을 이 시간(밀리초)이 지나도록 저장하지 못했으면 멈춘 것으로 보고 다시 만듭니다. */
+const STALE_MS = 60_000;
+
+const NO_KEY_REPLY = '지금은 GPT가 연결되지 않아서 답할 수 없어요. 카드의 버튼으로 계속 진행해 주세요.';
+const ERROR_REPLY = '답을 만들지 못했어요. 잠시 뒤에 다시 써 주세요.';
+
+const chatRequest = z.object({user: z.enum(USER_IDS), entryId: z.number().int()});
+
+export type ChatEnv = {
+  apiKey?: string;
+  model?: string;
+  /** 시험할 때 OpenAI 대신 쓰는 모델입니다(scripts/check-chat.ts). 실제 서버에서는 쓰지 않습니다. */
+  testModel?: LanguageModel;
+};
+
+function parse(raw: string | null): Room | null {
+  return raw ? (JSON.parse(raw) as Room) : null;
+}
+
+function findEntry(room: Room, user: UserId, entryId: number): AgentEntry | undefined {
+  const entry = room.people[user].feed.find((item) => item.id === entryId);
+  return entry?.from === 'agent' ? entry : undefined;
+}
+
+/** 방을 읽고 바꿔서 저장합니다. change가 false를 돌려주면 저장하지 않습니다. */
+async function update(store: RoomStore, change: (room: Room) => boolean): Promise<boolean> {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const raw = await store.read();
+    const room = parse(raw);
+    if (!room || !change(room)) return false;
+    room.version += 1;
+    if (await store.writeIfUnchanged(raw, JSON.stringify(room))) return true;
+  }
+  return false;
+}
+
+function textResponse(status: number, text: string): Response {
+  return new Response(text, {status, headers: {'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store'}});
+}
+
+export async function streamReply(store: RoomStore, input: unknown, env: ChatEnv): Promise<Response> {
+  const request = chatRequest.safeParse(input);
+  if (!request.success) return textResponse(400, '요청 형식이 맞지 않습니다.');
+  const {user, entryId} = request.data;
+
+  // 2. '만드는 중'으로 바꿉니다. 이미 다른 창이 만들고 있거나 답이 끝났으면 409를 돌려줍니다.
+  let snapshot: Room | undefined;
+  const claimed = await update(store, (room) => {
+    const entry = findEntry(room, user, entryId);
+    const gpt = entry?.gpt;
+    if (!entry || !gpt || gpt.state === 'done') return false;
+    if (gpt.state === 'streaming' && Date.now() - gpt.at < STALE_MS) return false;
+    entry.gpt = {state: 'streaming', at: Date.now()};
+    snapshot = room;
+    return true;
+  });
+  if (!claimed || !snapshot) return textResponse(409, '이미 답을 만들고 있거나 답이 끝났습니다.');
+  const room = snapshot;
+
+  const {system, prompt, places} = buildPrompt(room, user, entryId);
+  const encoder = new TextEncoder();
+
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      let sent = '';
+      let isOpen = true;
+      const push = (text: string) => {
+        if (!text) return;
+        sent += text;
+        if (!isOpen) return;
+        try {
+          controller.enqueue(encoder.encode(text));
+        } catch {
+          // 화면이 연결을 끊어도 답은 끝까지 만들어 저장합니다.
+          isOpen = false;
+        }
+      };
+
+      let reply: Reply;
+      if (!env.apiKey && !env.testModel) {
+        push(NO_KEY_REPLY);
+        reply = {text: NO_KEY_REPLY, mascot: 'Default', place: 'none'};
+      } else {
+        try {
+          const model = env.testModel ?? createOpenAI({apiKey: env.apiKey})(env.model || DEFAULT_MODEL);
+          const result = streamText({
+            model,
+            system,
+            prompt,
+            output: Output.object({schema: replySchema(places.map((p) => p.item.place))}),
+            // 짧은 답이라 생각하는 단계를 끄고 바로 답하게 합니다.
+            providerOptions: {openai: {reasoningEffort: 'none', store: false}},
+            maxOutputTokens: 400,
+          });
+          // 3. 답 글(text)이 늘어난 만큼만 화면에 보냅니다.
+          for await (const partial of result.partialOutputStream) {
+            const text = typeof partial?.text === 'string' ? partial.text : '';
+            if (text.startsWith(sent)) push(text.slice(sent.length));
+          }
+          reply = (await result.output) as Reply;
+          if (reply.text.startsWith(sent)) push(reply.text.slice(sent.length));
+        } catch (error) {
+          console.error('[chat] GPT 답을 받지 못했습니다.', error);
+          if (!sent) push(ERROR_REPLY);
+          reply = {text: sent, mascot: 'Default', place: 'none'};
+        }
+      }
+
+      // 4. 방에 저장합니다.
+      const item = places.find((p) => p.item.place === reply.place);
+      await update(store, (latest) => {
+        const entry = findEntry(latest, user, entryId);
+        if (!entry || entry.gpt?.state === 'done') return false;
+        entry.text = reply.text.trim() || ERROR_REPLY;
+        entry.mascot = reply.mascot;
+        entry.gpt = {state: 'done'};
+        if (item) entry.card = {kind: 'place', item: item.item, rank: item.rank};
+        return true;
+      });
+
+      if (isOpen) controller.close();
+    },
+  });
+
+  return new Response(body, {
+    status: 200,
+    headers: {'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no'},
+  });
+}

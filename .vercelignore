@@ -1,0 +1,10 @@
+# vercel deploy 때 올리지 않을 파일입니다.
+# 이 폴더는 git 저장소가 아니므로, 비밀 키 파일을 여기에 꼭 적어 둡니다.
+.env*
+!.env.example
+.vercel
+.claude
+node_modules
+dist
+*.log
+.DS_Store
