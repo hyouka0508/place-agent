@@ -78,13 +78,33 @@ Vercel에 들어 있는 환경 변수는 아래와 같습니다. Production과 P
 | `OPENAI_MODEL` | `gpt-6-luna` |
 | `ADMIN_PASSWORD` | 진행자 화면 비밀번호입니다. 팀원이 직접 넣었습니다(비밀 값). |
 
-코드를 고친 뒤 다시 배포하려면 아래 명령을 실행합니다.
+코드는 비공개 GitHub 저장소 https://github.com/hyouka0508/place-agent 에 있습니다. Vercel 프로젝트가 이 저장소에 연결되어 있어서, `main` 브랜치에 올리면 Vercel이 자동으로 배포합니다. 급할 때는 이 폴더에서 아래 명령으로 직접 배포할 수도 있습니다.
 
 ```bash
 vercel deploy --prod
 ```
 
-- 이 폴더는 git 저장소가 아니므로, 올리지 않을 파일을 `.vercelignore`에 적어 두었습니다. `.env.local`은 올라가지 않습니다.
+### 팀원이 함께 고치는 방법
+
+1. 저장소 주인에게 GitHub 협업자(Collaborator) 초대를 받고 수락합니다.
+2. 저장소를 내려받고 패키지를 설치합니다.
+
+   ```bash
+   git clone https://github.com/hyouka0508/place-agent.git
+   ```
+
+   ```bash
+   cd place-agent && npm install
+   ```
+
+3. `npm run dev`로 내 컴퓨터에서 확인합니다. GPT 답까지 보려면 `.env.example`을 복사해 `.env.local`을 만들고 자기 OpenAI 키를 넣습니다. 키가 없어도 화면과 흐름은 확인할 수 있습니다.
+4. 고친 것을 커밋하고 `main`에 올리면 1~2분 뒤 배포 주소에 반영됩니다.
+
+- `.env.local`은 GitHub에 올라가지 않습니다(`.gitignore`). 비밀 키를 코드나 커밋에 넣지 않습니다.
+- Vercel 대시보드(배포 기록, 로그)는 무료 요금제라 저장소 주인만 볼 수 있습니다. 배포가 성공했는지는 GitHub 커밋 옆의 표시로 확인합니다.
+- 여러 사람이 동시에 `main`을 고치면 충돌이 날 수 있습니다. 올리기 전에 `git pull`을 먼저 합니다.
+
+- `vercel deploy`로 직접 올릴 때 빼는 파일은 `.vercelignore`에 적어 두었습니다. `.env.local`은 올라가지 않습니다.
 - `vercel env pull`은 `.env.local`을 새로 써서 OpenAI 키가 지워질 수 있으므로 쓰지 않습니다.
 - 배포에서는 `ADMIN_PASSWORD`가 없으면 진행자 화면이 열리지 않습니다. 비밀번호를 바꾸려면 `vercel env add ADMIN_PASSWORD --force`로 넣고 다시 배포합니다.
 - Upstash 무료 요금제는 한 달에 명령 50만 번까지입니다. 화면 하나가 1초마다 방을 불러오므로, UT를 하지 않을 때는 배포 주소의 탭을 닫아 둡니다.

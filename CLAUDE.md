@@ -50,7 +50,7 @@
 - GPT는 지시문(`server/agent-prompt.ts`의 `stageText`)에 적힌 버튼 이름으로 다음 할 일을 안내합니다. 카드의 버튼 글을 바꾸면 `stageText`도 함께 고칩니다. 다른 사람의 공개한 조건은 `conditionRows`로 넣으므로, 추천 근거 시트에 나오는 것까지만 GPT가 압니다.
 - 브라우저 창 하나에서 탭 3개로 세 참가자를 시험하면, 뒤에 있는 탭은 브라우저가 새로 불러오기를 늦춰서 몇 초 늦게 바뀝니다. 앱 문제가 아니므로 몇 초 기다린 뒤 확인합니다. 실제 UT에서는 각자 자기 휴대폰을 쓰므로 생기지 않습니다.
 - 방에는 만든 시각(`createdAt`)이 있습니다. 진행자가 되돌리면 대화 번호가 1부터 다시 시작하므로, 화면에서 대화 번호를 기억할 때는 `createdAt`과 함께 기억합니다.
-- 이 폴더는 git 저장소가 아니므로 `vercel deploy`가 `.gitignore`를 따르지 않을 수 있습니다. 올리지 않을 파일(특히 `.env*`)은 `.vercelignore`에 적습니다.
+- 코드는 비공개 GitHub 저장소 `hyouka0508/place-agent`(main)에 있습니다. `vercel deploy`로 직접 올릴 때 빼는 파일(특히 `.env*`)은 `.vercelignore`에도 적어 둡니다.
 - `vercel link`는 `.env.local`에 `VERCEL_OIDC_TOKEN` 줄을 더합니다. `vercel env pull`은 `.env.local`을 새로 쓰므로, 비밀 키가 사라질 수 있어 쓰지 않습니다.
 - Vercel 프로젝트는 `hyouka0508/place-agent`이고, 빌드 명령은 `npm run build`입니다. `vercel build`로 내 컴퓨터에서 먼저 빌드해 볼 수 있습니다. 첫 실행이 'Request failed'로 끝나면 한 번 더 실행합니다.
 - 공유 상태 모양이나 Context를 고치면 열려 있는 화면이 HMR 중에 하얗게 비거나 'useChat은 ChatProvider 안에서만' 오류가 날 수 있습니다. 새로 불러오면 사라집니다.
