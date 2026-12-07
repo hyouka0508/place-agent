@@ -143,6 +143,37 @@ export const placeTheme = defineTheme({
     '--pa-font-size-place-tab': '13px',
     '--pa-place-tab-padding': '15px', // 탭 글자 양옆 여백 (탭 사이 간격 30)
 
+    // 음식점 상세 화면(네이버 플레이스 모양)의 색입니다. 캡처에서 재서 맞췄습니다.
+    '--pa-place-text': '#222222', // 기본 글자
+    '--pa-place-text-sub': '#777777', // 보조 글자 (분류, 날짜, 설명)
+    '--pa-place-text-weak': '#A0A0A0', // 더 연한 글자 (광고 표시, 바닥 글자, 지난 날짜)
+    '--pa-place-link': '#2D6CB5', // 파란 링크 글자 (지도, 복사, 가게 이름 링크)
+    '--pa-place-accent': '#016BFD', // 진한 파란 버튼 (도착)
+    '--pa-place-accent-soft': '#E7F0FF', // 연한 파란 버튼 (출발), 강조 띠
+    '--pa-place-green': '#03C75A', // N예약, 네이버 초록
+    '--pa-place-green-soft': '#E6F8EE', // 초록 띠 배경
+    '--pa-place-star': '#F43821', // 별점 별
+    '--pa-place-red': '#F04438', // 알림 표시, 유료 표시
+    '--pa-place-plus': '#4D6BFE', // place+ 표시
+    '--pa-place-gap': '#F2F3F5', // 구역 사이 굵은 띠
+    '--pa-place-line': '#EBEBEB', // 얇은 구분선, 칩 테두리
+    '--pa-place-box': '#F5F6F8', // 회색 상자 (쿠폰, 주차장 안내)
+    '--pa-place-stats-bg': '#F1F5FB', // place+ 결제 데이터 상자
+    '--pa-place-bar': '#BFE3E6', // 리뷰 키워드 막대
+    '--pa-place-bar-weak': '#EEF7F8', // 리뷰 키워드 막대 바탕
+    '--pa-place-warm-bg': '#F7F4EE', // 정보 탭 소개 배경
+    '--pa-place-text-mid': '#424242', // 중간 회색 글자 (주변 가게 리뷰 수와 거리), 골라진 칩 바탕
+    '--pa-place-green-strong': '#009843', // 진한 초록 (소식의 알림·EVENT·공지, 쿠폰 글자)
+    '--pa-place-green-deep': '#006E3C', // 더 진한 초록 (주변 가게의 예약·톡톡·쿠폰 표시)
+    '--pa-place-teal': '#1D8486', // 리뷰 키워드 숫자, 참여 체크 표시
+    '--pa-place-gold': '#B58911', // 리뷰 '점심에 방문'
+    '--pa-place-slate': '#576074', // 리뷰 '저녁에 방문'
+    '--pa-place-warm-white': '#FEFDF9', // 정보 탭 소개 말풍선 바탕
+    '--pa-place-line-strong': '#DDDDDD', // 진한 테두리 ('대표' 표시)
+    '--pa-place-gap-height': '8px', // 구역 사이 띠 높이
+    '--pa-place-radius': '8px', // 사진, 상자 모서리
+    '--pa-place-radius-sm': '4px', // 사진 위 작은 표시 모서리
+
     // 참가자 아바타 색 (D01 조건 취합 현황)
     '--pa-color-person-blue-bg': '#E8F1FF',
     '--pa-color-person-blue-text': '#2B7BF7',

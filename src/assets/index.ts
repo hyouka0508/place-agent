@@ -93,8 +93,10 @@ export const naverServiceIcons = {
   blog: blogIcon,
 } as const;
 
-/** 음식점 상세 화면의 탭별 캡처 조각입니다. 순서와 크기는 places/details.ts에 있습니다. */
-export {placeDetails, type PlaceDetailSlice, type PlaceDetailTab} from './places/details';
+/*
+ * 음식점 상세 화면의 사진은 탭 파일(src/pages/placeDetail/<가게>/<탭>Tab.tsx)이
+ * places/<가게>/photos/<탭>.ts에서 바로 불러옵니다. 사진 수가 많아서 여기에 모으지 않았습니다.
+ */
 
 /** 첫 화면(A01)의 추천 줄 아이콘과 서비스 소개 화면(A02)의 큰 그림입니다. */
 export const onboardingImages = {
