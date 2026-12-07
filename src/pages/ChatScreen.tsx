@@ -6,6 +6,8 @@
  * - 투표하는 동안에는 입력창 자리에 'N곳 투표 완료하기' 버튼을 놓습니다(F01-1).
  * - 추천 근거 시트(D05)는 이 화면이 엽니다.
  * - GPT 답은 Markdown으로 그립니다. 답을 쓰는 동안에는 오는 글자를 차례로 보여 주고(isStreaming), 그동안 입력창을 막습니다.
+ * - 새로 온 말은 하나씩 나타나고, 에이전트 말 앞에는 점 세 개가 잠깐 보입니다(components/useReveal.ts, chatMotion.tsx, 2026-12-07 팀 요청).
+ *   GPT 답은 스스로 '답을 쓰고 있어요'를 보여 주므로 점 세 개 없이 바로 나타납니다.
  */
 import {useEffect, useRef, type CSSProperties, type ReactNode} from 'react';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
@@ -15,6 +17,8 @@ import {Text} from '@astryxdesign/core/Text';
 import AppHeader from '../components/AppHeader';
 import ChatInput from '../components/ChatInput';
 import {NoticeBand} from '../components/cards';
+import {MotionEntry, MotionPart, TypingDots} from '../components/chatMotion';
+import {useReveal} from '../components/useReveal';
 import {AgentMessage, AgentText, UserMessage} from '../components/messages';
 import {PlaceCandidate} from '../cards/common';
 import {ConditionInputCard, MySubmittedCard, SavedConditionsCard} from '../cards/ConditionCards';
@@ -119,13 +123,23 @@ function AgentEntryView({entry}: {entry: AgentEntry}) {
   return (
     <AgentMessage>
       <VStack gap={3} width="100%">
-        {entry.notice && <NoticeBand tone={entry.notice.tone}>{entry.notice.text}</NoticeBand>}
-        {(entry.gpt || entry.text) && <AgentText>{entry.gpt ? <GptText entry={entry} /> : <Text>{entry.text}</Text>}</AgentText>}
-        {renderCard(entry)}
+        {entry.notice && (
+          <MotionPart>
+            <NoticeBand tone={entry.notice.tone}>{entry.notice.text}</NoticeBand>
+          </MotionPart>
+        )}
+        {(entry.gpt || entry.text) && (
+          <MotionPart>
+            <AgentText>{entry.gpt ? <GptText entry={entry} /> : <Text>{entry.text}</Text>}</AgentText>
+          </MotionPart>
+        )}
+        {entry.card && <MotionPart>{renderCard(entry)}</MotionPart>}
         {entry.note && (
-          <Text color="secondary" style={NOTE}>
-            {entry.note}
-          </Text>
+          <MotionPart>
+            <Text color="secondary" style={NOTE}>
+              {entry.note}
+            </Text>
+          </MotionPart>
         )}
       </VStack>
     </AgentMessage>
@@ -163,16 +177,26 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   const pending = pendingReply(person);
   const streamedText = pending && streaming?.entryId === pending.id ? streaming.text : '';
 
-  // 새 말이 오면 맨 아래로 내립니다.
+  // 새로 온 말을 하나씩 보여 줍니다. 에이전트의 정해진 말 앞에는 점 세 개를 보여 줍니다.
+  const visible = person.feed.filter((entry) => entry.from === 'user' || !isHidden(person, entry));
+  const {shownId, firstNewId, isTyping} = useReveal(
+    visible.map((entry) => ({id: entry.id, hasTyping: entry.from === 'agent' && !entry.gpt})),
+    room.createdAt,
+  );
+
+  // 새 말이 나타나거나 점 세 개가 보이면 맨 아래로 내립니다.
   const endRef = useRef<HTMLDivElement>(null);
   const lastSeenRef = useRef(0);
-  const lastId = person.feed[person.feed.length - 1]?.id ?? 0;
+  const lastId = Math.min(shownId, person.feed[person.feed.length - 1]?.id ?? 0);
   useEffect(() => {
     if (lastId === lastSeenRef.current) return;
     const isFirst = lastSeenRef.current === 0;
     lastSeenRef.current = lastId;
     scrollToEnd(endRef.current, isFirst ? 'instant' : 'smooth');
   }, [lastId]);
+  useEffect(() => {
+    if (isTyping) scrollToEnd(endRef.current, 'smooth');
+  }, [isTyping]);
   // GPT 답이 길어지는 동안에도 맨 아래를 보여 줍니다.
   useEffect(() => {
     if (streamedText) scrollToEnd(endRef.current, 'instant');
@@ -199,13 +223,14 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
         }>
         <ChatMessageList align="top" gap={3}>
           {person.feed.length === 0 && <EmptyHint />}
-          {person.feed.map((entry) =>
-            entry.from === 'user' ? (
-              <UserMessage key={entry.id}>{entry.text}</UserMessage>
-            ) : isHidden(person, entry) ? null : (
-              <AgentEntryView key={entry.id} entry={entry} />
-            ),
-          )}
+          {visible
+            .filter((entry) => entry.id <= shownId)
+            .map((entry) => (
+              <MotionEntry key={entry.id} isNew={entry.id > firstNewId} isUser={entry.from === 'user'}>
+                {entry.from === 'user' ? <UserMessage>{entry.text}</UserMessage> : <AgentEntryView entry={entry} />}
+              </MotionEntry>
+            ))}
+          {isTyping && <TypingDots />}
           <VStack ref={endRef} aria-hidden />
         </ChatMessageList>
       </ChatLayout>

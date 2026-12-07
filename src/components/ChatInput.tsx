@@ -18,6 +18,7 @@ import {Card} from '@astryxdesign/core/Card';
 import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {TextInput} from '@astryxdesign/core/TextInput';
+import {motion, useReducedMotion} from 'motion/react';
 import {uiImages} from '../assets';
 
 // 글자 칸: 테두리와 배경 없이, 높이 32, 좌우 8, 글자 16 #222, 안내 글자는 SEED fg.placeholder 색
@@ -55,6 +56,7 @@ export default function ChatInput({
 }: ChatInputProps) {
   const [value, setValue] = useState('');
   const text = value.trim();
+  const isReducedMotion = useReducedMotion();
 
   const submit = () => {
     if (!text || isDisabled) return;
@@ -82,8 +84,18 @@ export default function ChatInput({
             controlStyle={INPUT_CONTROL}
           />
           {/* 그림을 icon 자리에 넣으면 Astryx가 16px로 줄이므로, 버튼 내용으로 넣고 그림의 alt를 버튼 이름으로 씁니다. */}
+          {/* 보낼 글이 생겨 버튼이 파랗게 바뀔 때 살짝 커졌다 돌아옵니다(2026-12-07 팀 요청). 회색으로 돌아갈 때는 움직이지 않습니다. */}
           <Button variant="send" label="보내기" onClick={submit}>
-            <img src={text ? uiImages.sendActive : uiImages.sendIdle} alt="보내기" width={32} height={32} />
+            <motion.img
+              key={text ? 'active' : 'idle'}
+              src={text ? uiImages.sendActive : uiImages.sendIdle}
+              alt="보내기"
+              width={32}
+              height={32}
+              initial={text && !isReducedMotion ? {scale: 0.7} : false}
+              animate={{scale: 1}}
+              transition={{type: 'spring', bounce: 0.5, visualDuration: 0.25}}
+            />
           </Button>
         </HStack>
       </Card>
