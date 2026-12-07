@@ -196,6 +196,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   const {shownId, firstNewId, isTyping} = useReveal(
     visible.map((entry) => ({id: entry.id, hasTyping: entry.from === 'agent' && !entry.gpt, holdMs: entryHoldMs(entry)})),
     room.createdAt,
+    `${me}:${room.createdAt}`,
   );
 
   // 새 말이 나타나거나 점 세 개가 보이면 맨 아래로 내립니다.

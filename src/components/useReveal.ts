@@ -4,6 +4,8 @@
  * - shownId까지의 말을 그립니다. 다음 말이 점 세 개가 필요한 말(hasTyping)이면, 앞의 새 말이 다 나타나기를(holdMs) 기다린 뒤
  *   isTyping을 TYPING_MS 동안 켜고 보여 줍니다. 아니면(내 말, GPT 답) 바로 보여 줍니다.
  * - firstNewId보다 큰 번호의 말이 '새로 온 말'이라 움직입니다. 화면을 처음 열 때 있던 말은 그대로 보입니다.
+ *   다만 이 창에서 이미 본 말의 번호(markChatSeen)가 있으면 그 뒤의 말은 새로 온 말로 봅니다.
+ *   그래서 온보딩을 마친 직후의 첫 말도 한 글자씩 써지고, 음식점 상세 화면에서 돌아올 때 본 말이 다시 움직이지 않습니다.
  * - 방을 되돌리면(roomKey가 바뀌면) 처음부터 다시 셉니다.
  * - 휴대폰의 '동작 줄이기'가 켜져 있으면 모두 바로 보여 줍니다.
  */
@@ -28,12 +30,23 @@ export function typingMs(text: string): number {
  */
 export type RevealItem = {id: number; hasTyping: boolean; holdMs: number};
 
+/** 이 창에서 본 마지막 말의 번호입니다. 열쇠는 '사람:방 만든 시각'입니다. 새로 불러오면 비워집니다. */
+const seenUpTo = new Map<string, number>();
+
+/** 이 창에서 id번까지의 말을 보았다고 적습니다. 온보딩 화면과 대화 화면이 부릅니다. */
+export function markChatSeen(key: string, id: number) {
+  seenUpTo.set(key, id);
+}
+
 type RevealState = {roomKey: number; shownId: number; firstNewId: number; dotsFor?: number};
 
-export function useReveal(items: RevealItem[], roomKey: number) {
+export function useReveal(items: RevealItem[], roomKey: number, seenKey: string) {
   const isReducedMotion = useReducedMotion() ?? false;
   const lastId = items[items.length - 1]?.id ?? 0;
-  const [state, setState] = useState<RevealState>({roomKey, shownId: lastId, firstNewId: lastId});
+  const [state, setState] = useState<RevealState>(() => {
+    const seen = Math.min(seenUpTo.get(seenKey) ?? lastId, lastId);
+    return {roomKey, shownId: seen, firstNewId: seen};
+  });
 
   // 바로 정할 수 있는 것은 그리는 동안 정합니다.
   // - 방을 되돌렸거나 대화가 줄었으면, 지금 있는 말을 모두 그대로 보여 주고 거기서부터 다시 셉니다.
@@ -50,6 +63,12 @@ export function useReveal(items: RevealItem[], roomKey: number) {
   if (current !== state) setState(current);
 
   // 다음 말이 에이전트의 정해진 말이면, 앞의 새 말이 다 나타나기를 기다린 뒤 점 세 개를 TYPING_MS 동안 보여 주고 보여 줍니다.
+  // 보여 준 말까지를 본 것으로 적어 둡니다.
+  const shownId = current.shownId;
+  useEffect(() => {
+    markChatSeen(seenKey, shownId);
+  }, [seenKey, shownId]);
+
   const nextId = next?.id;
   const isDots = nextId !== undefined && current.dotsFor === nextId;
   const lastShown = items.filter((item) => item.id <= current.shownId).at(-1);

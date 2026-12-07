@@ -2,13 +2,14 @@
  * 참가자 한 사람의 화면입니다(?user=ara, jaeyeon, jiwon).
  * 방을 1초마다 불러오고, 참가자 상태에 따라 온보딩, 예약 완료(주최자)나 예약 확인(수락자), 음식점 상세, 대화 화면 중 하나를 보여 줍니다.
  */
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import {VStack} from '@astryxdesign/core/Stack';
 import type {UserId} from '../shared/people';
 import {HOST} from '../shared/people';
 import {ChatProvider, useAgentReply, useRoomAction, useRoomQuery, type ChatContextValue} from '../state/room';
+import {markChatSeen} from '../components/useReveal';
 import ChatScreen from './ChatScreen';
 import Onboarding from './Onboarding';
 import PlaceDetailScreen from './PlaceDetailScreen';
@@ -22,6 +23,14 @@ export default function Participant({me}: {me: UserId}) {
   const [isReservedOpen, setIsReservedOpen] = useState(false);
   const room = query.data;
   const streaming = useAgentReply(me, room);
+
+  // 온보딩 중에는 지금까지 온 말을 본 것으로 적어 둡니다. 온보딩을 마친 뒤 오는 말은 대화 화면에서 한 글자씩 써집니다.
+  const mine = room?.people[me];
+  const onboardingSeen = mine && mine.onboarding !== 'done' ? (mine.feed.at(-1)?.id ?? 0) : undefined;
+  const seenKey = `${me}:${room?.createdAt}`;
+  useEffect(() => {
+    if (onboardingSeen !== undefined) markChatSeen(seenKey, onboardingSeen);
+  }, [seenKey, onboardingSeen]);
 
   const value = useMemo<ChatContextValue | null>(
     () =>
