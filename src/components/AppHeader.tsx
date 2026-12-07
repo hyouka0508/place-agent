@@ -10,10 +10,13 @@
  * - 피그마의 상태 표시줄(9:41, 신호, 와이파이, 배터리)은 그리지 않습니다. 휴대폰에는 휴대폰의 상태 표시줄이 있고,
  *   데스크톱에서는 화면 틀이 브라우저에 꽉 차서 휴대폰 모양이 아니기 때문입니다(2026-12-05 팀 요청).
  *
+ * - 메뉴 버튼을 길게(0.7초) 누르면 진행자 화면(?user=admin)으로 갑니다(2026-12-07 팀 요청). 진행자 화면은 비밀번호를 묻습니다.
+ *   마우스와 손가락 모두 됩니다. 누른 채로 손가락을 움직이거나(화면 넘기기) 떼면 취소합니다.
+ *
  * 겹쳐 놓기 위한 위치 값은 인라인 스타일로 넣었습니다. Astryx에는 겹치는 헤더를 만드는 부품이 없습니다.
  * 이 부품을 쓰는 화면의 바깥 틀은 position: relative여야 합니다(src/App.tsx).
  */
-import type {CSSProperties, ReactNode} from 'react';
+import {useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
@@ -48,6 +51,37 @@ const FOG: CSSProperties = {
 const TITLE_BAR: CSSProperties = {position: 'relative'};
 
 const CLICKABLE: CSSProperties = {pointerEvents: 'auto'};
+// 길게 누르는 동안 휴대폰이 글자 선택이나 미리보기 메뉴를 띄우지 않게 합니다.
+const MENU_HOLD: CSSProperties = {...CLICKABLE, WebkitTouchCallout: 'none', WebkitUserSelect: 'none', userSelect: 'none'};
+
+const HOLD_MS = 700;
+const MOVE_CANCEL_PX = 10;
+const openAdmin = () => window.location.assign('?user=admin');
+
+/** 길게 누르기를 알아챕니다. 누른 자리에서 10px 넘게 움직이거나 손을 떼면 취소합니다. */
+function useHold(onHold: () => void) {
+  const timer = useRef<number | undefined>(undefined);
+  const start = useRef({x: 0, y: 0});
+  const cancel = () => window.clearTimeout(timer.current);
+  useEffect(() => cancel, []);
+  return {
+    onPointerDown: (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      start.current = {x: event.clientX, y: event.clientY};
+      cancel();
+      timer.current = window.setTimeout(onHold, HOLD_MS);
+    },
+    onPointerMove: (event: PointerEvent) => {
+      const dx = Math.abs(event.clientX - start.current.x);
+      const dy = Math.abs(event.clientY - start.current.y);
+      if (dx > MOVE_CANCEL_PX || dy > MOVE_CANCEL_PX) cancel();
+    },
+    onPointerUp: cancel,
+    onPointerLeave: cancel,
+    onPointerCancel: cancel,
+    onContextMenu: (event: MouseEvent) => event.preventDefault(),
+  };
+}
 
 // 피그마에서는 캐릭터와 이름표 묶음 전체에 그림자가 한 겹 더 있습니다.
 const CENTER: CSSProperties = {
@@ -77,6 +111,7 @@ export default function AppHeader({
   onMenuClick,
   endButton,
 }: AppHeaderProps) {
+  const hold = useHold(openAdmin);
   return (
     <VStack as="header" style={HEADER}>
       <VStack style={FOG} aria-hidden />
@@ -86,7 +121,7 @@ export default function AppHeader({
         hAlign="between"
         vAlign="start"
         style={TITLE_BAR}>
-        <HStack style={CLICKABLE}>
+        <HStack style={MENU_HOLD} {...hold}>
           {hasMenuButton && (
             <Button
               variant="float"
