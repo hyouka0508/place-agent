@@ -18,7 +18,8 @@ import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {PEOPLE, USER_IDS} from '../shared/people';
 import {PLACES} from '../shared/places';
-import type {Person, Room} from '../shared/room';
+import {hostOf, isHostChosen, type Person, type Room} from '../shared/room';
+import {SURVEY, answerText} from '../shared/survey';
 import {readAdminPassword, saveAdminPassword, useRoomAction, useRoomQuery} from '../state/room';
 
 const ONBOARDING = {entry: 'A01 진입', intro: 'A02 소개', connect: 'A03 서비스 연결', info: 'A04-1 기본 정보', review: 'A04-2 정보 확인', done: '마침'};
@@ -34,8 +35,21 @@ function voteText(person: Person): string {
   return `${person.votes.map((id) => PLACES[id].name).join(', ')}${person.voteDone ? ' (완료)' : ''}`;
 }
 
+function hostText(room: Room): string {
+  if (isHostChosen(room)) {
+    const pick = room.hostPick;
+    const how = pick?.state === 'done' ? (pick.byAi ? ' (GPT가 고름)' : ' (GPT 없이 점수로 고름)') : '';
+    return `${PEOPLE[hostOf(room)].fullName}${how}`;
+  }
+  if (room.hostPick) return '고르는 중';
+  const answered = USER_IDS.filter((id) => room.people[id].survey).length;
+  return `사전설문 ${answered}/${USER_IDS.length}명 답함`;
+}
+
 function roomRows(room: Room) {
   return [
+    {label: '주최자', value: hostText(room)},
+    {label: '주최자로 정한 이유', value: room.hostPick?.state === 'done' ? room.hostPick.reason : '-'},
     {label: '만남', value: room.meeting ? '만듦' : '-'},
     {label: '초대', value: room.invited ? '보냄' : '-'},
     {label: '추천', value: RECOMMEND[room.recommend]},
@@ -167,6 +181,28 @@ function AdminBody({password, onDenied}: {password: string; onDenied: () => void
                     vote: voteText(person),
                   };
                 })}
+              />
+            </VStack>
+          </Card>
+          <Card width="100%">
+            <VStack gap={3}>
+              <Heading level={2}>사전설문</Heading>
+              <Table
+                columns={[
+                  {key: 'question', header: '질문'},
+                  ...USER_IDS.map((id) => ({key: id, header: PEOPLE[id].fullName})),
+                ]}
+                idKey="key"
+                data={SURVEY.map((question) => ({
+                  key: question.key,
+                  question: `${question.number}. ${question.title}`,
+                  ...Object.fromEntries(
+                    USER_IDS.map((id) => {
+                      const survey = room.people[id].survey;
+                      return [id, survey ? answerText(survey, question.key) : '-'];
+                    }),
+                  ),
+                }))}
               />
             </VStack>
           </Card>

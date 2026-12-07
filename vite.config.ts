@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react';
 import {defineConfig, loadEnv, type Plugin, type ViteDevServer} from 'vite';
 
 /**
- * 개발 서버에서 /api/room과 /api/chat을 대신 처리합니다.
- * `npm run dev`는 api/ 서버 함수를 실행하지 않아서, 같은 규칙(server/room-service.ts, server/chat-service.ts)을 메모리 저장소로 돌립니다.
+ * 개발 서버에서 /api/room, /api/chat, /api/host를 대신 처리합니다.
+ * `npm run dev`는 api/ 서버 함수를 실행하지 않아서, 같은 규칙(server/room-service.ts, server/chat-service.ts, server/host-service.ts)을 메모리 저장소로 돌립니다.
  * 그래서 Upstash 없이도 브라우저 창 세 개로 흐름을 확인할 수 있습니다. 개발 서버를 다시 켜면 처음 상태로 돌아갑니다.
  * Upstash까지 확인하려면 `vercel dev`를 씁니다.
  *
@@ -13,6 +13,7 @@ import {defineConfig, loadEnv, type Plugin, type ViteDevServer} from 'vite';
 function devApi(env: Record<string, string>): Plugin {
   type Service = typeof import('./server/room-service.ts');
   type Chat = typeof import('./server/chat-service.ts');
+  type Host = typeof import('./server/host-service.ts');
   let store: ReturnType<Service['createMemoryStore']> | undefined;
 
   async function readBody(req: IncomingMessage): Promise<unknown> {
@@ -67,6 +68,20 @@ function devApi(env: Record<string, string>): Plugin {
     res.end();
   }
 
+  async function handleHost(server: ViteDevServer, req: IncomingMessage, res: ServerResponse) {
+    const service = (await server.ssrLoadModule('/server/room-service.ts')) as Service;
+    const host = (await server.ssrLoadModule('/server/host-service.ts')) as Host;
+    store ??= service.createMemoryStore();
+    const result =
+      req.method === 'POST'
+        ? await host.pickHost(store, {apiKey: env.OPENAI_API_KEY, model: env.OPENAI_MODEL})
+        : {status: 405, body: {error: 'POST로 불러 주세요.'}};
+    res.statusCode = result.status;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify(result.body));
+  }
+
   return {
     name: 'place-agent-dev-api',
     configureServer(server) {
@@ -74,6 +89,12 @@ function devApi(env: Record<string, string>): Plugin {
         handleChat(server, req, res).catch((error: unknown) => {
           res.statusCode = 500;
           res.end(String(error));
+        });
+      });
+      server.middlewares.use('/api/host', (req, res) => {
+        handleHost(server, req, res).catch((error: unknown) => {
+          res.statusCode = 500;
+          res.end(JSON.stringify({error: String(error)}));
         });
       });
       server.middlewares.use('/api/room', (req, res) => {

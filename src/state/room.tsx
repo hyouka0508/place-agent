@@ -73,6 +73,37 @@ export function useRoomAction(user: UserId | 'admin') {
   });
 }
 
+/** 고르는 중인 상태가 이 시간(밀리초)이 지나도록 끝나지 않으면 다시 부릅니다. 서버(host-service.ts)의 STALE_MS와 같습니다. */
+const HOST_PICK_STALE_MS = 60_000;
+
+/**
+ * 세 사람이 사전설문에 모두 답하면 서버(/api/host)를 불러 GPT가 주최자를 고르게 합니다.
+ * 세 화면이 함께 불러도 서버가 한 번만 고릅니다. 고르다 멈췄으면(1분) 다시 부릅니다.
+ */
+export function useHostPick(room: Room | undefined) {
+  const client = useQueryClient();
+  const startedRef = useRef(new Set<string>());
+  const state = room?.hostPick?.state;
+  const pickedAt = room?.hostPick?.state === 'picking' ? room.hostPick.at : 0;
+  const createdAt = room?.createdAt ?? 0;
+
+  useEffect(() => {
+    if (state !== 'waiting' && state !== 'picking') return;
+    const run = () => {
+      const key = `${createdAt}:${state}:${pickedAt}`;
+      if (startedRef.current.has(key)) return;
+      startedRef.current.add(key);
+      void fetch('/api/host', {method: 'POST'}).finally(() => client.invalidateQueries({queryKey: ROOM_KEY}));
+    };
+    if (state === 'waiting') {
+      run();
+      return;
+    }
+    const timer = setTimeout(run, Math.max(0, pickedAt + HOST_PICK_STALE_MS - Date.now()));
+    return () => clearTimeout(timer);
+  }, [state, pickedAt, createdAt, client]);
+}
+
 /** GPT가 지금 쓰고 있는 답입니다. 답이 끝나 방에 저장되면 방의 글을 씁니다. */
 export type StreamingReply = {entryId: number; text: string};
 type StreamingState = StreamingReply & {roomCreatedAt: number};
@@ -128,6 +159,8 @@ export function useAgentReply(user: UserId, room: Room | undefined): StreamingRe
 export type ChatContextValue = {
   room: Room;
   me: UserId;
+  /** 이 방의 주최자입니다(room.ts의 hostOf). 사전설문으로 정합니다. */
+  host: UserId;
   /** 서버에 행동을 보냅니다. */
   send: (action: Action) => void;
   /** 서버에 보내는 중이면 true입니다. 버튼을 잠깐 막습니다. */

@@ -22,7 +22,7 @@ export const DEFAULT_MODEL = 'gpt-6.2-sol';
  * 생각하는 단계를 끌 수 있는(reasoningEffort 'none') 모델입니다(node_modules/@ai-sdk/openai/docs/03-openai.mdx).
  * 나머지 모델(gpt-6.2-sol 등)은 가장 낮은 단계가 'low'라서 'low'로 부릅니다.
  */
-const NO_REASONING_MODELS = new Set(['gpt-6-luna', 'gpt-6-sol', 'gpt-6.1-terra', 'gpt-5.6']);
+export const NO_REASONING_MODELS = new Set(['gpt-6-luna', 'gpt-6-sol', 'gpt-6.1-terra', 'gpt-5.6']);
 /** 만드는 중인 답을 이 시간(밀리초)이 지나도록 저장하지 못했으면 멈춘 것으로 보고 다시 만듭니다. */
 const STALE_MS = 60_000;
 
@@ -47,8 +47,8 @@ function findEntry(room: Room, user: UserId, entryId: number): AgentEntry | unde
   return entry?.from === 'agent' ? entry : undefined;
 }
 
-/** 방을 읽고 바꿔서 저장합니다. change가 false를 돌려주면 저장하지 않습니다. */
-async function update(store: RoomStore, change: (room: Room) => boolean): Promise<boolean> {
+/** 방을 읽고 바꿔서 저장합니다. change가 false를 돌려주면 저장하지 않습니다. 주최자 고르기(host-service.ts)도 씁니다. */
+export async function update(store: RoomStore, change: (room: Room) => boolean): Promise<boolean> {
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const raw = await store.read();
     const room = parse(raw);

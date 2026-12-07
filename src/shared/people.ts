@@ -9,8 +9,6 @@
 export const USER_IDS = ['ara', 'jaeyeon', 'jiwon'] as const;
 export type UserId = (typeof USER_IDS)[number];
 
-export const HOST: UserId = 'ara';
-
 export function isUserId(value: unknown): value is UserId {
   return typeof value === 'string' && (USER_IDS as readonly string[]).includes(value);
 }

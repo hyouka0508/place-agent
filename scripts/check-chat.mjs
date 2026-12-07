@@ -7,6 +7,7 @@
 import {createServer} from 'vite';
 import {simulateReadableStream} from 'ai';
 import {MockLanguageModelV4} from 'ai/test';
+import {chooseAra} from './survey-fixture.mjs';
 
 const vite = await createServer({configFile: false, server: {middlewareMode: true}, appType: 'custom', logLevel: 'error'});
 try {
@@ -20,6 +21,7 @@ try {
   };
 
   // 세 사람이 조건을 보내고 강남으로 정할 때까지 진행합니다.
+  await chooseAra(vite, store, act);
   await act('ara', {type: 'finishOnboarding'});
   await act('ara', {type: 'say', text: '12일 저녁에 동기들 만날 장소 찾아줘'});
   await act('ara', {type: 'invite', invitees: ['jaeyeon', 'jiwon']});

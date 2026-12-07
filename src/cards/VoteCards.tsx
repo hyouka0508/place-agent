@@ -27,7 +27,7 @@ import {Check} from 'lucide-react';
 import {placeGalleryPhotos} from '../assets';
 import {BulletList, InfoRow, StatusBand} from '../components/cards';
 import {ChoiceChips, StatusChip} from '../components/chips';
-import {HOST, MEETING, PEOPLE, josa, type UserId} from '../shared/people';
+import {MEETING, PEOPLE, josa, type UserId} from '../shared/people';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
 import {currentPlaces, supporters, voters, wantedFoods, type Room} from '../shared/room';
 import {useChat} from '../state/room';
@@ -338,7 +338,7 @@ function PhotoGallery({place}: {place: PlaceId}) {
 const FINAL_NAME: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', flexShrink: 0};
 
 export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
-  const {room, me, send, isSending} = useChat();
+  const {room, me, send, isSending, host} = useChat();
   const info = PLACES[place];
   const people = voters(room);
   const isLatest = useIsLatest(entryId, 'final');
@@ -366,7 +366,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
           items={info.final.fits[me]}
         />
         <BulletList title="맞지 않는 점" titleColor="var(--color-text-warning)" color="warning" items={info.final.misses} />
-        {me === HOST ? (
+        {me === host ? (
           <Button
             variant="primary"
             label={room.reservation ? '예약했어요' : '예약하기'}
@@ -376,7 +376,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
           />
         ) : (
           <StatusBand
-            title={room.reservation ? `${PEOPLE[HOST].name} 님이 예약했어요` : `${PEOPLE[HOST].name} 님이 예약을 진행해요`}
+            title={room.reservation ? `${PEOPLE[host].name} 님이 예약했어요` : `${PEOPLE[host].name} 님이 예약을 진행해요`}
             description={room.reservation ? `${MEETING.dateTime} · ${room.reservation.seat} · ${room.reservation.mood}` : '예약을 마치면 알려 드릴게요.'}
           />
         )}

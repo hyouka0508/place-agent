@@ -9,6 +9,7 @@
 import {createServer} from 'vite';
 import {simulateReadableStream} from 'ai';
 import {MockLanguageModelV4} from 'ai/test';
+import {chooseAra} from './survey-fixture.mjs';
 
 const vite = await createServer({configFile: false, server: {middlewareMode: true}, appType: 'custom', logLevel: 'error'});
 let failed = 0;
@@ -65,6 +66,7 @@ try {
   };
 
   // 재연이 초대를 받아들여 저장된 조건 카드를 봅니다.
+  await chooseAra(vite, store, act);
   await act('ara', {type: 'finishOnboarding'});
   await act('ara', {type: 'say', text: '12일 저녁에 동기들 만날 장소 찾아줘'});
   await act('ara', {type: 'invite', invitees: ['jaeyeon', 'jiwon']});

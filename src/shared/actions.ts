@@ -4,11 +4,29 @@
 import {z} from 'zod';
 import {USER_IDS} from './people.js';
 import {PLACE_IDS} from './places.js';
+import {SURVEY_KEYS} from './survey.js';
 
 const place = z.enum(PLACE_IDS);
 const shortText = z.string().max(500);
 
+const surveyAnswer = z.string().max(60);
+
 export const actionSchema = z.discriminatedUnion('type', [
+  /** 사전설문의 답입니다. 선택지 안의 글인지는 reducer가 survey.ts로 확인합니다. */
+  z.object({
+    type: z.literal('submitSurvey'),
+    answers: z.object({
+      visits: surveyAnswer,
+      uses: z.array(surveyAnswer).max(10),
+      role: surveyAnswer,
+      gather: z.array(surveyAnswer).max(10),
+      decide: surveyAnswer,
+      ai: surveyAnswer,
+      etc: z.partialRecord(z.enum(SURVEY_KEYS), z.string().max(100)).optional(),
+    }),
+  }),
+  /** 주최자를 정했다는 화면에서 '시작하기'를 눌렀습니다. */
+  z.object({type: z.literal('closeHostNotice')}),
   z.object({
     type: z.literal('goOnboarding'),
     step: z.enum(['entry', 'intro', 'connect', 'info', 'review']),

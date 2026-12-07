@@ -13,7 +13,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {Check} from 'lucide-react';
 import {CheckCircle, PlaceMap} from '../cards/common';
 import {InfoRow} from '../components/cards';
-import {HOST, MEETING, PEOPLE} from '../shared/people';
+import {MEETING, PEOPLE} from '../shared/people';
 import {PLACES} from '../shared/places';
 import {members} from '../shared/room';
 import {useChat} from '../state/room';
@@ -47,14 +47,14 @@ function DoneRow({title, description}: {title: string; description: string}) {
 
 /** onClose가 있으면 수락자의 예약 확인 화면입니다. 닫아도 공유 상태는 바꾸지 않고, 다시 열 수 있습니다. */
 export default function ReservedScreen({onClose}: {onClose?: () => void}) {
-  const {room, me, send, isSending} = useChat();
+  const {room, me, send, isSending, host} = useChat();
   const reservation = room.reservation;
   const place = room.finalPlace;
   if (!reservation || !place) return null;
-  const companions = members(room).filter((id) => id !== HOST);
+  const companions = members(room).filter((id) => id !== host);
   const isGuest = onClose !== undefined;
   const close = onClose ?? (() => send({type: 'closeReserved'}));
-  const others = members(room).filter((id) => id !== HOST && id !== me);
+  const others = members(room).filter((id) => id !== host && id !== me);
 
   return (
     <VStack height="100%">
@@ -64,7 +64,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
         </HStack>
         <VStack gap={1.5}>
           <Text as="h1" weight="bold" style={TITLE}>
-            {isGuest ? `${PEOPLE[HOST].name} 님이 예약했어요` : '예약을 마쳤어요'}
+            {isGuest ? `${PEOPLE[host].name} 님이 예약했어요` : '예약을 마쳤어요'}
           </Text>
           <Text weight="medium" color="secondary">
             {isGuest ? '아래 내용으로 예약했어요' : `동행자 ${companions.length}명에게도 알렸어요`}
@@ -76,7 +76,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
             <InfoRow size="sm" label="일시" value={MEETING.dateTime} />
             <InfoRow size="sm" label="인원" value={`${companions.length + 1}명`} />
             <InfoRow size="sm" label="좌석" value={`${reservation.seat} · ${reservation.mood}`} />
-            <InfoRow size="sm" label="예약금" value={isGuest ? `10,000원 (${PEOPLE[HOST].name} 님 결제)` : '10,000원 결제 완료'} />
+            <InfoRow size="sm" label="예약금" value={isGuest ? `10,000원 (${PEOPLE[host].name} 님 결제)` : '10,000원 결제 완료'} />
           </VStack>
         </Card>
         <PlaceMap place={place} />
@@ -84,7 +84,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
         {isGuest ? (
           <DoneRow
             title="함께 가는 사람"
-            description={`${[HOST, ...others].map((id) => PEOPLE[id].name).join(', ')} 님과 함께 가요`}
+            description={`${[host, ...others].map((id) => PEOPLE[id].name).join(', ')} 님과 함께 가요`}
           />
         ) : (
           <DoneRow

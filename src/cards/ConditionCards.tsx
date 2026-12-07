@@ -13,7 +13,7 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {ButtonRow, CardTitle, InfoRow, SectionLabel, StatusBand} from '../components/cards';
 import {ChoiceChips} from '../components/chips';
-import {HOST, MEETING, PEOPLE, budgetText, joinNames, type Profile} from '../shared/people';
+import {MEETING, PEOPLE, budgetText, joinNames, type Profile} from '../shared/people';
 import {invitedPeople, loadedPrefs, notSubmitted, submitted, wantedFoods} from '../shared/room';
 import {useChat} from '../state/room';
 import {useIsLatest} from './common';
@@ -142,7 +142,7 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
 }
 
 export function MySubmittedCard({entryId}: {entryId: number}) {
-  const {room, me, send, isSending} = useChat();
+  const {room, me, send, isSending, host} = useChat();
   const person = room.people[me];
   const isActive = useIsLatest(entryId, 'mySubmitted') && person.cond === 'submitted' && room.recommend === 'none';
   const total = invitedPeople(room).length;
@@ -179,7 +179,7 @@ export function MySubmittedCard({entryId}: {entryId: number}) {
           missing.length > 0
             ? `${joinNames(missing)}의 응답을 기다리고 있어요.`
             : room.recommend === 'none'
-              ? `${PEOPLE[HOST].name} 님이 만날 지역을 정하면 알려 드릴게요.`
+              ? `${PEOPLE[host].name} 님이 만날 지역을 정하면 알려 드릴게요.`
               : '모두 조건을 보냈어요.'
         }
       />

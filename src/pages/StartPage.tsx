@@ -19,7 +19,7 @@ export default function StartPage() {
         <VStack gap={3}>
           {USER_IDS.map((id, index) => (
             <Link key={id} href={`?user=${id}`}>
-              {`P0${index + 1} ${PEOPLE[id].fullName}${index === 0 ? ' (주최자)' : ''}`}
+              {`P0${index + 1} ${PEOPLE[id].fullName}`}
             </Link>
           ))}
           <Link href="?user=admin">진행자 화면</Link>

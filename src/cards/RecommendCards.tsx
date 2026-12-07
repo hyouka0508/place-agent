@@ -22,7 +22,7 @@ import {ButtonRow, CardTitle, InfoRow, SectionLabel, StatusBand} from '../compon
 import {ChoiceChips, StatusChip} from '../components/chips';
 import PersonRow from '../components/PersonRow';
 import PlaceSheet from '../components/PlaceSheet';
-import {HOST, MEETING, PEOPLE, type UserId} from '../shared/people';
+import {MEETING, PEOPLE, type UserId} from '../shared/people';
 import type {PlaceId, Ranked} from '../shared/places';
 import {
   averageMinutes,
@@ -46,14 +46,14 @@ import {ProgressSummary} from './progress';
 /* ---------- D01 조건 취합 현황 ---------- */
 
 export function AggregateCard({entryId}: {entryId: number}) {
-  const {room, send, isSending} = useChat();
+  const {room, send, isSending, host} = useChat();
   const people = invitedPeople(room);
   const done = submitted(room).filter((id) => people.includes(id));
   const missing = notSubmitted(room);
   const isActive = useIsLatest(entryId, 'aggregate') && room.recommend === 'none';
 
   const description = (id: UserId) => {
-    const role = id === HOST ? '주최자' : '동행자';
+    const role = id === host ? '주최자' : '동행자';
     const person = room.people[id];
     if (person.cond === 'submitted') return `${role} · 조건 ${ownConditionCount(person, id)}개`;
     if (person.invite === 'pending') return `${role} · 초대 응답 전`;

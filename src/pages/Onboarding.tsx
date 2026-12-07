@@ -36,8 +36,9 @@ import {cardRevealMs, typingMs} from '../components/useReveal';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import SelectionMark from '../components/SelectionMark';
 import type {Action} from '../shared/actions';
-import {HOST, MEETING, PEOPLE, PROFILE_OPTIONS, PROFILE_SOURCES, budgetText, inferredProfile, isKnownFrom, josa, type Profile, type UserId} from '../shared/people';
+import {MEETING, PEOPLE, PROFILE_OPTIONS, PROFILE_SOURCES, budgetText, inferredProfile, isKnownFrom, josa, type Profile, type UserId} from '../shared/people';
 import type {Person} from '../shared/room';
+import {useChat} from '../state/room';
 
 type StepProps = {me: UserId; person: Person; send: (action: Action) => void; isSending: boolean};
 
@@ -75,7 +76,7 @@ const ENTRY_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', fo
 
 function EntryScreen({me, person, send, isSending}: StepProps) {
   const info = PEOPLE[me];
-  const isInvited = me !== HOST && person.invite === 'pending';
+  const isInvited = person.invite === 'pending';
   // 화면을 연 뒤에 초대가 오면 초대 메시지가 움직이며 나타나고, 글은 한 글자씩 써집니다. 처음부터 초대가 있었으면 그대로 보입니다.
   const [wasInvited] = useState(isInvited);
   const suggestions = [
@@ -153,7 +154,7 @@ const openInvite = (send: StepProps['send']) => send({type: 'goOnboarding', step
  * '초대 확인하기'를 누르면 A02 소개부터 온보딩을 하고, 마치면 대화에서 초대 카드(수락하기, 거절하기)를 봅니다.
  */
 function InviteMessage({send, isSending, isNew}: InviteProps) {
-  const host = PEOPLE[HOST].name;
+  const host = PEOPLE[useChat().host].name;
   const text = `${host} 님이 ${MEETING.date} ${MEETING.purpose} 모임 장소를 함께 정하자고 초대했어요. 간단한 정보를 확인한 뒤 초대 내용을 보여 드릴게요.`;
   return (
     <MotionEntry isNew={isNew}>

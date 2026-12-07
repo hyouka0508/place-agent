@@ -12,7 +12,8 @@
     "doctor": "astryx doctor --built dist",
     "check:chat": "node scripts/check-chat.mjs",
     "check:remove": "node scripts/check-remove.mjs",
-    "check:edit": "node scripts/check-edit.mjs"
+    "check:edit": "node scripts/check-edit.mjs",
+    "check:host": "node scripts/check-host.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.130",

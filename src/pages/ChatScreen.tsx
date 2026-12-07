@@ -34,7 +34,6 @@ import {
   ResearchCard,
 } from '../cards/RecommendCards';
 import {FinalCard, ReservationCard, ReservedNoticeCard, RevoteCard, VoteCard, VoteFooter, VoteWaitCard} from '../cards/VoteCards';
-import {HOST} from '../shared/people';
 import {currentMascot, pendingReply, voteHostId, type AgentEntry, type Entry, type Person} from '../shared/room';
 import {useChat} from '../state/room';
 
@@ -180,11 +179,11 @@ function scrollToEnd(element: HTMLElement | null, behavior: ScrollBehavior) {
 
 /** 아직 대화가 없을 때 보여 주는 안내입니다. */
 function EmptyHint() {
-  const {me} = useChat();
+  const {me, host} = useChat();
   return (
     <AgentMessage
       text={
-        me === HOST
+        me === host
           ? '누구와 언제 만나는지 말씀해 주시면 장소 찾기를 시작할게요.'
           : '아직 받은 초대가 없어요. 초대가 오면 여기에 보여 드릴게요.'
       }

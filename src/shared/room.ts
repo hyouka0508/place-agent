@@ -6,8 +6,9 @@
  * - 카드는 그릴 때마다 지금 방 상태를 읽습니다. 그래서 초대 현황 카드처럼 다른 사람이 누른 결과가 바로 바뀝니다.
  * - 방을 바꾸는 일은 모두 reducer.ts의 applyAction이 합니다.
  */
-import {HOST, PEOPLE, USER_IDS, type Profile, type UserId} from './people.js';
+import {PEOPLE, USER_IDS, type Profile, type UserId} from './people.js';
 import {rankPlaces, type PlaceId, type Ranked} from './places.js';
+import type {SurveyAnswers} from './survey.js';
 
 /** 캐릭터 상태 이름입니다. src/assets의 MascotState와 같습니다. */
 export type Mascot =
@@ -71,6 +72,10 @@ export type AgentEntry = {
 export type Entry = UserEntry | AgentEntry;
 
 export type Person = {
+  /** 실험 전에 앱 안에서 받은 사전설문의 답입니다(survey.ts). */
+  survey?: SurveyAnswers;
+  /** 주최자를 정했다는 화면에서 '시작하기'를 눌렀는지 정합니다. */
+  hostNoticeSeen?: boolean;
   onboarding: OnboardingStep;
   /** 첫 화면(A01)에서 입력한 글입니다. 온보딩을 마치면 대화로 보냅니다. */
   pendingText?: string;
@@ -103,9 +108,22 @@ export type Person = {
   feed: Entry[];
 };
 
+/**
+ * 주최자를 고르는 단계입니다. 세 사람이 사전설문에 모두 답하면 waiting이 되고,
+ * 화면이 서버(/api/host)를 불러 GPT가 고르는 동안 picking(at은 시작한 시각, 밀리초), 고르면 done입니다.
+ * reason은 주최자에게 보여 주는 이유이고, byAi는 GPT가 골랐는지(false면 GPT 없이 점수로 고름)입니다.
+ */
+export type HostPick = {state: 'waiting'} | {state: 'picking'; at: number} | {state: 'done'; reason: string; byAi: boolean};
+
 export type Room = {
   /** 방을 만든 시각(밀리초)입니다. 진행자가 되돌리면 바뀌므로, 화면은 이 값으로 되돌렸는지 압니다. */
   createdAt: number;
+  /**
+   * 주최자입니다. null이면 아직 사전설문을 받는 중이라 정하지 않았습니다.
+   * 사전설문을 넣기 전(2026-12-07)에 만든 방에는 이 값이 없고, 그때는 아라가 주최자입니다. 읽을 때는 hostOf를 씁니다.
+   */
+  host?: UserId | null;
+  hostPick?: HostPick;
   version: number;
   nextId: number;
   meeting: boolean;
@@ -127,7 +145,8 @@ function initialPerson(id: UserId): Person {
     onboarding: 'entry',
     services: ['calendar', 'contacts'],
     profile: structuredClone(PEOPLE[id].defaultProfile),
-    invite: id === HOST ? 'host' : 'none',
+    // 주최자는 사전설문을 모두 받은 뒤 정합니다(reducer.ts의 setHost).
+    invite: 'none',
     cond: 'none',
     peeked: false,
     votes: [],
@@ -142,6 +161,7 @@ function initialPerson(id: UserId): Person {
 export function initialRoom(): Room {
   return {
     createdAt: Date.now(),
+    host: null,
     version: 0,
     nextId: 1,
     meeting: false,
@@ -158,6 +178,19 @@ export function initialRoom(): Room {
 }
 
 /* ---------- 방 상태에서 값을 읽는 함수 ---------- */
+
+/** 사전설문을 넣기 전에 만든 방의 주최자입니다. */
+const LEGACY_HOST: UserId = 'ara';
+
+/** 이 방의 주최자입니다. 아직 정하지 않았으면(사전설문 중) 쓰지 않습니다. isHostChosen으로 먼저 확인합니다. */
+export function hostOf(room: Room): UserId {
+  return room.host ?? LEGACY_HOST;
+}
+
+/** 주최자를 정했는지 봅니다. 사전설문을 넣기 전에 만든 방은 아라로 정해져 있습니다. */
+export function isHostChosen(room: Room): boolean {
+  return room.host !== null;
+}
 
 /** 초대를 받아들인 사람(주최자 포함)입니다. */
 export function members(room: Room): UserId[] {
@@ -284,7 +317,7 @@ export function conditionRows(room: Room, owners: UserId[]): ConditionRow[] {
   for (const owner of owners) {
     const person = room.people[owner];
     const info = PEOPLE[owner];
-    if (owner === HOST && hasPref(person, info.likes[0])) rows.push({owner, label: info.likes[0], status: 'done'});
+    if (owner === hostOf(room) && hasPref(person, info.likes[0])) rows.push({owner, label: info.likes[0], status: 'done'});
     for (const food of wantedFoods(person)) {
       if (foods.has(food)) continue;
       foods.add(food);

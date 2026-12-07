@@ -1,13 +1,13 @@
 /**
  * 참가자 한 사람의 화면입니다(?user=ara, jaeyeon, jiwon).
- * 방을 1초마다 불러오고, 참가자 상태에 따라 온보딩, 예약 완료(주최자)나 예약 확인(수락자), 음식점 상세, 대화 화면 중 하나를 보여 줍니다.
+ * 방을 1초마다 불러오고, 참가자 상태에 따라 사전설문, 온보딩, 예약 완료(주최자)나 예약 확인(수락자), 음식점 상세, 대화 화면 중 하나를 보여 줍니다.
  */
 import {useEffect, useMemo, useState} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import {VStack} from '@astryxdesign/core/Stack';
 import type {UserId} from '../shared/people';
-import {HOST} from '../shared/people';
+import {hostOf, isHostChosen} from '../shared/room';
 import {ChatProvider, useAgentReply, useRoomAction, useRoomQuery, type ChatContextValue} from '../state/room';
 import {markChatSeen} from '../components/useReveal';
 import ChatScreen from './ChatScreen';
@@ -15,6 +15,7 @@ import Onboarding from './Onboarding';
 import PlaceDetailScreen from './PlaceDetailScreen';
 import type {PlaceDetailKey} from './placeDetail';
 import ReservedScreen from './ReservedScreen';
+import SurveyScreen from './SurveyScreen';
 
 export default function Participant({me}: {me: UserId}) {
   const query = useRoomQuery();
@@ -39,6 +40,7 @@ export default function Participant({me}: {me: UserId}) {
         ? {
             room,
             me,
+            host: hostOf(room),
             send: (next) => action.mutate(next),
             isSending: action.isPending,
             openDetail: setDetail,
@@ -63,12 +65,17 @@ export default function Participant({me}: {me: UserId}) {
   }
 
   const person = room.people[me];
+  const host = value.host;
   let screen;
-  if (person.onboarding !== 'done') {
+  if (!isHostChosen(room) || (room.hostPick?.state === 'done' && !person.hostNoticeSeen)) {
+    // 실험 전 사전설문, 주최자를 고르는 동안 기다리는 화면, 주최자 안내입니다.
+    // 사전설문을 넣기 전에 만든 방은 주최자가 아라로 정해져 있고 hostPick이 없어서 건너뜁니다.
+    screen = <SurveyScreen />;
+  } else if (person.onboarding !== 'done') {
     screen = <Onboarding me={me} person={person} send={value.send} isSending={value.isSending} />;
-  } else if (me === HOST && room.reservation && !person.reservedSeen) {
+  } else if (me === host && room.reservation && !person.reservedSeen) {
     screen = <ReservedScreen />;
-  } else if (me !== HOST && room.reservation && isReservedOpen) {
+  } else if (me !== host && room.reservation && isReservedOpen) {
     screen = <ReservedScreen onClose={() => setIsReservedOpen(false)} />;
   } else if (detail) {
     screen = <PlaceDetailScreen place={detail} onClose={() => setDetail(null)} />;
