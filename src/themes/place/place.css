@@ -368,15 +368,20 @@
     --pa-radius-notice: 12px;
     --pa-radius-full: 999px;
     --pa-header-gradient: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+    --pa-header-fog-height: 100px;
+    --pa-header-fog-blur: blur(12px);
+    --pa-header-fog-mask: linear-gradient(to top, transparent, black 36px);
     --pa-header-button-size: 48px;
     --pa-mascot-size: 64px;
     --pa-name-tag-height: 28px;
     --pa-shadow-float: 0 0 24px rgba(0, 0, 0, 0.12);
     --pa-shadow-mascot: 0 0 16px rgba(0, 0, 0, 0.25);
     --pa-shadow-tag: 0 0 12px rgba(0, 0, 0, 0.12);
-    --pa-composer-bg: rgba(245, 246, 248, 0.5);
+    --pa-composer-bg: rgba(255, 255, 255, 0.74);
     --pa-composer-bg-entry: rgba(255, 255, 255, 0.85);
-    --pa-composer-shadow: 0 0 2px rgba(0, 0, 0, 0.25), 0 0 8px rgba(0, 0, 0, 0.12), 0 0 24px rgba(0, 0, 0, 0.12), inset 0 4px 4px rgba(255, 255, 255, 0.25);
+    --pa-composer-backdrop: blur(3.5px) saturate(150%);
+    --pa-composer-placeholder: #B0B3BA;
+    --pa-composer-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6);
     --pa-send-button-size: 32px;
     --pa-color-input-text: #222222;
     --pa-color-contacts-bg: #F5F6F8;
@@ -403,7 +408,7 @@
     --pa-header-height: 48px;
     --pa-sheet-max-width: var(--pa-frame-width);
     --pa-chat-top: 113px;
-    --pa-composer-height: 100px;
+    --pa-composer-height: 104px;
   }
 
   :scope {
@@ -836,17 +841,17 @@
 
   .astryx-card[data-variant="composer"] {
     background-color: var(--pa-composer-bg);
+    backdrop-filter: var(--pa-composer-backdrop);
+    -webkit-backdrop-filter: var(--pa-composer-backdrop);
     border-color: transparent;
-    border-radius: var(--radius-chat);
+    border-radius: var(--pa-radius-full);
     box-shadow: var(--pa-composer-shadow);
-    --astryx-card-padding-inline: var(--spacing-2);
-    --astryx-card-padding-block-start: 6px;
-    --astryx-card-padding-block-end: 6px;
-    --_card-radius: var(--radius-chat);
-    --_card-radius-top-left: var(--radius-chat);
-    --_card-radius-top-right: var(--radius-chat);
-    --_card-radius-bottom-right: var(--radius-chat);
-    --_card-radius-bottom-left: var(--radius-chat);
+    --astryx-card-padding: var(--spacing-2);
+    --_card-radius: var(--pa-radius-full);
+    --_card-radius-top-left: var(--pa-radius-full);
+    --_card-radius-top-right: var(--pa-radius-full);
+    --_card-radius-bottom-right: var(--pa-radius-full);
+    --_card-radius-bottom-left: var(--pa-radius-full);
     --_card-radius-start-start: initial;
     --_card-radius-start-end: initial;
     --_card-radius-end-start: initial;

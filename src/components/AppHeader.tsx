@@ -3,7 +3,8 @@
  *
  * - 왼쪽에 흰 원형 메뉴 버튼이 있고, 가운데에 캐릭터와 이름표가 있습니다.
  * - 캐릭터와 이름표는 헤더 아래로 넘쳐 있습니다. 그래서 대화는 위에서 --pa-chat-top(113px)부터 시작합니다.
- * - 헤더는 대화 위에 겹쳐 놓습니다. 대화를 위로 올리면 헤더의 흰 그러데이션 아래로 지나갑니다.
+ * - 헤더는 대화 위에 겹쳐 놓습니다. 대화를 위로 올리면 헤더의 흰 그러데이션과 흐림 층 아래로 지나갑니다.
+ *   흐림 층은 입력창 뒤의 층(Astryx ChatLayout)과 같은 모양을 위아래로 뒤집은 것입니다(2026-12-07 팀 요청).
  *   버튼만 누를 수 있고, 나머지 부분은 아래 대화를 누를 수 있게 비워 둡니다.
  * - 피그마의 상태 표시줄(9:41, 신호, 와이파이, 배터리)은 그리지 않습니다. 휴대폰에는 휴대폰의 상태 표시줄이 있고,
  *   데스크톱에서는 화면 틀이 브라우저에 꽉 차서 휴대폰 모양이 아니기 때문입니다(2026-12-05 팀 요청).
@@ -28,6 +29,18 @@ const HEADER: CSSProperties = {
   zIndex: 1,
   backgroundImage: 'var(--pa-header-gradient)',
   pointerEvents: 'none',
+};
+
+// 헤더 뒤 흐림 층: 뒤의 대화를 흐리게 하고, 아래쪽 36px에서 서서히 사라집니다. 값은 팀 테마의 --pa-header-fog-*에 있습니다.
+const FOG: CSSProperties = {
+  position: 'absolute',
+  insetBlockStart: 0,
+  insetInline: 0,
+  height: 'var(--pa-header-fog-height)',
+  backdropFilter: 'var(--pa-header-fog-blur)',
+  WebkitBackdropFilter: 'var(--pa-header-fog-blur)',
+  maskImage: 'var(--pa-header-fog-mask)',
+  WebkitMaskImage: 'var(--pa-header-fog-mask)',
 };
 
 const TITLE_BAR: CSSProperties = {position: 'relative'};
@@ -64,6 +77,7 @@ export default function AppHeader({
 }: AppHeaderProps) {
   return (
     <VStack as="header" style={HEADER}>
+      <VStack style={FOG} aria-hidden />
       <HStack
         height="var(--pa-header-button-size)"
         paddingInline={4}

@@ -20,8 +20,9 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {uiImages} from '../assets';
 
-// 글자 칸: 테두리와 배경 없이, 높이 32, 좌우 8, 글자 16 #222
-// 글자 크기와 색은 안쪽 <input>이 읽는 토큰(--text-body-size, --color-text-primary)을 이 칸에서만 바꿔서 정합니다.
+// 글자 칸: 테두리와 배경 없이, 높이 32, 좌우 8, 글자 16 #222, 안내 글자는 SEED fg.placeholder 색
+// 글자 크기와 색은 안쪽 <input>이 읽는 토큰(--text-body-size, --color-text-primary, --color-text-secondary)을 이 칸에서만 바꿔서 정합니다.
+// 바깥 유리 모양(선, 그림자, 흐림)은 팀 테마의 Card variant:composer에 있습니다.
 // 글자가 16px보다 작으면 iPhone이 글자 칸을 누를 때 화면을 확대합니다.
 const INPUT_CONTROL = {
   height: 'var(--pa-send-button-size)',
@@ -31,6 +32,7 @@ const INPUT_CONTROL = {
   paddingInline: 'var(--spacing-2)',
   '--text-body-size': 'var(--font-size-lg)',
   '--color-text-primary': 'var(--pa-color-input-text)',
+  '--color-text-secondary': 'var(--pa-composer-placeholder)',
 } as CSSProperties;
 
 const COMPOSER_AREA: CSSProperties = {paddingBlockEnd: 'var(--spacing-7)'};

@@ -196,6 +196,11 @@ export const placeTheme = defineTheme({
 
     // 헤더
     '--pa-header-gradient': 'linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0))',
+    // 헤더 뒤 흐림 층입니다. Astryx ChatLayout이 입력창 뒤에 까는 층(높이 100, 12px 흐림, 위쪽 36px에서 서서히 사라짐)을
+    // 위아래로 뒤집어 헤더 뒤에도 깝니다(2026-12-07 팀 요청).
+    '--pa-header-fog-height': '100px',
+    '--pa-header-fog-blur': 'blur(12px)',
+    '--pa-header-fog-mask': 'linear-gradient(to top, transparent, black 36px)',
     '--pa-header-button-size': '48px', // 왼쪽과 오른쪽 원형 버튼
     '--pa-mascot-size': '64px', // 캐릭터 원
     '--pa-name-tag-height': '28px', // 캐릭터 이름표
@@ -203,11 +208,15 @@ export const placeTheme = defineTheme({
     '--pa-shadow-mascot': '0 0 16px rgba(0, 0, 0, 0.25)', // 캐릭터 원 그림자
     '--pa-shadow-tag': '0 0 12px rgba(0, 0, 0, 0.12)', // 캐릭터와 이름표 묶음 그림자
 
-    // 입력창
-    '--pa-composer-bg': 'rgba(245, 246, 248, 0.5)',
+    // 입력창 (2026-12-07 팀 요청으로 바꿈)
+    // 모양은 Liquid Glass UI(liquidglass.onemorethink.dev)의 GlassInput을 참고한 서리 낀 유리입니다:
+    // 흰색 74% 바탕, 뒤를 3.5px 흐리고 색을 1.5배 진하게, 위쪽 안에 옅은 빛. 선은 팀 요청으로 그리지 않습니다.
+    // 그림자와 안내 글자 색은 SEED(당근 디자인 시스템) 값입니다: 그림자 shadow.s2(떠 있는 요소), 안내 글자 fg.placeholder.
+    '--pa-composer-bg': 'rgba(255, 255, 255, 0.74)',
     '--pa-composer-bg-entry': 'rgba(255, 255, 255, 0.85)', // 첫 화면(A01) 입력창 배경. 파란 그러데이션 위에서 떠 보이지 않도록 더 하얗게 둡니다(2026-12-05 팀 요청)
-    '--pa-composer-shadow':
-      '0 0 2px rgba(0, 0, 0, 0.25), 0 0 8px rgba(0, 0, 0, 0.12), 0 0 24px rgba(0, 0, 0, 0.12), inset 0 4px 4px rgba(255, 255, 255, 0.25)',
+    '--pa-composer-backdrop': 'blur(3.5px) saturate(150%)',
+    '--pa-composer-placeholder': '#B0B3BA', // SEED fg.placeholder (gray-600)
+    '--pa-composer-shadow': '0 2px 10px 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6)', // SEED shadow.s2 + 유리 위쪽 빛
     '--pa-send-button-size': '32px',
     '--pa-color-input-text': '#222222', // 입력창에 쓴 글자
     '--pa-color-contacts-bg': '#F5F6F8', // 초대 시트의 연락처 줄, 회색 정보 칸 바탕
@@ -240,7 +249,7 @@ export const placeTheme = defineTheme({
     '--pa-header-height': '48px', // 헤더 높이
     '--pa-sheet-max-width': 'var(--pa-frame-width)', // 바텀 시트 너비 (데스크톱의 화면 틀 너비)
     '--pa-chat-top': '113px', // 대화가 시작하는 위치 (캐릭터와 이름표가 헤더 아래로 넘침)
-    '--pa-composer-height': '100px', // 입력 영역 높이 (위 16, 좌우 20, 아래 40)
+    '--pa-composer-height': '104px', // 입력 영역 높이 (위 16, 입력창 48, 아래 40)
   },
 
   adaptations: {
@@ -287,13 +296,16 @@ export const placeTheme = defineTheme({
         padding: '10px 14px',
         color: 'var(--color-text-warning)',
       },
-      // 입력창 바탕: 반투명 회색, 모서리 24, 그림자, 안쪽 여백 위아래 6 좌우 8 (높이 44)
+      // 입력창 바탕: 서리 낀 유리, 알약 모양, 선 없음, SEED 그림자 s2, 안쪽 여백 위아래 8 좌우 8
+      // 높이 48 = 여백 8 + 보내기 버튼 32 + 여백 8 (Liquid Glass UI 입력창 lg와 같은 높이)
       'variant:composer': {
         backgroundColor: 'var(--pa-composer-bg)',
+        backdropFilter: 'var(--pa-composer-backdrop)',
+        WebkitBackdropFilter: 'var(--pa-composer-backdrop)',
         borderColor: 'transparent',
-        borderRadius: 'var(--radius-chat)',
+        borderRadius: 'var(--pa-radius-full)',
         boxShadow: 'var(--pa-composer-shadow)',
-        padding: '6px var(--spacing-2)',
+        padding: 'var(--spacing-2)',
       },
       // 회색 정보 칸 (주최자가 정한 조건, 예약 완료 요약): 회색 바탕, 선 없음
       'variant:muted': {
