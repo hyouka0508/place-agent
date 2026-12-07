@@ -1,8 +1,8 @@
 /**
  * 새로 온 대화를 하나씩 보여 주는 순서를 정합니다(2026-12-07 팀 요청). 움직임 모양은 chatMotion.tsx에 있습니다.
  *
- * - shownId까지의 말을 그립니다. 다음 말이 점 세 개가 필요한 말(hasTyping)이면 isTyping을 TYPING_MS 동안 켠 뒤 보여 주고,
- *   아니면(내 말, GPT 답) 바로 보여 줍니다.
+ * - shownId까지의 말을 그립니다. 다음 말이 점 세 개가 필요한 말(hasTyping)이면, 앞의 새 말이 다 나타나기를(holdMs) 기다린 뒤
+ *   isTyping을 TYPING_MS 동안 켜고 보여 줍니다. 아니면(내 말, GPT 답) 바로 보여 줍니다.
  * - firstNewId보다 큰 번호의 말이 '새로 온 말'이라 움직입니다. 화면을 처음 열 때 있던 말은 그대로 보입니다.
  * - 방을 되돌리면(roomKey가 바뀌면) 처음부터 다시 셉니다.
  * - 휴대폰의 '동작 줄이기'가 켜져 있으면 모두 바로 보여 줍니다.
@@ -13,34 +13,54 @@ import {useReducedMotion} from 'motion/react';
 /** 에이전트 말 앞에 점 세 개를 보여 주는 시간(밀리초)입니다. */
 export const TYPING_MS = 550;
 
-export type RevealItem = {id: number; hasTyping: boolean};
+/** 한 글자를 쓰는 시간(밀리초)과, 긴 말도 이 시간 안에 다 쓰는 상한입니다. */
+const CHAR_MS = 30;
+const MAX_TYPE_MS = 1500;
+
+/** 에이전트 말을 한 글자씩 다 쓰는 데 걸리는 시간(밀리초)입니다. chatMotion.tsx의 TypedText가 씁니다. */
+export function typingMs(text: string): number {
+  return Math.min(text.length * CHAR_MS, MAX_TYPE_MS);
+}
+
+/**
+ * hasTyping: 앞에 점 세 개를 보여 줄 말인지(에이전트의 정해진 말).
+ * holdMs: 이 말이 다 나타나는 데 걸리는 시간(밀리초). 다음 말은 이 시간이 지난 뒤 점 세 개부터 시작합니다.
+ */
+export type RevealItem = {id: number; hasTyping: boolean; holdMs: number};
+
+type RevealState = {roomKey: number; shownId: number; firstNewId: number; dotsFor?: number};
 
 export function useReveal(items: RevealItem[], roomKey: number) {
   const isReducedMotion = useReducedMotion() ?? false;
   const lastId = items[items.length - 1]?.id ?? 0;
-  const [state, setState] = useState({roomKey, shownId: lastId, firstNewId: lastId});
+  const [state, setState] = useState<RevealState>({roomKey, shownId: lastId, firstNewId: lastId});
 
   // 바로 정할 수 있는 것은 그리는 동안 정합니다.
   // - 방을 되돌렸거나 대화가 줄었으면, 지금 있는 말을 모두 그대로 보여 주고 거기서부터 다시 셉니다.
-  // - 다음 말이 점 세 개가 필요 없는 말이면(또는 동작 줄이기) 바로 보여 줍니다.
+  // - 다음 말이 점 세 개가 필요 없는 말이면(내 말, GPT 답, 또는 동작 줄이기) 바로 보여 줍니다.
   let current = state;
   if (state.roomKey !== roomKey || lastId < state.shownId) {
     current = {roomKey, shownId: lastId, firstNewId: lastId};
   }
   let next = items.find((item) => item.id > current.shownId);
   while (next && (isReducedMotion || !next.hasTyping)) {
-    current = {...current, shownId: next.id};
+    current = {...current, shownId: next.id, dotsFor: undefined};
     next = items.find((item) => item.id > current.shownId);
   }
   if (current !== state) setState(current);
 
-  // 다음 말이 에이전트의 정해진 말이면 점 세 개를 TYPING_MS 동안 보여 준 뒤 보여 줍니다.
+  // 다음 말이 에이전트의 정해진 말이면, 앞의 새 말이 다 나타나기를 기다린 뒤 점 세 개를 TYPING_MS 동안 보여 주고 보여 줍니다.
   const nextId = next?.id;
+  const isDots = nextId !== undefined && current.dotsFor === nextId;
+  const lastShown = items.filter((item) => item.id <= current.shownId).at(-1);
+  const waitMs = lastShown && lastShown.id > current.firstNewId ? lastShown.holdMs : 0;
   useEffect(() => {
     if (nextId === undefined) return;
-    const timer = window.setTimeout(() => setState((prev) => ({...prev, shownId: Math.max(prev.shownId, nextId)})), TYPING_MS);
+    const timer = isDots
+      ? window.setTimeout(() => setState((prev) => ({...prev, shownId: Math.max(prev.shownId, nextId), dotsFor: undefined})), TYPING_MS)
+      : window.setTimeout(() => setState((prev) => ({...prev, dotsFor: nextId})), waitMs);
     return () => window.clearTimeout(timer);
-  }, [nextId]);
+  }, [nextId, isDots, waitMs]);
 
-  return {shownId: current.shownId, firstNewId: current.firstNewId, isTyping: nextId !== undefined};
+  return {shownId: current.shownId, firstNewId: current.firstNewId, isTyping: isDots};
 }

@@ -30,7 +30,9 @@ import ChatInput from '../components/ChatInput';
 import PlaceSheet from '../components/PlaceSheet';
 import {Pressable} from '../components/Pressable';
 import {ChoiceChips} from '../components/chips';
+import {MotionEntry, MotionPart, TypedText} from '../components/chatMotion';
 import {AgentMessage, AgentText} from '../components/messages';
+import {typingMs} from '../components/useReveal';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import SelectionMark from '../components/SelectionMark';
 import type {Action} from '../shared/actions';
@@ -74,6 +76,8 @@ const ENTRY_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', fo
 function EntryScreen({me, person, send, isSending}: StepProps) {
   const info = PEOPLE[me];
   const isInvited = me !== HOST && person.invite === 'pending';
+  // 화면을 연 뒤에 초대가 오면 초대 메시지가 움직이며 나타나고, 글은 한 글자씩 써집니다. 처음부터 초대가 있었으면 그대로 보입니다.
+  const [wasInvited] = useState(isInvited);
   const suggestions = [
     {icon: onboardingImages.mapPinIcon, text: '친구들과 만날 곳 함께 정하기'},
     {icon: onboardingImages.coffeeIcon, text: `${info.start.replace(/ 근처$/, '')} 주변 카페 찾기`},
@@ -95,7 +99,7 @@ function EntryScreen({me, person, send, isSending}: StepProps) {
         <VStack style={INVITED_BODY}>
           <ChatLayout scrollButton={null} composer={input}>
             <ChatMessageList align="top" gap={3}>
-              <InviteMessage send={send} isSending={isSending} />
+              <InviteMessage send={send} isSending={isSending} isNew={!wasInvited} />
             </ChatMessageList>
           </ChatLayout>
         </VStack>
@@ -141,32 +145,37 @@ function EntryScreen({me, person, send, isSending}: StepProps) {
 // 초대받은 뒤 첫 화면 아래쪽은 대화창이 됩니다. 팀 테마는 대화 목록 위에 떠 있는 헤더 자리(--pa-chat-top)를 비워 두는데,
 // 이 화면의 헤더는 떠 있지 않으므로 그 자리를 좁힙니다.
 const INVITED_BODY = {flex: '1 1 0', minHeight: 0, '--pa-chat-top': 'var(--spacing-8)'} as CSSProperties;
-type InviteProps = Pick<StepProps, 'send' | 'isSending'>;
+type InviteProps = Pick<StepProps, 'send' | 'isSending'> & {isNew: boolean};
 const openInvite = (send: StepProps['send']) => send({type: 'goOnboarding', step: 'intro'});
 
 /**
  * 초대받은 수락자의 첫 화면 대화창에 남는 에이전트의 초대 메시지입니다.
  * '초대 확인하기'를 누르면 A02 소개부터 온보딩을 하고, 마치면 대화에서 초대 카드(수락하기, 거절하기)를 봅니다.
  */
-function InviteMessage({send, isSending}: InviteProps) {
+function InviteMessage({send, isSending, isNew}: InviteProps) {
   const host = PEOPLE[HOST].name;
+  const text = `${host} 님이 ${MEETING.date} ${MEETING.purpose} 모임 장소를 함께 정하자고 초대했어요. 간단한 정보를 확인한 뒤 초대 내용을 보여 드릴게요.`;
   return (
-    <AgentMessage>
-      <VStack gap={3} width="100%">
-        <AgentText>
-          <Text>
-            {`${host} 님이 ${MEETING.date} ${MEETING.purpose} 모임 장소를 함께 정하자고 초대했어요. 간단한 정보를 확인한 뒤 초대 내용을 보여 드릴게요.`}
-          </Text>
-        </AgentText>
-        <Card width="100%">
-          <VStack gap={5}>
-            <CardTitle title={MEETING.title} />
-            <MeetingRows withHost />
-            <Button variant="primary" label="초대 확인하기" width="100%" isDisabled={isSending} onClick={() => openInvite(send)} />
-          </VStack>
-        </Card>
-      </VStack>
-    </AgentMessage>
+    <MotionEntry isNew={isNew}>
+      <AgentMessage>
+        <VStack gap={3} width="100%">
+          <MotionPart>
+            <AgentText>
+              <TypedText text={text} isAnimated={isNew} />
+            </AgentText>
+          </MotionPart>
+          <MotionPart delay={isNew ? typingMs(text) / 1000 : 0}>
+            <Card width="100%">
+              <VStack gap={5}>
+                <CardTitle title={MEETING.title} />
+                <MeetingRows withHost />
+                <Button variant="primary" label="초대 확인하기" width="100%" isDisabled={isSending} onClick={() => openInvite(send)} />
+              </VStack>
+            </Card>
+          </MotionPart>
+        </VStack>
+      </AgentMessage>
+    </MotionEntry>
   );
 }
 

@@ -6,7 +6,7 @@
  * - 투표하는 동안에는 입력창 자리에 'N곳 투표 완료하기' 버튼을 놓습니다(F01-1).
  * - 추천 근거 시트(D05)는 이 화면이 엽니다.
  * - GPT 답은 Markdown으로 그립니다. 답을 쓰는 동안에는 오는 글자를 차례로 보여 주고(isStreaming), 그동안 입력창을 막습니다.
- * - 새로 온 말은 하나씩 나타나고, 에이전트 말 앞에는 점 세 개가 잠깐 보입니다(components/useReveal.ts, chatMotion.tsx, 2026-12-07 팀 요청).
+ * - 새로 온 말은 하나씩 나타나고, 에이전트 말 앞에는 점 세 개가 잠깐 보이며, 글은 한 글자씩 써집니다(components/useReveal.ts, chatMotion.tsx, 2026-12-07 팀 요청).
  *   GPT 답은 스스로 '답을 쓰고 있어요'를 보여 주므로 점 세 개 없이 바로 나타납니다.
  */
 import {useEffect, useRef, type CSSProperties, type ReactNode} from 'react';
@@ -17,8 +17,8 @@ import {Text} from '@astryxdesign/core/Text';
 import AppHeader from '../components/AppHeader';
 import ChatInput from '../components/ChatInput';
 import {NoticeBand} from '../components/cards';
-import {MotionEntry, MotionPart, TypingDots} from '../components/chatMotion';
-import {useReveal} from '../components/useReveal';
+import {MotionEntry, MotionPart, TypedText, TypingDots} from '../components/chatMotion';
+import {typingMs, useReveal} from '../components/useReveal';
 import {AgentMessage, AgentText, UserMessage} from '../components/messages';
 import {PlaceCandidate} from '../cards/common';
 import {ConditionInputCard, MySubmittedCard, SavedConditionsCard} from '../cards/ConditionCards';
@@ -35,7 +35,7 @@ import {
 } from '../cards/RecommendCards';
 import {FinalCard, ReservationCard, ReservedNoticeCard, RevoteCard, VoteCard, VoteFooter, VoteWaitCard} from '../cards/VoteCards';
 import {HOST} from '../shared/people';
-import {currentMascot, pendingReply, voteHostId, type AgentEntry, type Person} from '../shared/room';
+import {currentMascot, pendingReply, voteHostId, type AgentEntry, type Entry, type Person} from '../shared/room';
 import {useChat} from '../state/room';
 
 // 카드 아래 회색 글: SEED의 부가 정보 글(articleNote)과 같은 14/22, 굵기 400입니다(2026-12-07 팀 요청으로 12에서 바꿈).
@@ -119,7 +119,21 @@ function GptText({entry}: {entry: AgentEntry}) {
   );
 }
 
-function AgentEntryView({entry}: {entry: AgentEntry}) {
+/** 에이전트의 정해진 말을 한 글자씩 쓰는 시간(밀리초)입니다. GPT 답은 스스로 글자가 차례로 오므로 0입니다. */
+function entryTypeMs(entry: AgentEntry): number {
+  return entry.text && !entry.gpt ? typingMs(entry.text) : 0;
+}
+
+/** 말 하나가 다 나타나는 데 걸리는 시간(밀리초)입니다. 다음 말은 이 시간이 지난 뒤 점 세 개부터 시작합니다. */
+function entryHoldMs(entry: Entry): number {
+  if (entry.from === 'user') return 250;
+  const partsAfterText = (entry.card ? 1 : 0) + (entry.note ? 1 : 0);
+  return entryTypeMs(entry) + 350 + partsAfterText * 120;
+}
+
+function AgentEntryView({entry, isNew}: {entry: AgentEntry; isNew: boolean}) {
+  // 새로 온 말이면 글을 한 글자씩 쓰고, 카드와 회색 글은 글이 다 써진 뒤 나타납니다.
+  const afterText = isNew ? entryTypeMs(entry) / 1000 : 0;
   return (
     <AgentMessage>
       <VStack gap={3} width="100%">
@@ -130,12 +144,12 @@ function AgentEntryView({entry}: {entry: AgentEntry}) {
         )}
         {(entry.gpt || entry.text) && (
           <MotionPart>
-            <AgentText>{entry.gpt ? <GptText entry={entry} /> : <Text>{entry.text}</Text>}</AgentText>
+            <AgentText>{entry.gpt ? <GptText entry={entry} /> : <TypedText text={entry.text ?? ''} isAnimated={isNew} />}</AgentText>
           </MotionPart>
         )}
-        {entry.card && <MotionPart>{renderCard(entry)}</MotionPart>}
+        {entry.card && <MotionPart delay={afterText}>{renderCard(entry)}</MotionPart>}
         {entry.note && (
-          <MotionPart>
+          <MotionPart delay={afterText}>
             <Text color="secondary" style={NOTE}>
               {entry.note}
             </Text>
@@ -180,7 +194,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   // 새로 온 말을 하나씩 보여 줍니다. 에이전트의 정해진 말 앞에는 점 세 개를 보여 줍니다.
   const visible = person.feed.filter((entry) => entry.from === 'user' || !isHidden(person, entry));
   const {shownId, firstNewId, isTyping} = useReveal(
-    visible.map((entry) => ({id: entry.id, hasTyping: entry.from === 'agent' && !entry.gpt})),
+    visible.map((entry) => ({id: entry.id, hasTyping: entry.from === 'agent' && !entry.gpt, holdMs: entryHoldMs(entry)})),
     room.createdAt,
   );
 
@@ -227,7 +241,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
             .filter((entry) => entry.id <= shownId)
             .map((entry) => (
               <MotionEntry key={entry.id} isNew={entry.id > firstNewId} isUser={entry.from === 'user'}>
-                {entry.from === 'user' ? <UserMessage>{entry.text}</UserMessage> : <AgentEntryView entry={entry} />}
+                {entry.from === 'user' ? <UserMessage>{entry.text}</UserMessage> : <AgentEntryView entry={entry} isNew={entry.id > firstNewId} />}
               </MotionEntry>
             ))}
           {isTyping && <TypingDots />}
