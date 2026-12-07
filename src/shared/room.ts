@@ -76,6 +76,8 @@ export type Person = {
   pendingText?: string;
   services: string[];
   profile: Profile;
+  /** 기본 정보(A04-1)를 한 번이라도 저장했는지 정합니다. 저장하기 전에는 서비스를 연결할 때마다 profile을 다시 채웁니다. */
+  profileSaved?: boolean;
   invite: 'none' | 'pending' | 'accepted' | 'declined' | 'host';
   /** 조건 모으기 단계입니다. saved: 저장된 조건 확인(C01), input: 이번 만남 조건(C02), submitted: 보냄(C03) */
   cond: 'none' | 'saved' | 'input' | 'submitted';

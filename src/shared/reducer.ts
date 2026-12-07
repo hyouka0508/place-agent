@@ -8,7 +8,7 @@
  *   여기서는 '답을 기다리는 말'만 대화에 넣고, 실제 답은 server/chat-service.ts가 GPT에게 받아서 채웁니다.
  */
 import type {Action, RoomRequest} from './actions.js';
-import {HOST, MEETING, PEOPLE, josa, joinNames, type UserId} from './people.js';
+import {HOST, MEETING, PEOPLE, inferredProfile, josa, joinNames, type UserId} from './people.js';
 import {PLACES, rankPlaces, type PlaceId} from './places.js';
 import {
   conditionCount,
@@ -77,12 +77,20 @@ function apply(room: Room, user: UserId, action: Action): boolean {
     case 'saveServices': {
       if (me.onboarding === 'done') return false;
       me.services = action.services;
+      // 기본 정보를 아직 저장하지 않았으면, 연결한 서비스로 알 수 있는 값만 골라 둡니다(2026-12-07 팀 요청).
+      // 한 번 저장한 뒤에는 사람이 고른 값을 지키려고 다시 채우지 않습니다.
+      if (!me.profileSaved) me.profile = inferredProfile(user, action.services);
       me.onboarding = 'info';
       return true;
     }
     case 'saveProfile': {
       if (me.onboarding === 'done') return false;
-      me.profile = action.profile;
+      const {profile} = action;
+      // 이동 수단과 예산은 꼭 골라야 합니다. 나머지를 비워 두면 '없음'으로 저장합니다.
+      if (!profile.transport || !profile.budget) return false;
+      const orNone = (items: string[]) => (items.length > 0 ? items : ['없음']);
+      me.profile = {...profile, cantEat: orNone(profile.cantEat), avoid: orNone(profile.avoid), areas: orNone(profile.areas)};
+      me.profileSaved = true;
       me.onboarding = 'review';
       return true;
     }

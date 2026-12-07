@@ -34,7 +34,7 @@ import {AgentMessage, AgentText} from '../components/messages';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import SelectionMark from '../components/SelectionMark';
 import type {Action} from '../shared/actions';
-import {HOST, MEETING, PEOPLE, PROFILE_OPTIONS, budgetText, type Profile, type UserId} from '../shared/people';
+import {HOST, MEETING, PEOPLE, PROFILE_OPTIONS, PROFILE_SOURCES, budgetText, inferredProfile, isKnownFrom, josa, type Profile, type UserId} from '../shared/people';
 import type {Person} from '../shared/room';
 
 type StepProps = {me: UserId; person: Person; send: (action: Action) => void; isSending: boolean};
@@ -329,6 +329,9 @@ function InfoScreen({me, person, send, isSending}: StepProps) {
     setProfile({...profile, [key]: next});
   };
 
+  // 연결한 서비스로 알 수 없는 질문은 비어 있습니다(2026-12-07 팀 요청). 이동 수단과 예산은 꼭 골라야 합니다.
+  const missing = [!profile.transport && '이동 수단', !profile.budget && '예산'].filter(Boolean).join('과 ');
+
   return (
     <OnboardingFrame
       step={2}
@@ -337,9 +340,9 @@ function InfoScreen({me, person, send, isSending}: StepProps) {
         <Button
           variant="primary"
           size="lg"
-          label="반영하기"
+          label={missing ? `${josa(missing, '을', '를')} 골라 주세요` : '반영하기'}
           width="100%"
-          isDisabled={isSending}
+          isDisabled={isSending || missing !== ''}
           onClick={() => send({type: 'saveProfile', profile})}
         />
       }>
@@ -420,7 +423,7 @@ function budgetRange(budget: string): [number, number] {
  */
 function BudgetChips({label, value, onChange}: {label: string; value: string; onChange: (value: string) => void}) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const isCustom = !PROFILE_OPTIONS.budget.includes(value);
+  const isCustom = value !== '' && !PROFILE_OPTIONS.budget.includes(value);
   const options = [
     ...PROFILE_OPTIONS.budget.map((item) => ({value: item, label: item})),
     {value: CUSTOM, label: isCustom ? value : '직접 정하기'},
@@ -499,13 +502,17 @@ function BudgetSheet({
 function ReviewScreen({me, person, send, isSending}: StepProps) {
   const {profile} = person;
   const list = (items: string[]) => items.filter((item) => item !== '없음').join(', ') || '없음';
+  // 연결한 서비스에서 가져온 값을 그대로 두었으면 그 출처를, 사람이 고르거나 바꿨으면 '직접 입력'을 씁니다.
+  const inferred = inferredProfile(me, person.services);
+  const source = (key: keyof Profile) =>
+    isKnownFrom(key, person.services) && String(profile[key]) === String(inferred[key]) ? PROFILE_SOURCES[key].source : '직접 입력';
   const rows = [
-    {label: '이동 수단', value: profile.transport, source: '직접 입력'},
-    {label: '못 먹는 음식', value: list(profile.cantEat), source: '키워드 리뷰 12건'},
+    {label: '이동 수단', value: profile.transport, source: source('transport')},
+    {label: '못 먹는 음식', value: list(profile.cantEat), source: source('cantEat')},
     {label: '좋아하는 것', value: PEOPLE[me].likes.join(', '), source: '키워드 리뷰 12건'},
-    {label: '자주 가는 지역', value: list(profile.areas), source: '저장한 장소 24곳'},
-    {label: '예산', value: budgetText(profile.budget), source: '결제 내역 12건'},
-    {label: '피하는 것', value: list(profile.avoid), source: '결제 내역 12건'},
+    {label: '자주 가는 지역', value: list(profile.areas), source: source('areas')},
+    {label: '예산', value: budgetText(profile.budget), source: source('budget')},
+    {label: '피하는 것', value: list(profile.avoid), source: source('avoid')},
   ];
   const edit = () => send({type: 'goOnboarding', step: 'info'});
 

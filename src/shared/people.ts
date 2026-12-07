@@ -174,6 +174,37 @@ export const PROFILE_OPTIONS = {
   ],
 };
 
+/**
+ * 기본 정보(A04-1)의 각 질문을 어느 네이버 서비스에서 알 수 있는지 정합니다(2026-12-07 팀 요청).
+ * 하나라도 연결했으면 그 질문은 그 사람의 defaultProfile 값을 처음부터 골라 둡니다.
+ * 주소록으로 알 수 있는 질문은 없습니다.
+ */
+export const PROFILE_SOURCES: Record<keyof Profile, {services: string[]; source: string}> = {
+  transport: {services: ['pay'], source: '교통 결제 내역'},
+  cantEat: {services: ['cafe', 'blog'], source: '카페, 블로그 글 12건'},
+  avoid: {services: ['reservation', 'cafe', 'blog'], source: '예약 내역과 글 12건'},
+  budget: {services: ['reservation', 'pay'], source: '결제 내역 12건'},
+  areas: {services: ['reservation', 'calendar'], source: '약속과 예약 장소 24곳'},
+};
+
+/** 연결한 서비스로 알 수 있는 질문인지 정합니다. */
+export function isKnownFrom(key: keyof Profile, services: readonly string[]): boolean {
+  return PROFILE_SOURCES[key].services.some((service) => services.includes(service));
+}
+
+/** 연결한 서비스로 알 수 있는 값만 골라 둔 기본 정보입니다. 알 수 없는 질문은 비워 둡니다. */
+export function inferredProfile(id: UserId, services: readonly string[]): Profile {
+  const base = PEOPLE[id].defaultProfile;
+  const known = (key: keyof Profile) => isKnownFrom(key, services);
+  return {
+    transport: known('transport') ? base.transport : '',
+    cantEat: known('cantEat') ? [...base.cantEat] : [],
+    avoid: known('avoid') ? [...base.avoid] : [],
+    budget: known('budget') ? base.budget : '',
+    areas: known('areas') ? [...base.areas] : [],
+  };
+}
+
 /** 예산 선택지를 화면에 보여 줄 글로 바꿉니다. 예: 2~3만원 → 1인 2~3만 원 */
 export function budgetText(budget: string): string {
   if (budget === '상관없어요') return '상관없어요';
