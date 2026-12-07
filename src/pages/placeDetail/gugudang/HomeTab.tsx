@@ -6,6 +6,7 @@
  */
 import {VStack} from '@astryxdesign/core/Stack';
 import {homePhotos as p} from '../../../assets/places/gugudang/photos/home';
+import {BLOG_TOTAL, BLOGS} from './blogs';
 import {PLACE_LOCATIONS} from '../../../shared/locations';
 import {
   AiBriefing,
@@ -27,7 +28,6 @@ import {
   VisitorReviews,
   type AiBriefingData,
   type AroundPlace,
-  type BlogReview,
   type HomeHeaderData,
   type InfoData,
   type Keyword,
@@ -139,36 +139,6 @@ const REVIEWS: VisitorReview[] = [
       date: '11.21.토',
       text: '안녕하세요!😊 강남 맛집을 찾으시다가 구구당을 방문해 주셨다니 정말 반갑고 감사합니다! 소중한 데이트의 순간과 즐거웠던 시간을 정성스럽게 리뷰로 남겨주셔서 더욱 감사드립니다. 🥰 웨...',
     },
-  },
-];
-
-const BLOGS: BlogReview[] = [
-  {
-    name: '갱수',
-    blog: '우당탕탕 갱수라이프',
-    title: '[강남] 데이트코스, 모임장소 추천 홍콩식 퓨전요리 맛집 구구당 강남본점 후기',
-    text: '구구당 강남본점 11:30~21:30 L.O 20:50 오늘은 오랜만에 강남 나들이 ! 친한 동생과 저녁먹고 차 ...',
-    photo: p.blog1,
-    photoCount: 17,
-    date: '11.29.일',
-  },
-  {
-    name: '동동맘',
-    blog: '행복한 육아 기록장',
-    title: '강남역 맛집 구구당 강남본점, 홍콩 여행 온 듯한 분위기 속 꾸덕한 홍콩 파스타 후기',
-    text: '안녕하세요. 오늘은 강남역 근처에서 이국적인 분위기와 특별한 퓨전 중식을 즐길 수 있는 구구당 강...',
-    photo: p.blog2,
-    photoCount: 7,
-    date: '11.27.금',
-  },
-  {
-    name: '먹마',
-    blog: '먹고 마시는 여행자, ...',
-    title: '강남역 맛집 구구당 강남본점 홍콩 파스타 치킨 차오멘 멘보샤 퓨전 중식',
-    text: '강남역 맛집 구구당 강남본점 홍콩 파스타 치킨 차오멘 멘보샤 퓨전 중식 안녕하세요 먹고 마시는 여행...',
-    photo: p.blog3,
-    photoCount: 11,
-    date: '11.26.목',
   },
 ];
 
@@ -359,7 +329,7 @@ export default function HomeTab() {
           note: '특이점 : 매장 정말 넓고 인테리어 신경쓴 게 느껴짐. 그만큼 저녁에 방문하면 웨이팅 기본으로 있음. 주말 저녁 피크타...',
         }}
       />
-      <BlogReviews total="7,477" items={BLOGS} />
+      <BlogReviews total={BLOG_TOTAL} items={BLOGS} />
       <MapSection
         data={{
           name: '구구당 강남본점',

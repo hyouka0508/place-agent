@@ -3,14 +3,20 @@
  * - 소식: 가게 계정 줄, 사진, '알림'·'EVENT' 같은 표시가 붙은 제목, 본문, 더보기, 기간 칩, 좋아요 수, 날짜
  * - 쿠폰: 쿠폰 탭의 쿠폰 카드, 예약 탭 위의 쿠폰 상자
  * - 예약: 검색칸, '방문예약' 제목, 예약 상품 카드(사진, 확정 방식, 별점, 날짜 칩)
- * 글과 사진은 탭 파일에 두고, 이 파일은 모양만 정합니다. 보여 주기만 하므로 누르는 동작은 없습니다.
+ * 글과 사진은 탭 파일에 두고, 이 파일은 모양만 정합니다.
+ *
+ * 누를 때 반응과 동작(2026-12-07 인터랙션)입니다. 상태는 화면 안에서만 기억합니다.
+ * - 소식: 좋아요(♡)를 누르면 빨간 하트가 되고 숫자가 1 늘어납니다. 사진은 같은 글의 사진을 크게 봅니다.
+ *   본문 더보기와 가게 계정 줄은 더 보여 줄 내용이 데이터에 없어서 누를 때 반응만 보입니다.
+ * - 쿠폰: 쿠폰 카드나 줄을 누르면 내려받기 표시가 체크로 바뀝니다. '예약 2' 칩은 누르면 골라집니다.
+ * - 예약: 날짜 칩은 하나만 고릅니다(지난 날은 누를 수 없습니다). 검색칸과 상품 글은 누를 때 반응만 보입니다.
  */
-import type {CSSProperties, ReactNode} from 'react';
-import {Fragment} from 'react';
+import {Fragment, useState, type CSSProperties, type ReactNode} from 'react';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {ArrowDownToLine, CalendarDays, ChevronDown, Heart, Percent, Star} from 'lucide-react';
+import {ArrowDownToLine, CalendarDays, Check, ChevronDown, Heart, Percent, Star} from 'lucide-react';
+import {Pressable} from '../../../components/Pressable';
 import {HScroll, Line, PlacePhoto} from '../parts';
 import {tone} from '../tone';
 import type {PlacePhotoData} from '../parts';
@@ -42,6 +48,7 @@ const PERIOD_CHIP: CSSProperties = {
   borderRadius: 'var(--pa-place-radius-sm)',
   backgroundColor: 'var(--pa-place-box)',
 };
+const LIKED_ICON: CSSProperties = {...tone.red, fill: 'var(--pa-place-red)'};
 
 /** 가게 계정입니다. 소식 글마다 맨 위에 나옵니다. */
 export type NewsAccount = {name: string; avatar: PlacePhotoData};
@@ -69,7 +76,8 @@ export type NewsPostData = {
   isNotice?: boolean;
 };
 
-function NewsPhoto({image}: {image: NewsImage}) {
+/** 소식 사진 한 장입니다. 누르면 같은 글의 사진 묶음(gallery)을 크게 봅니다. */
+function NewsPhoto({image, gallery}: {image: NewsImage; gallery: PlacePhotoData[]}) {
   const {photo, width, height} = image;
   if (!photo) {
     return (
@@ -80,23 +88,50 @@ function NewsPhoto({image}: {image: NewsImage}) {
       />
     );
   }
-  return <PlacePhoto photo={photo} width={width} height={height} radius={NEWS_PHOTO_RADIUS} />;
+  return (
+    <PlacePhoto
+      photo={photo}
+      width={width}
+      height={height}
+      radius={NEWS_PHOTO_RADIUS}
+      gallery={gallery}
+      galleryIndex={gallery.indexOf(photo)}
+    />
+  );
 }
 
-/** 소식 글 하나를 그립니다. */
+/** 소식 글 하나를 그립니다. 좋아요를 누르면 켜지고, 다시 누르면 꺼집니다. */
 export function NewsPost({account, post}: {account: NewsAccount; post: NewsPostData}) {
   const {label, title, body, hasMore = false, period, likes, date, images = [], isNotice = false} = post;
+  const [isLiked, setIsLiked] = useState(false);
+  /** 회색 칸(빼 둔 사진)을 뺀, 크게 볼 수 있는 사진들입니다. */
+  const gallery = images.flatMap((image) => (image.photo ? [image.photo] : []));
+  const likeCount = likes === undefined ? undefined : likes + (isLiked ? 1 : 0);
+  const bodyText = (
+    <>
+      {body && (
+        <Text size="base" display="block" style={NEWS_BODY}>
+          {body}
+        </Text>
+      )}
+      {hasMore && (
+        <Text size="base" style={NEWS_MORE}>
+          더보기
+        </Text>
+      )}
+    </>
+  );
   return (
     <VStack gap={2} paddingBlock={6}>
       <HStack paddingInline={4} vAlign="center" hAlign="between">
-        <HStack gap={2} vAlign="center">
+        <Pressable isRow gap={2} vAlign="center">
           <HStack hAlign="center" vAlign="center" style={AVATAR_RING}>
-            <PlacePhoto photo={account.avatar} width={35} height={35} radius="var(--radius-full)" />
+            <PlacePhoto photo={account.avatar} width={35} height={35} radius="var(--radius-full)" isStatic />
           </HStack>
           <Text size="lg" weight="medium" style={tone.text}>
             {account.name}
           </Text>
-        </HStack>
+        </Pressable>
         {isNotice && (
           <HStack vAlign="center" style={NOTICE_BADGE}>
             <Text type="supporting" weight="bold" style={tone.greenStrong}>
@@ -109,7 +144,7 @@ export function NewsPost({account, post}: {account: NewsAccount; post: NewsPostD
         {images.length > 0 && (
           <HScroll gap={0.5}>
             {images.map((image, index) => (
-              <NewsPhoto key={image.photo?.src ?? `gray-${index}`} image={image} />
+              <NewsPhoto key={image.photo?.src ?? `gray-${index}`} image={image} gallery={gallery} />
             ))}
           </HScroll>
         )}
@@ -121,20 +156,8 @@ export function NewsPost({account, post}: {account: NewsAccount; post: NewsPostD
               </Text>{' '}
               {title}
             </Text>
-            {(body || hasMore) && (
-              <VStack>
-                {body && (
-                  <Text size="base" display="block" style={NEWS_BODY}>
-                    {body}
-                  </Text>
-                )}
-                {hasMore && (
-                  <Text size="base" style={NEWS_MORE}>
-                    더보기
-                  </Text>
-                )}
-              </VStack>
-            )}
+            {/* 본문은 캡처에서 잘린 데까지만 있어서, 더보기가 있는 글은 누를 때 반응만 보입니다. */}
+            {hasMore ? <Pressable>{bodyText}</Pressable> : body && <VStack>{bodyText}</VStack>}
             {period && (
               <HStack vAlign="center" style={PERIOD_CHIP}>
                 <Text type="supporting" color="primary" style={tone.text}>
@@ -144,12 +167,18 @@ export function NewsPost({account, post}: {account: NewsAccount; post: NewsPostD
             )}
           </VStack>
           <HStack vAlign="center" hAlign="between">
-            <HStack gap={1} vAlign="center">
-              <Icon icon={Heart} size="md" style={tone.text} />
+            <Pressable
+              isRow
+              gap={1}
+              vAlign="center"
+              isPressed={isLiked}
+              label={likeCount === undefined ? '좋아요' : `좋아요 ${likeCount}명`}
+              onClick={() => setIsLiked((on) => !on)}>
+              <Icon icon={Heart} size="md" style={isLiked ? LIKED_ICON : tone.text} />
               <Text size="base" style={tone.text}>
-                {likes === undefined ? '좋아요' : `${likes}명`}
+                {likeCount === undefined ? '좋아요' : `${likeCount}명`}
               </Text>
-            </HStack>
+            </Pressable>
             <Text type="supporting" style={tone.sub}>
               {date}
             </Text>
@@ -207,35 +236,59 @@ const COUPON_ICON: CSSProperties = {
 const COUPON_ICON_MARK: CSSProperties = {width: '9px', height: '9px', color: '#fff', strokeWidth: 3};
 const N_LOGO: CSSProperties = {...tone.greenStrong, fontWeight: 900};
 const DOT: CSSProperties = tone.weak;
+/** 고른 '예약 2' 칩입니다. 바탕은 팀 테마의 '골라진 칩 바탕'입니다. */
+const FILTER_CHIP_ON: CSSProperties = {...FILTER_CHIP, backgroundColor: 'var(--pa-place-text-mid)', border: '1px solid var(--pa-place-text-mid)'};
+const WHITE_TEXT: CSSProperties = {color: '#fff'};
+const FILTER_COUNT_ON: CSSProperties = {color: 'var(--pa-place-line-strong)'};
 const SHRINK_TEXT: CSSProperties = {flex: 1, minWidth: 0};
 
 /** 쿠폰 하나입니다. note는 쿠폰 이름 위 작은 초록 글, tag는 예약 탭 쿠폰 상자에서 이름 앞 초록 글입니다. */
 export type CouponData = {photo: PlacePhotoData; title: string; note?: string; tag?: string};
 
-/** 쿠폰 탭 맨 위의 '예약 2' 칩 줄과 아래 구분선입니다. */
+/** 쿠폰 탭 맨 위의 '예약 2' 칩 줄과 아래 구분선입니다. 칩을 누르면 골라지고, 다시 누르면 풀립니다. */
 export function CouponFilter({label, count}: {label: string; count: number}) {
+  const [isSelected, setIsSelected] = useState(false);
   return (
     <VStack>
       <HStack paddingInline={4} paddingBlock={2}>
-        <HStack gap={1.5} vAlign="center" style={FILTER_CHIP}>
-          <Text size="base" style={tone.text}>
+        <Pressable
+          isRow
+          gap={1.5}
+          vAlign="center"
+          isPressed={isSelected}
+          onClick={() => setIsSelected((on) => !on)}
+          style={isSelected ? FILTER_CHIP_ON : FILTER_CHIP}>
+          <Text size="base" style={isSelected ? WHITE_TEXT : tone.text}>
             {label}
           </Text>
-          <Text size="base" style={tone.sub}>
+          <Text size="base" style={isSelected ? FILTER_COUNT_ON : tone.sub}>
             {count}
           </Text>
-        </HStack>
+        </Pressable>
       </HStack>
       <Line />
     </VStack>
   );
 }
 
-/** 쿠폰 탭의 쿠폰 카드입니다(작은 그림, N예약 · 쿠폰 이름, 내려받기 표시). */
+/** 내려받기 표시입니다. 쿠폰을 받으면 체크로 바뀝니다. */
+function DownloadMark({isDone}: {isDone: boolean}) {
+  return <Icon icon={isDone ? Check : ArrowDownToLine} size="md" style={isDone ? tone.greenStrong : tone.text} />;
+}
+
+/** 쿠폰 탭의 쿠폰 카드입니다(작은 그림, N예약 · 쿠폰 이름, 내려받기 표시). 누르면 쿠폰을 받아 체크로 바뀝니다. */
 export function CouponCard({coupon}: {coupon: CouponData}) {
+  const [isDone, setIsDone] = useState(false);
   return (
-    <HStack gap={2} vAlign="center" style={COUPON_CARD}>
-      <PlacePhoto photo={coupon.photo} width={34} height={34} radius={COUPON_THUMB_RADIUS} />
+    <Pressable
+      isRow
+      gap={2}
+      vAlign="center"
+      isPressed={isDone}
+      label={isDone ? `${coupon.title}, 받은 쿠폰` : `${coupon.title} 받기`}
+      onClick={() => setIsDone(true)}
+      style={COUPON_CARD}>
+      <PlacePhoto photo={coupon.photo} width={34} height={34} radius={COUPON_THUMB_RADIUS} isStatic />
       <VStack gap={0.5} style={SHRINK_TEXT}>
         {coupon.note && (
           <Text size="sm" style={tone.greenStrong}>
@@ -255,8 +308,34 @@ export function CouponCard({coupon}: {coupon: CouponData}) {
           {coupon.title}
         </Text>
       </VStack>
-      <Icon icon={ArrowDownToLine} size="md" style={tone.text} />
-    </HStack>
+      <DownloadMark isDone={isDone} />
+    </Pressable>
+  );
+}
+
+/** 예약 탭 쿠폰 상자의 쿠폰 줄 하나입니다. 누르면 쿠폰을 받아 체크로 바뀝니다. */
+function CouponRow({coupon}: {coupon: CouponData}) {
+  const [isDone, setIsDone] = useState(false);
+  return (
+    <Pressable
+      isRow
+      gap={2}
+      vAlign="center"
+      isPressed={isDone}
+      label={isDone ? `${coupon.title}, 받은 쿠폰` : `${coupon.title} 받기`}
+      onClick={() => setIsDone(true)}
+      style={COUPON_ROW}>
+      <PlacePhoto photo={coupon.photo} width={27} height={27} radius="var(--radius-full)" isStatic />
+      <Text size="base" style={{...tone.text, ...SHRINK_TEXT}}>
+        {coupon.tag && (
+          <Text size="base" weight="medium" style={tone.greenStrong}>
+            {coupon.tag}{' '}
+          </Text>
+        )}
+        {coupon.title}
+      </Text>
+      <DownloadMark isDone={isDone} />
+    </Pressable>
   );
 }
 
@@ -283,18 +362,7 @@ export function CouponBox({coupons}: {coupons: CouponData[]}) {
       </HStack>
       <VStack gap={1.5} paddingInlineStart={4}>
         {coupons.map((coupon) => (
-          <HStack key={coupon.title} gap={2} vAlign="center" style={COUPON_ROW}>
-            <PlacePhoto photo={coupon.photo} width={27} height={27} radius="var(--radius-full)" />
-            <Text size="base" style={{...tone.text, ...SHRINK_TEXT}}>
-              {coupon.tag && (
-                <Text size="base" weight="medium" style={tone.greenStrong}>
-                  {coupon.tag}{' '}
-                </Text>
-              )}
-              {coupon.title}
-            </Text>
-            <Icon icon={ArrowDownToLine} size="md" style={tone.text} />
-          </HStack>
+          <CouponRow key={coupon.title} coupon={coupon} />
         ))}
       </VStack>
     </VStack>
@@ -324,20 +392,22 @@ const DATE_CHIP: CSSProperties = {
   border: '1px solid var(--pa-place-text-weak)',
 };
 const DATE_CHIP_PAST: CSSProperties = {...DATE_CHIP, border: 'none', backgroundColor: 'var(--pa-place-box)'};
+/** 고른 날짜 칩입니다. 바탕은 팀 테마의 '골라진 칩 바탕'입니다. */
+const DATE_CHIP_ON: CSSProperties = {...DATE_CHIP, border: '1px solid var(--pa-place-text-mid)', backgroundColor: 'var(--pa-place-text-mid)'};
 const STAR_ICON: CSSProperties = {...tone.star, fill: 'currentColor'};
 const PHOTO_RADIUS = '10px';
 
-/** '인원, 날짜, 시간으로 검색' 칸입니다. */
+/** '인원, 날짜, 시간으로 검색' 칸입니다. 열리는 검색 화면이 시안에 없어서 누를 때 반응만 보입니다. */
 export function BookingSearch() {
   return (
     <HStack paddingInline={4}>
-      <HStack gap={1.5} vAlign="center" style={{...SEARCH_BOX, flex: 1}}>
+      <Pressable isRow gap={1.5} vAlign="center" style={{...SEARCH_BOX, flex: 1}}>
         <Icon icon={CalendarDays} size="sm" style={tone.text} />
         <Text size="base" style={{...tone.text, ...SHRINK_TEXT}}>
           인원, 날짜, 시간으로 검색
         </Text>
         <Icon icon={ChevronDown} size="md" style={tone.sub} />
-      </HStack>
+      </Pressable>
     </HStack>
   );
 }
@@ -378,14 +448,18 @@ function Dot() {
   );
 }
 
-/** 예약 상품 카드입니다(사진, 확정 방식, 이름, 인원·별점·리뷰, 설명, 날짜 칩). */
+/**
+ * 예약 상품 카드입니다(사진, 확정 방식, 이름, 인원·별점·리뷰, 설명, 날짜 칩).
+ * 사진은 누르면 크게 봅니다. 상품 글은 누를 때 반응만 보입니다. 날짜 칩은 누른 날이 골라지고, 다시 누르면 풀립니다.
+ */
 export function BookingProduct({product}: {product: BookingProductData}) {
   const {photo, photoHeight, badge, title, capacity, rating, reviews, description, dates} = product;
+  const [selectedDate, setSelectedDate] = useState<number | null>(null);
   return (
     <VStack gap={3}>
       <VStack paddingInline={4} gap={3}>
         <PlacePhoto photo={photo} width="100%" height={photoHeight} radius={PHOTO_RADIUS} />
-        <VStack gap={2}>
+        <Pressable gap={2}>
           <VStack gap={1}>
             <HStack vAlign="center" style={BOOKING_BADGE}>
               <Text size="xsm" weight="medium" style={tone.link}>
@@ -417,16 +491,35 @@ export function BookingProduct({product}: {product: BookingProductData}) {
               {description}
             </Text>
           </VStack>
-        </VStack>
+        </Pressable>
       </VStack>
       <HScroll gap={1}>
-        {dates.map((date, index) => (
-          <HStack key={date} hAlign="center" vAlign="center" style={index === 0 ? DATE_CHIP_PAST : DATE_CHIP}>
-            <Text size="base" style={index === 0 ? tone.weak : tone.text}>
-              {date}
-            </Text>
-          </HStack>
-        ))}
+        {dates.map((date, index) => {
+          if (index === 0) {
+            return (
+              <HStack key={date} hAlign="center" vAlign="center" style={DATE_CHIP_PAST}>
+                <Text size="base" style={tone.weak}>
+                  {date}
+                </Text>
+              </HStack>
+            );
+          }
+          const isSelected = index === selectedDate;
+          return (
+            <Pressable
+              key={date}
+              isRow
+              hAlign="center"
+              vAlign="center"
+              isPressed={isSelected}
+              onClick={() => setSelectedDate(isSelected ? null : index)}
+              style={isSelected ? DATE_CHIP_ON : DATE_CHIP}>
+              <Text size="base" style={isSelected ? WHITE_TEXT : tone.text}>
+                {date}
+              </Text>
+            </Pressable>
+          );
+        })}
       </HScroll>
     </VStack>
   );

@@ -143,6 +143,9 @@ export const placeTheme = defineTheme({
     '--pa-font-size-place-tab': '13px',
     '--pa-place-tab-padding': '15px', // 탭 글자 양옆 여백 (탭 사이 간격 30)
 
+    // 누를 때 작아지는 비율입니다(카드, 목록 줄, Pressable). Astryx Button과 ToggleButton은 이미 0.98로 작아지므로 따로 정하지 않습니다.
+    '--pa-press-scale-card': '0.985',
+
     // 음식점 상세 화면(네이버 플레이스 모양)의 색입니다. 캡처에서 재서 맞췄습니다.
     '--pa-place-text': '#222222', // 기본 글자
     '--pa-place-text-sub': '#777777', // 보조 글자 (분류, 날짜, 설명)
@@ -346,7 +349,9 @@ export const placeTheme = defineTheme({
     },
 
     button: {
-      base: {fontWeight: 'var(--font-weight-semibold)'},
+      base: {
+        fontWeight: 'var(--font-weight-semibold)',
+      },
       // 후보 카드 안 작은 버튼: 높이 36, 모서리 8, 글자 12
       'size:sm': {borderRadius: 'var(--pa-radius-button-sm)', fontSize: 'var(--font-size-sm)'},
       // 카드 안 큰 버튼(높이 40, 모서리 8)과 시트·아래 고정 영역의 버튼(높이 52, 모서리 12): 글자 16
@@ -497,6 +502,8 @@ export const placeTheme = defineTheme({
     // 고르면 연한 파란 바탕에 파란 선으로 바뀝니다.
     'selectable-card': {
       base: {
+        // 누를 때 살짝 작아집니다(2026-12-07). Astryx가 누르는 동안 붙이는 data-astryx-press와 마우스의 :active에 겁니다.
+        ':is([data-astryx-press], :active):not(:disabled, [aria-disabled="true"])': {transform: 'scale(var(--pa-press-scale-card))'},
         backgroundColor: 'var(--color-background-surface)',
         borderColor: 'var(--color-border)',
         borderWidth: 'var(--border-width)',
@@ -573,6 +580,11 @@ export const placeTheme = defineTheme({
       },
     },
 
+    // 음식점 상세 화면의 누를 수 있는 줄, 카드, 칩(Pressable)입니다. data-astryx-pressable이 붙은 Stack에만 겁니다.
+    stack: {
+      base: {':is([data-astryx-press], :active):is([data-astryx-pressable]):not(:disabled)': {transform: 'scale(var(--pa-press-scale-card))'}},
+    },
+
     // 음식점 상세 화면의 탭 줄(이 앱에서 TabList는 이 화면에만 씁니다). 캡처 속 네이버 플레이스 탭과 같은 모양입니다.
     'tab-list': {
       base: {backgroundColor: 'var(--color-background-surface)'},
@@ -587,7 +599,8 @@ export const placeTheme = defineTheme({
       'selected:true': {color: 'var(--pa-color-place-tab-selected)', fontWeight: 'var(--font-weight-bold)'},
     },
     'tab-indicator': {
-      base: {backgroundColor: 'var(--pa-color-place-tab-selected)'},
+      // 밑줄이 서서히 나타나지 않고 바로 바뀌게 합니다. 새 밑줄이 옆으로 미끄러지는 움직임은 PlaceDetailScreen이 그립니다(2026-12-07).
+      base: {backgroundColor: 'var(--pa-color-place-tab-selected)', transition: 'none'},
     },
 
     // 내 말풍선: 배경 #EDEDED, 모서리 24, 안쪽 여백 12/16

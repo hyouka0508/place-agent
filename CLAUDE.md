@@ -28,6 +28,7 @@
   - C02의 '불러온 내 취향'은 눌러서 빼거나 다시 넣을 수 있습니다. 뺀 취향은 보낸 조건, 추천 근거, GPT 지시문에 넣지 않습니다.
   - D05 추천 근거의 '취향 반영 결과'에는 사람 이름을 쓰지 않습니다. 같은 조건은 한 줄로 합칩니다.
   - 음식점 상세 화면은 2026-12-07 팀 요청으로 캡처 그림 대신 컴포넌트로 다시 만들었습니다(15개 탭 모두). 사진만 캡처에서 잘라 씁니다. 광고, 캡처 앱 띠, 시계와 배터리 줄, 사람 얼굴 사진, 리뷰 작성자 프로필 사진은 옮기지 않았습니다. 지도는 네이버 지도 컴포넌트입니다. 탭 줄은 화면을 넘겨도 맨 위에 붙어 있습니다.
+  - 2026-12-07 팀 요청으로 앱 전체에 인터랙션을 넣었습니다. 누르면 버튼, 칩, 카드, 목록 줄이 살짝 어두워지고 작아집니다. 음식점 상세 화면에서는 칩 고르기, 좋아요, 팔로우, 쿠폰 내려받기, 날짜 칩, 방문자/블로그 리뷰 전환, ☆ 저장이 실제로 바뀝니다(화면을 닫으면 처음으로 돌아갑니다). 메뉴 분류 칩을 누르면 그 분류로 넘어갑니다. 탭을 바꾸면 밑줄이 미끄러지고 내용이 서서히 나타납니다. 사진을 누르면 크게 보고, 같은 줄의 사진은 옆으로 넘겨 봅니다. '더보기'는 데이터에 숨긴 내용이 있을 때만 펼치고, 없으면 누를 때 반응만 보입니다.
   - 주최자가 예약하면 수락자 대화의 예약 알림에 '예약 확인하기' 버튼이 붙고, 누르면 예약 확인 화면(주최자의 F03-3과 같은 모양, 수락자용 글)이 열립니다. 닫아도 다시 열 수 있습니다.
   - C02 먹고 싶은 음식은 여러 개 고를 수 있습니다. '상관없어요'를 고르면 다른 음식이 빠지고, 다른 음식을 고르면 '상관없어요'가 빠집니다.
   - 투표는 새 카드를 붙이지 않고 마지막 추천 카드(또는 재탐색 결과 카드) 안에서 진행합니다. '비교하고 투표하기'를 누르면 '추천 근거' 버튼이 '투표하기'로 바뀌고, 투표를 마치면 같은 카드에 진행 상황 띠와 '투표 바꾸기'가 나옵니다. 따로 안내 말을 붙이지 않습니다. 재투표와 최종 확정은 새 메시지로 붙습니다.
@@ -80,7 +81,7 @@
 - 그림과 영상은 `src/assets/`에 있고, 코드에서는 `src/assets/index.ts`에서 불러 씁니다. 출처(피그마 노드 번호)와 줄인 방법은 `src/assets/README.md`에 있습니다.
 - 이 Mac에서는 피그마 MCP `download_assets`가 준 주소를 curl로 내려받을 수 있습니다. 원본 그림(rawImages)이 1x 내보내기보다 선명하므로 원본을 받아서 줄입니다.
 - 피그마 MCP로 아이콘을 SVG로 내보내면 아이콘 뒤의 배경 사각형까지 함께 나옵니다. 아이콘 그룹 안의 도형만 남겨서 씁니다.
-- 음식점 상세 화면의 틀은 `src/pages/PlaceDetailScreen.tsx`, 탭 목록은 `src/pages/placeDetail/index.ts`, 탭 내용은 `src/pages/placeDetail/<가게>/<탭>Tab.tsx`입니다. 두 가게가 함께 쓰는 구역은 `placeDetail/sections/`, 기본 부품(구역, 사진, 칩, 더보기, 바닥 글자)은 `placeDetail/parts.tsx`에 있습니다. 색은 팀 테마의 `--pa-place-*` 토큰입니다. 사진은 `src/assets/places/<가게>/photos/`에 있습니다. 탭 줄 모양은 팀 테마의 `tab-list`, `tab`, `tab-indicator`에서 정합니다.
+- 음식점 상세 화면의 틀은 `src/pages/PlaceDetailScreen.tsx`, 탭 목록은 `src/pages/placeDetail/index.ts`, 탭 내용은 `src/pages/placeDetail/<가게>/<탭>Tab.tsx`입니다. 두 가게가 함께 쓰는 구역은 `placeDetail/sections/`, 기본 부품(구역, 사진, 칩, 더보기, 바닥 글자)은 `placeDetail/parts.tsx`에 있습니다. 색은 팀 테마의 `--pa-place-*` 토큰입니다. 사진은 `src/assets/places/<가게>/photos/`에 있습니다. 탭 줄 모양은 팀 테마의 `tab-list`, `tab`, `tab-indicator`에서 정합니다. 블로그 리뷰 글은 홈 탭과 리뷰 탭이 함께 쓰므로 `<가게>/blogs.ts`에 따로 두었습니다.
 - Astryx TabList의 탭은 `role="tab"`이 아니라 버튼으로 나옵니다. 브라우저에서 탭을 찾을 때는 글자로 버튼을 찾습니다.
 - 미리보기 창의 스크린샷은 JS로 `scrollTo`한 직후에는 바뀌지 않을 때가 있습니다. 마우스 휠로 넘기거나 한 번 움직인 뒤 찍습니다.
 - 테마에서 두 조건이 겹치는 규칙은 `'size:sm+variant:outline'`처럼 이어 쓴 키로 정합니다. 빌드가 겹치는 규칙을 경고하면 이 방법으로 고칩니다.
@@ -95,6 +96,12 @@
 - 투표를 진행하는 카드는 `room.ts`의 `voteHostId`로 정합니다. 예전 방에 남은 'vote', 'voteWait' 카드를 그리려고 `VoteCard`, `VoteWaitCard`를 남겨 두었습니다. 먹고 싶은 음식은 `wantedFoods`로 읽습니다(예전 방의 `food` 값도 읽습니다).
 - 테마의 상태 키는 부품이 내보내는 속성 값과 같아야 합니다. SelectableCard는 `data-selected="true"`를 내보내므로 `'selected:true'`, ToggleButton은 `data-is-pressed="true"`이므로 `'isPressed:true'`로 씁니다. `selected`처럼 값 없이 쓰면 `[data-selected="selected"]`가 만들어져 맞지 않습니다.
 - Text `type="supporting"`은 기본 색이 회색(secondary)입니다. 검은 글자가 필요하면 `color="primary"`를 적습니다.
+- Astryx Button과 ToggleButton은 누르면 스스로 0.98로 작아집니다(`--_astryx-press-scale`). 테마에서 따로 정하지 않습니다. SelectableCard와 `Pressable`은 팀 테마가 `--pa-press-scale-card`(0.985)로 작아지게 합니다. Astryx는 누르는 동안 `data-astryx-press="on"`을 붙입니다.
+- Button 모양이 아닌 누를 수 있는 줄, 카드, 칩은 `src/components/Pressable.tsx`로 그립니다(실제 `<button>`, `usePressFeedback`과 `interactionOverlayStyles`로 누름 표시). 버튼 안에 버튼을 넣지 않도록, 누를 수 있는 줄 안의 사진은 `PlacePhoto`의 `isStatic`을 씁니다.
+- 음식점 상세 화면의 사진 크게 보기는 `placeDetail/PhotoViewer.tsx`(Astryx Lightbox)입니다. `PlacePhoto`는 그 안에서 자동으로 누를 수 있게 되고, `gallery`와 `galleryIndex`로 옆으로 넘길 묶음을 줍니다. 화면 안의 구역으로 넘길 때는 `placeDetail/scrollToSection.ts`를 씁니다.
+- Astryx TabList는 탭마다 밑줄을 따로 두고 고른 탭만 보입니다. 밑줄이 미끄러지는 움직임은 `PlaceDetailScreen`이 Web Animations로 그리고, 테마의 `tab-indicator`는 `transition: none`입니다.
+- Astryx 부품의 안내 글(사진 보기의 '닫기' 등)이 한국어로 나오도록 `main.tsx`에서 `InternationalizationProvider`에 `ko-KR` 글을 넣었습니다.
+- 이 프로젝트에는 Prettier 설정이 없습니다. `npx prettier --write`를 실행하면 따옴표와 괄호 모양이 바뀌므로 쓰지 않습니다.
 - ChatLayout은 영어 'New messages' 버튼을 띄웁니다. 대화 화면은 직접 맨 아래로 내리므로 `scrollButton={null}`로 껐습니다. Link `isExternalLink`도 영어 안내가 붙으므로 `newTabLabel`을 적습니다.
 - 공유 상태의 모양과 바뀌는 규칙은 `src/shared/`에 있습니다. 화면은 행동(action)만 보내고, 서버가 `reducer.ts`로 적용합니다. 카드와 버튼의 흐름을 바꿀 때는 reducer를 고칩니다.
 - 진행자 화면(`?user=admin`)의 '처음으로 되돌리기'로 방을 처음 상태로 돌립니다. 화면을 거치지 않고 흐름을 시험하려면 `/api/room`에 `{"user":"ara","action":{...}}` 형식으로 POST합니다.

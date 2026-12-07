@@ -7,10 +7,15 @@
  * - 탭 줄 아래 구역: 쿠폰, 알림 카드, 네이버 예약, 정보 줄, place+ 결제 데이터, 메뉴, AI 브리핑, 클립,
  *   방문자 사진·영상, 리뷰 쓰기 안내, 방문자 리뷰, 테마리스트, 블로그 리뷰, 지도, 비슷한 맛집과 카페,
  *   정보 수정 제안, 주변, 관련 링크
- * - 화면을 보여 주기만 하므로 버튼과 칩은 누를 수 없습니다.
+ * - 실제 앱에서 누를 수 있는 버튼, 줄, 카드, 칩은 Pressable로 그려 누를 때 반응이 보입니다.
+ *   대부분은 다른 화면으로 가는 자리라 반응만 있고, 아래 것은 실제로 바뀝니다.
+ *   알림 버튼(켜고 끄기), 예약 날짜 칩(하나 고르기), 정보 줄 펼치기(정보 더보기, 길 안내와 방송 줄의 ⌄),
+ *   전화번호와 주소 '복사', 정보 줄 '지도'(지도 구역으로 넘기기), 주변 분류 칩(ChipRow).
+ * - 사진을 누르면 크게 보고, 사진이 나란히 놓인 줄은 같은 줄의 사진을 옆으로 넘겨 봅니다.
+ *   누를 수 있는 카드 안의 사진과 그림(안내 그림, 쿠폰 그림, 링크 아이콘)은 따로 누르지 않습니다(isStatic).
  * - 리뷰 작성자 프로필 사진은 쓰지 않고, 이름 첫 글자를 넣은 회색 원으로 대신합니다.
  */
-import type {CSSProperties, ReactNode} from 'react';
+import {useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
@@ -19,12 +24,14 @@ import {
   ArrowUp,
   BadgeCheck,
   BellPlus,
+  BellRing,
   Bus,
   CalendarDays,
   Car,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   CircleHelp,
   Clock,
   CornerUpRight,
@@ -46,8 +53,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import NaverMapView from '../../../components/NaverMapView';
+import {Pressable} from '../../../components/Pressable';
 import type {LatLng} from '../../../shared/locations';
 import {ChipRow, GapBand, HScroll, Line, MoreButton, PlacePhoto, PlaceSection, type PlacePhotoData} from '../parts';
+import {scrollToSection} from '../scrollToSection';
 import {tone} from '../tone';
 
 // ---------- 공통 모양 ----------
@@ -114,6 +123,43 @@ function CenterLine({children}: {children: ReactNode}) {
   );
 }
 
+/** 글 안에 끼워 넣는 누를 수 있는 글자입니다(지도, 거리뷰, 지번, 복사). 줄바꿈 흐름을 지키려고 inline-flex로 둡니다. */
+const INLINE_PRESS: CSSProperties = {display: 'inline-flex', verticalAlign: 'baseline'};
+
+function InlineLink({label, onClick, children}: {label?: string; onClick?: () => void; children: ReactNode}) {
+  return (
+    <Pressable isRow label={label} onClick={onClick} style={INLINE_PRESS}>
+      <Text size="base" style={tone.link}>
+        {children}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** 글을 클립보드에 복사합니다. 브라우저가 막으면 아무 일도 하지 않습니다. */
+function copyText(text: string) {
+  navigator.clipboard?.writeText(text).catch(() => undefined);
+}
+
+/** '복사' 글자입니다. 누르면 text를 복사하고 글자가 '복사됨'으로 바뀝니다. */
+function CopyLink({text, what, isInline = false, style}: {text: string; what: string; isInline?: boolean; style?: CSSProperties}) {
+  const [isCopied, setCopied] = useState(false);
+  return (
+    <Pressable
+      isRow
+      label={isCopied ? `${what}를 복사했습니다` : `${what} 복사`}
+      onClick={() => {
+        copyText(text);
+        setCopied(true);
+      }}
+      style={{...(isInline ? INLINE_PRESS : undefined), ...style}}>
+      <Text size="base" style={tone.link}>
+        {isCopied ? '복사됨' : '복사'}
+      </Text>
+    </Pressable>
+  );
+}
+
 // ---------- 머리 부분 ----------
 
 export type HeaderPhoto = {photo: PlacePhotoData; width: number; isVideo?: boolean};
@@ -150,21 +196,39 @@ const ACTION: CSSProperties = {
 const ACTION_SOFT: CSSProperties = {...ACTION, backgroundColor: 'var(--pa-place-accent-soft)'};
 const ACTION_STRONG: CSSProperties = {...ACTION, backgroundColor: 'var(--pa-place-accent)'};
 const ACTION_LINE: CSSProperties = {...ACTION, border: '1px solid var(--pa-place-line)', backgroundColor: 'var(--color-background-surface)'};
+/** 켜 둔 버튼(알림받는중)입니다. 회색 바탕으로 차분하게 둡니다. */
+const ACTION_ON: CSSProperties = {...ACTION, border: '1px solid var(--pa-place-box)', backgroundColor: 'var(--pa-place-box)'};
+const ACTION_STYLES = {soft: ACTION_SOFT, strong: ACTION_STRONG, line: ACTION_LINE, on: ACTION_ON};
 
-function ActionButton({label, icon, kind}: {label: string; icon?: LucideIcon; kind: 'soft' | 'strong' | 'line'}) {
-  const color = kind === 'strong' ? WHITE : kind === 'soft' ? tone.accent : tone.text;
+/** 머리 부분의 둥근 버튼입니다. 알림 버튼만 켜고 끄고, 나머지는 누를 때 반응만 보입니다. */
+function ActionButton({
+  label,
+  icon,
+  kind,
+  isPressed,
+  onClick,
+}: {
+  label: string;
+  icon?: LucideIcon;
+  kind: keyof typeof ACTION_STYLES;
+  isPressed?: boolean;
+  onClick?: () => void;
+}) {
+  const color = kind === 'strong' ? WHITE : kind === 'soft' ? tone.accent : kind === 'on' ? tone.sub : tone.text;
   return (
-    <HStack gap={1} hAlign="center" vAlign="center" style={kind === 'strong' ? ACTION_STRONG : kind === 'soft' ? ACTION_SOFT : ACTION_LINE}>
+    <Pressable isRow gap={1} hAlign="center" vAlign="center" isPressed={isPressed} onClick={onClick} style={ACTION_STYLES[kind]}>
       {icon && <Icon icon={icon} size="sm" style={color} />}
       <Text size="base" weight="medium" style={color}>
         {label}
       </Text>
-    </HStack>
+    </Pressable>
   );
 }
 
-/** 탭 줄 위에 놓는 가게 머리 부분입니다. */
+/** 탭 줄 위에 놓는 가게 머리 부분입니다. '알림'을 누르면 '알림받는중'으로 바뀌고, 다시 누르면 돌아옵니다. */
 export function HomeHeaderView({data}: {data: HomeHeaderData}) {
+  const [isAlarmOn, setAlarmOn] = useState(false);
+  const headerPhotos = data.photos.map((item) => item.photo);
   return (
     <VStack gap={4} paddingBlockStart={1} paddingBlockEnd={4}>
       <VStack gap={1} paddingInline={4}>
@@ -228,11 +292,26 @@ export function HomeHeaderView({data}: {data: HomeHeaderData}) {
         <ActionButton label="예약" icon={CalendarDays} kind="soft" />
         <ActionButton label="공유" icon={Share} kind="line" />
         <ActionButton label="전화" icon={Phone} kind="line" />
-        <ActionButton label="알림" icon={BellPlus} kind="line" />
+        <ActionButton
+          label={isAlarmOn ? '알림받는중' : '알림'}
+          icon={isAlarmOn ? BellRing : BellPlus}
+          kind={isAlarmOn ? 'on' : 'line'}
+          isPressed={isAlarmOn}
+          onClick={() => setAlarmOn((value) => !value)}
+        />
       </HScroll>
       <HScroll gap={1.5}>
-        {data.photos.map((item) => (
-          <PlacePhoto key={item.photo.src} photo={item.photo} width={item.width} height={196} radius="14px" isVideo={item.isVideo} />
+        {data.photos.map((item, index) => (
+          <PlacePhoto
+            key={item.photo.src}
+            photo={item.photo}
+            width={item.width}
+            height={196}
+            radius="14px"
+            isVideo={item.isVideo}
+            gallery={headerPhotos}
+            galleryIndex={index}
+          />
         ))}
       </HScroll>
     </VStack>
@@ -264,8 +343,9 @@ export function CouponAndNotice({
           <Text size="base" weight="bold" style={tone.text}>
             쿠폰
           </Text>
-          <HStack gap={2} vAlign="center" paddingInline={3} paddingBlock={2} style={WHITE_CARD}>
-            <PlacePhoto photo={coupon.photo} width={34} height={34} radius="6px" />
+          {/* 쿠폰 카드는 누를 때 반응만 보입니다(쿠폰 목록 화면은 없습니다). */}
+          <Pressable isRow gap={2} vAlign="center" width="100%" style={{...WHITE_CARD, padding: 'var(--spacing-2) var(--spacing-3)'}}>
+            <PlacePhoto photo={coupon.photo} width={34} height={34} radius="6px" isStatic />
             <VStack gap={0.5} style={FLEX_1}>
               <Text size="sm" weight="medium" style={tone.green}>
                 쿠폰이 있어요
@@ -283,12 +363,12 @@ export function CouponAndNotice({
             <Text type="supporting" weight="medium" justify="center" style={{...tone.green, ...NO_SHRINK, width: '28px'}}>
               모두 보기
             </Text>
-          </HStack>
+          </Pressable>
         </VStack>
       </VStack>
       <HScroll gap={2}>
-        <HStack gap={3} vAlign="center" padding={3} style={{...WHITE_CARD, width: '360px', flexShrink: 0}}>
-          <PlacePhoto photo={notice.photo} width={44} height={44} radius="6px" />
+        <Pressable isRow gap={3} vAlign="center" style={{...WHITE_CARD, padding: 'var(--spacing-3)', width: '360px', flexShrink: 0}}>
+          <PlacePhoto photo={notice.photo} width={44} height={44} radius="6px" isStatic />
           <VStack gap={0.5} style={FLEX_1}>
             <HStack gap={1} vAlign="center">
               <HStack vAlign="center" style={RED_PILL}>
@@ -302,7 +382,7 @@ export function CouponAndNotice({
               {notice.title}
             </Text>
           </VStack>
-        </HStack>
+        </Pressable>
       </HScroll>
     </VStack>
   );
@@ -327,41 +407,71 @@ const DATE_CHIP: CSSProperties = {
   backgroundColor: 'var(--color-background-surface)',
 };
 
-/** 네이버 예약 구역입니다(회색 바탕). 상품마다 날짜 칩 줄이 붙습니다. */
+/** 고른 날짜 칩입니다. 다른 칩 줄(PlaceChip)의 고른 모양과 같게 어두운 바탕에 흰 글자로 둡니다. */
+const DATE_CHIP_SELECTED: CSSProperties = {...DATE_CHIP, backgroundColor: 'var(--pa-place-text)', border: '1px solid var(--pa-place-text)'};
+const DATE_CHIP_OFF: CSSProperties = {...DATE_CHIP, cursor: 'default'};
+
+/**
+ * 예약 상품 한 줄과 날짜 칩 줄입니다. 상품 줄은 누를 때 반응만 보입니다.
+ * 날짜 칩은 하나만 고를 수 있고, 같은 칩을 다시 누르면 고른 것이 풀립니다.
+ * 첫 칩(오늘)은 캡처에서 흐린 글자라 예약할 수 없는 날로 보고 누를 수 없게 둡니다.
+ */
+function BookingItemView({item, dates}: {item: BookingItem; dates: string[]}) {
+  const [selected, setSelected] = useState<number>();
+  return (
+    <VStack gap={3}>
+      <HStack paddingInline={4}>
+        <Pressable isRow gap={2} vAlign="center">
+          <PlacePhoto photo={item.photo} width={37} height={37} radius="6px" isStatic />
+          <VStack>
+            <Text size="base" style={tone.text}>
+              {item.title}
+            </Text>
+            <Text style={SUB_13}>{item.meta}</Text>
+          </VStack>
+        </Pressable>
+      </HStack>
+      <HScroll gap={1}>
+        {dates.map((date, index) => {
+          const isOff = index === 0;
+          const isSelected = index === selected;
+          return (
+            <Pressable
+              key={date}
+              isRow
+              hAlign="center"
+              vAlign="center"
+              isPressed={isSelected}
+              isDisabled={isOff}
+              onClick={() => setSelected(isSelected ? undefined : index)}
+              style={isOff ? DATE_CHIP_OFF : isSelected ? DATE_CHIP_SELECTED : DATE_CHIP}>
+              <Text size="base" weight={isSelected ? 'bold' : 'normal'} style={isOff ? tone.weak : isSelected ? WHITE : tone.text}>
+                {date}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </HScroll>
+    </VStack>
+  );
+}
+
+/** 네이버 예약 구역입니다(회색 바탕). 상품마다 날짜 칩 줄이 붙습니다. 검색 상자는 누를 때 반응만 보입니다. */
 export function BookingSection({count, items, dates}: {count?: string; items: BookingItem[]; dates: string[]}) {
   return (
     <PlaceSection title="네이버 예약" count={count} hasChevron hasBand={false} isFlush background="var(--pa-place-box)">
       <VStack gap={4}>
         <VStack paddingInline={4}>
-          <HStack gap={2} vAlign="center" paddingInline={4} style={SEARCH_BOX}>
+          <Pressable isRow gap={2} vAlign="center" width="100%" style={{...SEARCH_BOX, paddingInline: 'var(--spacing-4)'}}>
             <Icon icon={CalendarDays} size="sm" style={tone.sub} />
             <Text size="base" weight="medium" style={{...tone.text, ...FLEX_1}}>
               인원, 날짜, 시간으로 검색
             </Text>
             <Icon icon={ChevronDown} size="sm" style={tone.sub} />
-          </HStack>
+          </Pressable>
         </VStack>
         {items.map((item) => (
-          <VStack key={item.title} gap={3}>
-            <HStack gap={2} vAlign="center" paddingInline={4}>
-              <PlacePhoto photo={item.photo} width={37} height={37} radius="6px" />
-              <VStack>
-                <Text size="base" style={tone.text}>
-                  {item.title}
-                </Text>
-                <Text style={SUB_13}>{item.meta}</Text>
-              </VStack>
-            </HStack>
-            <HScroll gap={1}>
-              {dates.map((date, index) => (
-                <HStack key={date} hAlign="center" vAlign="center" style={DATE_CHIP}>
-                  <Text size="base" style={index === 0 ? tone.weak : tone.text}>
-                    {date}
-                  </Text>
-                </HStack>
-              ))}
-            </HScroll>
-          </VStack>
+          <BookingItemView key={item.title} item={item} dates={dates} />
         ))}
       </VStack>
     </PlaceSection>
@@ -429,44 +539,71 @@ function InfoRow({icon, children}: {icon: LucideIcon; children: ReactNode}) {
   );
 }
 
-/** 주소, 길 안내, 영업시간, 전화, 누리집, 편의시설 줄과 '정보 더보기'입니다. */
+/** 한 줄로 잘라 보이는 정보 줄입니다. 펼치면 데이터에 있는 글을 끝까지 보여 줍니다. */
+type InfoLine = 'directions' | 'url' | 'tv' | 'amenities';
+
+/** 펼친 긴 주소(누리집)가 화면 밖으로 나가지 않도록 아무 곳에서나 줄을 바꿉니다. */
+const WRAP_ANYWHERE: CSSProperties = {overflowWrap: 'anywhere'};
+
+/**
+ * 주소, 길 안내, 영업시간, 전화, 누리집, 편의시설 줄과 '정보 더보기'입니다.
+ * - 길 안내, 누리집, 방송, 편의시설 줄은 한 줄로 잘려 있고, 데이터에는 그보다 긴 글이 있습니다.
+ *   '정보 더보기'를 누르면 이 줄들을 모두 펼치고('정보 접기'로 바뀜), 다시 누르면 접습니다.
+ *   길 안내와 방송 줄은 ⌄가 붙어 있어 그 줄만 눌러서 펼치고 접을 수도 있습니다.
+ * - 영업시간 ⌄는 더 보여 줄 데이터가 없어 누를 때 반응만 보입니다.
+ * - '지도'는 아래 지도 구역으로 화면을 넘기고, '복사'는 전화번호를 복사합니다. 거리뷰, 누리집, 블로그, 인스타그램은 반응만 보입니다.
+ */
 export function InfoRows({data}: {data: InfoData}) {
+  const rootRef = useRef<HTMLElement>(null);
+  const [openLines, setOpenLines] = useState<Partial<Record<InfoLine, boolean>>>({});
+  const lines: InfoLine[] = data.tv ? ['directions', 'url', 'tv', 'amenities'] : ['directions', 'url', 'amenities'];
+  const isAllOpen = lines.every((line) => openLines[line]);
+  const toggleLine = (line: InfoLine) => setOpenLines((prev) => ({...prev, [line]: !prev[line]}));
+  const toggleAll = () => setOpenLines(Object.fromEntries(lines.map((line) => [line, !isAllOpen])));
+  // 지도 구역(MapSection)은 같은 홈 탭 안에 있습니다. data-home-map 표시로 찾습니다.
+  const goToMap = () => scrollToSection(rootRef.current?.parentElement?.querySelector<HTMLElement>('[data-home-map]') ?? null);
+  const lineProps = (line: InfoLine) => (openLines[line] ? {} : {maxLines: 1, hasTruncateTooltip: false as const});
   return (
-    <VStack gap={5} paddingBlockStart={4} paddingBlockEnd={5}>
+    <VStack ref={rootRef} gap={5} paddingBlockStart={4} paddingBlockEnd={5}>
       <VStack gap={3} paddingInline={4}>
         <InfoRow icon={MapPin}>
           <Text size="base" style={tone.text}>
-            {data.address} <Icon icon={ChevronDown} size="xsm" style={tone.sub} />{' '}
-            <Text size="base" style={tone.link}>
+            {data.address} <Icon icon={ChevronDown} size="xsm" style={{...tone.sub, display: 'inline-block', verticalAlign: '-1px'}} />{' '}
+            <InlineLink label="지도 구역으로 가기" onClick={goToMap}>
               지도
-            </Text>
+            </InlineLink>
             <Text size="base" style={{...tone.weak, marginInline: '4px'}}>
               ·
             </Text>
-            <Text size="base" style={tone.link}>
-              거리뷰
-            </Text>
+            <InlineLink>거리뷰</InlineLink>
           </Text>
           <SubwayRow subway={data.subway} />
         </InfoRow>
         <InfoRow icon={CornerUpRight}>
-          <HStack gap={1} vAlign="center">
-            <Text size="base" style={{...tone.text, ...FLEX_1}} maxLines={1} hasTruncateTooltip={false}>
+          <Pressable
+            isRow
+            gap={1}
+            vAlign="center"
+            width="100%"
+            onClick={() => toggleLine('directions')}>
+            <Text size="base" style={{...tone.text, ...FLEX_1}} {...lineProps('directions')}>
               {data.directions}
             </Text>
-            <Icon icon={ChevronDown} size="xsm" style={{...tone.sub, ...NO_SHRINK}} />
-          </HStack>
+            <Icon icon={openLines.directions ? ChevronUp : ChevronDown} size="xsm" style={{...tone.sub, ...NO_SHRINK}} />
+          </Pressable>
         </InfoRow>
         <InfoRow icon={Clock}>
-          <HStack vAlign="center">
-            <Text size="base" style={tone.text}>
-              {data.hours.status}
-            </Text>
-            <Dot />
-            <Text size="base" style={tone.text}>
-              {data.hours.detail}
-            </Text>
-            <Icon icon={ChevronDown} size="xsm" style={{...tone.sub, marginInlineStart: '4px'}} />
+          <HStack>
+            <Pressable isRow vAlign="center">
+              <Text size="base" style={tone.text}>
+                {data.hours.status}
+              </Text>
+              <Dot />
+              <Text size="base" style={tone.text}>
+                {data.hours.detail}
+              </Text>
+              <Icon icon={ChevronDown} size="xsm" style={{...tone.sub, marginInlineStart: '4px'}} />
+            </Pressable>
           </HStack>
         </InfoRow>
         <InfoRow icon={Phone}>
@@ -475,44 +612,51 @@ export function InfoRows({data}: {data: InfoData}) {
               {data.phone}
             </Text>
             <Icon icon={Info} size="xsm" style={tone.sub} />
-            <Text size="base" style={{...tone.link, marginInlineStart: '4px'}}>
-              복사
-            </Text>
+            <CopyLink text={data.phone} what="전화번호" style={{marginInlineStart: '4px'}} />
           </HStack>
         </InfoRow>
         <InfoRow icon={Globe}>
-          <Text size="base" style={tone.link} maxLines={1} hasTruncateTooltip={false}>
-            {data.url}
-          </Text>
+          <Pressable width="100%">
+            <Text size="base" style={{...tone.link, ...(openLines.url ? WRAP_ANYWHERE : undefined)}} {...lineProps('url')}>
+              {data.url}
+            </Text>
+          </Pressable>
           <HStack vAlign="center">
             {data.links.map((link, index) => (
               <HStack key={link} vAlign="center">
                 {index > 0 && <Dot />}
-                <Text size="base" style={tone.link}>
-                  {link}
-                </Text>
+                <Pressable isRow>
+                  <Text size="base" style={tone.link}>
+                    {link}
+                  </Text>
+                </Pressable>
               </HStack>
             ))}
           </HStack>
         </InfoRow>
         {data.tv && (
           <InfoRow icon={Tv}>
-            <HStack gap={1} vAlign="center">
-              <Text size="base" style={{...tone.text, ...FLEX_1}} maxLines={1} hasTruncateTooltip={false}>
+            <Pressable
+              isRow
+              gap={1}
+              vAlign="center"
+              width="100%"
+              onClick={() => toggleLine('tv')}>
+              <Text size="base" style={{...tone.text, ...FLEX_1}} {...lineProps('tv')}>
                 {data.tv}
               </Text>
-              <Icon icon={ChevronDown} size="xsm" style={{...tone.sub, ...NO_SHRINK}} />
-            </HStack>
+              <Icon icon={openLines.tv ? ChevronUp : ChevronDown} size="xsm" style={{...tone.sub, ...NO_SHRINK}} />
+            </Pressable>
           </InfoRow>
         )}
         <InfoRow icon={Store}>
-          <Text size="base" style={tone.text} maxLines={1} hasTruncateTooltip={false}>
+          <Text size="base" style={tone.text} {...lineProps('amenities')}>
             {data.amenities}
           </Text>
         </InfoRow>
       </VStack>
       <CenterLine>
-        <MoreButton label="정보 더보기" />
+        <MoreButton label={isAllOpen ? '정보 접기' : '정보 더보기'} isOpen={isAllOpen} onClick={toggleAll} />
       </CenterLine>
     </VStack>
   );
@@ -535,7 +679,7 @@ const BAR_PEAK = 'color-mix(in srgb, var(--pa-place-accent) 65%, var(--pa-place-
 const BAR_BASE: CSSProperties = {height: '1px', backgroundColor: 'var(--pa-place-accent-soft)'};
 const RANK: CSSProperties = {...tone.text, fontStyle: 'italic', width: '14px', flexShrink: 0};
 
-/** 'place+ 매장에서 결제된 데이터로 알아봤어요!' 구역입니다. */
+/** 'place+ 매장에서 결제된 데이터로 알아봤어요!' 구역입니다. ⌄가 붙은 고르기 줄은 고를 목록 데이터가 없어 누를 때 반응만 보입니다. */
 export function StatsSection({data}: {data: StatsData}) {
   return (
     <PlaceSection>
@@ -552,12 +696,12 @@ export function StatsSection({data}: {data: StatsData}) {
         <HStack gap={2}>
           <VStack gap={2} padding={4} style={{...STATS_BOX, ...FLEX_1, height: '152px'}}>
             <VStack>
-              <HStack vAlign="center" hAlign="between">
+              <Pressable isRow vAlign="center" hAlign="between" width="100%">
                 <Text size="base" weight="medium" style={tone.text}>
                   주간 기준
                 </Text>
                 <Icon icon={ChevronDown} size="sm" style={tone.sub} />
-              </HStack>
+              </Pressable>
               <Text size="base" weight="medium" style={tone.link}>
                 인기 많은 메뉴
               </Text>
@@ -580,7 +724,7 @@ export function StatsSection({data}: {data: StatsData}) {
           </VStack>
           <VStack gap={1} padding={4} style={{...STATS_BOX, ...FLEX_1, height: '152px'}}>
             <VStack>
-              <HStack vAlign="center" hAlign="between">
+              <Pressable isRow vAlign="center" hAlign="between" width="100%">
                 <Text size="base" weight="medium" style={tone.text}>
                   {data.day}{' '}
                   <Text size="base" weight="medium" style={tone.link}>
@@ -588,7 +732,7 @@ export function StatsSection({data}: {data: StatsData}) {
                   </Text>
                 </Text>
                 <Icon icon={ChevronDown} size="sm" style={tone.sub} />
-              </HStack>
+              </Pressable>
               <Text size="base" weight="bold" style={tone.text}>
                 가장 인기에요!
               </Text>
@@ -613,7 +757,7 @@ export function StatsSection({data}: {data: StatsData}) {
             </VStack>
           </VStack>
         </HStack>
-        <HStack vAlign="center" hAlign="between" paddingInline={4} style={{...STATS_BOX, height: '47px'}}>
+        <Pressable isRow vAlign="center" hAlign="between" width="100%" style={{...STATS_BOX, height: '47px', paddingInline: 'var(--spacing-4)'}}>
           <Text size="base" weight="bold" style={tone.text}>
             1회 결제 시 평균{' '}
             <Text size="base" weight="bold" style={tone.link}>
@@ -622,7 +766,7 @@ export function StatsSection({data}: {data: StatsData}) {
             지불해요.
           </Text>
           <Icon icon={ChevronDown} size="sm" style={tone.sub} />
-        </HStack>
+        </Pressable>
       </VStack>
     </PlaceSection>
   );
@@ -632,8 +776,9 @@ export function StatsSection({data}: {data: StatsData}) {
 
 export type MenuItem = {photo: PlacePhotoData; name: string; price: string; isMain?: boolean};
 
-/** 메뉴 구역입니다(옆으로 넘기는 사진 + 이름 + 가격). */
+/** 메뉴 구역입니다(옆으로 넘기는 사진 + 이름 + 가격). 사진을 누르면 메뉴 사진을 옆으로 넘겨 봅니다. '메뉴판 이미지'는 반응만 보입니다. */
 export function MenuSection({count, items}: {count: string; items: MenuItem[]}) {
+  const menuPhotos = items.map((item) => item.photo);
   return (
     <PlaceSection
       title="메뉴"
@@ -641,14 +786,24 @@ export function MenuSection({count, items}: {count: string; items: MenuItem[]}) 
       hasChevron
       isFlush
       trailing={
-        <Text size="base" style={tone.link}>
-          메뉴판 이미지
-        </Text>
+        <Pressable isRow>
+          <Text size="base" style={tone.link}>
+            메뉴판 이미지
+          </Text>
+        </Pressable>
       }>
       <HScroll gap={3}>
-        {items.map((item) => (
+        {items.map((item, index) => (
           <VStack key={item.name} gap={2} style={{width: '131px', flexShrink: 0}}>
-            <PlacePhoto photo={item.photo} width={131} height={131} radius="10px" badge={item.isMain ? '대표' : undefined} />
+            <PlacePhoto
+              photo={item.photo}
+              width={131}
+              height={131}
+              radius="10px"
+              badge={item.isMain ? '대표' : undefined}
+              gallery={menuPhotos}
+              galleryIndex={index}
+            />
             <VStack>
               <Text size="base" style={tone.text} maxLines={1} hasTruncateTooltip={false}>
                 {item.name}
@@ -704,7 +859,7 @@ const ASK_BOX: CSSProperties = {
 };
 const ASK_BUTTON: CSSProperties = {width: '34px', height: '34px', borderRadius: 'var(--radius-full)', backgroundColor: 'var(--pa-place-text-weak)', flexShrink: 0};
 
-/** AI 브리핑 구역입니다(리뷰 요약, 출처 카드, 질문 입력칸 모양). */
+/** AI 브리핑 구역입니다(리뷰 요약, 출처 카드, 질문 입력칸 모양). 출처 줄, 출처 카드, 질문 입력칸 모양은 누를 때 반응만 보입니다. */
 export function AiBriefing({data}: {data: AiBriefingData}) {
   return (
     <PlaceSection
@@ -738,15 +893,17 @@ export function AiBriefing({data}: {data: AiBriefingData}) {
             </HStack>
           ))}
         </VStack>
-        <HStack gap={0.5} vAlign="center" paddingInline={4}>
-          <Text size="base" weight="medium" style={tone.text}>
-            {data.sources}
-          </Text>
-          <Icon icon={ChevronRight} size="xsm" style={tone.text} />
+        <HStack paddingInline={4}>
+          <Pressable isRow gap={0.5} vAlign="center">
+            <Text size="base" weight="medium" style={tone.text}>
+              {data.sources}
+            </Text>
+            <Icon icon={ChevronRight} size="xsm" style={tone.text} />
+          </Pressable>
         </HStack>
         <HScroll gap={4}>
           {data.cards.map((card, index) => (
-            <VStack key={card.name} gap={1.5} padding={4} style={AI_CARD}>
+            <Pressable key={card.name} gap={1.5} style={{...AI_CARD, padding: 'var(--spacing-4)'}}>
               <HStack gap={1} vAlign="center">
                 <HStack hAlign="center" vAlign="center" style={AI_NUMBER}>
                   <Text size="3xs" weight="bold" style={tone.accent}>
@@ -768,7 +925,7 @@ export function AiBriefing({data}: {data: AiBriefingData}) {
                 </Text>
                 {card.quote}
               </Text>
-            </VStack>
+            </Pressable>
           ))}
         </HScroll>
         <HStack gap={1} vAlign="center" paddingInline={4}>
@@ -778,14 +935,14 @@ export function AiBriefing({data}: {data: AiBriefingData}) {
           <Icon icon={Info} size="xsm" style={tone.weak} />
         </HStack>
         <VStack paddingInline={4}>
-          <HStack gap={2} vAlign="center" style={ASK_BOX}>
+          <Pressable isRow gap={2} vAlign="center" width="100%" style={ASK_BOX}>
             <Text size="lg" style={{...tone.weak, ...FLEX_1}}>
               플레이스 에이전트에게 물어보세요
             </Text>
             <HStack hAlign="center" vAlign="center" style={ASK_BUTTON}>
               <Icon icon={ArrowUp} size="md" style={WHITE} />
             </HStack>
-          </HStack>
+          </Pressable>
         </VStack>
       </VStack>
     </PlaceSection>
@@ -800,10 +957,14 @@ export type ClipItem = {photo: PlacePhotoData | null; caption: string; isVerifie
 const CLIP_CAPTION: CSSProperties = {padding: 'var(--spacing-2)', ...tone.sub};
 const CLIP_POINT: CSSProperties = {height: '33px', paddingInline: '18px', borderRadius: 'var(--radius-full)', backgroundColor: MINT_BG};
 const N_CIRCLE: CSSProperties = {width: '16px', height: '16px', borderRadius: 'var(--radius-full)', backgroundColor: 'var(--pa-place-green)'};
-const VERIFIED: CSSProperties = {position: 'absolute', insetInlineEnd: 'var(--spacing-2)', insetBlockEnd: 'var(--spacing-1-5)', ...WHITE};
+const VERIFIED: CSSProperties = {position: 'absolute', insetInlineEnd: 'var(--spacing-2)', insetBlockEnd: 'var(--spacing-1-5)', pointerEvents: 'none', ...WHITE};
 
-/** 클립 구역입니다(세로로 긴 영상 사진 줄과 '클립 올리고 포인트 바로 적립'). */
+/**
+ * 클립 구역입니다(세로로 긴 영상 사진 줄과 '클립 올리고 포인트 바로 적립').
+ * 사진을 누르면 이 줄의 사진을 옆으로 넘겨 봅니다(회색 칸은 빠집니다). 포인트 버튼은 반응만 보입니다.
+ */
 export function ClipSection({items}: {items: ClipItem[]}) {
+  const clipPhotos = items.flatMap((item) => (item.photo ? [item.photo] : []));
   return (
     <PlaceSection title="클립" isFlush>
       <VStack gap={4}>
@@ -811,7 +972,14 @@ export function ClipSection({items}: {items: ClipItem[]}) {
           {items.map((item) =>
             item.photo ? (
               <VStack key={item.caption} style={{position: 'relative', flexShrink: 0}}>
-                <PlacePhoto photo={item.photo} width={131} height={217} caption={item.caption} />
+                <PlacePhoto
+                  photo={item.photo}
+                  width={131}
+                  height={217}
+                  caption={item.caption}
+                  gallery={clipPhotos}
+                  galleryIndex={clipPhotos.indexOf(item.photo)}
+                />
                 {item.isVerified && <Icon icon={BadgeCheck} size="sm" style={VERIFIED} />}
               </VStack>
             ) : (
@@ -824,7 +992,7 @@ export function ClipSection({items}: {items: ClipItem[]}) {
           )}
         </HScroll>
         <CenterLine>
-          <HStack gap={1} vAlign="center" style={CLIP_POINT}>
+          <Pressable isRow gap={1} vAlign="center" style={CLIP_POINT}>
             <Text size="base" style={tone.text}>
               클립 올리고
             </Text>
@@ -837,7 +1005,7 @@ export function ClipSection({items}: {items: ClipItem[]}) {
               포인트 바로 적립
             </Text>
             <Icon icon={ChevronRight} size="xsm" style={tone.green} />
-          </HStack>
+          </Pressable>
         </CenterLine>
       </VStack>
     </PlaceSection>
@@ -849,9 +1017,10 @@ export function ClipSection({items}: {items: ClipItem[]}) {
 const GRID: CSSProperties = {borderRadius: RADIUS_BOX, overflow: 'hidden'};
 const GRID_CELL: CSSProperties = {flex: '1 1 0', minWidth: 0, aspectRatio: '1 / 1'};
 
-/** 방문자 사진·영상 구역입니다(3칸 × 3줄, 바깥 모서리만 둥급니다). */
+/** 방문자 사진·영상 구역입니다(3칸 × 3줄, 바깥 모서리만 둥급니다). 사진을 누르면 9장을 차례로 넘겨 봅니다. */
 export function VisitorMedia({items}: {items: {photo: PlacePhotoData; isVideo?: boolean}[]}) {
-  const rows = [items.slice(0, 3), items.slice(3, 6), items.slice(6, 9)];
+  const gallery = items.slice(0, 9).map((item) => item.photo);
+  const rows = [0, 3, 6].map((start) => items.slice(start, start + 3).map((item, offset) => ({...item, index: start + offset})));
   return (
     <PlaceSection title="방문자 사진·영상" hasChevron>
       <VStack gap={1} style={GRID}>
@@ -859,7 +1028,7 @@ export function VisitorMedia({items}: {items: {photo: PlacePhotoData; isVideo?: 
           <HStack key={rowIndex} gap={1}>
             {row.map((item) => (
               <VStack key={item.photo.src} style={GRID_CELL}>
-                <PlacePhoto photo={item.photo} width="100%" height="100%" radius="0" isVideo={item.isVideo} />
+                <PlacePhoto photo={item.photo} width="100%" height="100%" radius="0" isVideo={item.isVideo} gallery={gallery} galleryIndex={item.index} />
               </VStack>
             ))}
           </HStack>
@@ -873,7 +1042,7 @@ export function VisitorMedia({items}: {items: {photo: PlacePhotoData; isVideo?: 
 
 const WRITE_BUTTON: CSSProperties = {height: '35px', borderRadius: 'var(--pa-place-radius)', backgroundColor: 'var(--pa-place-accent-soft)'};
 
-/** '○○ 다녀오셨나요? 클립과 리뷰로 경험을 남겨보세요!'와 리뷰 쓰기 버튼입니다. */
+/** '○○ 다녀오셨나요? 클립과 리뷰로 경험을 남겨보세요!'와 리뷰 쓰기 버튼입니다. 리뷰 쓰기는 반응만 보이고, 안내 그림은 누르지 않습니다. */
 export function ReviewPrompt({name, illustration}: {name: string; illustration: PlacePhotoData}) {
   return (
     <PlaceSection>
@@ -887,14 +1056,14 @@ export function ReviewPrompt({name, illustration}: {name: string; illustration: 
             <br />
             클립과 리뷰로 경험을 남겨보세요!
           </Text>
-          <PlacePhoto photo={illustration} width={105} height={65} radius="0" />
+          <PlacePhoto photo={illustration} width={105} height={65} radius="0" isStatic />
         </HStack>
-        <HStack gap={1.5} hAlign="center" vAlign="center" style={WRITE_BUTTON}>
+        <Pressable isRow gap={1.5} hAlign="center" vAlign="center" width="100%" style={WRITE_BUTTON}>
           <Icon icon={Pencil} size="sm" style={tone.accent} />
           <Text size="base" weight="bold" style={tone.accent}>
             리뷰 쓰기
           </Text>
-        </HStack>
+        </Pressable>
       </VStack>
     </PlaceSection>
   );
@@ -932,6 +1101,10 @@ const REPLY_NOTCH: CSSProperties = {
   backgroundColor: 'var(--pa-place-box)',
 };
 
+/**
+ * 방문자 리뷰 하나입니다. 리뷰 글과 키워드 칩은 누를 때 반응만 보입니다.
+ * 글은 캡처에서 이미 잘린 글(…)이라 펼쳐도 더 보여 줄 내용이 없습니다. 사진은 누르면 크게 봅니다.
+ */
 function ReviewItem({review, isLast}: {review: VisitorReview; isLast: boolean}) {
   return (
     <VStack gap={3} paddingInline={4} paddingBlockStart={6} paddingBlockEnd={isLast ? 0 : 6}>
@@ -944,17 +1117,19 @@ function ReviewItem({review, isLast}: {review: VisitorReview; isLast: boolean}) 
       </HStack>
       <HStack gap={4} vAlign="start">
         <VStack gap={2} style={FLEX_1}>
-          <Text size="base" style={REVIEW_LINES} maxLines={3} hasTruncateTooltip={false}>
-            {review.text}
-          </Text>
+          <Pressable width="100%">
+            <Text size="base" style={REVIEW_LINES} maxLines={3} hasTruncateTooltip={false}>
+              {review.text}
+            </Text>
+          </Pressable>
           <HStack gap={1}>
-            <HStack gap={1} vAlign="center" style={REVIEW_CHIP}>
+            <Pressable isRow gap={1} vAlign="center" style={REVIEW_CHIP}>
               <Text size="sm">{review.keyword.emoji}</Text>
               <Text style={{...SUPPORTING, ...tone.sub}}>{review.keyword.label}</Text>
-            </HStack>
-            <HStack vAlign="center" style={REVIEW_CHIP}>
+            </Pressable>
+            <Pressable isRow vAlign="center" style={REVIEW_CHIP}>
               <Text style={{...SUPPORTING, ...tone.sub}}>{review.more}</Text>
-            </HStack>
+            </Pressable>
           </HStack>
         </VStack>
         <PlacePhoto photo={review.photo} width={82} height={82} count={review.photoCount} />
@@ -1032,15 +1207,26 @@ const THEME_NOTE: CSSProperties = {position: 'relative', borderRadius: RADIUS_BO
 const THEME_NOTE_NOTCH: CSSProperties = {...REPLY_NOTCH, insetInlineStart: '48px', backgroundColor: 'rgba(255, 255, 255, 0.3)', clipPath: 'polygon(0 0, 100% 0, 0 100%)'};
 const THEME_PHOTO: CSSProperties = {position: 'relative', aspectRatio: '1 / 1', borderRadius: RADIUS_BOX, overflow: 'hidden'};
 const THEME_SELECTED: CSSProperties = {...THEME_PHOTO, border: '3px solid var(--color-on-dark, #fff)'};
-const THEME_MORE: CSSProperties = {position: 'absolute', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.35)'};
+const THEME_MORE: CSSProperties = {position: 'absolute', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.35)', pointerEvents: 'none'};
 const THEME_AVATAR: CSSProperties = {...AVATAR, width: '35px', height: '35px', border: '2px solid var(--color-on-dark, #fff)', backgroundColor: 'var(--pa-place-box)'};
 
-/** '이 장소가 포함된 테마리스트' 구역입니다(분홍 카드). 첫 사진이 이 가게이고 흰 테두리를 둡니다. */
+/**
+ * '이 장소가 포함된 테마리스트' 구역입니다(분홍 카드). 첫 사진이 이 가게이고 흰 테두리를 둡니다.
+ * 사진을 누르면 세 장을 옆으로 넘겨 봅니다. 리스트 제목 줄과 도움말(?)은 누를 때 반응만 보입니다.
+ */
 export function ThemeListSection({count, data}: {count: string; data: ThemeListData}) {
+  const themePhotos = data.photos.map((item) => item.photo);
   return (
-    <PlaceSection title="이 장소가 포함된 테마리스트" count={count} trailing={<Icon icon={CircleHelp} size="md" style={tone.link} />}>
+    <PlaceSection
+      title="이 장소가 포함된 테마리스트"
+      count={count}
+      trailing={
+        <Pressable label="테마리스트 도움말">
+          <Icon icon={CircleHelp} size="md" style={tone.link} />
+        </Pressable>
+      }>
       <VStack gap={4} padding={4} style={THEME_CARD}>
-        <HStack gap={2} vAlign="center">
+        <Pressable isRow gap={2} vAlign="center" width="100%">
           <HStack hAlign="center" vAlign="center" style={THEME_AVATAR} aria-hidden>
             <Text size="sm" weight="bold" style={tone.sub}>
               {data.author.slice(0, 1)}
@@ -1069,12 +1255,12 @@ export function ThemeListSection({count, data}: {count: string; data: ThemeListD
               </Text>
             </HStack>
           </VStack>
-        </HStack>
+        </Pressable>
         <HStack gap={2}>
           {data.photos.map((item, index) => (
             <VStack key={item.label} gap={1.5} hAlign="center" style={FLEX_1}>
               <VStack style={{...(index === 0 ? THEME_SELECTED : THEME_PHOTO), width: '100%'}}>
-                <PlacePhoto photo={item.photo} width="100%" height="100%" radius="0" />
+                <PlacePhoto photo={item.photo} width="100%" height="100%" radius="0" gallery={themePhotos} galleryIndex={index} />
                 {index === data.photos.length - 1 && (
                   <HStack hAlign="center" vAlign="center" style={THEME_MORE}>
                     <Text size="lg" weight="bold" style={WHITE}>
@@ -1107,38 +1293,40 @@ export function ThemeListSection({count, data}: {count: string; data: ThemeListD
 
 export type BlogReview = {name: string; blog?: string; title: string; text: string; photo: PlacePhotoData; photoCount: number; date: string};
 
-/** 블로그 리뷰 구역입니다. */
-export function BlogReviews({total, items}: {total: string; items: BlogReview[]}) {
+/** 블로그 리뷰 구역입니다. 글 하나가 통째로 누르는 줄이고(반응만), 그 안의 작은 사진은 따로 누르지 않습니다. */
+export function BlogReviews({total, items, hasBand = true}: {total: string; items: BlogReview[]; hasBand?: boolean}) {
   return (
-    <PlaceSection title="블로그 리뷰" count={total} hasChevron>
+    <PlaceSection title="블로그 리뷰" count={total} hasChevron hasBand={hasBand}>
       <VStack>
         {items.map((item, index) => (
           <VStack key={item.title}>
             {index > 0 && <Line />}
-            <VStack gap={3} paddingBlockStart={index === 0 ? 0 : 5} paddingBlockEnd={index === items.length - 1 ? 0 : 5}>
-              <HStack gap={2} vAlign="center">
-                <InitialAvatar name={item.name} />
-                <Text size="lg" weight="medium" style={tone.text}>
-                  {item.name}
-                </Text>
-                {item.blog && (
-                  <Text style={SUB_13} maxLines={1} hasTruncateTooltip={false}>
-                    {item.blog}
+            <VStack paddingBlockStart={index === 0 ? 0 : 5} paddingBlockEnd={index === items.length - 1 ? 0 : 5}>
+              <Pressable gap={3} width="100%">
+                <HStack gap={2} vAlign="center">
+                  <InitialAvatar name={item.name} />
+                  <Text size="lg" weight="medium" style={tone.text}>
+                    {item.name}
                   </Text>
-                )}
-              </HStack>
-              <HStack gap={4} vAlign="start">
-                <VStack gap={2} style={FLEX_1}>
-                  <Text size="lg" weight="bold" style={{...tone.text, lineHeight: '24px'}} maxLines={2} hasTruncateTooltip={false}>
-                    {item.title}
-                  </Text>
-                  <Text size="base" style={{...tone.sub, lineHeight: '23px'}} maxLines={2} hasTruncateTooltip={false}>
-                    {item.text}
-                  </Text>
-                </VStack>
-                <PlacePhoto photo={item.photo} width={82} height={82} count={item.photoCount} />
-              </HStack>
-              <Text style={SUB_13}>{item.date}</Text>
+                  {item.blog && (
+                    <Text style={SUB_13} maxLines={1} hasTruncateTooltip={false}>
+                      {item.blog}
+                    </Text>
+                  )}
+                </HStack>
+                <HStack gap={4} vAlign="start">
+                  <VStack gap={2} style={FLEX_1}>
+                    <Text size="lg" weight="bold" style={{...tone.text, lineHeight: '24px'}} maxLines={2} hasTruncateTooltip={false}>
+                      {item.title}
+                    </Text>
+                    <Text size="base" style={{...tone.sub, lineHeight: '23px'}} maxLines={2} hasTruncateTooltip={false}>
+                      {item.text}
+                    </Text>
+                  </VStack>
+                  <PlacePhoto photo={item.photo} width={82} height={82} count={item.photoCount} isStatic />
+                </HStack>
+                <Text style={SUB_13}>{item.date}</Text>
+              </Pressable>
             </VStack>
           </VStack>
         ))}
@@ -1166,7 +1354,11 @@ const MAP_EXPAND: CSSProperties = {
 const ROUTE_BAR: CSSProperties = {height: '39px', borderRadius: 'var(--pa-place-radius)', border: '1px solid var(--pa-place-line)', overflow: 'hidden'};
 const ROUTE_DIVIDER: CSSProperties = {width: '1px', alignSelf: 'stretch', backgroundColor: 'var(--pa-place-line)'};
 
-/** 지도 구역입니다(네이버 지도, 주소, 길 안내, 대중교통·자동차·도보 버튼). */
+/**
+ * 지도 구역입니다(네이버 지도, 주소, 길 안내, 대중교통·자동차·도보 버튼).
+ * '복사'는 주소를 복사합니다. 지도 크게 보기, 지번, 길 찾기 버튼은 누를 때 반응만 보입니다.
+ * 정보 줄의 '지도'가 이 구역으로 넘어올 수 있도록 data-home-map 표시를 붙입니다.
+ */
 export function MapSection({data}: {data: MapData}) {
   const routes: {label: string; icon: LucideIcon}[] = [
     {label: '대중교통', icon: Bus},
@@ -1174,56 +1366,53 @@ export function MapSection({data}: {data: MapData}) {
     {label: '도보', icon: PersonStanding},
   ];
   return (
-    <PlaceSection title="지도">
-      <VStack gap={4}>
-        <VStack style={MAP_WRAP}>
-          <NaverMapView
-            label={`${data.name} 위치 지도`}
-            markers={[{key: 'place', position: data.position, label: data.name, isCenter: true, hasDot: true}]}
-            fallback={<VStack style={MAP_FALLBACK} />}
-          />
-          <HStack hAlign="center" vAlign="center" style={MAP_EXPAND} aria-hidden>
-            <Icon icon={Maximize2} size="sm" style={tone.text} />
+    <VStack data-home-map="">
+      <PlaceSection title="지도">
+        <VStack gap={4}>
+          <VStack style={MAP_WRAP}>
+            <NaverMapView
+              label={`${data.name} 위치 지도`}
+              markers={[{key: 'place', position: data.position, label: data.name, isCenter: true, hasDot: true}]}
+              fallback={<VStack style={MAP_FALLBACK} />}
+            />
+            <Pressable isRow label="지도 크게 보기" hAlign="center" vAlign="center" style={MAP_EXPAND}>
+              <Icon icon={Maximize2} size="sm" style={tone.text} />
+            </Pressable>
+          </VStack>
+          <VStack gap={3}>
+            <InfoRow icon={MapPin}>
+              <Text size="base" style={tone.text}>
+                {data.address} <InlineLink>지번</InlineLink>
+                <Text size="base" style={{...tone.weak, marginInline: '4px'}}>
+                  ·
+                </Text>
+                <CopyLink text={data.address} what="주소" isInline />
+              </Text>
+              <SubwayRow subway={data.subway} />
+            </InfoRow>
+            <InfoRow icon={CornerUpRight}>
+              <Text size="base" style={{...tone.text, lineHeight: '22px'}}>
+                {data.directions}
+                {data.hasMore && <Icon icon={ChevronDown} size="xsm" style={{...tone.sub, marginInlineStart: '6px', verticalAlign: '-1px'}} />}
+              </Text>
+            </InfoRow>
+          </VStack>
+          <HStack vAlign="center" style={ROUTE_BAR}>
+            {routes.map((route, index) => (
+              <HStack key={route.label} vAlign="center" style={FLEX_1}>
+                {index > 0 && <VStack style={ROUTE_DIVIDER} />}
+                <Pressable isRow gap={1.5} hAlign="center" vAlign="center" style={FLEX_1}>
+                  <Icon icon={route.icon} size="sm" style={tone.text} />
+                  <Text size="base" style={tone.text}>
+                    {route.label}
+                  </Text>
+                </Pressable>
+              </HStack>
+            ))}
           </HStack>
         </VStack>
-        <VStack gap={3}>
-          <InfoRow icon={MapPin}>
-            <Text size="base" style={tone.text}>
-              {data.address}{' '}
-              <Text size="base" style={tone.link}>
-                지번
-              </Text>
-              <Text size="base" style={{...tone.weak, marginInline: '4px'}}>
-                ·
-              </Text>
-              <Text size="base" style={tone.link}>
-                복사
-              </Text>
-            </Text>
-            <SubwayRow subway={data.subway} />
-          </InfoRow>
-          <InfoRow icon={CornerUpRight}>
-            <Text size="base" style={{...tone.text, lineHeight: '22px'}}>
-              {data.directions}
-              {data.hasMore && <Icon icon={ChevronDown} size="xsm" style={{...tone.sub, marginInlineStart: '6px', verticalAlign: '-1px'}} />}
-            </Text>
-          </InfoRow>
-        </VStack>
-        <HStack vAlign="center" style={ROUTE_BAR}>
-          {routes.map((route, index) => (
-            <HStack key={route.label} vAlign="center" style={FLEX_1}>
-              {index > 0 && <VStack style={ROUTE_DIVIDER} />}
-              <HStack gap={1.5} hAlign="center" vAlign="center" style={FLEX_1}>
-                <Icon icon={route.icon} size="sm" style={tone.text} />
-                <Text size="base" style={tone.text}>
-                  {route.label}
-                </Text>
-              </HStack>
-            </HStack>
-          ))}
-        </HStack>
-      </VStack>
-    </PlaceSection>
+      </PlaceSection>
+    </VStack>
   );
 }
 
@@ -1246,11 +1435,12 @@ const AD_CHIP: CSSProperties = {alignSelf: 'flex-start', height: '17px', padding
 const PAGER_BUTTON: CSSProperties = {width: '33px', height: '33px', borderRadius: 'var(--radius-full)', border: '1px solid var(--pa-place-line)'};
 const CARD_LINE: CSSProperties = {lineHeight: '20px'};
 
+/** 가게 카드 하나입니다. 카드 전체가 누르는 자리이고(다른 가게 화면은 없어 반응만), 사진은 따로 누르지 않습니다. */
 function PlaceCardView({card}: {card: PlaceCard}) {
   return (
-    <VStack gap={2} style={FLEX_1}>
+    <Pressable gap={2} style={FLEX_1}>
       <VStack style={CARD_PHOTO}>
-        <PlacePhoto photo={card.photo} width="100%" height="100%" isPlacePlus={card.isPlacePlus} />
+        <PlacePhoto photo={card.photo} width="100%" height="100%" isPlacePlus={card.isPlacePlus} isStatic />
       </VStack>
       <VStack>
         <Text size="lg" style={{...tone.text, ...CARD_LINE}} maxLines={1} hasTruncateTooltip={false}>
@@ -1290,11 +1480,14 @@ function PlaceCardView({card}: {card: PlaceCard}) {
           <Icon icon={Info} size="xsm" style={tone.sub} />
         </HStack>
       </VStack>
-    </VStack>
+    </Pressable>
   );
 }
 
-/** 사진 카드 2칸 격자와 '‹ 1 / 4 ›' 넘김 버튼입니다(비슷한 맛집, 함께 가볼만한 카페). */
+/**
+ * 사진 카드 2칸 격자와 '‹ 1 / 4 ›' 넘김 버튼입니다(비슷한 맛집, 함께 가볼만한 카페).
+ * 다음 쪽 카드 데이터가 없어 '›'는 반응만 보이고, 첫 쪽이라 '‹'는 누를 수 없습니다.
+ */
 export function PlaceCardGrid({title, cards}: {title: string; cards: PlaceCard[]}) {
   const rows = [cards.slice(0, 2), cards.slice(2, 4)];
   return (
@@ -1310,18 +1503,18 @@ export function PlaceCardGrid({title, cards}: {title: string; cards: PlaceCard[]
           ))}
         </VStack>
         <HStack gap={4} hAlign="center" vAlign="center">
-          <HStack hAlign="center" vAlign="center" style={PAGER_BUTTON}>
+          <Pressable isRow label="이전 쪽" isDisabled hAlign="center" vAlign="center" style={{...PAGER_BUTTON, cursor: 'default'}}>
             <Icon icon={ChevronLeft} size="sm" style={tone.weak} />
-          </HStack>
+          </Pressable>
           <Text size="base" style={tone.text}>
             <Text size="base" weight="bold" style={tone.green}>
               1
             </Text>{' '}
             / 4
           </Text>
-          <HStack hAlign="center" vAlign="center" style={PAGER_BUTTON}>
+          <Pressable isRow label="다음 쪽" hAlign="center" vAlign="center" style={PAGER_BUTTON}>
             <Icon icon={ChevronRight} size="sm" style={tone.text} />
-          </HStack>
+          </Pressable>
         </HStack>
       </VStack>
     </PlaceSection>
@@ -1330,7 +1523,7 @@ export function PlaceCardGrid({title, cards}: {title: string; cards: PlaceCard[]
 
 // ---------- 정보 수정 제안 ----------
 
-/** '알고 계신 정보와 다른 정보가 있나요?' 띠입니다. */
+/** '알고 계신 정보와 다른 정보가 있나요?' 띠입니다. '정보 수정 제안하기'는 반응만 보이고, 그림은 누르지 않습니다. */
 export function EditSuggestion({illustration}: {illustration: PlacePhotoData}) {
   return (
     <VStack>
@@ -1342,14 +1535,16 @@ export function EditSuggestion({illustration}: {illustration: PlacePhotoData}) {
             <br />
             사진으로 간단하게 제보해 주세요.
           </Text>
-          <HStack gap={0.5} vAlign="center">
-            <Text size="base" style={tone.link}>
-              정보 수정 제안하기
-            </Text>
-            <Icon icon={ChevronRight} size="xsm" style={tone.link} />
+          <HStack>
+            <Pressable isRow gap={0.5} vAlign="center">
+              <Text size="base" style={tone.link}>
+                정보 수정 제안하기
+              </Text>
+              <Icon icon={ChevronRight} size="xsm" style={tone.link} />
+            </Pressable>
           </HStack>
         </VStack>
-        <PlacePhoto photo={illustration} width={100} height={88} radius="0" />
+        <PlacePhoto photo={illustration} width={100} height={88} radius="0" isStatic />
       </HStack>
     </VStack>
   );
@@ -1401,7 +1596,10 @@ function AroundBadgeView({kind}: {kind: AroundBadge}) {
   );
 }
 
-/** 주변 구역입니다(분류 칩과 가까운 가게 목록, 가게마다 사진 4장 줄). */
+/**
+ * 주변 구역입니다(분류 칩과 가까운 가게 목록, 가게마다 사진 4장 줄).
+ * 분류 칩은 하나씩 고를 수 있고(목록은 그대로), 가게 이름 줄은 반응만 보입니다. 사진은 그 가게의 4장을 넘겨 봅니다.
+ */
 export function AroundSection({places}: {places: AroundPlace[]}) {
   return (
     <PlaceSection title="주변" hasChevron isFlush>
@@ -1416,49 +1614,61 @@ export function AroundSection({places}: {places: AroundPlace[]}) {
                 </VStack>
               )}
               <VStack gap={3} paddingBlockStart={index === 0 ? 0 : 4} paddingBlockEnd={index === places.length - 1 ? 0 : 4}>
-                <VStack gap={1} paddingInline={4}>
-                  <HStack gap={1.5} vAlign="center" wrap="wrap">
-                    <Text size="lg" weight="medium" style={tone.link}>
-                      {place.name}
-                    </Text>
-                    {place.badges.map((badge) => (
-                      <AroundBadgeView key={badge} kind={badge} />
-                    ))}
-                    <Text size="base" style={tone.weak}>
-                      {place.category}
-                    </Text>
-                  </HStack>
-                  {place.description && (
-                    <Text size="base" style={tone.text}>
-                      {place.description}
-                    </Text>
-                  )}
-                  <HStack vAlign="center">
-                    <Text size="base" style={tone.text}>
-                      {place.status}
-                    </Text>
-                    <Dot />
-                    <Text size="base" style={tone.weak}>
-                      {place.reviews}
-                    </Text>
-                    {place.isAccessible && (
-                      <>
-                        <Dot />
-                        <HStack hAlign="center" vAlign="center" style={ACCESS_BADGE}>
-                          <Icon icon={Accessibility} size="xsm" style={WHITE} label="휠체어 이용 가능" />
-                        </HStack>
-                      </>
+                <VStack paddingInline={4}>
+                  <Pressable gap={1} width="100%">
+                    <HStack gap={1.5} vAlign="center" wrap="wrap">
+                      <Text size="lg" weight="medium" style={tone.link}>
+                        {place.name}
+                      </Text>
+                      {place.badges.map((badge) => (
+                        <AroundBadgeView key={badge} kind={badge} />
+                      ))}
+                      <Text size="base" style={tone.weak}>
+                        {place.category}
+                      </Text>
+                    </HStack>
+                    {place.description && (
+                      <Text size="base" style={tone.text}>
+                        {place.description}
+                      </Text>
                     )}
-                    <Dot />
-                    <Text size="base" style={tone.weak}>
-                      {place.distance}
-                    </Text>
-                  </HStack>
+                    <HStack vAlign="center">
+                      <Text size="base" style={tone.text}>
+                        {place.status}
+                      </Text>
+                      <Dot />
+                      <Text size="base" style={tone.weak}>
+                        {place.reviews}
+                      </Text>
+                      {place.isAccessible && (
+                        <>
+                          <Dot />
+                          <HStack hAlign="center" vAlign="center" style={ACCESS_BADGE}>
+                            <Icon icon={Accessibility} size="xsm" style={WHITE} label="휠체어 이용 가능" />
+                          </HStack>
+                        </>
+                      )}
+                      <Dot />
+                      <Text size="base" style={tone.weak}>
+                        {place.distance}
+                      </Text>
+                    </HStack>
+                  </Pressable>
                 </VStack>
                 <HScroll>
                   <HStack gap={0.5} style={PHOTO_STRIP}>
-                    {place.photos.map((item) => (
-                      <PlacePhoto key={item.photo.src} photo={item.photo} width={97} height={129} radius="0" caption={item.caption} isPlacePlus={item.isPlacePlus} />
+                    {place.photos.map((item, photoIndex) => (
+                      <PlacePhoto
+                        key={item.photo.src}
+                        photo={item.photo}
+                        width={97}
+                        height={129}
+                        radius="0"
+                        caption={item.caption}
+                        isPlacePlus={item.isPlacePlus}
+                        gallery={place.photos.map((each) => each.photo)}
+                        galleryIndex={photoIndex}
+                      />
                     ))}
                   </HStack>
                 </HScroll>
@@ -1473,7 +1683,7 @@ export function AroundSection({places}: {places: AroundPlace[]}) {
 
 // ---------- 관련 링크 ----------
 
-/** 관련 링크 구역입니다(식신, 다이닝코드). */
+/** 관련 링크 구역입니다(식신, 다이닝코드). 줄을 누르면 반응만 보이고(바깥 누리집은 열지 않습니다), 아이콘은 따로 누르지 않습니다. */
 export function RelatedLinks({links}: {links: {icon: PlacePhotoData; label: string}[]}) {
   return (
     <PlaceSection title="관련 링크" count={String(links.length)}>
@@ -1481,12 +1691,12 @@ export function RelatedLinks({links}: {links: {icon: PlacePhotoData; label: stri
         {links.map((link, index) => (
           <VStack key={link.label}>
             {index > 0 && <Line />}
-            <HStack gap={4} vAlign="center" style={{height: '50px'}}>
-              <PlacePhoto photo={link.icon} width={24} height={24} radius="6px" />
+            <Pressable isRow gap={4} vAlign="center" width="100%" style={{height: '50px'}}>
+              <PlacePhoto photo={link.icon} width={24} height={24} radius="6px" isStatic />
               <Text size="lg" style={tone.link}>
                 {link.label}
               </Text>
-            </HStack>
+            </Pressable>
           </VStack>
         ))}
       </VStack>

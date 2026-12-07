@@ -2,13 +2,20 @@
  * 리뷰 탭에서 두 가게가 함께 쓰는 부품입니다(네이버 플레이스 리뷰 탭 캡처를 옮겼습니다).
  * 방문자 리뷰/블로그 리뷰 전환, '이런 점이 좋았어요' 키워드 막대, 별점 요약, 사진·영상 리뷰 줄, 리뷰 쓰기 안내,
  * 리뷰 수와 필터 칩, 정렬 줄, 리뷰 클렌징 안내 띠, 리뷰 카드, 펼쳐서 더보기, 키워드·별점 리뷰 줄을 그립니다.
- * 글과 사진은 각 가게의 ReviewTab.tsx에 둡니다. 모두 보여 주기용이라 눌러도 바뀌지 않습니다.
+ * 글과 사진은 각 가게의 ReviewTab.tsx에 둡니다.
+ *
+ * 누를 때 반응과 동작(2026-12-07 인터랙션)입니다. 상태는 화면 안에서만 기억하고, 목록 데이터는 바뀌지 않습니다.
+ * - 방문자 리뷰/블로그 리뷰: 누른 쪽이 골라집니다. blog 내용을 넘기면 블로그 리뷰를 고를 때 아래 내용이 바뀝니다.
+ * - '이런 점이 좋았어요' 아래 ⌄: 가려 둔 다섯 번째 막대까지 모두 펼칩니다. 다시 누르면 접습니다.
+ * - 필터 칩, 추천순/최신순, '사진/영상 리뷰만': 누른 것이 골라집니다.
+ * - 리뷰 카드: 팔로우 ↔ 팔로잉, 반응 남기기(누르면 빨갛게, 반응 수가 있으면 1 늘어남), 사진은 같은 줄의 사진을 크게 봅니다.
+ * - 본문 더보기, 펼쳐서 더보기, 리뷰 쓰기 등: 더 보여 줄 내용이 데이터에 없어서 누를 때 반응만 보입니다.
  *
  * 테마에 없는 색 두 가지는 가까운 토큰을 섞어서 씁니다.
  * - 키워드 숫자의 청록색(캡처 #1D8486): 초록과 링크 파랑을 반씩 섞었습니다.
  * - '점심에 방문'의 금색(캡처 #B58911): Astryx 경고 글자색을 씁니다.
  */
-import type {CSSProperties} from 'react';
+import {useState, type CSSProperties, type ReactNode} from 'react';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
@@ -16,6 +23,7 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  ChevronUp,
   CircleHelp,
   Info,
   Moon,
@@ -25,6 +33,7 @@ import {
   Star,
   Sun,
 } from 'lucide-react';
+import {Pressable} from '../../../components/Pressable';
 import {GapBand, HScroll, Line, MoreButton, PlacePhoto, type PlacePhotoData} from '../parts';
 import {tone} from '../tone';
 
@@ -80,6 +89,8 @@ const PAGE_TOP: CSSProperties = {paddingBlockStart: 'var(--spacing-4)'};
 const TOGGLE: CSSProperties = {height: '36px', borderRadius: 'var(--pa-place-radius)', overflow: 'hidden'};
 const TOGGLE_ON: CSSProperties = {flex: 1, backgroundColor: 'var(--pa-place-text-mid)'};
 const TOGGLE_OFF: CSSProperties = {flex: 1, backgroundColor: 'var(--pa-place-box)'};
+/** 펼친 키워드 막대 목록입니다. 자르지 않고 위 간격만 둡니다. */
+const BAR_OPEN: CSSProperties = {marginBlockStart: '10px'};
 const CERT_BADGE: CSSProperties = {
   paddingInline: 'var(--spacing-1)',
   borderRadius: 'var(--radius-full)',
@@ -145,6 +156,9 @@ const FILTER_CHIP: CSSProperties = {
   border: '1px solid var(--pa-place-line)',
   whiteSpace: 'nowrap',
 };
+/** 고른 필터 칩입니다. 바탕은 팀 테마의 '골라진 칩 바탕'입니다. */
+const FILTER_CHIP_ON: CSSProperties = {...FILTER_CHIP, backgroundColor: 'var(--pa-place-text-mid)', border: '1px solid var(--pa-place-text-mid)'};
+const FILTER_COUNT_ON: CSSProperties = {color: 'var(--pa-place-line-strong)'};
 const CLEANSE: CSSProperties = {height: '40px', borderRadius: 'var(--pa-place-radius)', backgroundColor: 'var(--pa-place-stats-bg)'};
 
 const AVATAR: CSSProperties = {
@@ -161,6 +175,9 @@ const FOLLOW: CSSProperties = {
   borderRadius: 'var(--pa-place-radius)',
   backgroundColor: 'var(--pa-place-stats-bg)',
 };
+/** 팔로잉 상태입니다. 회색 바탕에 회색 글자로 차분하게 둡니다. */
+const FOLLOWING: CSSProperties = {...FOLLOW, backgroundColor: 'var(--pa-place-box)'};
+const REACTED_ICON: CSSProperties = {...tone.red, fill: 'color-mix(in srgb, var(--pa-place-red) 15%, transparent)'};
 const PHOTO_RADIUS = 'var(--pa-radius-photo)';
 const SUPPORTING: CSSProperties = {fontSize: 'var(--text-supporting-size)'};
 const BODY: CSSProperties = {...tone.text, lineHeight: '24px', whiteSpace: 'pre-line'};
@@ -180,26 +197,48 @@ const DIVIDER: CSSProperties = {...tone.weak, ...SUPPORTING};
 
 /* ---------- 맨 위: 방문자 리뷰 / 블로그 리뷰 ---------- */
 
-/** 방문자 리뷰(골라 둔 쪽, 진한 회색)와 블로그 리뷰를 나란히 놓은 전환 모양입니다. */
-export function ReviewKindToggle() {
+/**
+ * 방문자 리뷰와 블로그 리뷰를 나란히 놓은 전환입니다. 고른 쪽이 진한 회색이 됩니다(처음은 방문자 리뷰).
+ * children은 방문자 리뷰 내용입니다. blog를 넘기면 블로그 리뷰를 골랐을 때 children 대신 blog를 보여 주고,
+ * 넘기지 않으면 전환 모양만 바뀌고 아래 내용은 그대로 둡니다.
+ */
+export function ReviewKindToggle({children, blog}: {children?: ReactNode; blog?: ReactNode}) {
+  const [kind, setKind] = useState<'visitor' | 'blog'>('visitor');
+  const isVisitor = kind === 'visitor';
   return (
-    <HStack paddingInline={4} style={PAGE_TOP}>
-      <HStack style={{...TOGGLE, width: '100%'}}>
-        <HStack gap={1.5} vAlign="center" hAlign="center" style={TOGGLE_ON}>
-          <Text size="xsm" weight="bold" style={CERT_BADGE}>
-            인증
-          </Text>
-          <Text size="base" weight="bold" style={WHITE_TEXT}>
-            방문자 리뷰
-          </Text>
-        </HStack>
-        <HStack vAlign="center" hAlign="center" style={TOGGLE_OFF}>
-          <Text size="base" weight="medium" style={tone.text}>
-            블로그 리뷰
-          </Text>
+    <VStack>
+      <HStack paddingInline={4} style={PAGE_TOP}>
+        <HStack style={{...TOGGLE, width: '100%'}}>
+          <Pressable
+            isRow
+            gap={1.5}
+            vAlign="center"
+            hAlign="center"
+            isPressed={isVisitor}
+            onClick={() => setKind('visitor')}
+            style={isVisitor ? TOGGLE_ON : TOGGLE_OFF}>
+            <Text size="xsm" weight="bold" style={CERT_BADGE}>
+              인증
+            </Text>
+            <Text size="base" weight={isVisitor ? 'bold' : 'medium'} style={isVisitor ? WHITE_TEXT : tone.text}>
+              방문자 리뷰
+            </Text>
+          </Pressable>
+          <Pressable
+            isRow
+            vAlign="center"
+            hAlign="center"
+            isPressed={!isVisitor}
+            onClick={() => setKind('blog')}
+            style={isVisitor ? TOGGLE_OFF : TOGGLE_ON}>
+            <Text size="base" weight={isVisitor ? 'medium' : 'bold'} style={isVisitor ? tone.text : WHITE_TEXT}>
+              블로그 리뷰
+            </Text>
+          </Pressable>
         </HStack>
       </HStack>
-    </HStack>
+      {!isVisitor && blog ? blog : children}
+    </VStack>
   );
 }
 
@@ -247,6 +286,7 @@ export function KeywordSummary({
   items: KeywordStat[];
   rating?: {score: string; detail: string};
 }) {
+  const [isOpen, setIsOpen] = useState(false);
   return (
     <VStack paddingInline={4} paddingBlockStart={8} paddingBlockEnd={5}>
       <HStack gap={1} vAlign="center">
@@ -264,19 +304,26 @@ export function KeywordSummary({
           {people}
         </Text>
       </HStack>
-      <VStack style={BAR_CLIP}>
+      <VStack style={isOpen ? BAR_OPEN : BAR_CLIP}>
         <VStack style={BAR_LIST}>
           {items.map((item, index) => (
             <KeywordBar key={item.label} item={item} total={total} rank={index} />
           ))}
         </VStack>
-        <VStack style={BAR_FADE} aria-hidden />
+        {!isOpen && <VStack style={BAR_FADE} aria-hidden />}
       </VStack>
       <HStack vAlign="center" style={STEP_10}>
         <VStack style={FOLD_LINE} aria-hidden />
-        <HStack vAlign="center" hAlign="center" style={FOLD_BUTTON}>
-          <Icon icon={ChevronDown} size="sm" color="secondary" />
-        </HStack>
+        {/* 누르면 가려 둔 아래 막대까지 펼치고, 다시 누르면 접습니다. */}
+        <Pressable
+          isRow
+          vAlign="center"
+          hAlign="center"
+          label={isOpen ? '키워드 접기' : '키워드 모두 보기'}
+          onClick={() => setIsOpen((open) => !open)}
+          style={FOLD_BUTTON}>
+          <Icon icon={isOpen ? ChevronUp : ChevronDown} size="sm" color="secondary" />
+        </Pressable>
         <VStack style={FOLD_LINE} aria-hidden />
       </HStack>
       {rating && (
@@ -312,8 +359,17 @@ export function PhotoVideoReviews({clips, size}: {clips: ReviewPhoto[]; size: nu
           </Text>
         </HStack>
         <HScroll gap={1}>
-          {clips.map((clip) => (
-            <PlacePhoto key={clip.photo.src} photo={clip.photo} width={clip.width} height={size} radius={PHOTO_RADIUS} isVideo={!clip.isCut} />
+          {clips.map((clip, index) => (
+            <PlacePhoto
+              key={clip.photo.src}
+              photo={clip.photo}
+              width={clip.width}
+              height={size}
+              radius={PHOTO_RADIUS}
+              isVideo={!clip.isCut}
+              gallery={clips.map((item) => item.photo)}
+              galleryIndex={index}
+            />
           ))}
         </HScroll>
       </VStack>
@@ -341,14 +397,15 @@ export function WriteReviewPrompt({placeName, art}: {placeName: string; art: Pla
               클립과 리뷰로 경험을 남겨보세요!
             </Text>
           </VStack>
-          <PlacePhoto photo={art} width={99} height={63} radius="0" />
+          <PlacePhoto photo={art} width={99} height={63} radius="0" isStatic />
         </HStack>
-        <HStack gap={1.5} vAlign="center" hAlign="center" style={WRITE_BUTTON}>
+        {/* 시안에 리뷰 쓰기 화면이 없어서 누를 때 반응만 보입니다. */}
+        <Pressable isRow gap={1.5} vAlign="center" hAlign="center" style={WRITE_BUTTON}>
           <Icon icon={Pencil} size="sm" style={tone.accent} />
           <Text size="base" weight="bold" style={tone.accent}>
             리뷰 쓰기
           </Text>
-        </HStack>
+        </Pressable>
       </VStack>
     </VStack>
   );
@@ -356,22 +413,32 @@ export function WriteReviewPrompt({placeName, art}: {placeName: string; art: Pla
 
 /* ---------- 리뷰 목록 머리 ---------- */
 
-/** 필터 칩 하나입니다. 이름은 진하게, 숫자는 회색으로 씁니다. 예: ['방어', '241'] */
-function FilterChip({name, count}: {name: string; count: string}) {
+/** 필터 칩 하나입니다. 이름은 진하게, 숫자는 회색으로 씁니다. 예: ['방어', '241']. 고르면 진한 회색 바탕이 됩니다. */
+function FilterChip({name, count, isSelected, onClick}: {name: string; count: string; isSelected: boolean; onClick: () => void}) {
   return (
-    <HStack gap={1} vAlign="center" style={FILTER_CHIP}>
-      <Text size="base" style={tone.text}>
+    <Pressable isRow gap={1} vAlign="center" isPressed={isSelected} onClick={onClick} style={isSelected ? FILTER_CHIP_ON : FILTER_CHIP}>
+      <Text size="base" style={isSelected ? WHITE_TEXT : tone.text}>
         {name}
       </Text>
-      <Text size="base" style={tone.sub}>
+      <Text size="base" style={isSelected ? FILTER_COUNT_ON : tone.sub}>
         {count}
       </Text>
-    </HStack>
+    </Pressable>
   );
 }
 
-/** '메뉴', '특징' 이름표와 옆으로 넘기는 필터 칩 줄입니다. */
-function FilterRow({label, items}: {label: string; items: [string, string][]}) {
+/** '메뉴', '특징' 이름표와 옆으로 넘기는 필터 칩 줄입니다. 고른 칩은 '이름표:칩 이름'으로 받습니다. */
+function FilterRow({
+  label,
+  items,
+  selected,
+  onSelect,
+}: {
+  label: string;
+  items: [string, string][];
+  selected: string | null;
+  onSelect: (key: string) => void;
+}) {
   return (
     <HStack vAlign="center" paddingInlineStart={4}>
       <Text size="base" weight="bold" style={FILTER_LABEL}>
@@ -379,7 +446,13 @@ function FilterRow({label, items}: {label: string; items: [string, string][]}) {
       </Text>
       <HStack gap={2} paddingInlineEnd={4} style={FILTER_SCROLL}>
         {items.map(([name, count]) => (
-          <FilterChip key={name} name={name} count={count} />
+          <FilterChip
+            key={name}
+            name={name}
+            count={count}
+            isSelected={selected === `${label}:${name}`}
+            onClick={() => onSelect(`${label}:${name}`)}
+          />
         ))}
       </HStack>
     </HStack>
@@ -389,6 +462,8 @@ function FilterRow({label, items}: {label: string; items: [string, string][]}) {
 /**
  * 리뷰 목록의 머리입니다. 리뷰 수, 사진/영상 리뷰만 고르기, 메뉴·특징 필터 칩, 정렬 줄, 리뷰 클렌징 안내 띠를 그립니다.
  * 필터는 [이름, 숫자] 쌍으로 줍니다.
+ * 필터 칩은 메뉴와 특징을 통틀어 하나만 고르고, 고른 칩을 다시 누르면 풉니다. 정렬은 둘 중 하나를 고릅니다.
+ * 고르기만 하고 아래 리뷰 목록은 바뀌지 않습니다(데이터가 고정).
  */
 export function ReviewListHeader({
   count,
@@ -399,6 +474,10 @@ export function ReviewListHeader({
   menuFilters: [string, string][];
   featureFilters: [string, string][];
 }) {
+  const [filter, setFilter] = useState<string | null>(null);
+  const [isMediaOnly, setIsMediaOnly] = useState(false);
+  const [sort, setSort] = useState<'recommend' | 'latest'>('recommend');
+  const toggleFilter = (key: string) => setFilter((current) => (current === key ? null : key));
   return (
     <VStack>
       <GapBand />
@@ -413,38 +492,44 @@ export function ReviewListHeader({
             </Text>
             <Icon icon={CircleHelp} size="sm" style={HELP_ICON} />
           </HStack>
-          <HStack gap={1} vAlign="center">
-            <Icon icon={SquareCheck} size="md" style={tone.weak} />
+          {/* 누르면 체크 표시가 초록색으로 바뀝니다. */}
+          <Pressable isRow gap={1} vAlign="center" isPressed={isMediaOnly} onClick={() => setIsMediaOnly((on) => !on)}>
+            <Icon icon={SquareCheck} size="md" style={isMediaOnly ? tone.green : tone.weak} />
             <Text size="base" style={tone.text}>
               사진/영상 리뷰만
             </Text>
-          </HStack>
+          </Pressable>
         </HStack>
         <VStack gap={3}>
-          <FilterRow label="메뉴" items={menuFilters} />
-          <FilterRow label="특징" items={featureFilters} />
+          <FilterRow label="메뉴" items={menuFilters} selected={filter} onSelect={toggleFilter} />
+          <FilterRow label="특징" items={featureFilters} selected={filter} onSelect={toggleFilter} />
         </VStack>
         <VStack paddingInline={4}>
           <Line />
         </VStack>
         <HStack paddingInline={4} paddingBlock={1} hAlign="between" vAlign="center">
           <HStack gap={3} vAlign="center">
-            <Text size="base" weight="medium" style={tone.text}>
-              • 추천순
-            </Text>
-            <Text size="base" style={tone.sub}>
-              • 최신순
-            </Text>
+            <Pressable isPressed={sort === 'recommend'} onClick={() => setSort('recommend')}>
+              <Text size="base" weight={sort === 'recommend' ? 'medium' : undefined} style={sort === 'recommend' ? tone.text : tone.sub}>
+                • 추천순
+              </Text>
+            </Pressable>
+            <Pressable isPressed={sort === 'latest'} onClick={() => setSort('latest')}>
+              <Text size="base" weight={sort === 'latest' ? 'medium' : undefined} style={sort === 'latest' ? tone.text : tone.sub}>
+                • 최신순
+              </Text>
+            </Pressable>
           </HStack>
-          <HStack gap={1} vAlign="center">
+          {/* 리뷰 제공 기준 안내와 리뷰 클렌징 띠는 시안에 열리는 화면이 없어서 누를 때 반응만 보입니다. */}
+          <Pressable isRow gap={1} vAlign="center">
             <Text type="supporting" style={tone.sub}>
               리뷰 제공 기준
             </Text>
             <Icon icon={Info} size="sm" style={HELP_ICON} />
-          </HStack>
+          </Pressable>
         </HStack>
         <VStack paddingInline={4}>
-          <HStack hAlign="between" vAlign="center" paddingInline={4} style={CLEANSE}>
+          <Pressable isRow hAlign="between" vAlign="center" style={{...CLEANSE, paddingInline: 'var(--spacing-4)'}}>
             <Text size="base" weight="bold" style={tone.text}>
               <Text size="base" weight="bold" style={tone.accent}>
                 리뷰 클렌징 시스템
@@ -452,7 +537,7 @@ export function ReviewListHeader({
               작동중입니다
             </Text>
             <Icon icon={ChevronRight} size="sm" style={tone.weak} />
-          </HStack>
+          </Pressable>
         </VStack>
       </VStack>
     </VStack>
@@ -461,8 +546,12 @@ export function ReviewListHeader({
 
 /* ---------- 리뷰 카드 ---------- */
 
-/** 리뷰 사진 줄입니다. 사진 사이는 2px이고, 줄의 양끝 모서리만 둥급니다(잘린 사진 쪽은 각집니다). */
+/**
+ * 리뷰 사진 줄입니다. 사진 사이는 2px이고, 줄의 양끝 모서리만 둥급니다(잘린 사진 쪽은 각집니다).
+ * 사진을 누르면 이 줄의 사진을 크게 보고 옆으로 넘깁니다.
+ */
 function ReviewPhotoRow({photos, height}: {photos: ReviewPhoto[]; height: number}) {
+  const gallery = photos.map((item) => item.photo);
   return (
     <HScroll gap={0.5}>
       {photos.map((item, index) => {
@@ -470,7 +559,17 @@ function ReviewPhotoRow({photos, height}: {photos: ReviewPhoto[]; height: number
         const isLast = index === photos.length - 1 && !item.isCut;
         const start = isFirst ? PHOTO_RADIUS : '0';
         const end = isLast ? PHOTO_RADIUS : '0';
-        return <PlacePhoto key={item.photo.src} photo={item.photo} width={item.width} height={height} radius={`${start} ${end} ${end} ${start}`} />;
+        return (
+          <PlacePhoto
+            key={item.photo.src}
+            photo={item.photo}
+            width={item.width}
+            height={height}
+            radius={`${start} ${end} ${end} ${start}`}
+            gallery={gallery}
+            galleryIndex={index}
+          />
+        );
       })}
     </HScroll>
   );
@@ -567,14 +666,15 @@ function ReplyBox({reply}: {reply: OwnerReply}) {
           {reply.date}
         </Text>
       </HStack>
-      <VStack>
+      {/* 답글은 캡처에서 잘린 데까지만 있어서 더보기는 누를 때 반응만 보입니다. */}
+      <Pressable>
         <Text size="base" style={REPLY_BODY}>
           {reply.body}
         </Text>
         <Text size="base" style={MORE_TEXT}>
           더보기
         </Text>
-      </VStack>
+      </Pressable>
     </VStack>
   );
 }
@@ -582,12 +682,19 @@ function ReplyBox({reply}: {reply: OwnerReply}) {
 /**
  * 리뷰 카드 하나입니다. 작성자 원(이름 첫 글자), 이름, 리뷰·사진 수, 팔로우, 사진 줄, 별점, 예약 정보, 방문 정보,
  * 본문과 더보기, 키워드 칩, 반응 남기기와 날짜 줄, 가게 답글 순서입니다. 작성자 프로필 사진은 옮기지 않았습니다.
+ * 팔로우는 누르면 '팔로잉'으로, 반응 남기기는 누르면 빨간색으로 바뀝니다(반응 수가 있으면 1 늘어납니다).
+ * 작성자 줄과 본문 더보기는 열리는 화면이 시안에 없어서 누를 때 반응만 보입니다.
  */
 export function ReviewCard({review, photoHeight}: {review: ReviewData; photoHeight: number}) {
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [isReacted, setIsReacted] = useState(false);
+  const reactionCount = review.reaction ? Number.parseInt(review.reaction.label, 10) : Number.NaN;
+  const reactionLabel =
+    review.reaction && isReacted && !Number.isNaN(reactionCount) ? `${reactionCount + 1}명` : review.reaction?.label;
   return (
     <VStack paddingBlock={6} gap={3}>
       <HStack paddingInline={4} gap={2} vAlign="center" hAlign="between">
-        <HStack vAlign="center" style={GAP_10}>
+        <Pressable isRow vAlign="center" style={GAP_10}>
           <HStack vAlign="center" hAlign="center" style={AVATAR} aria-hidden>
             <Text size="sm" weight="bold" style={tone.sub}>
               {review.author.slice(0, 1)}
@@ -601,12 +708,18 @@ export function ReviewCard({review, photoHeight}: {review: ReviewData; photoHeig
               리뷰 {review.reviewCount} · 사진 {review.photoCount}
             </Text>
           </VStack>
-        </HStack>
-        <HStack vAlign="center" style={FOLLOW}>
-          <Text type="supporting" weight="bold" style={tone.accent}>
-            팔로우
+        </Pressable>
+        <Pressable
+          isRow
+          vAlign="center"
+          isPressed={isFollowing}
+          label={isFollowing ? `${review.author} 팔로잉, 누르면 팔로우를 그만둡니다` : `${review.author} 팔로우`}
+          onClick={() => setIsFollowing((on) => !on)}
+          style={isFollowing ? FOLLOWING : FOLLOW}>
+          <Text type="supporting" weight="bold" style={isFollowing ? tone.sub : tone.accent}>
+            {isFollowing ? '팔로잉' : '팔로우'}
           </Text>
-        </HStack>
+        </Pressable>
       </HStack>
 
       <ReviewPhotoRow photos={review.photos} height={photoHeight} />
@@ -624,14 +737,14 @@ export function ReviewCard({review, photoHeight}: {review: ReviewData; photoHeig
           </Text>
         )}
         <VisitRow visit={review.visit} />
-        <VStack>
+        <Pressable>
           <Text size="base" style={BODY}>
             {review.body}
           </Text>
           <Text size="base" style={MORE_TEXT}>
             더보기
           </Text>
-        </VStack>
+        </Pressable>
       </VStack>
 
       <VStack paddingInline={4} paddingBlockEnd={2}>
@@ -640,22 +753,28 @@ export function ReviewCard({review, photoHeight}: {review: ReviewData; photoHeig
 
       <HStack paddingInline={4} hAlign="between" vAlign="center" gap={2}>
         {review.reaction ? (
-          <HStack gap={1.5} vAlign="center">
+          <Pressable
+            isRow
+            gap={1.5}
+            vAlign="center"
+            isPressed={isReacted}
+            label={`반응 ${reactionLabel}`}
+            onClick={() => setIsReacted((on) => !on)}>
             <Text style={EMOJI} aria-hidden>
               {review.reaction.emoji}
             </Text>
-            <Text size="base" weight="bold" style={tone.text}>
-              {review.reaction.label}
+            <Text size="base" weight="bold" style={isReacted ? tone.red : tone.text}>
+              {reactionLabel}
             </Text>
-            <Icon icon={ChevronRight} size="xsm" style={tone.text} />
-          </HStack>
+            <Icon icon={ChevronRight} size="xsm" style={isReacted ? tone.red : tone.text} />
+          </Pressable>
         ) : (
-          <HStack gap={1.5} vAlign="center">
-            <Icon icon={Smile} size="md" style={tone.text} />
-            <Text size="base" style={tone.text}>
+          <Pressable isRow gap={1.5} vAlign="center" isPressed={isReacted} onClick={() => setIsReacted((on) => !on)}>
+            <Icon icon={Smile} size="md" style={isReacted ? REACTED_ICON : tone.text} />
+            <Text size="base" style={isReacted ? tone.red : tone.text}>
               반응 남기기
             </Text>
-          </HStack>
+          </Pressable>
         )}
         <MetaLine items={review.meta} />
       </HStack>
@@ -669,7 +788,10 @@ export function ReviewCard({review, photoHeight}: {review: ReviewData; photoHeig
   );
 }
 
-/** '펼쳐서 더보기 ⌄' 버튼을 가로선 가운데에 놓습니다. */
+/**
+ * '펼쳐서 더보기 ⌄' 버튼을 가로선 가운데에 놓습니다.
+ * 캡처에 보이는 리뷰를 모두 이미 그리고 있어서 더 펼칠 리뷰가 없습니다. 그래서 누를 때 반응만 보입니다.
+ */
 function ExpandMore() {
   return (
     <HStack vAlign="center" paddingInline={4} paddingBlockEnd={5}>
@@ -709,12 +831,13 @@ export function KeywordRatingReviews({count}: {count: string}) {
             {count}
           </Text>
         </HStack>
-        <HStack gap={1} vAlign="center">
+        {/* 키워드·별점 리뷰 글은 캡처에 없어서 누를 때 반응만 보입니다. */}
+        <Pressable isRow gap={1} vAlign="center">
           <Text size="base" style={tone.text}>
             펼쳐보기
           </Text>
           <Icon icon={ChevronDown} size="sm" style={tone.text} />
-        </HStack>
+        </Pressable>
       </HStack>
     </VStack>
   );

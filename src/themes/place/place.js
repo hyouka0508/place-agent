@@ -240,6 +240,7 @@ export const placeTheme = {
     "--pa-color-place-tab-divider": "#E8E8E8",
     "--pa-font-size-place-tab": "13px",
     "--pa-place-tab-padding": "15px",
+    "--pa-press-scale-card": "0.985",
     "--pa-place-text": "#222222",
     "--pa-place-text-sub": "#777777",
     "--pa-place-text-weak": "#A0A0A0",
@@ -336,6 +337,7 @@ export const placeTheme = {
     "--pa-color-place-tab-divider": "place",
     "--pa-font-size-place-tab": "place",
     "--pa-place-tab-padding": "place",
+    "--pa-press-scale-card": "place",
     "--pa-place-text": "place",
     "--pa-place-text-sub": "place",
     "--pa-place-text-weak": "place",
@@ -920,6 +922,9 @@ export const placeTheme = {
     },
     "selectable-card": {
       "base": {
+        ":is([data-astryx-press], :active):not(:disabled, [aria-disabled=\"true\"])": {
+          "transform": "scale(var(--pa-press-scale-card))"
+        },
         "backgroundColor": "var(--color-background-surface)",
         "borderColor": "var(--color-border)",
         "borderWidth": "var(--border-width)",
@@ -986,6 +991,13 @@ export const placeTheme = {
         "paddingInline": "0"
       }
     },
+    "stack": {
+      "base": {
+        ":is([data-astryx-press], :active):is([data-astryx-pressable]):not(:disabled)": {
+          "transform": "scale(var(--pa-press-scale-card))"
+        }
+      }
+    },
     "tab-list": {
       "base": {
         "backgroundColor": "var(--color-background-surface)"
@@ -1005,7 +1017,8 @@ export const placeTheme = {
     },
     "tab-indicator": {
       "base": {
-        "backgroundColor": "var(--pa-color-place-tab-selected)"
+        "backgroundColor": "var(--pa-color-place-tab-selected)",
+        "transition": "none"
       }
     },
     "chat-message-bubble": {

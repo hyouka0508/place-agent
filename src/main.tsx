@@ -1,6 +1,8 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import {InternationalizationProvider} from '@astryxdesign/core/i18n';
+import koKR from '@astryxdesign/core/locales/ko-KR.generated.js';
 import {Theme} from '@astryxdesign/core/theme';
 
 // 스타일은 이 순서대로 불러옵니다: Astryx 기본 → 팀 테마와 팀 글꼴(astryx-themes 안에서 불러옴)
@@ -16,11 +18,14 @@ const queryClient = new QueryClient();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? 'system'}>
-        <MapProvider>
-          <App />
-        </MapProvider>
-      </Theme>
+      {/* Astryx 부품의 숨은 안내 글(사진 크게 보기의 닫기, 이전, 다음 등)을 한국어로 씁니다. */}
+      <InternationalizationProvider locale="ko-KR" messages={{'ko-KR': koKR}}>
+        <Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? 'system'}>
+          <MapProvider>
+            <App />
+          </MapProvider>
+        </Theme>
+      </InternationalizationProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

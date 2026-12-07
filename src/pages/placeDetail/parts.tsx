@@ -6,11 +6,13 @@
  * 색은 팀 테마의 --pa-place-* 토큰을 씁니다. 그림 크기와 가로로 넘기는 줄은 Astryx Stack 속성으로 정할 수 없어서
  * 인라인 스타일로 넣었습니다.
  */
-import type {CSSProperties, ReactNode} from 'react';
+import {useState, type CSSProperties, type ReactNode} from 'react';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {ChevronDown, ChevronRight, Play} from 'lucide-react';
+import {ChevronDown, ChevronRight, ChevronUp, Play} from 'lucide-react';
+import {Pressable} from '../../components/Pressable';
+import {usePhotoViewer} from './photoViewerContext';
 import {tone} from './tone';
 
 /** 잘라 낸 사진 한 장입니다. width, height는 화면 402px 기준 크기입니다. */
@@ -30,10 +32,12 @@ export function Line() {
   return <VStack style={LINE} aria-hidden />;
 }
 
+const TITLE_PRESS: CSSProperties = {borderRadius: 'var(--pa-place-radius-sm)'};
+
 /**
  * 제목이 있는 구역입니다. 위에 굵은 띠를 두고, 안쪽 좌우 여백은 16입니다.
  * - count: 제목 옆 숫자 (예: 메뉴 24)
- * - hasChevron: 제목 옆 '>' 표시
+ * - hasChevron: 제목 옆 '>' 표시. 실제 앱에서는 다른 화면으로 가는 줄이라 누를 때 반응만 보입니다.
  * - trailing: 제목 줄 오른쪽 글자나 버튼 (예: 메뉴판 이미지)
  * - isFlush: 안쪽을 좌우 여백 없이 둡니다(가로로 넘기는 사진 줄처럼 끝까지 닿는 내용).
  */
@@ -56,23 +60,34 @@ export function PlaceSection({
   background?: string;
   children?: ReactNode;
 }) {
+  const titleContent = (
+    <>
+      <Text size="lg" weight="bold" style={tone.text}>
+        {title}
+      </Text>
+      {count !== undefined && (
+        <Text size="lg" weight="medium" style={tone.sub}>
+          {count}
+        </Text>
+      )}
+    </>
+  );
   return (
     <VStack>
       {hasBand && <GapBand />}
       <VStack gap={4} paddingBlock={5} style={background ? {backgroundColor: background} : undefined}>
         {title && (
           <HStack paddingInline={4} vAlign="center" hAlign="between" gap={2}>
-            <HStack gap={1} vAlign="center">
-              <Text size="lg" weight="bold" style={tone.text}>
-                {title}
-              </Text>
-              {count !== undefined && (
-                <Text size="lg" weight="medium" style={tone.sub}>
-                  {count}
-                </Text>
-              )}
-              {hasChevron && <Icon icon={ChevronRight} size="sm" color="secondary" />}
-            </HStack>
+            {hasChevron ? (
+              <Pressable isRow gap={1} vAlign="center" style={TITLE_PRESS}>
+                {titleContent}
+                <Icon icon={ChevronRight} size="sm" color="secondary" />
+              </Pressable>
+            ) : (
+              <HStack gap={1} vAlign="center">
+                {titleContent}
+              </HStack>
+            )}
             {trailing}
           </HStack>
         )}
@@ -139,6 +154,8 @@ const PHOTO_COUNT: CSSProperties = {
  * - caption: 아래쪽 흰 글자 (예: 클립 올린 사람 이름)
  * - isVideo: 오른쪽 위 재생 표시
  * - count: 오른쪽 아래 사진 장수
+ * - gallery, galleryIndex: 누르면 크게 보는 사진 묶음과 그 안에서 이 사진의 순서입니다. 없으면 이 사진 한 장만 봅니다.
+ * - isStatic: 누를 수 있는 줄 안에 놓인 사진이라 사진만 따로 누르지 않을 때 적습니다(버튼 안에 버튼을 두지 않기 위해).
  */
 export function PlacePhoto({
   photo,
@@ -150,6 +167,9 @@ export function PlacePhoto({
   caption,
   isVideo = false,
   count,
+  gallery,
+  galleryIndex = 0,
+  isStatic = false,
 }: {
   photo: PlacePhotoData;
   width: number | string;
@@ -160,9 +180,13 @@ export function PlacePhoto({
   caption?: string;
   isVideo?: boolean;
   count?: number;
+  gallery?: PlacePhotoData[];
+  galleryIndex?: number;
+  isStatic?: boolean;
 }) {
-  return (
-    <VStack style={{...PHOTO_WRAP, width, height, borderRadius: radius}}>
+  const openPhotos = usePhotoViewer();
+  const content = (
+    <>
       <img src={photo.src} alt={photo.alt} loading="lazy" style={PHOTO_IMG} />
       {badge && (
         <Text size="xsm" weight="medium" style={PHOTO_BADGE}>
@@ -189,8 +213,20 @@ export function PlacePhoto({
           {count}
         </Text>
       )}
-    </VStack>
+    </>
   );
+  const frame: CSSProperties = {...PHOTO_WRAP, width, height, borderRadius: radius};
+  if (openPhotos && !isStatic) {
+    return (
+      <Pressable
+        label={`${photo.alt} 크게 보기`}
+        onClick={() => openPhotos(gallery ?? [photo], gallery ? galleryIndex : 0)}
+        style={frame}>
+        {content}
+      </Pressable>
+    );
+  }
+  return <VStack style={frame}>{content}</VStack>;
 }
 
 const CHIP: CSSProperties = {
@@ -201,26 +237,51 @@ const CHIP: CSSProperties = {
   border: '1px solid var(--pa-place-line)',
   backgroundColor: 'var(--color-background-surface)',
   whiteSpace: 'nowrap',
+  transition: 'transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard)',
 };
-const CHIP_SELECTED: CSSProperties = {...CHIP, backgroundColor: 'var(--pa-place-text)', borderColor: 'var(--pa-place-text)'};
+const CHIP_SELECTED: CSSProperties = {...CHIP, backgroundColor: 'var(--pa-place-text)', border: '1px solid var(--pa-place-text)'};
 
-/** 둥근 칩입니다(주변 분류, 메뉴 분류, 리뷰 필터). 화면을 보여 주기만 하므로 누를 수 없습니다. */
-export function PlaceChip({label, isSelected = false}: {label: ReactNode; isSelected?: boolean}) {
+/** 둥근 칩입니다(주변 분류, 메뉴 분류, 리뷰 필터). onClick이 있으면 누를 수 있습니다. */
+export function PlaceChip({label, isSelected = false, onClick}: {label: ReactNode; isSelected?: boolean; onClick?: () => void}) {
+  const text = (
+    <Text size="sm" weight={isSelected ? 'bold' : 'medium'} style={isSelected ? {color: '#fff'} : tone.text}>
+      {label}
+    </Text>
+  );
+  if (onClick) {
+    return (
+      <Pressable isRow vAlign="center" isPressed={isSelected} onClick={onClick} style={isSelected ? CHIP_SELECTED : CHIP}>
+        {text}
+      </Pressable>
+    );
+  }
   return (
     <HStack vAlign="center" style={isSelected ? CHIP_SELECTED : CHIP}>
-      <Text size="sm" weight={isSelected ? 'bold' : 'medium'} style={isSelected ? {color: '#fff'} : tone.text}>
-        {label}
-      </Text>
+      {text}
     </HStack>
   );
 }
 
-/** 칩을 옆으로 넘기는 줄입니다. */
-export function ChipRow({items, selected}: {items: string[]; selected?: number}) {
+/**
+ * 칩을 옆으로 넘기는 줄입니다. 칩을 누르면 그 칩이 골라집니다.
+ * - selected: 처음에 골라 둔 칩의 순서입니다. 없으면 아무것도 고르지 않은 줄이고, 눌러도 고르지 않습니다.
+ * - onSelect: 칩을 눌렀을 때 할 일입니다(예: 메뉴 분류로 화면 넘기기).
+ */
+export function ChipRow({items, selected, onSelect}: {items: string[]; selected?: number; onSelect?: (index: number) => void}) {
+  const [current, setCurrent] = useState(selected);
+  const isSelectable = selected !== undefined;
   return (
     <HScroll gap={1.5}>
       {items.map((item, index) => (
-        <PlaceChip key={item} label={item} isSelected={index === selected} />
+        <PlaceChip
+          key={item}
+          label={item}
+          isSelected={index === current}
+          onClick={() => {
+            if (isSelectable) setCurrent(index);
+            onSelect?.(index);
+          }}
+        />
       ))}
     </HScroll>
   );
@@ -234,15 +295,18 @@ const MORE: CSSProperties = {
   backgroundColor: 'var(--pa-place-box)',
 };
 
-/** 가운데 놓는 회색 '더보기' 버튼 모양입니다(정보 더보기 >, 펼쳐서 더보기 ⌄). */
-export function MoreButton({label, isDown = false}: {label: string; isDown?: boolean}) {
+/**
+ * 가운데 놓는 회색 '더보기' 버튼입니다(정보 더보기 >, 펼쳐서 더보기 ⌄).
+ * onClick이 없으면 누를 때 반응만 보입니다(시안에 더 보여 줄 내용이 없는 곳).
+ */
+export function MoreButton({label, isDown = false, isOpen = false, onClick}: {label: string; isDown?: boolean; isOpen?: boolean; onClick?: () => void}) {
   return (
-    <HStack gap={1} vAlign="center" style={MORE}>
+    <Pressable isRow gap={1} vAlign="center" onClick={onClick} style={MORE}>
       <Text size="sm" weight="medium" style={tone.text}>
         {label}
       </Text>
-      <Icon icon={isDown ? ChevronDown : ChevronRight} size="xsm" color="secondary" />
-    </HStack>
+      <Icon icon={isOpen ? ChevronUp : isDown ? ChevronDown : ChevronRight} size="xsm" color="secondary" />
+    </Pressable>
   );
 }
 

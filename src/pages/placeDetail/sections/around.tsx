@@ -2,12 +2,20 @@
  * 음식점 상세 화면의 주변 탭 부품입니다. 자매수산과 구구당 강남본점이 함께 씁니다.
  * 캡처(네이버 플레이스 주변 탭)의 분류 칩 두 줄과 가게 목록을 컴포넌트로 다시 그렸습니다.
  * 가게 이름, 표시, 혜택, 거리 같은 글과 사진은 탭 파일에 둡니다.
+ *
+ * 누르면 바뀌는 것:
+ * - 첫 줄 분류 칩(맛집·카페 등)은 한 번에 하나만 골라집니다.
+ * - 둘째 줄 칩(음식점 등)은 처음에 아무것도 고르지 않았고, 누르면 하나만 골라지며 다시 누르면 풀립니다.
+ * - 칩을 골라도 목록은 그대로입니다(시안 데이터가 고정).
+ * - 가게 이름과 정보 줄은 누를 때 반응만 보입니다(가게 상세 화면이 없습니다).
+ * - 사진을 누르면 크게 보이고, 같은 가게의 사진을 옆으로 넘겨 볼 수 있습니다.
  */
-import type {CSSProperties} from 'react';
+import {useState, type CSSProperties} from 'react';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {CalendarCheck, Info, MessageCircleMore, PersonWheelchair, Plus, TicketPercent} from 'lucide-react';
+import {Pressable} from '../../../components/Pressable';
 import {HScroll, PlacePhoto, type PlacePhotoData} from '../parts';
 import {tone} from '../tone';
 
@@ -44,13 +52,15 @@ const CHIP_OUTLINE: CSSProperties = {
   border: '1px solid var(--pa-place-line)',
   backgroundColor: 'var(--color-background-surface)',
 };
-const CHIP_SELECTED: CSSProperties = {...CHIP_OUTLINE, backgroundColor: 'var(--pa-place-text-mid)', borderColor: 'var(--pa-place-text-mid)'};
+const CHIP_SELECTED: CSSProperties = {...CHIP_OUTLINE, backgroundColor: 'var(--pa-place-text-mid)', border: '1px solid var(--pa-place-text-mid)'};
 const CHIP_FILLED: CSSProperties = {...CHIP_BASE, height: '34px', paddingInline: '12px', backgroundColor: 'var(--pa-place-box)'};
+const CHIP_FILLED_SELECTED: CSSProperties = {...CHIP_FILLED, backgroundColor: 'var(--pa-place-text-mid)'};
 const CHIP_BAR: CSSProperties = {paddingBlock: '11px'};
 const CHIP_BAR_LINE: CSSProperties = {height: '1.5px', backgroundColor: 'var(--pa-place-box)', flexShrink: 0};
 
 const PLACE: CSSProperties = {paddingBlockStart: '14px', paddingBlockEnd: '15px'};
 const PLACE_LINE: CSSProperties = {height: '1px', backgroundColor: 'var(--pa-place-line)'};
+const PLACE_INFO: CSSProperties = {paddingInline: 'var(--spacing-4)'};
 const HEADER: CSSProperties = {rowGap: 'var(--spacing-1)'};
 const NAME: CSSProperties = {...tone.link, marginInlineEnd: '2px'};
 const BADGE: CSSProperties = {
@@ -104,28 +114,51 @@ const AD: CSSProperties = {
 const AD_ICON: CSSProperties = {width: '10px', height: '10px'};
 const GRAY_PHOTO: CSSProperties = {flexShrink: 0, backgroundColor: 'var(--pa-place-box)'};
 
-/** 맨 위 분류 칩 두 줄입니다. 첫 줄은 테두리 칩(첫 칩이 골라진 상태), 둘째 줄은 회색 칩입니다. */
+/**
+ * 맨 위 분류 칩 두 줄입니다. 첫 줄은 테두리 칩(처음에는 첫 칩이 골라진 상태), 둘째 줄은 회색 칩입니다.
+ * 첫 줄 칩을 누르면 그 칩이 골라집니다. 둘째 줄 칩을 누르면 그 칩만 골라지고(진한 회색 바탕), 다시 누르면 풀립니다.
+ */
 export function AroundChips({groups, kinds}: {groups: string[]; kinds: string[]}) {
+  const [group, setGroup] = useState(0);
+  const [kind, setKind] = useState<number | null>(null);
   return (
     <VStack>
       <VStack gap={5} style={CHIP_BAR}>
         <HScroll gap={1.5}>
-          {groups.map((item, index) => (
-            <HStack key={item} vAlign="center" style={index === 0 ? CHIP_SELECTED : CHIP_OUTLINE}>
-              <Text size="base" weight={index === 0 ? 'medium' : 'normal'} style={index === 0 ? {color: '#fff'} : tone.text}>
-                {item}
-              </Text>
-            </HStack>
-          ))}
+          {groups.map((item, index) => {
+            const isSelected = index === group;
+            return (
+              <Pressable
+                key={item}
+                isRow
+                vAlign="center"
+                isPressed={isSelected}
+                onClick={() => setGroup(index)}
+                style={isSelected ? CHIP_SELECTED : CHIP_OUTLINE}>
+                <Text size="base" weight={isSelected ? 'medium' : 'normal'} style={isSelected ? {color: '#fff'} : tone.text}>
+                  {item}
+                </Text>
+              </Pressable>
+            );
+          })}
         </HScroll>
         <HScroll gap={1.5}>
-          {kinds.map((item) => (
-            <HStack key={item} vAlign="center" style={CHIP_FILLED}>
-              <Text size="base" style={tone.text}>
-                {item}
-              </Text>
-            </HStack>
-          ))}
+          {kinds.map((item, index) => {
+            const isSelected = index === kind;
+            return (
+              <Pressable
+                key={item}
+                isRow
+                vAlign="center"
+                isPressed={isSelected}
+                onClick={() => setKind(isSelected ? null : index)}
+                style={isSelected ? CHIP_FILLED_SELECTED : CHIP_FILLED}>
+                <Text size="base" style={isSelected ? {color: '#fff'} : tone.text}>
+                  {item}
+                </Text>
+              </Pressable>
+            );
+          })}
         </HScroll>
       </VStack>
       <VStack style={CHIP_BAR_LINE} aria-hidden />
@@ -176,9 +209,13 @@ function Dot() {
   );
 }
 
-/** 가로로 넘기는 사진 네 장입니다. 첫 사진은 왼쪽, 마지막 사진은 오른쪽 모서리만 둥급니다. */
+/**
+ * 가로로 넘기는 사진 네 장입니다. 첫 사진은 왼쪽, 마지막 사진은 오른쪽 모서리만 둥급니다.
+ * 사진을 누르면 크게 보이고, 이 가게의 사진(회색 칸은 빼고)을 옆으로 넘겨 봅니다.
+ */
 function PhotoRow({place, width, height}: {place: AroundPlace; width: number; height: number}) {
   const last = place.photos.length - 1;
+  const gallery = place.photos.flatMap((item) => (item.photo ? [item.photo] : []));
   return (
     <HScroll gap={0.5}>
       {place.photos.map((item, index) => {
@@ -200,6 +237,8 @@ function PhotoRow({place, width, height}: {place: AroundPlace; width: number; he
             radius={radius}
             isPlacePlus={index === 0 && place.isPlacePlus}
             caption={item.caption}
+            gallery={gallery}
+            galleryIndex={gallery.indexOf(item.photo)}
           />
         );
       })}
@@ -207,11 +246,14 @@ function PhotoRow({place, width, height}: {place: AroundPlace; width: number; he
   );
 }
 
-/** 가게 한 곳: 이름과 표시, 혜택, 영업 상태 줄, 사진 줄입니다. */
+/**
+ * 가게 한 곳: 이름과 표시, 혜택, 영업 상태 줄, 사진 줄입니다.
+ * 이름부터 영업 상태 줄까지는 한 덩어리로 누를 수 있고, 누를 때 반응만 보입니다. 사진은 따로 누릅니다.
+ */
 function AroundPlaceRow({place, photoWidth, photoHeight}: {place: AroundPlace; photoWidth: number; photoHeight: number}) {
   return (
     <VStack gap={3} style={PLACE}>
-      <VStack gap={1} paddingInline={4}>
+      <Pressable gap={1} style={PLACE_INFO}>
         <HStack gap={1} vAlign="center" wrap="wrap" style={HEADER}>
           <Text size="lg" style={NAME}>
             {place.name}
@@ -257,7 +299,7 @@ function AroundPlaceRow({place, photoWidth, photoHeight}: {place: AroundPlace; p
             </HStack>
           )}
         </HStack>
-      </VStack>
+      </Pressable>
       <PhotoRow place={place} width={photoWidth} height={photoHeight} />
     </VStack>
   );

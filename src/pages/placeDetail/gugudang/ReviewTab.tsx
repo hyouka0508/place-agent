@@ -4,7 +4,6 @@
  * 내용이 보이지 않는 그 상자는 넣지 않았습니다.
  * 리뷰 글, 이름, 날짜, 숫자는 캡처 그대로입니다(말줄임표로 잘린 글은 잘린 그대로).
  */
-import {VStack} from '@astryxdesign/core/Stack';
 import {reviewPhotos as p} from '../../../assets/places/gugudang/photos/review';
 import {
   KeywordSummary,
@@ -18,6 +17,8 @@ import {
   type ReviewKeyword,
   type VisitInfo,
 } from '../sections/review';
+import {BlogReviews} from '../sections/home';
+import {BLOG_TOTAL, BLOGS} from './blogs';
 
 const keywordStats: KeywordStat[] = [
   {emoji: '😋', label: '음식이 맛있어요', count: 4283},
@@ -123,10 +124,10 @@ const reviews: ReviewData[] = [
   },
 ];
 
+/** 방문자 리뷰 내용을 전환 아래에 둡니다. 블로그 리뷰 내용은 아직 넘기지 않아서, 블로그 리뷰를 골라도 전환 모양만 바뀝니다. */
 export default function ReviewTab() {
   return (
-    <VStack>
-      <ReviewKindToggle />
+    <ReviewKindToggle blog={<BlogReviews total={BLOG_TOTAL} items={BLOGS} hasBand={false} />}>
       <KeywordSummary total={5086} totalLabel="5,086회" people="4,870명 참여" items={keywordStats} />
       <PhotoVideoReviews
         size={187}
@@ -152,6 +153,6 @@ export default function ReviewTab() {
         ]}
       />
       <ReviewList reviews={reviews} photoHeight={PHOTO_HEIGHT} />
-    </VStack>
+    </ReviewKindToggle>
   );
 }

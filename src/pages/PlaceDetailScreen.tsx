@@ -7,9 +7,12 @@
  * - 홈 탭에서는 가게 머리 부분(이름, 별점, 버튼, 사진)이 탭 줄 위에 있습니다.
  * - 탭 줄은 화면을 넘겨도 맨 위에 붙어 있습니다. 모양은 팀 테마의 tab-list, tab, tab-indicator에서 정합니다.
  * - 시계와 배터리 줄, 광고는 그리지 않습니다.
+ * - 인터랙션(2026-12-07): ☆를 누르면 저장 상태가 바뀝니다. 탭을 바꾸면 밑줄이 새 탭으로 미끄러지고,
+ *   내용이 서서히 나타나며 화면 맨 위로 돌아갑니다. 사진을 누르면 크게 봅니다(placeDetail/PhotoViewer).
  */
-import {useState, type CSSProperties} from 'react';
+import {useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {Button} from '@astryxdesign/core/Button';
+import {useEntryAnimation} from '@astryxdesign/core/hooks';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
@@ -17,6 +20,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {ChevronLeft, Star, X} from 'lucide-react';
 import {placeDetails, type PlaceDetailKey} from './placeDetail';
 import {PlaceFooter} from './placeDetail/parts';
+import {PhotoViewer} from './placeDetail/PhotoViewer';
 
 const SCROLL: CSSProperties = {flex: '1 1 0', minHeight: 0, overflowY: 'auto', backgroundColor: 'var(--color-background-surface)'};
 const TOP_BAR: CSSProperties = {height: 'var(--pa-header-height)', flexShrink: 0, backgroundColor: 'var(--color-background-surface)'};
@@ -28,6 +32,24 @@ const TAB_BAR: CSSProperties = {
   borderBlockEnd: '1px solid var(--pa-color-place-tab-divider)',
 };
 const TITLE: CSSProperties = {flex: '1 1 0', minWidth: 0, color: 'var(--pa-place-text)'};
+const STAR_ON: CSSProperties = {fill: 'currentColor', color: 'var(--pa-place-star)'};
+
+/** 밑줄이 옆 탭으로 미끄러지는 시간과 움직임입니다. */
+const SLIDE: KeyframeAnimationOptions = {duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)'};
+
+/**
+ * Astryx TabList는 탭마다 밑줄을 따로 두고 고른 탭의 밑줄만 보입니다.
+ * 탭을 바꾸면 새 밑줄을 예전 밑줄 자리에서 출발시켜 제자리로 옮깁니다(FLIP).
+ */
+function indicatorOf(root: HTMLElement | null, key: string) {
+  return root?.querySelector<HTMLElement>(`[data-tab-value="${key}"] .astryx-tab-indicator`) ?? null;
+}
+
+/** 탭 내용입니다. 탭이 바뀔 때마다 새로 그려지면서 서서히 나타납니다. */
+function TabContent({children}: {children: ReactNode}) {
+  const entryStyle = useEntryAnimation('fadeIn');
+  return <VStack xstyle={entryStyle ?? undefined}>{children}</VStack>;
+}
 
 export default function PlaceDetailScreen({place, onClose}: {place: PlaceDetailKey; onClose: () => void}) {
   const detail = placeDetails[place];
@@ -36,29 +58,65 @@ export default function PlaceDetailScreen({place, onClose}: {place: PlaceDetailK
   const isHome = tab.key === 'home';
   const {Header, tabs} = detail;
   const Content = tab.Content;
+  const [isSaved, setIsSaved] = useState(false);
+  const scrollRef = useRef<HTMLElement>(null);
+  const tabBarRef = useRef<HTMLElement>(null);
+  const lastIndicator = useRef<DOMRect | null>(null);
+
+  const changeTab = (key: string) => {
+    lastIndicator.current = indicatorOf(tabBarRef.current, tab.key)?.getBoundingClientRect() ?? null;
+    setTabKey(key);
+    scrollRef.current?.scrollTo({top: 0});
+  };
+
+  useLayoutEffect(() => {
+    const from = lastIndicator.current;
+    lastIndicator.current = null;
+    const indicator = indicatorOf(tabBarRef.current, tab.key);
+    if (!from || !indicator || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = indicator.getBoundingClientRect();
+    if (!to.width) return;
+    indicator.animate(
+      [
+        {transformOrigin: 'left center', transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})`},
+        {transformOrigin: 'left center', transform: 'none'},
+      ],
+      SLIDE,
+    );
+  }, [tab.key]);
 
   return (
-    <VStack height="100%">
-      <HStack vAlign="center" gap={1} paddingInline={1} style={TOP_BAR}>
-        <Button variant="ghost" isIconOnly label="뒤로 가기" icon={<Icon icon={ChevronLeft} />} onClick={onClose} />
-        <Text size="lg" weight="bold" style={TITLE}>
-          {isHome ? '' : detail.name}
-        </Text>
-        <Button variant="ghost" isIconOnly label="저장" icon={<Icon icon={Star} />} />
-        <Button variant="ghost" isIconOnly label="닫기" icon={<Icon icon={X} />} onClick={onClose} />
-      </HStack>
-      <VStack key={tab.key} style={SCROLL}>
-        {isHome && <Header />}
-        <VStack style={TAB_BAR}>
-          <TabList value={tab.key} onChange={setTabKey} size="sm" overflow="scroll">
-            {tabs.map((item) => (
-              <Tab key={item.key} value={item.key} label={item.label} />
-            ))}
-          </TabList>
+    <PhotoViewer>
+      <VStack height="100%">
+        <HStack vAlign="center" gap={1} paddingInline={1} style={TOP_BAR}>
+          <Button variant="ghost" isIconOnly label="뒤로 가기" icon={<Icon icon={ChevronLeft} />} onClick={onClose} />
+          <Text size="lg" weight="bold" style={TITLE}>
+            {isHome ? '' : detail.name}
+          </Text>
+          <Button
+            variant="ghost"
+            isIconOnly
+            label={isSaved ? '저장 취소' : '저장'}
+            icon={<Icon icon={Star} style={isSaved ? STAR_ON : undefined} />}
+            onClick={() => setIsSaved((value) => !value)}
+          />
+          <Button variant="ghost" isIconOnly label="닫기" icon={<Icon icon={X} />} onClick={onClose} />
+        </HStack>
+        <VStack ref={scrollRef} style={SCROLL}>
+          {isHome && <Header />}
+          <VStack ref={tabBarRef} style={TAB_BAR} data-place-tabbar="">
+            <TabList value={tab.key} onChange={changeTab} size="sm" overflow="scroll">
+              {tabs.map((item) => (
+                <Tab key={item.key} value={item.key} label={item.label} />
+              ))}
+            </TabList>
+          </VStack>
+          <TabContent key={tab.key}>
+            <Content />
+          </TabContent>
+          <PlaceFooter />
         </VStack>
-        <Content />
-        <PlaceFooter />
       </VStack>
-    </VStack>
+    </PhotoViewer>
   );
 }

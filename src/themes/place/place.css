@@ -324,6 +324,7 @@
     --pa-color-place-tab-divider: #E8E8E8;
     --pa-font-size-place-tab: 13px;
     --pa-place-tab-padding: 15px;
+    --pa-press-scale-card: 0.985;
     --pa-place-text: #222222;
     --pa-place-text-sub: #777777;
     --pa-place-text-weak: #A0A0A0;
@@ -1053,6 +1054,18 @@
     box-shadow: none;
   }
 
+  @media not all and (pointer: coarse) {
+  .astryx-selectable-card:is([data-astryx-press], :active):not(:disabled, [aria-disabled="true"]) {
+    transform: scale(var(--pa-press-scale-card));
+  }
+  }
+
+  @media (pointer: coarse) {
+  .astryx-selectable-card:is([data-astryx-press], :is([data-astryx-press="on"], [data-astryx-press="on"] :where(:not([data-astryx-pressable], [data-astryx-press="on"] [data-astryx-pressable] *)), :where(:not([data-astryx-pressable])):has([data-astryx-press="on"]))):not(:disabled, [aria-disabled="true"]) {
+    transform: scale(var(--pa-press-scale-card));
+  }
+  }
+
   .astryx-selectable-card[data-selected="true"] {
     background-color: var(--color-accent-muted);
     border-color: var(--pa-color-selected-border);
@@ -1109,6 +1122,18 @@
     padding-inline: 0;
   }
 
+  @media not all and (pointer: coarse) {
+  .astryx-stack:is([data-astryx-press], :active):is([data-astryx-pressable]):not(:disabled) {
+    transform: scale(var(--pa-press-scale-card));
+  }
+  }
+
+  @media (pointer: coarse) {
+  .astryx-stack:is([data-astryx-press], :is([data-astryx-press="on"], [data-astryx-press="on"] :where(:not([data-astryx-pressable], [data-astryx-press="on"] [data-astryx-pressable] *)), :where(:not([data-astryx-pressable])):has([data-astryx-press="on"]))):is([data-astryx-pressable]):not(:disabled) {
+    transform: scale(var(--pa-press-scale-card));
+  }
+  }
+
   .astryx-tab-list {
     background-color: var(--color-background-surface);
   }
@@ -1127,6 +1152,7 @@
 
   .astryx-tab-indicator {
     background-color: var(--pa-color-place-tab-selected);
+    transition: none;
   }
 
   .astryx-chat-message-bubble[data-sender="user"] {

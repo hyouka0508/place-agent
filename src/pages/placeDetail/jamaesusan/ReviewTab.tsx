@@ -3,7 +3,6 @@
  * 맨 위 광고 띠(까르띠에), 리뷰 사이의 '관심 있을만한 상품' 광고와 뷔페 할인 띠는 옮기지 않았습니다.
  * 리뷰 글, 이름, 날짜, 숫자는 캡처 그대로입니다(말줄임표로 잘린 글은 잘린 그대로).
  */
-import {VStack} from '@astryxdesign/core/Stack';
 import {reviewPhotos as p} from '../../../assets/places/jamaesusan/photos/review';
 import {
   KeywordRatingReviews,
@@ -18,6 +17,8 @@ import {
   type ReviewKeyword,
   type VisitInfo,
 } from '../sections/review';
+import {BlogReviews} from '../sections/home';
+import {BLOG_TOTAL, BLOGS} from './blogs';
 
 const keywordStats: KeywordStat[] = [
   {emoji: '😋', label: '음식이 맛있어요', count: 775},
@@ -201,10 +202,10 @@ const reviews: ReviewData[] = [
   },
 ];
 
+/** 방문자 리뷰 내용을 전환 아래에 둡니다. 블로그 리뷰 내용은 아직 넘기지 않아서, 블로그 리뷰를 골라도 전환 모양만 바뀝니다. */
 export default function ReviewTab() {
   return (
-    <VStack>
-      <ReviewKindToggle />
+    <ReviewKindToggle blog={<BlogReviews total={BLOG_TOTAL} items={BLOGS} hasBand={false} />}>
       <KeywordSummary
         total={949}
         totalLabel="949회"
@@ -239,6 +240,6 @@ export default function ReviewTab() {
       />
       <ReviewList reviews={reviews} photoHeight={PHOTO_HEIGHT} hasMore />
       <KeywordRatingReviews count="232" />
-    </VStack>
+    </ReviewKindToggle>
   );
 }

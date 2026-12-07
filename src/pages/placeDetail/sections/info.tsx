@@ -3,11 +3,17 @@
  * 캡처(네이버 플레이스 정보 탭)의 소개 말풍선, 편의시설 아이콘 격자, 주차, 좌석, 결제수단, SNS, 정보 수정 제안 상자를
  * 컴포넌트로 다시 그렸습니다. 글과 사진은 탭 파일에 둡니다.
  * 정보 탭의 구역 사이는 굵은 띠가 아니라 얇은 선입니다(소개 아래만 굵은 띠).
+ *
+ * 누를 수 있는 것(모두 누를 때 반응만 보이고, 화면은 바뀌지 않습니다):
+ * - 소개의 펼치기 화살표: 캡처에서 잘린 곳까지만 글이 있어서 펼칠 내용이 없습니다.
+ * - 인근 대체 주차장 상자, SNS 줄, 정보 수정 제안 상자: 실제 앱에서는 지도나 다른 화면이 열리는 곳입니다.
+ * 가게 계정 그림은 작은 표시라서 눌러도 크게 보지 않습니다(소식 탭과 같음).
  */
 import type {ComponentType, CSSProperties, ReactNode, SVGProps} from 'react';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
+import {Pressable} from '../../../components/Pressable';
 import {Camera, ChevronDown, ChevronRight, Globe} from 'lucide-react';
 import {GapBand, Line, PlacePhoto, PlaceSection, type PlacePhotoData} from '../parts';
 import {tone} from '../tone';
@@ -99,7 +105,7 @@ export function InfoIntro({avatar, text, isClipped = false}: {avatar: PlacePhoto
       <PlaceSection title="소개" hasBand={false} background="var(--pa-place-warm-bg)">
         <VStack hAlign="center" gap={4}>
           <VStack style={AVATAR}>
-            <PlacePhoto photo={avatar} width={46} height={46} radius="14px" />
+            <PlacePhoto photo={avatar} width={46} height={46} radius="14px" isStatic />
           </VStack>
           <VStack style={BUBBLE}>
             <VStack style={BUBBLE_TAIL} aria-hidden />
@@ -109,9 +115,9 @@ export function InfoIntro({avatar, text, isClipped = false}: {avatar: PlacePhoto
               </Text>
             </VStack>
             {isClipped && (
-              <HStack hAlign="center" style={INTRO_MORE}>
-                <Icon icon={ChevronDown} size="sm" label="소개 펼치기" />
-              </HStack>
+              <Pressable isRow hAlign="center" label="소개 펼치기" style={INTRO_MORE}>
+                <Icon icon={ChevronDown} size="sm" />
+              </Pressable>
             )}
           </VStack>
         </VStack>
@@ -216,10 +222,10 @@ export function InfoNote({children, color = 'sub'}: {children: ReactNode; color?
   return <Text style={color === 'text' ? {...SUPPORTING, ...tone.text} : NOTE}>{children}</Text>;
 }
 
-/** 인근 대체 주차장 안내 상자입니다. */
+/** 인근 대체 주차장 안내 상자입니다. 누를 때 반응만 보입니다. */
 export function ParkingBox({name, distance, address}: {name: string; distance: string; address: string}) {
   return (
-    <VStack gap={1} style={PARKING_BOX}>
+    <Pressable gap={1} style={PARKING_BOX}>
       <HStack gap={1} vAlign="center">
         <Text size="base" style={tone.text}>
           {name}
@@ -231,7 +237,7 @@ export function ParkingBox({name, distance, address}: {name: string; distance: s
       <Text size="base" style={tone.text}>
         {address}
       </Text>
-    </VStack>
+    </Pressable>
   );
 }
 
@@ -271,12 +277,15 @@ function SnsCircle({kind}: {kind: SnsItem['kind']}) {
   );
 }
 
-/** SNS 줄입니다. 홈페이지 주소는 파란 글자(한 줄, 넘치면 말줄임), 블로그와 인스타그램은 오른쪽에 '>'가 붙습니다. */
+/**
+ * SNS 줄입니다. 홈페이지 주소는 파란 글자(한 줄, 넘치면 말줄임), 블로그와 인스타그램은 오른쪽에 '>'가 붙습니다.
+ * 줄마다 누를 때 반응만 보입니다(바깥 주소를 열지 않습니다).
+ */
 export function SnsList({items}: {items: SnsItem[]}) {
   return (
     <VStack style={SNS_LIST}>
       {items.map((item) => (
-        <HStack key={item.label} gap={2} vAlign="center">
+        <Pressable key={item.label} isRow gap={2} vAlign="center">
           <SnsCircle kind={item.kind} />
           <VStack style={SNS_TEXT}>
             <Text size="base" maxLines={1} hasTruncateTooltip={false} style={item.kind === 'web' ? tone.link : tone.text}>
@@ -284,17 +293,20 @@ export function SnsList({items}: {items: SnsItem[]}) {
             </Text>
           </VStack>
           {item.kind !== 'web' && <Icon icon={ChevronRight} size="sm" color="secondary" />}
-        </HStack>
+        </Pressable>
       ))}
     </VStack>
   );
 }
 
-/** 맨 아래 회색 바탕의 정보 수정 제안 상자입니다. 오른쪽 가게 그림은 캡처에서 잘라 냈습니다. */
+/**
+ * 맨 아래 회색 바탕의 정보 수정 제안 상자입니다. 오른쪽 가게 그림은 캡처에서 잘라 냈습니다.
+ * 상자 전체를 누를 수 있고, 누를 때 반응만 보입니다. 그림은 상자 안에 있어서 따로 누르지 않습니다.
+ */
 export function InfoSuggestBox({art}: {art: PlacePhotoData}) {
   return (
     <VStack paddingInline={4} style={SUGGEST_AREA}>
-      <HStack vAlign="center" style={SUGGEST_BOX}>
+      <Pressable isRow vAlign="center" style={SUGGEST_BOX}>
         <PlacePhotoArt art={art} />
         <VStack gap={1} style={{position: 'relative'}}>
           <Text size="base" style={SUGGEST_TEXT}>
@@ -307,7 +319,7 @@ export function InfoSuggestBox({art}: {art: PlacePhotoData}) {
             <Icon icon={ChevronRight} size="xsm" />
           </HStack>
         </VStack>
-      </HStack>
+      </Pressable>
     </VStack>
   );
 }
@@ -315,7 +327,7 @@ export function InfoSuggestBox({art}: {art: PlacePhotoData}) {
 function PlacePhotoArt({art}: {art: PlacePhotoData}) {
   return (
     <VStack style={SUGGEST_ART}>
-      <PlacePhoto photo={art} width="100%" height="100%" radius="0" />
+      <PlacePhoto photo={art} width="100%" height="100%" radius="0" isStatic />
     </VStack>
   );
 }
