@@ -22,6 +22,7 @@ import {
   submitted,
   supporters,
   type AgentEntry,
+  type Entry,
   type Room,
   type Widen,
 } from './room.js';
@@ -400,7 +401,6 @@ function apply(room: Room, user: UserId, action: Action): boolean {
 /** 직접 입력한 글을 처리합니다. 흐름을 여는 글이 아니면 GPT가 답할 자리를 남깁니다. */
 function handleSay(room: Room, user: UserId, text: string) {
   const me = room.people[user];
-  const previous = me.feed[me.feed.length - 1];
   say(room, user, text);
 
   // B01: 주최자의 첫 말로 만남을 만듭니다.
@@ -414,16 +414,10 @@ function handleSay(room: Room, user: UserId, text: string) {
     return;
   }
 
-  // E01: 추천 카드 바로 뒤에 한 말은 3순위 후보를 빼고 싶다는 말로 봅니다(2026-12-07 팀 요청).
-  // 예전 방에 남은 '후보 1곳 더 보기' 카드 뒤의 말도 같은 흐름으로 봅니다.
-  const target =
-    previous?.from !== 'agent'
-      ? undefined
-      : previous.card?.kind === 'recommend'
-        ? previous.card.places[2]?.place
-        : previous.card?.kind === 'peek'
-          ? previous.card.item.place
-          : undefined;
+  // E01: 추천 카드를 본 뒤 '빼 줘'처럼 빼 달라고 분명히 말하면 3순위 후보를 빼는 흐름을 엽니다.
+  // 처음에는 추천 카드 바로 뒤의 말을 모두 빼 달라는 말로 보았지만, UT에서 이동 시간을 묻는 질문에도
+  // 이 카드가 떠서 바꿨습니다(2026-12-07 팀 요청). 다른 후보를 빼 달라는 말에는 GPT가 답합니다.
+  const target = askedToRemove(text) ? removableThird(me.feed, text) : undefined;
   if (target && canReject(room, target)) {
     agent(room, user, {
       text: `${josa(PLACES[target].name, '을', '를')} 후보에서 뺄게요. 이유를 알려 주시면 다음 추천에 반영해요.`,
@@ -435,6 +429,35 @@ function handleSay(room: Room, user: UserId, text: string) {
 
   // 그 밖의 글에는 GPT가 답합니다. 답이 올 때까지 캐릭터는 '생각 중'입니다.
   agent(room, user, {mascot: 'Thinking', gpt: {state: 'waiting'}});
+}
+
+/** 후보를 빼 달라는 말이 들어 있는지 봅니다. 질문이나 다른 이야기는 GPT가 답합니다. */
+function askedToRemove(text: string): boolean {
+  return /빼|뺄|뺍|뺐|제외|지워|지우|삭제|없애|없앨/.test(text);
+}
+
+/**
+ * 빼 달라는 말에서 뺄 후보를 정합니다. 내 대화의 마지막 추천 카드에서 3순위 후보입니다.
+ * 다른 후보(1순위, 2순위, 그 이름)를 가리키면 빼지 않습니다. 이 흐름은 3순위만 뺄 수 있습니다.
+ */
+function removableThird(feed: Entry[], text: string): PlaceId | undefined {
+  const card = feed.findLast(
+    (entry): entry is AgentEntry =>
+      entry.from === 'agent' && (entry.card?.kind === 'recommend' || entry.card?.kind === 'peek'),
+  )?.card;
+  const items = card?.kind === 'recommend' ? card.places.map((item) => item.place) : [];
+  const third = card?.kind === 'recommend' ? items[2] : card?.kind === 'peek' ? card.item.place : undefined;
+  if (!third) return undefined;
+  const others = items.filter((place) => place !== third);
+  const pointsElsewhere =
+    /[12]\s*순위|1등|2등|첫\s*번째|두\s*번째|첫째|둘째/.test(text) ||
+    others.some((place) => text.includes(shortName(PLACES[place].name)));
+  return pointsElsewhere ? undefined : third;
+}
+
+/** 가게 이름에서 지점 이름을 뺀 짧은 이름입니다. 예: '구구당 강남본점' → '구구당' */
+function shortName(placeName: string): string {
+  return placeName.split(' ')[0];
 }
 
 /** 입력한 글에서 빼는 이유를 짐작합니다. 짐작한 이유는 '빼는 이유' 카드에서 미리 골라 둡니다. */

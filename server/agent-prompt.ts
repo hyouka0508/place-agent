@@ -113,8 +113,12 @@ function stageText(room: Room, user: UserId): string {
     return isHost ? "만남 지역 카드에서 '강남으로 정하기'나 '다른 지역 보기'를 누르면 됩니다." : '주최자가 만남 지역을 정하는 중입니다.';
   }
   const vote = `추천 카드 아래 '후보 ${count}곳 비교하고 투표하기'를 누르면 투표를 시작합니다. 후보마다 '상세보기'와 '추천 근거' 버튼이 있고, 투표를 시작하면 '추천 근거' 자리가 '투표하기'로 바뀝니다.`;
-  if (room.recommend === 'provisional') return `두 사람 조건으로 먼저 추천한 후보를 보는 중입니다. 나머지 한 사람의 조건이 오면 순위가 바뀔 수 있습니다. ${vote}`;
-  if (room.recommend === 'final') return `모든 사람의 조건으로 추천한 후보를 보는 중입니다. ${vote}`;
+  // 3순위 후보는 '빼 줘'처럼 분명히 말하면 빼는 흐름(E01)이 열립니다. 질문에는 GPT가 답합니다.
+  const remove = room.rejected
+    ? ''
+    : " 3순위 후보를 빼고 싶다면 입력창에 '3순위 빼 줘'처럼 쓰면 빼는 이유를 고르는 카드가 열립니다. 1순위와 2순위 후보는 뺄 수 없습니다.";
+  if (room.recommend === 'provisional') return `두 사람 조건으로 먼저 추천한 후보를 보는 중입니다. 나머지 한 사람의 조건이 오면 순위가 바뀔 수 있습니다. ${vote}${remove}`;
+  if (room.recommend === 'final') return `모든 사람의 조건으로 추천한 후보를 보는 중입니다. ${vote}${remove}`;
   if (me.cond === 'submitted') {
     return isHost && room.aggregateShown
       ? "조건을 보냈습니다. 조건 모음 현황 카드에서 '기다리기'나 '먼저 추천받기'를 누를 수 있습니다."
