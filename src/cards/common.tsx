@@ -30,7 +30,7 @@ export function useIsLatest(entryId: number, kind: FeedCard['kind']): boolean {
 }
 
 export function placePhoto(id: PlaceId): string | undefined {
-  return id === 'gugudang' || id === 'jamaesusan' ? placePhotos[id] : undefined;
+  return id in placePhotos ? placePhotos[id as keyof typeof placePhotos] : undefined;
 }
 
 /** 상세보기 버튼입니다. 상세 화면은 구구당 강남본점과 자매수산에만 있습니다. */

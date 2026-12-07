@@ -265,8 +265,9 @@ const FINAL_PHOTO: CSSProperties = {
   height: 'var(--pa-final-photo-height)',
   borderRadius: 'var(--pa-radius-photo)',
   objectFit: 'cover',
-  objectPosition: 'center 5%',
 };
+// 최종 확정 카드는 사진의 가로로 긴 띠만 보입니다. 구구당은 피그마처럼 위쪽(5%)을, 나머지는 음식이 있는 가운데를 보여 줍니다.
+const FINAL_PHOTO_POSITION: Partial<Record<PlaceId, string>> = {gugudang: 'center 5%'};
 const FINAL_EMPTY: CSSProperties = {
   borderRadius: 'var(--pa-radius-photo)',
   backgroundColor: 'var(--pa-color-photo-empty)',
@@ -285,7 +286,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
     <Card variant="final" width="100%">
       <VStack gap={4}>
         {photo ? (
-          <img src={photo} alt={`${info.name} 사진`} style={FINAL_PHOTO} />
+          <img src={photo} alt={`${info.name} 사진`} style={{...FINAL_PHOTO, objectPosition: FINAL_PHOTO_POSITION[place] ?? 'center'}} />
         ) : (
           <VStack height="var(--pa-final-photo-height)" hAlign="center" vAlign="center" style={FINAL_EMPTY}>
             <Text size="xsm" weight="medium" color="secondary">

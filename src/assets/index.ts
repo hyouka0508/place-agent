@@ -22,6 +22,7 @@ import mascotTypingImage from './mascot/typing.webp';
 import mascotTypingVideo from './mascot/typing.mp4';
 
 import gugudangPhoto from './places/gugudang.webp';
+import halmeoniPhoto from './places/halmeoni.webp';
 import jamaesusanPhoto from './places/jamaesusan.webp';
 
 import blogIcon from './services/blog.svg';
@@ -74,13 +75,14 @@ export const mascotMedia: Record<MascotState, {video: string; image: string}> = 
 };
 
 /**
- * 음식점 대표 사진입니다. 후보 카드(120×120)와 최종 확정 카드(327×110)에 씁니다.
- * 최종 확정 카드는 같은 사진을 object-fit: cover, object-position: center 5%로 자르면 피그마와 같습니다.
- * 할머니의 부뚜막 강남역점과 재탐색에서 나온 새 후보는 피그마에 사진이 없습니다.
+ * 음식점 대표 사진입니다. 후보 카드(120×120, 72×72)와 최종 확정 카드(327×110)에 씁니다.
+ * 구구당 강남본점은 팀 피그마의 사진입니다. 자매수산과 할머니의 부뚜막 강남역점은 2026-12-07에 팀이 준 사진입니다.
+ * 재탐색에서 나온 새 후보는 사진이 없어서 회색 칸으로 보여 줍니다.
  */
 export const placePhotos = {
   gugudang: gugudangPhoto,
   jamaesusan: jamaesusanPhoto,
+  halmeoni: halmeoniPhoto,
 } as const;
 
 /** 네이버 서비스 연결 화면의 아이콘입니다. 화면에는 24×24로 보입니다. */
