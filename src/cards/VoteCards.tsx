@@ -45,9 +45,10 @@ function VoteToggle({place, isVoted, isDisabled}: {place: PlaceId; isVoted: bool
       width="100%"
       isDisabled={isDisabled}
       onClick={() => send({type: 'toggleVote', place})}>
-      <HStack gap={1.5} vAlign="center">
+      {/* SEED Small 버튼: 아이콘과 글자 사이 4, 글자 14 Bold */}
+      <HStack gap={1} vAlign="center">
         {isVoted && <Icon icon={Check} size="sm" color="inherit" />}
-        <Text size="sm" weight="bold" color="inherit">
+        <Text type="label" size="base" weight="bold" color="inherit">
           {isVoted ? '투표함' : '투표하기'}
         </Text>
       </HStack>
@@ -120,9 +121,9 @@ export function VoteCard({entryId, places}: {entryId: number; places: Ranked[]})
                 width="100%"
                 isDisabled={!isActive || isSending}
                 onClick={() => send({type: 'toggleVote', place: item.place})}>
-                <HStack gap={1.5} vAlign="center">
+                <HStack gap={1} vAlign="center">
                   {isVoted && <Icon icon={Check} size="sm" color="inherit" />}
-                  <Text size="sm" weight="bold" color="inherit">
+                  <Text type="label" size="base" weight="bold" color="inherit">
                     {isVoted ? '투표함' : '투표하기'}
                   </Text>
                 </HStack>

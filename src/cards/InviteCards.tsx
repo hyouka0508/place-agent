@@ -46,9 +46,10 @@ export function MeetingSummaryCard() {
         <MeetingRows />
         <Button variant="primary" label={isDone ? '초대를 보냈어요' : '초대하기'} width="100%" isDisabled={isDone} onClick={() => setIsSheetOpen(true)}>
           {!isDone && (
-            <HStack gap={2} vAlign="center">
-              <img src={uiImages.userPlus} alt="" width={20} height={20} />
-              <Text size="lg" weight="semibold" color="inherit">
+            // SEED Medium 버튼: 아이콘 16, 아이콘과 글자 사이 6, 글자 14 Bold
+            <HStack gap={1.5} vAlign="center">
+              <img src={uiImages.userPlus} alt="" width={16} height={16} />
+              <Text type="label" size="base" weight="bold" color="inherit">
                 초대하기
               </Text>
             </HStack>

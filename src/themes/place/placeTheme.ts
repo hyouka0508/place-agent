@@ -186,11 +186,20 @@ export const placeTheme = defineTheme({
     '--pa-color-person-orange-text': '#E07B00',
 
     '--pa-radius-photo': '12px', // 후보 카드 사진
-    '--pa-radius-button-sm': '8px', // 후보 카드 안 작은 버튼 (SEED Small)
-    // 아래 두 값은 2026-12-07 간격 QA에서 SEED Action Button에 맞췄습니다(피그마는 높이 44, 모서리 16).
-    '--pa-button-md-height': '40px', // 카드 안 큰 버튼 (SEED Medium)
+    // 버튼 크기는 SEED Action Button(rootage action-button.yaml)과 같습니다(2026-12-07 팀 요청).
+    // small: 높이 36, 좌우 14, 모서리 8, 글자 14/19 · medium: 높이 40, 좌우 16, 모서리 8, 글자 14/19
+    // large: 높이 52, 좌우 20, 모서리 12, 글자 18/24 · 굵기는 모두 700, 아이콘과 글자 사이 4 / 6 / 8
+    '--pa-button-sm-height': '36px', // 후보 카드 안 작은 버튼 (SEED Small)
+    '--pa-button-sm-padding': '14px',
+    '--pa-radius-button-sm': '8px',
+    '--pa-button-md-height': '40px', // 카드 안 큰 버튼 (SEED Medium, 피그마는 높이 44, 모서리 16)
+    '--pa-button-md-padding': '16px',
     '--pa-radius-button-md': '8px',
-    '--pa-radius-button-lg': '12px', // 시트와 아래 고정 영역의 버튼, 높이 52 (SEED Large)
+    '--pa-button-lg-height': '52px', // 시트와 아래 고정 영역의 버튼 (SEED Large)
+    '--pa-button-lg-padding': '20px',
+    '--pa-radius-button-lg': '12px',
+    '--pa-button-lg-font-size': '1.125rem', // 18
+    '--pa-button-lg-leading': '1.3333', // 18/24
     '--pa-radius-notice': '12px', // 알림 띠
     '--pa-radius-field': '10px', // 입력칸 (피그마 F03-2 요청 사항)
     '--pa-radius-full': '999px', // 칩, 원형 버튼
@@ -366,13 +375,36 @@ export const placeTheme = defineTheme({
 
     button: {
       base: {
-        fontWeight: 'var(--font-weight-semibold)',
+        fontWeight: 'var(--font-weight-bold)',
       },
-      // 후보 카드 안 작은 버튼: 높이 36, 모서리 8, 글자 12
-      'size:sm': {borderRadius: 'var(--pa-radius-button-sm)', fontSize: 'var(--font-size-sm)'},
-      // 카드 안 큰 버튼(높이 40, 모서리 8)과 시트·아래 고정 영역의 버튼(높이 52, 모서리 12): 글자 16
-      'size:md': {height: 'var(--pa-button-md-height)', borderRadius: 'var(--pa-radius-button-md)', fontSize: 'var(--font-size-lg)'},
-      'size:lg': {borderRadius: 'var(--pa-radius-button-lg)', fontSize: 'var(--font-size-lg)'},
+      // 크기별 값은 SEED Action Button과 같습니다(위 --pa-button-* 토큰).
+      // 작은 버튼 (상세보기, 추천 근거, 투표하기): SEED Small
+      'size:sm': {
+        height: 'var(--pa-button-sm-height)',
+        paddingInline: 'var(--pa-button-sm-padding)',
+        gap: 'var(--spacing-1)',
+        borderRadius: 'var(--pa-radius-button-sm)',
+        fontSize: 'var(--font-size-base)',
+        lineHeight: 'var(--text-label-leading)',
+      },
+      // 카드 안 버튼 (초대하기, 예약하기, 비교하고 투표하기): SEED Medium
+      'size:md': {
+        height: 'var(--pa-button-md-height)',
+        paddingInline: 'var(--pa-button-md-padding)',
+        gap: 'var(--spacing-1-5)',
+        borderRadius: 'var(--pa-radius-button-md)',
+        fontSize: 'var(--font-size-base)',
+        lineHeight: 'var(--text-label-leading)',
+      },
+      // 시트와 화면 아래 고정 버튼 (시작하기, 투표 완료하기, 확인): SEED Large
+      'size:lg': {
+        height: 'var(--pa-button-lg-height)',
+        paddingInline: 'var(--pa-button-lg-padding)',
+        gap: 'var(--spacing-2)',
+        borderRadius: 'var(--pa-radius-button-lg)',
+        fontSize: 'var(--pa-button-lg-font-size)',
+        lineHeight: 'var(--pa-button-lg-leading)',
+      },
       // 회색 버튼 (기다리기, 취소, 고치기). variant를 적지 않은 버튼도 이 모양입니다.
       'variant:secondary': {
         backgroundColor: 'var(--pa-color-button-neutral)',
@@ -427,9 +459,9 @@ export const placeTheme = defineTheme({
         height: 'var(--pa-header-button-size)',
       },
       // 원형 버튼은 작은 크기로 쓰지 않지만, 두 규칙이 겹칠 때 어느 모서리를 쓸지 정해 둡니다.
-      'size:sm+variant:float': {borderRadius: 'var(--pa-radius-full)'},
-      'size:md+variant:float': {height: 'var(--pa-header-button-size)', borderRadius: 'var(--pa-radius-full)'},
-      'size:lg+variant:float': {borderRadius: 'var(--pa-radius-full)'},
+      'size:sm+variant:float': {height: 'var(--pa-header-button-size)', paddingInline: '0', borderRadius: 'var(--pa-radius-full)'},
+      'size:md+variant:float': {height: 'var(--pa-header-button-size)', paddingInline: '0', borderRadius: 'var(--pa-radius-full)'},
+      'size:lg+variant:float': {height: 'var(--pa-header-button-size)', paddingInline: '0', borderRadius: 'var(--pa-radius-full)'},
       // 입력창의 보내기 버튼: 지름 32. 파란 원과 화살표는 피그마 그림(src/assets/ui/send-*.svg)에 들어 있습니다.
       'variant:send': {
         backgroundColor: 'transparent',
@@ -439,9 +471,9 @@ export const placeTheme = defineTheme({
         padding: '0',
         flexShrink: '0',
       },
-      'size:sm+variant:send': {borderRadius: 'var(--pa-radius-full)'},
-      'size:md+variant:send': {height: 'var(--pa-send-button-size)', borderRadius: 'var(--pa-radius-full)'},
-      'size:lg+variant:send': {borderRadius: 'var(--pa-radius-full)'},
+      'size:sm+variant:send': {height: 'var(--pa-send-button-size)', paddingInline: '0', borderRadius: 'var(--pa-radius-full)'},
+      'size:md+variant:send': {height: 'var(--pa-send-button-size)', paddingInline: '0', borderRadius: 'var(--pa-radius-full)'},
+      'size:lg+variant:send': {height: 'var(--pa-send-button-size)', paddingInline: '0', borderRadius: 'var(--pa-radius-full)'},
     },
 
     // 상태 칩: 모서리 999, 글자 12 Bold, 안쪽 여백 위아래 4 좌우 10

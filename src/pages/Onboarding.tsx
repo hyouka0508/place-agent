@@ -5,7 +5,7 @@
  * - A01 서비스 진입(736:974, 모든 참가자): 인사와 추천 줄, 입력창. 입력한 글은 온보딩을 마친 뒤 대화로 보냅니다.
  *   수락자는 주최자가 초대하면 화면 아래쪽이 대화창으로 바뀌어 초대 메시지(InviteMessage)가 남습니다.
  *   메시지의 '초대 확인하기'로 온보딩을 시작합니다. 위에 뜨던 초대 알림은 2026-12-07 팀 요청으로 뺐습니다.
- * - A02 서비스 소개(736:1020): 큰 그림과 '시작하기'
+ * - A02 서비스 소개(736:1020): 화면 전체 배경 그림(2026-12-07 팀이 준 그림)과 '시작하기'
  * - A03 네이버 서비스 연결(736:1036): 서비스 6개를 고릅니다.
  * - A04-1 기본 정보 입력(736:1114): 출발 장소와 선택 칩 5줄
  * - A04-2 정리한 정보 확인(736:1201): 정리한 정보 6줄. 아래 '이전으로'를 누르면 A04-1로 돌아갑니다(연필은 2026-12-05 팀 요청으로 뺐습니다).
@@ -169,14 +169,14 @@ function InviteMessage({send, isSending}: InviteProps) {
 
 /* ---------- A02 서비스 소개 ---------- */
 
+// 2026-12-07에 팀이 준 그림(403×874)은 화면 전체 크기의 배경이라 맨 위부터 꽉 채웁니다.
 const INTRO_IMAGE: CSSProperties = {
   position: 'absolute',
-  insetInline: 0,
-  insetBlockStart: '15px',
+  inset: 0,
   width: '100%',
-  height: 'calc(100% - 15px)',
+  height: '100%',
   objectFit: 'cover',
-  objectPosition: 'top',
+  objectPosition: 'center',
   pointerEvents: 'none',
 };
 const INTRO_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-intro)', lineHeight: 'var(--pa-line-height-intro)'};

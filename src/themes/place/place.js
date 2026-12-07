@@ -277,10 +277,17 @@ export const placeTheme = {
     "--pa-color-person-orange-bg": "#FFF0E0",
     "--pa-color-person-orange-text": "#E07B00",
     "--pa-radius-photo": "12px",
+    "--pa-button-sm-height": "36px",
+    "--pa-button-sm-padding": "14px",
     "--pa-radius-button-sm": "8px",
     "--pa-button-md-height": "40px",
+    "--pa-button-md-padding": "16px",
     "--pa-radius-button-md": "8px",
+    "--pa-button-lg-height": "52px",
+    "--pa-button-lg-padding": "20px",
     "--pa-radius-button-lg": "12px",
+    "--pa-button-lg-font-size": "1.125rem",
+    "--pa-button-lg-leading": "1.3333",
     "--pa-radius-notice": "12px",
     "--pa-radius-field": "10px",
     "--pa-radius-full": "999px",
@@ -381,10 +388,17 @@ export const placeTheme = {
     "--pa-color-person-orange-bg": "place",
     "--pa-color-person-orange-text": "place",
     "--pa-radius-photo": "place",
+    "--pa-button-sm-height": "place",
+    "--pa-button-sm-padding": "place",
     "--pa-radius-button-sm": "place",
     "--pa-button-md-height": "place",
+    "--pa-button-md-padding": "place",
     "--pa-radius-button-md": "place",
+    "--pa-button-lg-height": "place",
+    "--pa-button-lg-padding": "place",
     "--pa-radius-button-lg": "place",
+    "--pa-button-lg-font-size": "place",
+    "--pa-button-lg-leading": "place",
     "--pa-radius-notice": "place",
     "--pa-radius-field": "place",
     "--pa-radius-full": "place",
@@ -555,20 +569,31 @@ export const placeTheme = {
         "color": "var(--color-on-error-muted)"
       },
       "base": {
-        "fontWeight": "var(--font-weight-semibold)"
+        "fontWeight": "var(--font-weight-bold)"
       },
       "size:sm": {
+        "height": "var(--pa-button-sm-height)",
+        "paddingInline": "var(--pa-button-sm-padding)",
+        "gap": "var(--spacing-1)",
         "borderRadius": "var(--pa-radius-button-sm)",
-        "fontSize": "var(--font-size-sm)"
+        "fontSize": "var(--font-size-base)",
+        "lineHeight": "var(--text-label-leading)"
       },
       "size:md": {
         "height": "var(--pa-button-md-height)",
+        "paddingInline": "var(--pa-button-md-padding)",
+        "gap": "var(--spacing-1-5)",
         "borderRadius": "var(--pa-radius-button-md)",
-        "fontSize": "var(--font-size-lg)"
+        "fontSize": "var(--font-size-base)",
+        "lineHeight": "var(--text-label-leading)"
       },
       "size:lg": {
+        "height": "var(--pa-button-lg-height)",
+        "paddingInline": "var(--pa-button-lg-padding)",
+        "gap": "var(--spacing-2)",
         "borderRadius": "var(--pa-radius-button-lg)",
-        "fontSize": "var(--font-size-lg)"
+        "fontSize": "var(--pa-button-lg-font-size)",
+        "lineHeight": "var(--pa-button-lg-leading)"
       },
       "variant:secondary": {
         "backgroundColor": "var(--pa-color-button-neutral)",
@@ -617,13 +642,18 @@ export const placeTheme = {
         "height": "var(--pa-header-button-size)"
       },
       "size:sm+variant:float": {
+        "height": "var(--pa-header-button-size)",
+        "paddingInline": "0",
         "borderRadius": "var(--pa-radius-full)"
       },
       "size:md+variant:float": {
         "height": "var(--pa-header-button-size)",
+        "paddingInline": "0",
         "borderRadius": "var(--pa-radius-full)"
       },
       "size:lg+variant:float": {
+        "height": "var(--pa-header-button-size)",
+        "paddingInline": "0",
         "borderRadius": "var(--pa-radius-full)"
       },
       "variant:send": {
@@ -635,13 +665,18 @@ export const placeTheme = {
         "flexShrink": "0"
       },
       "size:sm+variant:send": {
+        "height": "var(--pa-send-button-size)",
+        "paddingInline": "0",
         "borderRadius": "var(--pa-radius-full)"
       },
       "size:md+variant:send": {
         "height": "var(--pa-send-button-size)",
+        "paddingInline": "0",
         "borderRadius": "var(--pa-radius-full)"
       },
       "size:lg+variant:send": {
+        "height": "var(--pa-send-button-size)",
+        "paddingInline": "0",
         "borderRadius": "var(--pa-radius-full)"
       }
     },
