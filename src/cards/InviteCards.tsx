@@ -133,10 +133,13 @@ export function InvitationCard() {
   return (
     <Card width="100%">
       <VStack gap={5}>
-        <HStack>
-          <StatusChip label="초대" kind="done" />
-        </HStack>
-        <CardTitle title={MEETING.title} description="수락하면 내가 공개한 조건만 전달돼요" />
+        {/* '초대' 이름표는 제목에 붙은 표시라서 제목과 한 묶음으로 둡니다(후보 카드의 순위 이름표와 이름 사이처럼 8). */}
+        <VStack gap={2}>
+          <HStack>
+            <StatusChip label="초대" kind="done" />
+          </HStack>
+          <CardTitle title={MEETING.title} description="수락하면 내가 공개한 조건만 전달돼요" />
+        </VStack>
         <MeetingRows withHost />
         {isPending ? (
           <ButtonRow>

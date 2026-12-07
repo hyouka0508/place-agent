@@ -117,7 +117,8 @@ export function CompactCandidate({item, rank, isMine = false}: {item: Ranked; ra
     <Card variant={isMine ? 'voted' : 'candidate'} width="100%">
       <HStack gap={3} vAlign="center">
         <SmallPhoto place={item.place} />
-        <VStack gap={1.5} width="100%">
+        {/* 순위 이름표 줄과 이름 사이는 후보 카드와 같은 8입니다. */}
+        <VStack gap={2} width="100%">
           <HStack gap={1.5} vAlign="center" hAlign="between">
             <HStack gap={1.5} vAlign="center">
               <StatusChip label={`${rank}순위`} kind={rank === 1 ? 'rank' : 'rankSoft'} />

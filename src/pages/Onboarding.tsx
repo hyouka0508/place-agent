@@ -229,7 +229,7 @@ function IntroScreen({send, isSending}: StepProps) {
               onClick={() => send({type: 'goOnboarding', step: 'connect'})}
             />
           }>
-          <VStack gap={2} paddingInline={4} paddingBlock={4}>
+          <VStack gap={1.5} paddingInline={4} paddingBlock={4}>
             <Text as="h1" weight="bold" style={INTRO_TITLE}>
               어디서 만날지 고민될 때,
               <br />
