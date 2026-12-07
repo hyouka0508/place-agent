@@ -441,19 +441,20 @@ function ReviewScreen({me, person, send, isSending}: StepProps) {
       <VStack gap={4} paddingInline={4} paddingBlockEnd={4}>
         {rows.map((row) => (
           <Card key={row.label} variant="muted" width="100%" padding={4}>
-            <HStack gap={3} vAlign="end">
-              <VStack gap={1.5}>
-                <Text size="sm" weight="medium" color="secondary">
-                  {row.label}
-                </Text>
+            <VStack gap={1.5}>
+              <Text size="sm" weight="medium" color="secondary">
+                {row.label}
+              </Text>
+              {/* 출처는 값 바로 옆에 둡니다. 항목 이름이 길어도 값과 출처 사이가 벌어지지 않습니다. */}
+              <HStack gap={2} vAlign="end">
                 <Text size="lg" weight="bold">
                   {row.value}
                 </Text>
-              </VStack>
-              <Text size="xsm" weight="medium" color="placeholder">
-                출처: {row.source}
-              </Text>
-            </HStack>
+                <Text size="xsm" weight="medium" color="placeholder">
+                  출처: {row.source}
+                </Text>
+              </HStack>
+            </VStack>
           </Card>
         ))}
       </VStack>
