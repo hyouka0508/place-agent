@@ -12,7 +12,7 @@
  * - ReservationCard (F03-2 예약 내용 검토, 주최자): 시연용이라 실제로 예약하지 않습니다.
  * - ReservedNoticeCard (수락자): 주최자가 예약하면 '예약 확인하기'로 예약 확인 화면을 엽니다.
  */
-import {useEffect, useRef, useState, type CSSProperties} from 'react';
+import {useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {Carousel} from '@astryxdesign/core/Carousel';
@@ -20,6 +20,8 @@ import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {useSnapPaging} from '@astryxdesign/core/SnapPaging';
+import {PhotoViewer} from '../pages/placeDetail/PhotoViewer';
+import {PlacePhoto} from '../pages/placeDetail/parts';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
@@ -27,9 +29,9 @@ import {Check} from 'lucide-react';
 import {placeGalleryPhotos} from '../assets';
 import {BulletList, InfoRow, StatusBand} from '../components/cards';
 import {ChoiceChips, StatusChip} from '../components/chips';
-import {MEETING, PEOPLE, josa, type UserId} from '../shared/people';
+import {MEETING, josa, type UserId} from '../shared/people';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
-import {currentPlaces, supporters, voters, wantedFoods, type Room} from '../shared/room';
+import {currentPlaces, nameOf, supporters, voters, wantedFoods, type Room} from '../shared/room';
 import {useChat} from '../state/room';
 import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, PlaceMap, placePhoto, useIsLatest} from './common';
 
@@ -85,7 +87,7 @@ export function VotingCandidates() {
       {person.voteDone && (
         <StatusBand
           title={`${people.length}명 중 ${done.length}명 투표 완료`}
-          end={waiting.length > 0 ? `${waiting.map((id) => PEOPLE[id].name).join(', ')} 대기 중` : '모두 완료'}
+          end={waiting.length > 0 ? `${waiting.map((id) => nameOf(room, id)).join(', ')} 대기 중` : '모두 완료'}
         />
       )}
       {person.voteDone && room.voting === 'open' && (
@@ -178,7 +180,7 @@ export function VoteWaitCard({entryId, places}: {entryId: number; places: Ranked
       ))}
       <StatusBand
         title={`${people.length}명 중 ${done.length}명 투표 완료`}
-        end={waiting.length > 0 ? `${waiting.map((id) => PEOPLE[id].name).join(', ')} 대기 중` : '모두 완료'}
+        end={waiting.length > 0 ? `${waiting.map((id) => nameOf(room, id)).join(', ')} 대기 중` : '모두 완료'}
       />
       {room.voting === 'open' && (
         <Button
@@ -221,7 +223,7 @@ function revoteHints(room: Room, me: UserId, tie: PlaceId[]): string[] {
     const foods = entry.foods.join(', ');
     return [`${entry.count}명은 ${josa(foods, '을', '를')} 원해서 ${josa(short, '이', '가')} 더 맞아요.`];
   });
-  hints.push(`${PEOPLE[me].name} 님의 예산과 이동 시간은 ${tie.length === 2 ? '두' : '모든'} 곳 모두 맞아요.`);
+  hints.push(`${nameOf(room, me)} 님의 예산과 이동 시간은 ${tie.length === 2 ? '두' : '모든'} 곳 모두 맞아요.`);
   return hints;
 }
 
@@ -235,7 +237,7 @@ export function RevoteCard({entryId, places}: {entryId: number; places: PlaceId[
   return (
     <VStack gap={3}>
       <Card variant="explain" width="100%">
-        <BulletList title={`${PEOPLE[me].name} 님에게 드리는 설명`} titleColor="var(--pa-color-chip-text)" items={revoteHints(room, me, places)} />
+        <BulletList title={`${nameOf(room, me)} 님에게 드리는 설명`} titleColor="var(--pa-color-chip-text)" items={revoteHints(room, me, places)} />
       </Card>
       <VStack gap={2}>
         {places.map((place) => (
@@ -264,23 +266,12 @@ export function RevoteCard({entryId, places}: {entryId: number; places: PlaceId[
 
 /* ---------- F03-1 최종 장소 확정 ---------- */
 
-// 최종 확정 카드의 사진은 정사각형이고, 매장 사진을 옆으로 넘겨 봅니다(2026-12-07 팀 요청, 예전에는 327×110 띠).
-// Carousel은 사진마다 너비 없는 칸으로 감싸므로, 사진 너비는 묶음 너비(100cqw)로 정합니다.
-const GALLERY: CSSProperties = {position: 'relative', borderRadius: 'var(--pa-radius-photo)', overflow: 'hidden', containerType: 'inline-size'};
-const GALLERY_PHOTO: CSSProperties = {width: '100cqw', flexShrink: 0, aspectRatio: '1 / 1', objectFit: 'cover', display: 'block'};
-const SINGLE_PHOTO: CSSProperties = {width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block', borderRadius: 'var(--pa-radius-photo)'};
-const GALLERY_COUNT: CSSProperties = {
-  position: 'absolute',
-  insetBlockEnd: 'var(--spacing-3)',
-  insetInlineEnd: 'var(--spacing-3)',
-  paddingInline: 'var(--spacing-2)',
-  paddingBlock: 'var(--spacing-0-5)',
-  borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--pa-color-photo-count-bg)',
-  color: 'var(--color-on-accent)',
-  pointerEvents: 'none',
-};
+// 최종 확정 카드의 사진은 작은 정사각형(88)을 한 줄로 늘어놓고 옆으로 넘겨 봅니다(2026-12-07 팀 요청).
+// 전에는 카드 너비의 큰 정사각형 사진을 한 장씩 넘겼습니다. 사진을 누르면 크게 봅니다(음식점 상세 화면의 사진 보기와 같음).
+// 넷째 사진이 조금 보이게 해서 옆으로 더 넘길 수 있다는 것을 알립니다.
+const THUMB_SIZE = 88;
 const FINAL_EMPTY: CSSProperties = {
+  width: `${THUMB_SIZE}px`,
   aspectRatio: '1 / 1',
   borderRadius: 'var(--pa-radius-photo)',
   backgroundColor: 'var(--pa-color-photo-empty)',
@@ -295,19 +286,10 @@ function galleryOf(place: PlaceId): GalleryPhoto[] {
   return main ? [{src: main, alt: `${PLACES[place].name} 대표 사진`}, ...extra] : [...extra];
 }
 
-/** 정사각형 사진을 한 장씩 옆으로 넘겨 봅니다. 오른쪽 아래에 지금 몇 번째 사진인지 보여 줍니다. */
+/** 작은 정사각형 사진을 한 줄로 늘어놓고 옆으로 넘겨 봅니다. 사진을 누르면 크게 보고, 크게 본 화면에서도 옆으로 넘깁니다. */
 function PhotoGallery({place}: {place: PlaceId}) {
   const photos = galleryOf(place);
   const paging = useSnapPaging();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    const scroller = rootRef.current?.querySelector<HTMLElement>('.astryx-carousel-scroller');
-    if (!scroller) return;
-    const update = () => setIndex(Math.round(scroller.scrollLeft / Math.max(scroller.clientWidth, 1)));
-    scroller.addEventListener('scroll', update, {passive: true});
-    return () => scroller.removeEventListener('scroll', update);
-  }, []);
 
   if (photos.length === 0) {
     return (
@@ -318,20 +300,22 @@ function PhotoGallery({place}: {place: PlaceId}) {
       </VStack>
     );
   }
-  if (photos.length === 1) {
-    return <img src={photos[0].src} alt={photos[0].alt} style={SINGLE_PHOTO} />;
-  }
   return (
-    <VStack style={GALLERY}>
-      <Carousel ref={rootRef} gap={0} hasSnap={paging} hasEdgeFade={false} aria-label={`${PLACES[place].name} 사진`}>
-        {photos.map((photo) => (
-          <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" draggable={false} style={GALLERY_PHOTO} />
+    <PhotoViewer>
+      <Carousel gap={2} hasSnap={paging} hasEdgeFade={false} aria-label={`${PLACES[place].name} 사진`}>
+        {photos.map((photo, index) => (
+          <PlacePhoto
+            key={photo.src}
+            photo={photo}
+            width={THUMB_SIZE}
+            height={THUMB_SIZE}
+            radius="var(--pa-radius-photo)"
+            gallery={photos}
+            galleryIndex={index}
+          />
         ))}
       </Carousel>
-      <Text size="xsm" weight="bold" style={GALLERY_COUNT} aria-hidden>
-        {`${Math.min(index + 1, photos.length)} / ${photos.length}`}
-      </Text>
-    </VStack>
+    </PhotoViewer>
   );
 }
 
@@ -360,7 +344,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
         <PlaceMap place={place} />
         <BulletList title="선택 근거" items={info.final.reasons} />
         <BulletList
-          title={`${PEOPLE[me].name} 님에게 맞는 점`}
+          title={`${nameOf(room, me)} 님에게 맞는 점`}
           titleColor="var(--pa-color-fit-text)"
           color="fit"
           items={info.final.fits[me]}
@@ -376,7 +360,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
           />
         ) : (
           <StatusBand
-            title={room.reservation ? `${PEOPLE[host].name} 님이 예약했어요` : `${PEOPLE[host].name} 님이 예약을 진행해요`}
+            title={room.reservation ? `${nameOf(room, host)} 님이 예약했어요` : `${nameOf(room, host)} 님이 예약을 진행해요`}
             description={room.reservation ? `${MEETING.dateTime} · ${room.reservation.seat} · ${room.reservation.mood}` : '예약을 마치면 알려 드릴게요.'}
           />
         )}

@@ -18,16 +18,17 @@ import {ChoiceChips, StatusChip} from '../components/chips';
 import PersonRow from '../components/PersonRow';
 import PlaceSheet from '../components/PlaceSheet';
 import {MEETING, PEOPLE, USER_IDS, type UserId} from '../shared/people';
+import {fullNameOf} from '../shared/room';
 import {useChat} from '../state/room';
 import {ProgressSummary} from './progress';
 
 // B 카드의 제목과 항목 사이 간격은 28입니다. Stack의 간격 단계에 없어서 토큰을 인라인 스타일로 씁니다.
 
 export function MeetingRows({withHost = false}: {withHost?: boolean}) {
-  const {host} = useChat();
+  const {room, host} = useChat();
   return (
     <VStack gap={3}>
-      {withHost && <InfoRow label="주최자" value={PEOPLE[host].fullName} weight="semibold" />}
+      {withHost && <InfoRow label="주최자" value={fullNameOf(room, host)} weight="semibold" />}
       <InfoRow label="날짜" value={MEETING.dateTime} weight="semibold" />
       <InfoRow label="지역" value="초대 후 확정" weight="semibold" />
       <InfoRow label="인원" value={`${MEETING.size}명`} weight="semibold" />
@@ -63,7 +64,7 @@ export function MeetingSummaryCard() {
 }
 
 function InviteSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (isOpen: boolean) => void}) {
-  const {send, isSending, host} = useChat();
+  const {room, send, isSending, host} = useChat();
   const companions = USER_IDS.filter((id) => id !== host);
   const [invitees, setInvitees] = useState<string[]>(companions);
 
@@ -98,7 +99,7 @@ function InviteSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (is
             type="multiple"
             options={companions.map((id) => ({
               value: id,
-              label: invitees.includes(id) ? `${PEOPLE[id].fullName} ✓` : PEOPLE[id].fullName,
+              label: invitees.includes(id) ? `${fullNameOf(room, id)} ✓` : fullNameOf(room, id),
             }))}
             value={invitees}
             onChange={setInvitees}
@@ -195,7 +196,7 @@ export function InviteStatusCard() {
             return (
               <PersonRow
                 key={id}
-                name={PEOPLE[id].fullName}
+                name={fullNameOf(room, id)}
                 description={id === host ? '초대자' : '동행자'}
                 color={PEOPLE[id].avatarColor}
                 end={<StatusChip label={chip.label} kind={chip.kind} />}

@@ -22,7 +22,7 @@ import SelectionMark from '../components/SelectionMark';
 import {PLACE_LOCATIONS} from '../shared/locations';
 import type {PlaceDetailKey} from '../pages/placeDetail';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
-import {isLatestCard, type Card as FeedCard} from '../shared/room';
+import {fillNames, isLatestCard, type Card as FeedCard} from '../shared/room';
 import {useChat} from '../state/room';
 
 export function useIsLatest(entryId: number, kind: FeedCard['kind']): boolean {
@@ -64,13 +64,13 @@ type PlaceCandidateProps = {
 };
 
 export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: PlaceCandidateProps) {
-  const {openReasons} = useChat();
+  const {room, openReasons} = useChat();
   const place = PLACES[item.place];
   return (
     <CandidateCard
       name={place.name}
       category={place.category}
-      reason={item.reason}
+      reason={fillNames(room, item.reason)}
       conditionText={item.condition}
       photo={placePhoto(item.place)}
       rank={rank}

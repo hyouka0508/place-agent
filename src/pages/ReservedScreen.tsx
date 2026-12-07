@@ -13,9 +13,9 @@ import {Text} from '@astryxdesign/core/Text';
 import {Check} from 'lucide-react';
 import {CheckCircle, PlaceMap} from '../cards/common';
 import {InfoRow} from '../components/cards';
-import {MEETING, PEOPLE} from '../shared/people';
+import {MEETING} from '../shared/people';
 import {PLACES} from '../shared/places';
-import {members} from '../shared/room';
+import {members, nameOf} from '../shared/room';
 import {useChat} from '../state/room';
 
 // 지도가 들어가서 내용이 화면보다 길어지면 넘기는 영역 안에서 원이 눌려 잘렸습니다. 줄어들지 않게 합니다.
@@ -64,7 +64,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
         </HStack>
         <VStack gap={1.5}>
           <Text as="h1" weight="bold" style={TITLE}>
-            {isGuest ? `${PEOPLE[host].name} 님이 예약했어요` : '예약을 마쳤어요'}
+            {isGuest ? `${nameOf(room, host)} 님이 예약했어요` : '예약을 마쳤어요'}
           </Text>
           <Text weight="medium" color="secondary">
             {isGuest ? '아래 내용으로 예약했어요' : `동행자 ${companions.length}명에게도 알렸어요`}
@@ -76,7 +76,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
             <InfoRow size="sm" label="일시" value={MEETING.dateTime} />
             <InfoRow size="sm" label="인원" value={`${companions.length + 1}명`} />
             <InfoRow size="sm" label="좌석" value={`${reservation.seat} · ${reservation.mood}`} />
-            <InfoRow size="sm" label="예약금" value={isGuest ? `10,000원 (${PEOPLE[host].name} 님 결제)` : '10,000원 결제 완료'} />
+            <InfoRow size="sm" label="예약금" value={isGuest ? `10,000원 (${nameOf(room, host)} 님 결제)` : '10,000원 결제 완료'} />
           </VStack>
         </Card>
         <PlaceMap place={place} />
@@ -84,12 +84,12 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
         {isGuest ? (
           <DoneRow
             title="함께 가는 사람"
-            description={`${[host, ...others].map((id) => PEOPLE[id].name).join(', ')} 님과 함께 가요`}
+            description={`${[host, ...others].map((id) => nameOf(room, id)).join(', ')} 님과 함께 가요`}
           />
         ) : (
           <DoneRow
             title="동행자에게 공유했어요"
-            description={`${companions.map((id) => PEOPLE[id].name).join(', ')} 님의 채팅에 표시`}
+            description={`${companions.map((id) => nameOf(room, id)).join(', ')} 님의 채팅에 표시`}
           />
         )}
       </VStack>

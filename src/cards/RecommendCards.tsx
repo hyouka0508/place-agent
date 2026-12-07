@@ -30,6 +30,8 @@ import {
   countWord,
   invitedPeople,
   members,
+  nameOf,
+  fullNameOf,
   notSubmitted,
   ownConditionCount,
   submitted,
@@ -75,7 +77,7 @@ export function AggregateCard({entryId}: {entryId: number}) {
             return (
               <PersonRow
                 key={id}
-                name={PEOPLE[id].fullName}
+                name={fullNameOf(room, id)}
                 description={description(id)}
                 color={PEOPLE[id].avatarColor}
                 end={
@@ -164,7 +166,7 @@ export function RegionCard({entryId}: {entryId: number}) {
         <NaverMapView
           label="출발 장소와 만남 지역 지도"
           markers={[
-            ...done.map((id) => ({key: id, position: START_LOCATIONS[id], label: PEOPLE[id].name, hasDot: true})),
+            ...done.map((id) => ({key: id, position: START_LOCATIONS[id], label: nameOf(room, id), hasDot: true})),
             // 강남 이름표는 점 아래에 둡니다. 위에 두면 북쪽에서 오는 점선(재연, 지원)을 가립니다.
             {key: 'center', position: GANGNAM, label: '강남', isCenter: true, hasDot: true, isLabelBelow: true},
           ]}
@@ -174,7 +176,7 @@ export function RegionCard({entryId}: {entryId: number}) {
               <VStack style={MAP_CANVAS}>
                 <img src={uiImages.regionMap} alt="" width={330} height={170} style={MAP_IMAGE} />
                 {done.map((id) => (
-                  <MapLabel key={id} label={PEOPLE[id].name} at={LABEL_POSITION[id]} />
+                  <MapLabel key={id} label={nameOf(room, id)} at={LABEL_POSITION[id]} />
                 ))}
                 <MapLabel label="강남" at={LABEL_POSITION.center} isCenter />
               </VStack>
@@ -200,7 +202,7 @@ export function RegionCard({entryId}: {entryId: number}) {
               <InfoRow
                 key={id}
                 size="sm"
-                label={`${PEOPLE[id].name} · ${where}`}
+                label={`${nameOf(room, id)} · ${where}`}
                 value={isDone ? `${PEOPLE[id].minutesToGangnam}분` : '응답 뒤 계산'}
                 isValueMuted={!isDone}
               />

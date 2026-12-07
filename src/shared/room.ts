@@ -72,6 +72,8 @@ export type AgentEntry = {
 export type Entry = UserEntry | AgentEntry;
 
 export type Person = {
+  /** 사전설문에서 적은 UT 참가자의 이름입니다. 화면과 에이전트의 말에 이 이름을 씁니다(nameOf, fullNameOf). */
+  name?: string;
   /** 실험 전에 앱 안에서 받은 사전설문의 답입니다(survey.ts). */
   survey?: SurveyAnswers;
   /** 주최자를 정했다는 화면에서 '시작하기'를 눌렀는지 정합니다. */
@@ -185,6 +187,38 @@ const LEGACY_HOST: UserId = 'ara';
 /** 이 방의 주최자입니다. 아직 정하지 않았으면(사전설문 중) 쓰지 않습니다. isHostChosen으로 먼저 확인합니다. */
 export function hostOf(room: Room): UserId {
   return room.host ?? LEGACY_HOST;
+}
+
+/**
+ * 참가자의 전체 이름입니다. 사전설문에서 적은 이름이 있으면 그 이름을, 없으면 예시 인물의 이름(유아라 등)을 씁니다.
+ * 이름표, 사람 목록, 첫 화면 인사처럼 이름 전체를 쓰는 자리에 씁니다.
+ */
+export function fullNameOf(room: Room, id: UserId): string {
+  return room.people[id].name?.trim() || PEOPLE[id].fullName;
+}
+
+/**
+ * 대화에서 부르는 이름입니다. 예: '유아라' → '아라'.
+ * 적은 이름이 한글 3글자면 첫 글자(성)를, 한글 4글자면 앞 두 글자를 뺍니다. 그 밖에는 적은 이름을 그대로 씁니다.
+ */
+export function nameOf(room: Room, id: UserId): string {
+  const written = room.people[id].name?.trim();
+  if (!written) return PEOPLE[id].name;
+  if (/^[가-힣]{3}$/.test(written)) return written.slice(1);
+  if (/^[가-힣]{4}$/.test(written)) return written.slice(2);
+  return written;
+}
+
+/** 이름 목록을 '재연 님과 지원 님'처럼 잇습니다. */
+export function joinNames(room: Room, ids: UserId[]): string {
+  const names = ids.map((id) => nameOf(room, id) + ' 님');
+  if (names.length <= 1) return names.join('');
+  return names.slice(0, -1).join(', ') + '과 ' + names[names.length - 1];
+}
+
+/** 고정된 글(예시 순위의 추천 이유 등)의 {ara}, {jaeyeon}, {jiwon} 자리에 그 참가자의 부르는 이름을 넣습니다. */
+export function fillNames(room: Room, text: string): string {
+  return text.replace(/\{(ara|jaeyeon|jiwon)\}/g, (_, id: UserId) => nameOf(room, id));
 }
 
 /** 주최자를 정했는지 봅니다. 사전설문을 넣기 전에 만든 방은 아라로 정해져 있습니다. */

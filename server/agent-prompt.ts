@@ -9,7 +9,7 @@
 import {z} from 'zod';
 import {MEETING, PEOPLE, PROFILE_OPTIONS, budgetText, type UserId} from '../src/shared/people.js';
 import {PLACES, type PlaceId, type Ranked} from '../src/shared/places.js';
-import {conditionRows, currentPlaces, hostOf, loadedPrefs, members, submitted, wantedFoods, type Card, type Entry, type Room} from '../src/shared/room.js';
+import {conditionRows, currentPlaces, fillNames, fullNameOf, hostOf, loadedPrefs, nameOf, members, submitted, wantedFoods, type Card, type Entry, type Room} from '../src/shared/room.js';
 
 /** GPT가 고를 수 있는 캐릭터 상태입니다. 예약(Paying)처럼 흐름이 정하는 상태는 뺐습니다. */
 export const REPLY_MASCOTS = ['Talking', 'Noticing', 'Thinking', 'Enjoying', 'Default'] as const;
@@ -170,11 +170,11 @@ function stageText(room: Room, user: UserId): string {
   return '만남을 만들고 동행자를 초대하는 중입니다.';
 }
 
-function placeLine({item, rank}: {item: Ranked; rank: number}, user: UserId): string {
+function placeLine(room: Room, {item, rank}: {item: Ranked; rank: number}, user: UserId): string {
   const place = PLACES[item.place];
   const fits = place.final.fits[user].join(', ');
   const misses = place.final.misses.join(', ');
-  return `- ${rank}순위 ${place.name} (id ${item.place}): ${place.category}, ${place.tags}, 강남역 근처, 이동 약 ${place.minutes}분. 추천 이유: ${item.reason} ${item.condition}. 이 사람에게 맞는 점: ${fits}. 아쉬운 점: ${misses}. 상세 화면: ${place.hasDetail ? '있음' : '없음'}.`;
+  return `- ${rank}순위 ${place.name} (id ${item.place}): ${place.category}, ${place.tags}, 강남역 근처, 이동 약 ${place.minutes}분. 추천 이유: ${fillNames(room, item.reason)} ${item.condition}. 이 사람에게 맞는 점: ${fits}. 아쉬운 점: ${misses}. 상세 화면: ${place.hasDetail ? '있음' : '없음'}.`;
 }
 
 function entryLine(entry: Entry): string | undefined {
@@ -222,20 +222,20 @@ export function buildPrompt(room: Room, user: UserId, entryId: number) {
   const places = visiblePlaces(room, user);
 
   const facts = [
-    `말하는 사람: ${info.fullName}(${info.name} 님), ${user === hostOf(room) ? '주최자' : '동행자'}.`,
-    `만남: ${MEETING.title}, ${MEETING.dateTime}, ${MEETING.size}명, ${MEETING.purpose}. 주최자는 ${PEOPLE[hostOf(room)].fullName}.`,
+    `말하는 사람: ${fullNameOf(room, user)}(${nameOf(room, user)} 님), ${user === hostOf(room) ? '주최자' : '동행자'}.`,
+    `만남: ${MEETING.title}, ${MEETING.dateTime}, ${MEETING.size}명, ${MEETING.purpose}. 주최자는 ${fullNameOf(room, hostOf(room))}.`,
     `이 사람의 정보: 출발 ${me.start ?? info.start}, 이동 수단 ${me.profile.transport}, 못 먹는 음식 ${me.profile.cantEat.join(', ')}, 피하고 싶은 것 ${me.profile.avoid.join(', ') || '없음'}, 예산 ${budgetText(me.profile.budget)}, 좋아하는 것 ${info.likes.join(', ')}${wantedFoods(me).length > 0 ? `, 이번에 먹고 싶은 음식 ${wantedFoods(me).join(', ')}` : ''}${me.prefs ? `, 이번 만남에 쓰기로 고른 취향 ${loadedPrefs(me, user).join(', ') || '없음'}` : ''}. 강남까지 약 ${info.minutesToGangnam}분.`,
     others.length > 0
-      ? `함께하는 사람: ${others.map((id) => `${PEOPLE[id].name} 님(${publicConditions(room, id)})`).join(', ')}.`
+      ? `함께하는 사람: ${others.map((id) => `${nameOf(room, id)} 님(${publicConditions(room, id)})`).join(', ')}.`
       : '아직 함께하기로 한 사람이 없습니다.',
     `조건을 보낸 사람 수: ${submitted(room).length}명.`,
     room.meeting && room.recommend !== 'none' && room.recommend !== 'region' ? '만남 지역: 강남역 근처.' : '',
     `지금 단계: ${stageText(room, user)}`,
-    room.rejected ? `뺀 후보: ${PLACES[room.rejected.place].name} (${PEOPLE[room.rejected.by].name} 님이 뺌).` : '',
+    room.rejected ? `뺀 후보: ${PLACES[room.rejected.place].name} (${nameOf(room, room.rejected.by)} 님이 뺌).` : '',
     room.finalPlace ? `최종 장소: ${PLACES[room.finalPlace].name}.` : '',
   ].filter(Boolean);
 
-  const placeText = places.length > 0 ? places.map((p) => placeLine(p, user)).join('\n') : '아직 보여 준 후보가 없습니다.';
+  const placeText = places.length > 0 ? places.map((p) => placeLine(room, p, user)).join('\n') : '아직 보여 준 후보가 없습니다.';
 
   const index = me.feed.findIndex((entry) => entry.id === entryId);
   const history = me.feed

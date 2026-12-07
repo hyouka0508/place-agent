@@ -15,13 +15,14 @@ export const actionSchema = z.discriminatedUnion('type', [
   /** 사전설문의 답입니다. 선택지 안의 글인지는 reducer가 survey.ts로 확인합니다. */
   z.object({
     type: z.literal('submitSurvey'),
+    /** UT 참가자의 이름입니다. 화면과 에이전트의 말에 이 이름을 씁니다. */
+    name: z.string().max(20),
     answers: z.object({
       visits: surveyAnswer,
       uses: z.array(surveyAnswer).max(10),
       role: surveyAnswer,
       gather: z.array(surveyAnswer).max(10),
       decide: surveyAnswer,
-      ai: surveyAnswer,
       etc: z.partialRecord(z.enum(SURVEY_KEYS), z.string().max(100)).optional(),
     }),
   }),

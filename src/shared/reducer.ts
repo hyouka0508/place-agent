@@ -8,7 +8,7 @@
  *   여기서는 '답을 기다리는 말'만 대화에 넣고, 실제 답은 server/chat-service.ts가 GPT에게 받아서 채웁니다.
  */
 import type {Action, RoomRequest} from './actions.js';
-import {MEETING, PEOPLE, USER_IDS, inferredProfile, josa, joinNames, type UserId} from './people.js';
+import {MEETING, USER_IDS, inferredProfile, josa, type UserId} from './people.js';
 import {PLACES, rankPlaces, type PlaceId} from './places.js';
 import {
   conditionCount,
@@ -17,6 +17,8 @@ import {
   hostOf,
   initialRoom,
   isHostChosen,
+  joinNames,
+  nameOf,
   invitedPeople,
   members,
   notSubmitted,
@@ -36,9 +38,7 @@ const WIDEN_NOTICE: Record<Exclude<Widen, 'keep'>, string> = {
   waiting: '웨이팅을 10분까지 허용해 다시 찾았어요.',
 };
 
-function name(id: UserId): string {
-  return PEOPLE[id].name;
-}
+
 
 function say(room: Room, user: UserId, text: string) {
   room.people[user].feed.push({id: room.nextId++, from: 'user', text});
@@ -85,7 +85,9 @@ function apply(room: Room, user: UserId, action: Action): boolean {
   // 주최자를 정하기 전에는 사전설문에 답하는 일만 합니다.
   if (!isHostChosen(room)) {
     if (action.type !== 'submitSurvey' || me.survey) return false;
-    if (!isCompleteSurvey(action.answers)) return false;
+    const name = action.name.trim();
+    if (!name || !isCompleteSurvey(action.answers)) return false;
+    me.name = name;
     me.survey = action.answers;
     // 세 사람이 모두 답하면 주최자를 고를 차례입니다. 화면이 /api/host를 부르면 서버가 GPT에게 고르게 합니다.
     if (USER_IDS.every((id) => room.people[id].survey)) room.hostPick = {state: 'waiting'};
@@ -158,7 +160,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       for (const id of invitees) {
         room.people[id].invite = 'pending';
         agent(room, id, {
-          text: `${name(hostOf(room))}님이 ${MEETING.date} ${MEETING.purpose} 모임에 초대하셨어요. 일정을 확인해보니 시간은 가능하시네요. 아래 내용을 확인 후 수락 및 거절을 눌러 주세요.`,
+          text: `${nameOf(room, hostOf(room))}님이 ${MEETING.date} ${MEETING.purpose} 모임에 초대하셨어요. 일정을 확인해보니 시간은 가능하시네요. 아래 내용을 확인 후 수락 및 거절을 눌러 주세요.`,
           card: {kind: 'invitation'},
           mascot: 'Noticing',
         });
@@ -176,7 +178,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       } else {
         me.invite = 'declined';
         say(room, user, '거절할게');
-        agent(room, user, {text: `초대를 거절했어요. ${name(hostOf(room))} 님에게 알려 드릴게요.`, mascot: 'Default'});
+        agent(room, user, {text: `초대를 거절했어요. ${nameOf(room, hostOf(room))} 님에게 알려 드릴게요.`, mascot: 'Default'});
         afterSubmit(room, user);
       }
       return true;
@@ -233,10 +235,10 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       if (!target) return false;
       const waitingFor = room.people[target].invite === 'pending' ? '초대 응답을' : '조건을';
       agent(room, target, {
-        text: `${name(hostOf(room))} 님이 ${waitingFor} 기다리고 있어요.`,
+        text: `${nameOf(room, hostOf(room))} 님이 ${waitingFor} 기다리고 있어요.`,
         mascot: 'Calling',
       });
-      agent(room, hostOf(room), {text: `${name(target)} 님에게 다시 알렸어요.`, mascot: 'Calling'});
+      agent(room, hostOf(room), {text: `${nameOf(room, target)} 님에게 다시 알렸어요.`, mascot: 'Calling'});
       return true;
     }
     case 'wait': {
@@ -244,7 +246,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       const missing = notSubmitted(room);
       if (missing.length === 0) return false;
       say(room, user, '기다릴게');
-      agent(room, user, {text: `${joinNames(missing)}의 응답을 기다릴게요. 응답이 오면 알려 드릴게요.`, mascot: 'Default'});
+      agent(room, user, {text: `${joinNames(room, missing)}의 응답을 기다릴게요. 응답이 오면 알려 드릴게요.`, mascot: 'Default'});
       return true;
     }
     case 'requestRecommend': {
@@ -297,7 +299,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       for (const id of audience(room)) {
         if (id === user) continue;
         agent(room, id, {
-          text: `${name(user)} 님이 ${josa(PLACES[action.place].name, '을', '를')} 후보에서 뺐어요. ${name(user)} 님이 조건을 다시 정하면 알려 드릴게요.`,
+          text: `${nameOf(room, user)} 님이 ${josa(PLACES[action.place].name, '을', '를')} 후보에서 뺐어요. ${nameOf(room, user)} 님이 조건을 다시 정하면 알려 드릴게요.`,
           mascot: 'Noticing',
         });
       }
@@ -321,7 +323,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
             text:
               id === user
                 ? `후보 ${places.length}곳으로 비교해 볼게요.`
-                : `${name(user)} 님이 남은 후보 ${places.length}곳으로 비교하기로 했어요.`,
+                : `${nameOf(room, user)} 님이 남은 후보 ${places.length}곳으로 비교하기로 했어요.`,
             card: {kind: 'research', widened: 'keep', places},
             mascot: 'Default',
           });
@@ -415,7 +417,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       for (const id of members(room)) {
         if (id === hostOf(room)) continue;
         agent(room, id, {
-          text: `${name(hostOf(room))} 님이 ${josa(placeName, '을', '를')} 예약했어요. ${MEETING.dateTime}, ${MEETING.size}명 · ${action.seat} · ${josa(action.mood, '이에요', '예요')}.`,
+          text: `${nameOf(room, hostOf(room))} 님이 ${josa(placeName, '을', '를')} 예약했어요. ${MEETING.dateTime}, ${MEETING.size}명 · ${action.seat} · ${josa(action.mood, '이에요', '예요')}.`,
           card: {kind: 'reservedNotice'},
           mascot: 'Enjoying',
         });
@@ -444,7 +446,7 @@ function handleSay(room: Room, user: UserId, text: string) {
   if (user === hostOf(room) && !room.meeting) {
     room.meeting = true;
     agent(room, user, {
-      text: `토요일 저녁 7시에 ${name(hostOf(room))}님 일정이 비어 있어요. 오랜만에 좋은 만남 가지시네요. 반가운 친구들과의 모임 장소 탐색을 시작할게요. 다른분들의 일정을 확인하려면 초대가 필요해요.`,
+      text: `토요일 저녁 7시에 ${nameOf(room, hostOf(room))}님 일정이 비어 있어요. 오랜만에 좋은 만남 가지시네요. 반가운 친구들과의 모임 장소 탐색을 시작할게요. 다른분들의 일정을 확인하려면 초대가 필요해요.`,
       card: {kind: 'meetingSummary'},
       mascot: 'Talking',
     });
@@ -530,14 +532,14 @@ function afterSubmit(room: Room, user: UserId) {
     room.aggregateShown = true;
     const late = missing[0];
     const text = late
-      ? `${joinNames(done)}의 조건이 모였어요. ${name(late)} 님은 아직 ${
+      ? `${joinNames(room, done)}의 조건이 모였어요. ${nameOf(room, late)} 님은 아직 ${
           room.people[late].invite === 'pending' ? '초대에 응답하지 않았어요' : '조건을 보내지 않았어요'
         }.`
       : `${countWord(done.length)} 분의 조건이 모두 모였어요.`;
     agent(room, hostOf(room), {
       text,
       card: {kind: 'aggregate'},
-      note: late ? `${name(late)} 님이 응답하면 추천을 다시 정리해요.` : undefined,
+      note: late ? `${nameOf(room, late)} 님이 응답하면 추천을 다시 정리해요.` : undefined,
       mascot: 'Default',
     });
   }
@@ -557,11 +559,11 @@ function afterSubmit(room: Room, user: UserId) {
       agent(room, id, {
         notice: {
           tone: 'info',
-          text: isLate ? '세 분 조건으로 추천을 정리했어요.' : `${name(user)} 님 조건이 도착해 추천을 다시 정리했어요.`,
+          text: isLate ? '세 분 조건으로 추천을 정리했어요.' : `${nameOf(room, user)} 님 조건이 도착해 추천을 다시 정리했어요.`,
         },
         text: isLate
-          ? `${name(hostOf(room))} 님이 정한 강남에서 ${countWord(done.length)} 분 조건에 맞춰 순위를 정했어요.`
-          : `${name(user)} 님 조건 ${added}개를 더해 순위를 다시 정했어요.`,
+          ? `${nameOf(room, hostOf(room))} 님이 정한 강남에서 ${countWord(done.length)} 분 조건에 맞춰 순위를 정했어요.`
+          : `${nameOf(room, user)} 님 조건 ${added}개를 더해 순위를 다시 정했어요.`,
         card: {kind: 'recommend', phase: 'final', places, hasVoteButton: true},
         mascot: 'Noticing',
       });
@@ -581,7 +583,7 @@ function recommend(room: Room) {
         text:
           id === hostOf(room)
             ? `강남에서 ${countWord(done.length)} 분 조건에 맞는 후보 ${places.length}곳을 찾았어요.`
-            : `${name(hostOf(room))} 님이 만날 지역을 강남으로 정했어요. ${countWord(done.length)} 분 조건에 맞는 후보 ${places.length}곳을 찾았어요.`,
+            : `${nameOf(room, hostOf(room))} 님이 만날 지역을 강남으로 정했어요. ${countWord(done.length)} 분 조건에 맞는 후보 ${places.length}곳을 찾았어요.`,
         card: {kind: 'recommend', phase: 'final', places, hasVoteButton: true},
         mascot: 'Enjoying',
       });
@@ -594,12 +596,12 @@ function recommend(room: Room) {
     agent(room, id, {
       notice: {
         tone: 'warning',
-        text: `${joinNames(missing)} 조건이 아직 없어 ${countWord(done.length)} 분 조건으로 먼저 추천했어요.`,
+        text: `${joinNames(room, missing)} 조건이 아직 없어 ${countWord(done.length)} 분 조건으로 먼저 추천했어요.`,
       },
       text:
         id === hostOf(room)
           ? `강남에서 ${countWord(done.length)} 분 조건에 맞는 후보 ${places.length}곳을 찾았어요.`
-          : `${name(hostOf(room))} 님이 만날 지역을 강남으로 정했어요. ${countWord(done.length)} 분 조건에 맞는 후보 ${places.length}곳을 찾았어요.`,
+          : `${nameOf(room, hostOf(room))} 님이 만날 지역을 강남으로 정했어요. ${countWord(done.length)} 분 조건에 맞는 후보 ${places.length}곳을 찾았어요.`,
       card: {kind: 'recommend', phase: 'provisional', places, hasVoteButton: false},
       mascot: 'Enjoying',
     });

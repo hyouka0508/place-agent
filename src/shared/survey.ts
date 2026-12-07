@@ -6,7 +6,7 @@
  */
 import {USER_IDS, type UserId} from './people.js';
 
-export const SURVEY_KEYS = ['visits', 'uses', 'role', 'gather', 'decide', 'ai'] as const;
+export const SURVEY_KEYS = ['visits', 'uses', 'role', 'gather', 'decide'] as const;
 export type SurveyKey = (typeof SURVEY_KEYS)[number];
 
 export type SurveyQuestion = {
@@ -31,9 +31,10 @@ export const SURVEY: SurveyQuestion[] = [
     key: 'visits',
     number: 'Q1',
     topic: '네이버 지도·플레이스 이용 정도',
-    title: '최근 1주일 동안 네이버 지도나 네이버 플레이스를 몇 번 열었나요?',
+    title: '네이버 지도나 네이버 플레이스를 얼마나 자주 여나요?',
     type: 'single',
-    options: ['한 번도 열지 않았다', '1~2번', '3~5번', '6~10번', '11번 이상'],
+    // 자주 여는 순서가 뒤로 갈수록 점수(hostScore)가 높습니다. 순서를 바꾸면 점수도 함께 봅니다.
+    options: ['거의 열지 않는다', '한 달에 몇 번', '일주일에 한두 번', '이틀에 한 번', '매일'],
   },
   {
     key: 'uses',
@@ -102,14 +103,6 @@ export const SURVEY: SurveyQuestion[] = [
     hasEtc: true,
     isLong: true,
   },
-  {
-    key: 'ai',
-    number: 'Q6',
-    topic: 'AI를 써 본 경험',
-    title: '길찾기, 장소 찾기, 예약에 AI를 써 본 적이 있나요?',
-    type: 'single',
-    options: ['있다', '없다'],
-  },
 ];
 
 /** 한 사람의 답입니다. 하나만 고르는 질문은 글 하나, 여러 개 고르는 질문은 글 목록입니다. */
@@ -119,7 +112,6 @@ export type SurveyAnswers = {
   role: string;
   gather: string[];
   decide: string;
-  ai: string;
   /** '기타'를 고르고 쓴 글입니다. */
   etc?: Partial<Record<SurveyKey, string>>;
 };
@@ -146,7 +138,7 @@ export function answerText(answers: SurveyAnswers, key: SurveyKey): string {
 /**
  * GPT를 부를 수 없을 때 쓰는 점수입니다. 높을수록 주최자에 맞습니다.
  * 최근 약속에서 먼저 만나자고 하고 장소를 정한 경험(Q3)을 가장 크게 보고,
- * 네이버 지도를 쓰는 횟수(Q1), 장소를 찾고 고르는 데 쓰는지(Q2), 조율을 이끄는 방식(Q4, Q5), AI 경험(Q6)을 더합니다.
+ * 네이버 지도를 여는 횟수(Q1), 장소를 찾고 고르는 데 쓰는지(Q2), 조율을 이끄는 방식(Q4, Q5)을 더합니다.
  */
 export function hostScore(answers: SurveyAnswers): number {
   const role = [6, 4, 3, 0, 1][SURVEY[2].options.indexOf(answers.role)] ?? 0;
@@ -156,8 +148,7 @@ export function hostScore(answers: SurveyAnswers): number {
   const leads = ['한 사람이 후보 링크를 올리고 다른 사람의 반응을 본다', '따로 묻지 않고 주최하는 사람이 알아서 정한다'];
   const gather = answers.gather.some((item) => leads.includes(item)) ? 1 : 0;
   const decide = answers.decide === '주최하는 사람이 정한다' ? 1 : 0;
-  const ai = answers.ai === '있다' ? 1 : 0;
-  return role * 2 + visits + uses + gather + decide + ai;
+  return role * 2 + visits + uses + gather + decide;
 }
 
 /** 점수(hostScore)가 가장 높은 사람입니다. 같으면 앞 번호(P01) 사람입니다. */

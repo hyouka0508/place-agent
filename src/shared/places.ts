@@ -132,7 +132,7 @@ const PROVISIONAL: Ranked[] = [
 /** 세 사람 조건으로 정한 순위입니다(D04). */
 const FINAL: Ranked[] = [
   {place: 'jamaesusan', reason: '세 분의 조건을 모두 충족해요.', condition: '조건 7개 중 7개 충족', short: '7개 중 7개 충족'},
-  {place: 'gugudang', reason: '지원 님 조건 1개가 맞지 않아요.', condition: '조건 7개 중 6개 충족', short: '7개 중 6개 충족'},
+  {place: 'gugudang', reason: '{jiwon} 님 조건 1개가 맞지 않아요.', condition: '조건 7개 중 6개 충족', short: '7개 중 6개 충족'},
   {place: 'halmeoni', reason: '역에서 가깝고 단체석이 있어요.', condition: '조건 7개 중 5개 충족', short: '7개 중 5개 충족'},
 ];
 

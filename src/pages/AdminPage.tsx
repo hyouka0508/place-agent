@@ -18,7 +18,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {PEOPLE, USER_IDS} from '../shared/people';
 import {PLACES} from '../shared/places';
-import {hostOf, isHostChosen, type Person, type Room} from '../shared/room';
+import {fullNameOf, hostOf, isHostChosen, nameOf, type Person, type Room} from '../shared/room';
 import {SURVEY, answerText} from '../shared/survey';
 import {readAdminPassword, saveAdminPassword, useRoomAction, useRoomQuery} from '../state/room';
 
@@ -39,7 +39,7 @@ function hostText(room: Room): string {
   if (isHostChosen(room)) {
     const pick = room.hostPick;
     const how = pick?.state === 'done' ? (pick.byAi ? ' (GPT가 고름)' : ' (GPT 없이 점수로 고름)') : '';
-    return `${PEOPLE[hostOf(room)].fullName}${how}`;
+    return `${fullNameOf(room, hostOf(room))}${how}`;
   }
   if (room.hostPick) return '고르는 중';
   const answered = USER_IDS.filter((id) => room.people[id].survey).length;
@@ -53,7 +53,7 @@ function roomRows(room: Room) {
     {label: '만남', value: room.meeting ? '만듦' : '-'},
     {label: '초대', value: room.invited ? '보냄' : '-'},
     {label: '추천', value: RECOMMEND[room.recommend]},
-    {label: '뺀 후보', value: room.rejected ? `${PLACES[room.rejected.place].name} (${PEOPLE[room.rejected.by].name})` : '-'},
+    {label: '뺀 후보', value: room.rejected ? `${PLACES[room.rejected.place].name} (${nameOf(room, room.rejected.by)})` : '-'},
     {label: '넓힌 조건', value: room.widened ? WIDEN[room.widened] : '-'},
     {label: '투표', value: VOTING[room.voting]},
     {label: '최종 장소', value: room.finalPlace ? PLACES[room.finalPlace].name : '-'},
@@ -151,7 +151,7 @@ function AdminBody({password, onDenied}: {password: string; onDenied: () => void
       <HStack gap={4} wrap="wrap">
         {USER_IDS.map((id) => (
           <Link key={id} href={`?user=${id}`} isExternalLink newTabLabel="(새 탭에서 열림)">
-            {`${PEOPLE[id].fullName} 화면 열기`}
+            {`P0${USER_IDS.indexOf(id) + 1} ${room ? fullNameOf(room, id) : PEOPLE[id].fullName} 화면 열기`}
           </Link>
         ))}
       </HStack>
@@ -174,7 +174,7 @@ function AdminBody({password, onDenied}: {password: string; onDenied: () => void
                   const person = room.people[id];
                   return {
                     id,
-                    name: PEOPLE[id].fullName,
+                    name: fullNameOf(room, id),
                     onboarding: ONBOARDING[person.onboarding],
                     invite: INVITE[person.invite],
                     cond: COND[person.cond],
@@ -190,7 +190,7 @@ function AdminBody({password, onDenied}: {password: string; onDenied: () => void
               <Table
                 columns={[
                   {key: 'question', header: '질문'},
-                  ...USER_IDS.map((id) => ({key: id, header: PEOPLE[id].fullName})),
+                  ...USER_IDS.map((id) => ({key: id, header: fullNameOf(room, id)})),
                 ]}
                 idKey="key"
                 data={SURVEY.map((question) => ({

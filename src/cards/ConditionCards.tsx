@@ -13,8 +13,8 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {ButtonRow, CardTitle, InfoRow, SectionLabel, StatusBand} from '../components/cards';
 import {ChoiceChips} from '../components/chips';
-import {MEETING, PEOPLE, budgetText, joinNames, type Profile} from '../shared/people';
-import {invitedPeople, loadedPrefs, notSubmitted, submitted, wantedFoods} from '../shared/room';
+import {MEETING, PEOPLE, budgetText, type Profile} from '../shared/people';
+import {invitedPeople, joinNames, loadedPrefs, nameOf, notSubmitted, submitted, wantedFoods} from '../shared/room';
 import {useChat} from '../state/room';
 import {useIsLatest} from './common';
 
@@ -177,9 +177,9 @@ export function MySubmittedCard({entryId}: {entryId: number}) {
         title={`${total}명 중 ${done}명이 조건을 보냈어요`}
         description={
           missing.length > 0
-            ? `${joinNames(missing)}의 응답을 기다리고 있어요.`
+            ? `${joinNames(room, missing)}의 응답을 기다리고 있어요.`
             : room.recommend === 'none'
-              ? `${PEOPLE[host].name} 님이 만날 지역을 정하면 알려 드릴게요.`
+              ? `${nameOf(room, host)} 님이 만날 지역을 정하면 알려 드릴게요.`
               : '모두 조건을 보냈어요.'
         }
       />

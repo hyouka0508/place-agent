@@ -1,7 +1,7 @@
 /**
  * 실험 전에 앱 안에서 받는 사전설문 화면입니다(2026-12-07 팀 요청). 온보딩(A01)보다 먼저 나옵니다.
  *
- * 1. 질문 6개(src/shared/survey.ts)에 답하고 '보내기'를 누릅니다.
+ * 1. 이름을 적고 질문 5개(src/shared/survey.ts)에 답한 뒤 '보내기'를 누릅니다. 이름은 이후 화면과 에이전트의 말에 씁니다.
  * 2. 세 사람이 모두 답할 때까지 기다립니다. 모두 답하면 서버가 GPT에게 주최자를 고르게 합니다(useHostPick).
  * 3. 정한 주최자를 알려 줍니다. 주최자에게는 고른 이유를 보여 주고, 다른 두 사람에게는 누가 주최하는지만 알려 줍니다.
  *    '시작하기'를 누르면 온보딩 첫 화면(A01)으로 갑니다.
@@ -19,8 +19,8 @@ import {CardTitle} from '../components/cards';
 import {ChoiceChips} from '../components/chips';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import SelectionMark from '../components/SelectionMark';
-import {PEOPLE, USER_IDS} from '../shared/people';
-import {isHostChosen} from '../shared/room';
+import {USER_IDS} from '../shared/people';
+import {isHostChosen, nameOf} from '../shared/room';
 import {ETC, SURVEY, isCompleteSurvey, type SurveyAnswers, type SurveyKey, type SurveyQuestion} from '../shared/survey';
 import {useChat, useHostPick} from '../state/room';
 
@@ -35,7 +35,7 @@ export default function SurveyScreen() {
 /* ---------- 1. 질문 ---------- */
 
 type Draft = Record<SurveyKey, string[]>;
-const EMPTY: Draft = {visits: [], uses: [], role: [], gather: [], decide: [], ai: []};
+const EMPTY: Draft = {visits: [], uses: [], role: [], gather: [], decide: []};
 const LABEL_STYLE = {color: 'var(--pa-color-text-mid)'};
 
 function toAnswers(draft: Draft, etc: Partial<Record<SurveyKey, string>>): SurveyAnswers {
@@ -52,7 +52,6 @@ function toAnswers(draft: Draft, etc: Partial<Record<SurveyKey, string>>): Surve
     role: one('role'),
     gather: draft.gather,
     decide: one('decide'),
-    ai: one('ai'),
     etc: Object.keys(etcText).length > 0 ? etcText : undefined,
   };
 }
@@ -61,8 +60,10 @@ function SurveyForm() {
   const {send, isSending} = useChat();
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [etc, setEtc] = useState<Partial<Record<SurveyKey, string>>>({});
+  const [name, setName] = useState('');
   const answers = toAnswers(draft, etc);
   const left = SURVEY.filter((question) => draft[question.key].length === 0).length;
+  const hasName = name.trim() !== '';
 
   return (
     <OnboardingFrame
@@ -70,14 +71,26 @@ function SurveyForm() {
         <Button
           variant="primary"
           size="lg"
-          label={left > 0 ? `${left}개 질문이 남았어요` : '보내기'}
+          label={!hasName ? '이름을 적어 주세요' : left > 0 ? `${left}개 질문이 남았어요` : '보내기'}
           width="100%"
-          isDisabled={isSending || !isCompleteSurvey(answers)}
-          onClick={() => send({type: 'submitSurvey', answers})}
+          isDisabled={isSending || !hasName || !isCompleteSurvey(answers)}
+          onClick={() => send({type: 'submitSurvey', name: name.trim(), answers})}
         />
       }>
       <OnboardingTitle title="시작하기 전에 몇 가지만 여쭤볼게요" description="답에 맞춰 이번 실험에서 맡을 역할을 정해요" />
       <VStack paddingInline={4} paddingBlockEnd={4}>
+        {/* 이름 칸의 이름은 질문과 같은 모양(16/22 굵기 700)으로 위에 씁니다. */}
+        <VStack gap={2} paddingBlock={4}>
+          <VStack gap={1.5}>
+            <Text weight="bold" color="inherit" style={LABEL_STYLE}>
+              이름
+            </Text>
+            <Text size="sm" color="secondary">
+              실험 화면에서 이 이름으로 불러 드려요
+            </Text>
+          </VStack>
+          <TextInput label="이름" isLabelHidden value={name} onChange={(next) => setName(next.slice(0, 20))} placeholder="예: 홍길동" autoComplete="name" width="100%" />
+        </VStack>
         {SURVEY.map((question) => (
           <QuestionBlock
             key={question.key}
@@ -184,7 +197,7 @@ function HostNotice() {
   const {room, me, host, send, isSending} = useChat();
   const isHost = me === host;
   const reason = room.hostPick?.state === 'done' ? room.hostPick.reason : '';
-  const hostName = PEOPLE[host].name;
+  const hostName = nameOf(room, host);
 
   return (
     <OnboardingFrame
