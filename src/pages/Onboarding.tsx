@@ -63,10 +63,10 @@ const ENTRY_GRADIENT: CSSProperties = {
 };
 // 첫 화면의 입력창은 파란 그러데이션 위에 있어서 배경을 더 하얗게 합니다(입력창 Card가 읽는 --pa-composer-bg를 이 화면에서만 바꿈).
 const ENTRY_BODY = {position: 'relative', flex: '1 1 0', minHeight: 0, '--pa-composer-bg': 'var(--pa-composer-bg-entry)'} as CSSProperties;
-const GREETING: CSSProperties = {fontSize: 'var(--pa-font-size-greeting)', lineHeight: 1.4};
+const GREETING: CSSProperties = {fontSize: 'var(--pa-font-size-greeting)', lineHeight: 'var(--pa-line-height-greeting)'};
 // 추천 줄은 버튼이지만 피그마처럼 왼쪽 끝(좌우 여백 20)에 붙입니다.
 const SUGGESTION: CSSProperties = {justifyContent: 'flex-start', paddingInline: 0, height: 'auto'};
-const ENTRY_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', fontWeight: 800};
+const ENTRY_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', fontWeight: 'var(--font-weight-bold)'};
 
 function EntryScreen({me, person, send, isSending}: StepProps) {
   const info = PEOPLE[me];
@@ -210,7 +210,7 @@ const INTRO_IMAGE: CSSProperties = {
   objectPosition: 'top',
   pointerEvents: 'none',
 };
-const INTRO_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-intro)', lineHeight: 1.4};
+const INTRO_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-intro)', lineHeight: 'var(--pa-line-height-intro)'};
 
 function IntroScreen({send, isSending}: StepProps) {
   return (

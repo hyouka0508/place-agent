@@ -9,7 +9,7 @@
  *   --spacing-3 = 12px (대화 항목 간격, 정보 줄 사이), --spacing-4 = 16px (카드 안쪽 여백, 화면 좌우 여백 = SEED global gutter)
  *
  * 피그마는 화면 묶음마다 버튼 글자 크기와 굵기가 조금씩 다릅니다(15 Bold, 16 SemiBold, 18 SemiBold).
- * 인계 문서 7번에 정리한 값(큰 버튼 16 SemiBold)으로 맞췄습니다.
+ * 인계 문서 7번에 정리한 값(큰 버튼 16 SemiBold)으로 맞췄다가, 2026-12-07에 SEED에 맞춰 굵기 600을 700으로 바꿨습니다(아래 --font-weight-semibold).
  */
 import {defineTheme} from '@astryxdesign/core/theme';
 import {neutralTheme} from '@astryxdesign/theme-neutral';
@@ -39,6 +39,26 @@ const fontSizes = {
   '--text-supporting-size': '0.8125rem', // 13: 카드 설명 (Text type="supporting")
 };
 
+/**
+ * 행간입니다. 2026-12-07에 SEED(당근 디자인 시스템) 타이포그래피에 맞췄습니다(전에는 글자 크기의 1.43~1.67배).
+ * SEED의 글자 크기와 행간(px): 11/15, 12/16, 13/18, 14/19, 16/22, 18/24, 20/27, 22/30, 24/32, 26/35, 32/42
+ * Astryx는 행간을 글자 크기에 곱하는 비율로 받으므로, 각 글자 종류의 기본 크기에서 SEED 행간이 나오는 비율을 넣었습니다.
+ * Text의 size로 크기만 바꾼 글(예: 본문 16)도 같은 비율(약 1.36)을 써서 SEED 행간과 1px 안으로 맞습니다.
+ * neutral 테마는 휴대폰에서 행간도 바꾸므로, 글자 크기처럼 adaptations에서 한 번 더 넣습니다.
+ */
+const leadings = {
+  '--text-body-leading': '1.3571', // 14/19
+  '--text-label-leading': '1.3571', // 14/19 (버튼, 칩)
+  '--text-large-leading': '1.375', // 16/22
+  '--text-supporting-leading': '1.3846', // 13/18
+  '--text-heading-1-leading': '1.3333', // 24/32
+  '--text-heading-2-leading': '1.35', // 20/27
+  '--text-heading-3-leading': '1.375', // 16/22
+  '--text-heading-4-leading': '1.3571', // 14/19
+  '--text-heading-5-leading': '1.3333', // 12/16
+  '--text-heading-6-leading': '1.3636', // 11/15
+};
+
 export const placeTheme = defineTheme({
   name: 'place',
   extends: neutralTheme,
@@ -56,6 +76,9 @@ export const placeTheme = defineTheme({
 
   tokens: {
     ...fontSizes,
+    ...leadings,
+    // SEED는 굵기를 400(regular), 500(medium), 700(bold) 세 가지만 씁니다. 600(semibold)을 쓰던 곳(버튼 글자, 정보 값 등)은 700으로 보입니다.
+    '--font-weight-semibold': '700',
 
     // 글자
     '--color-text-primary': '#111111',
@@ -99,7 +122,6 @@ export const placeTheme = defineTheme({
     '--size-element-lg': '52px', // 시트와 아래 고정 영역의 버튼
 
     // 본문 줄 높이 150%
-    '--text-body-leading': '1.5',
   },
 
   /** Astryx 토큰에 없는 팀 값입니다. 화면 코드에서는 var(--pa-...)로 씁니다. */
@@ -170,6 +192,8 @@ export const placeTheme = defineTheme({
     // 글자 크기 단계에 없는 피그마 크기입니다.
     '--pa-font-size-intro': '2rem', // 32: 서비스 소개(A02) 제목
     '--pa-font-size-greeting': '1.625rem', // 26: 서비스 진입(A01) 인사
+    '--pa-line-height-greeting': '2.1875rem', // 35 (SEED 26/35)
+    '--pa-line-height-intro': '2.625rem', // 42 (SEED 32/42)
     '--pa-font-size-done': '1.375rem', // 22: 예약 완료(F03-3) 제목
     '--pa-font-size-title-sm': '1.125rem', // 18: 서비스 진입 제목, 시작하기 버튼, 최종 장소 이름
     '--pa-photo-size-sm': '72px', // 작은 후보 카드 사진
@@ -192,7 +216,7 @@ export const placeTheme = defineTheme({
         // 휴대폰에서는 바텀 시트를 화면 너비로 엽니다.
         when: {width: {below: 'lg'}, pointer: 'coarse'},
         value: {
-          tokens: fontSizes,
+          tokens: {...fontSizes, ...leadings},
           localTokens: {'--pa-sheet-max-width': '100%'},
         },
       },
