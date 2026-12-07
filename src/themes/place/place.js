@@ -305,7 +305,6 @@ export const placeTheme = {
     "--pa-glass-bg": "rgba(255, 255, 255, 0.6)",
     "--pa-glass-backdrop": "blur(3.5px) saturate(150%)",
     "--pa-glass-shadow": "0 8px 18px -8px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.08)",
-    "--pa-glass-rim": "inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 3px 2px -1px rgba(255, 255, 255, 0.95), inset 0 0 10px rgba(0, 0, 0, 0.1)",
     "--pa-shadow-tag": "0 0 12px rgba(0, 0, 0, 0.12)",
     "--pa-composer-bg": "rgba(255, 255, 255, 0.74)",
     "--pa-composer-bg-entry": "rgba(255, 255, 255, 0.85)",
@@ -422,7 +421,6 @@ export const placeTheme = {
     "--pa-glass-bg": "place",
     "--pa-glass-backdrop": "place",
     "--pa-glass-shadow": "place",
-    "--pa-glass-rim": "place",
     "--pa-shadow-tag": "place",
     "--pa-composer-bg": "place",
     "--pa-composer-bg-entry": "place",
@@ -651,7 +649,7 @@ export const placeTheme = {
         "WebkitBackdropFilter": "var(--pa-glass-backdrop)",
         "color": "var(--color-icon-primary)",
         "borderRadius": "var(--pa-radius-full)",
-        "boxShadow": "var(--pa-glass-shadow), var(--pa-glass-rim)",
+        "boxShadow": "var(--pa-glass-shadow)",
         "width": "var(--pa-header-button-size)",
         "height": "var(--pa-header-button-size)"
       },
@@ -932,7 +930,7 @@ export const placeTheme = {
         "backdropFilter": "var(--pa-glass-backdrop)",
         "WebkitBackdropFilter": "var(--pa-glass-backdrop)",
         "color": "var(--pa-color-text-tag)",
-        "boxShadow": "var(--pa-glass-shadow), var(--pa-glass-rim)"
+        "boxShadow": "var(--pa-glass-shadow)"
       },
       "size:lg+color:tag": {
         "height": "var(--pa-name-tag-height)",

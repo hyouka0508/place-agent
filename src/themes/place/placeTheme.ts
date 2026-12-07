@@ -225,11 +225,10 @@ export const placeTheme = defineTheme({
     // Liquid Glass UI(liquidglass.onemorethink.dev)의 clear GlassButton을 CSS로 옮겼습니다. 그 라이브러리는 WebGL로 그리므로 설치하지 않습니다.
     // - 바탕: 흰색 60%에 뒤를 3.5px 흐리고 색을 조금 진하게 합니다(입력창 유리와 같은 흐림).
     // - 그림자: 아래로 조금 내려온 부드러운 그림자, 가장자리의 아주 옅은 선입니다.
-    // - 테두리 빛: 안쪽 가장자리를 따라 흰 선, 위쪽의 밝은 빛, 가장자리 안쪽의 옅은 회색 음영입니다.
+    // - 가장자리의 두께(안쪽 흰 선, 위쪽 빛, 안쪽 회색 음영)는 그리지 않습니다(2026-12-07 팀 요청으로 뺌).
     '--pa-glass-bg': 'rgba(255, 255, 255, 0.6)',
     '--pa-glass-backdrop': 'blur(3.5px) saturate(150%)',
     '--pa-glass-shadow': '0 8px 18px -8px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.08)',
-    '--pa-glass-rim': 'inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 3px 2px -1px rgba(255, 255, 255, 0.95), inset 0 0 10px rgba(0, 0, 0, 0.1)',
     '--pa-shadow-tag': '0 0 12px rgba(0, 0, 0, 0.12)', // 캐릭터와 이름표 묶음 그림자
 
     // 입력창 (2026-12-07 팀 요청으로 바꿈)
@@ -470,7 +469,7 @@ export const placeTheme = defineTheme({
         WebkitBackdropFilter: 'var(--pa-glass-backdrop)',
         color: 'var(--color-icon-primary)',
         borderRadius: 'var(--pa-radius-full)',
-        boxShadow: 'var(--pa-glass-shadow), var(--pa-glass-rim)',
+        boxShadow: 'var(--pa-glass-shadow)',
         width: 'var(--pa-header-button-size)',
         height: 'var(--pa-header-button-size)',
       },
@@ -524,7 +523,7 @@ export const placeTheme = defineTheme({
         backdropFilter: 'var(--pa-glass-backdrop)',
         WebkitBackdropFilter: 'var(--pa-glass-backdrop)',
         color: 'var(--pa-color-text-tag)',
-        boxShadow: 'var(--pa-glass-shadow), var(--pa-glass-rim)',
+        boxShadow: 'var(--pa-glass-shadow)',
       },
       // 이름표는 늘 큰 크기(lg)로 씁니다. 높이 28, 좌우 여백 12
       'size:lg+color:tag': {height: 'var(--pa-name-tag-height)', paddingInline: 'var(--spacing-3)'},
