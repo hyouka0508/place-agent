@@ -75,7 +75,7 @@ export function ButtonRow({children, gap = 2}: {children: ReactNode; gap?: 2 | 3
 export function NoticeBand({children, tone = 'warning'}: {children: string; tone?: 'warning' | 'info'}) {
   return (
     <Card variant={tone === 'info' ? 'noticeInfo' : 'notice'} width="100%">
-      <Text size="sm" weight="medium" color="inherit">
+      <Text color="inherit">
         {children}
       </Text>
     </Card>
@@ -88,10 +88,10 @@ export function StatusBand({title, description, end}: {title: string; descriptio
     return (
       <Card variant="band" width="100%">
         <HStack hAlign="between" vAlign="center" gap={2}>
-          <Text type="supporting" weight="bold" color="primary">
+          <Text weight="bold" color="primary">
             {title}
           </Text>
-          <Text size="sm" weight="medium" color="secondary">
+          <Text color="secondary">
             {end}
           </Text>
         </HStack>
@@ -101,14 +101,10 @@ export function StatusBand({title, description, end}: {title: string; descriptio
   return (
     <Card variant="band" width="100%">
       <VStack gap={1.5}>
-        <Text size="sm" weight="bold" color="inherit">
+        <Text weight="bold" color="inherit">
           {title}
         </Text>
-        {description && (
-          <Text size="sm" weight="medium" color="secondary">
-            {description}
-          </Text>
-        )}
+        {description && <Text color="secondary">{description}</Text>}
       </VStack>
     </Card>
   );

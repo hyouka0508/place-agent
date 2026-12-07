@@ -7,7 +7,7 @@
  * - 추천 근거 시트(D05)는 이 화면이 엽니다.
  * - GPT 답은 Markdown으로 그립니다. 답을 쓰는 동안에는 오는 글자를 차례로 보여 주고(isStreaming), 그동안 입력창을 막습니다.
  */
-import {useEffect, useRef, type ReactNode} from 'react';
+import {useEffect, useRef, type CSSProperties, type ReactNode} from 'react';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
 import {Markdown} from '@astryxdesign/core/Markdown';
 import {VStack} from '@astryxdesign/core/Stack';
@@ -33,6 +33,9 @@ import {FinalCard, ReservationCard, ReservedNoticeCard, RevoteCard, VoteCard, Vo
 import {HOST} from '../shared/people';
 import {currentMascot, pendingReply, voteHostId, type AgentEntry, type Person} from '../shared/room';
 import {useChat} from '../state/room';
+
+// 카드 아래 회색 글: SEED의 부가 정보 글(articleNote)과 같은 14/22, 굵기 400입니다(2026-12-07 팀 요청으로 12에서 바꿈).
+const NOTE: CSSProperties = {lineHeight: 'var(--pa-note-leading)'};
 
 function renderCard(entry: AgentEntry): ReactNode {
   const card = entry.card;
@@ -120,7 +123,7 @@ function AgentEntryView({entry}: {entry: AgentEntry}) {
         {(entry.gpt || entry.text) && <AgentText>{entry.gpt ? <GptText entry={entry} /> : <Text>{entry.text}</Text>}</AgentText>}
         {renderCard(entry)}
         {entry.note && (
-          <Text size="sm" weight="medium" color="secondary">
+          <Text color="secondary" style={NOTE}>
             {entry.note}
           </Text>
         )}

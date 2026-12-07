@@ -102,7 +102,7 @@ export default function CandidateCard({
               <Text size="lg" weight="bold">
                 {name}
               </Text>
-              <Text size="sm" weight="medium" color="secondary">
+              <Text type="supporting">
                 {reason}
               </Text>
             </VStack>

@@ -26,11 +26,15 @@ import {uiImages} from '../assets';
 // 글자가 16px보다 작으면 iPhone이 글자 칸을 누를 때 화면을 확대합니다.
 const INPUT_CONTROL = {
   height: 'var(--pa-send-button-size)',
+  // 팀 테마의 입력칸 높이(52, SEED Text Input large)를 쓰지 않고, 알약 입력창(48) 안에 맞는 높이를 씁니다.
+  minHeight: '0',
   backgroundColor: 'transparent',
   borderColor: 'transparent',
   boxShadow: 'none',
   paddingInline: 'var(--spacing-2)',
   '--text-body-size': 'var(--font-size-lg)',
+  // 행간은 SEED t5와 같은 22입니다(2026-12-07).
+  '--text-body-leading': 'var(--text-large-leading)',
   '--color-text-primary': 'var(--pa-color-input-text)',
   '--color-text-secondary': 'var(--pa-composer-placeholder)',
 } as CSSProperties;

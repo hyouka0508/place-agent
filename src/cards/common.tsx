@@ -132,7 +132,7 @@ export function CompactCandidate({item, rank, isMine = false}: {item: Ranked; ra
             <Text size="lg" weight="bold">
               {place.name}
             </Text>
-            <Text size="sm" weight="medium" color="secondary">
+            <Text type="supporting">
               {item.condition} · 이동 {place.minutes}분
             </Text>
           </VStack>
@@ -182,7 +182,7 @@ export function OptionCard({
           <Text weight="bold" color={isSelected ? 'accent' : 'primary'}>
             {title}
           </Text>
-          <Text size="sm" weight="medium" color="secondary">
+          <Text type="supporting">
             {description}
           </Text>
         </VStack>

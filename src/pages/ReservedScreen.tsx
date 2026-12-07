@@ -36,7 +36,7 @@ function DoneRow({title, description}: {title: string; description: string}) {
         <CheckCircle />
         <VStack gap={0.5}>
           <Text weight="bold">{title}</Text>
-          <Text size="sm" weight="medium" color="secondary">
+          <Text type="supporting">
             {description}
           </Text>
         </VStack>

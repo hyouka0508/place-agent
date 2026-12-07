@@ -154,7 +154,7 @@ export function VoteFooter() {
         isDisabled={count === 0 || isSending}
         onClick={() => send({type: 'finishVote'})}
       />
-      <Text size="sm" weight="medium" color="secondary">
+      <Text color="secondary">
         여러 곳을 고를 수 있어요
       </Text>
     </VStack>
@@ -407,7 +407,7 @@ export function ReservationCard() {
         </VStack>
         <Divider />
         <VStack gap={2}>
-          <Text type="supporting" weight="bold">
+          <Text size="lg" weight="bold">
             좌석
           </Text>
           <ChoiceChips
@@ -419,7 +419,7 @@ export function ReservationCard() {
           />
         </VStack>
         <VStack gap={2}>
-          <Text type="supporting" weight="bold">
+          <Text size="lg" weight="bold">
             분위기
           </Text>
           <ChoiceChips
@@ -432,7 +432,7 @@ export function ReservationCard() {
         </VStack>
         {/* 이름은 좌석, 분위기와 같은 모양으로 위에 따로 씁니다. */}
         <VStack gap={2}>
-          <Text type="supporting" weight="bold">
+          <Text size="lg" weight="bold">
             요청 사항
           </Text>
           <TextInput

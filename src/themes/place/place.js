@@ -229,6 +229,9 @@ export const placeTheme = {
     "--pa-color-text-mid": "#444444",
     "--pa-color-text-tag": "#555555",
     "--pa-color-bubble-me": "#EDEDED",
+    "--pa-chat-text-size": "var(--font-size-lg)",
+    "--pa-chat-text-leading": "1.5",
+    "--pa-note-leading": "1.5714",
     "--pa-color-selected-border": "#2B7BF7",
     "--pa-color-chip-text": "#2B7BF7",
     "--pa-color-outline-border": "#CFCFCF",
@@ -289,7 +292,8 @@ export const placeTheme = {
     "--pa-button-lg-font-size": "1.125rem",
     "--pa-button-lg-leading": "1.3333",
     "--pa-radius-notice": "12px",
-    "--pa-radius-field": "10px",
+    "--pa-radius-field": "12px",
+    "--pa-field-height": "52px",
     "--pa-radius-full": "999px",
     "--pa-header-gradient": "linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0))",
     "--pa-header-fog-height": "calc(100px + var(--pa-header-top))",
@@ -298,8 +302,10 @@ export const placeTheme = {
     "--pa-header-button-size": "48px",
     "--pa-mascot-size": "64px",
     "--pa-name-tag-height": "28px",
-    "--pa-shadow-float": "0 0 24px rgba(0, 0, 0, 0.12)",
-    "--pa-shadow-mascot": "0 0 16px rgba(0, 0, 0, 0.25)",
+    "--pa-glass-bg": "rgba(255, 255, 255, 0.6)",
+    "--pa-glass-backdrop": "blur(3.5px) saturate(150%)",
+    "--pa-glass-shadow": "0 6px 16px -6px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.06)",
+    "--pa-glass-rim": "inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 2px 1px rgba(255, 255, 255, 0.95), inset 0 -2px 2px rgba(255, 255, 255, 0.55), inset 0 0 8px rgba(0, 0, 0, 0.06)",
     "--pa-shadow-tag": "0 0 12px rgba(0, 0, 0, 0.12)",
     "--pa-composer-bg": "rgba(255, 255, 255, 0.74)",
     "--pa-composer-bg-entry": "rgba(255, 255, 255, 0.85)",
@@ -340,6 +346,9 @@ export const placeTheme = {
     "--pa-color-text-mid": "place",
     "--pa-color-text-tag": "place",
     "--pa-color-bubble-me": "place",
+    "--pa-chat-text-size": "place",
+    "--pa-chat-text-leading": "place",
+    "--pa-note-leading": "place",
     "--pa-color-selected-border": "place",
     "--pa-color-chip-text": "place",
     "--pa-color-outline-border": "place",
@@ -401,6 +410,7 @@ export const placeTheme = {
     "--pa-button-lg-leading": "place",
     "--pa-radius-notice": "place",
     "--pa-radius-field": "place",
+    "--pa-field-height": "place",
     "--pa-radius-full": "place",
     "--pa-header-gradient": "place",
     "--pa-header-fog-height": "place",
@@ -409,8 +419,10 @@ export const placeTheme = {
     "--pa-header-button-size": "place",
     "--pa-mascot-size": "place",
     "--pa-name-tag-height": "place",
-    "--pa-shadow-float": "place",
-    "--pa-shadow-mascot": "place",
+    "--pa-glass-bg": "place",
+    "--pa-glass-backdrop": "place",
+    "--pa-glass-shadow": "place",
+    "--pa-glass-rim": "place",
     "--pa-shadow-tag": "place",
     "--pa-composer-bg": "place",
     "--pa-composer-bg-entry": "place",
@@ -634,10 +646,12 @@ export const placeTheme = {
         "fontWeight": "var(--font-weight-bold)"
       },
       "variant:float": {
-        "backgroundColor": "var(--color-background-surface)",
+        "backgroundColor": "var(--pa-glass-bg)",
+        "backdropFilter": "var(--pa-glass-backdrop)",
+        "WebkitBackdropFilter": "var(--pa-glass-backdrop)",
         "color": "var(--color-icon-primary)",
         "borderRadius": "var(--pa-radius-full)",
-        "boxShadow": "var(--pa-shadow-float)",
+        "boxShadow": "var(--pa-glass-shadow), var(--pa-glass-rim)",
         "width": "var(--pa-header-button-size)",
         "height": "var(--pa-header-button-size)"
       },
@@ -914,9 +928,11 @@ export const placeTheme = {
         "fontWeight": "var(--font-weight-medium)"
       },
       "color:tag": {
-        "backgroundColor": "var(--color-background-surface)",
+        "backgroundColor": "var(--pa-glass-bg)",
+        "backdropFilter": "var(--pa-glass-backdrop)",
+        "WebkitBackdropFilter": "var(--pa-glass-backdrop)",
         "color": "var(--pa-color-text-tag)",
-        "boxShadow": "var(--pa-shadow-tag)"
+        "boxShadow": "var(--pa-glass-shadow), var(--pa-glass-rim)"
       },
       "size:lg+color:tag": {
         "height": "var(--pa-name-tag-height)",
@@ -980,8 +996,11 @@ export const placeTheme = {
         "backgroundColor": "var(--color-background-muted)",
         "borderColor": "transparent",
         "borderRadius": "var(--pa-radius-field)",
-        "paddingInline": "var(--spacing-3)",
-        "fontWeight": "var(--font-weight-medium)"
+        "paddingInline": "var(--spacing-4)",
+        "minHeight": "var(--pa-field-height)",
+        "fontWeight": "var(--font-weight-regular)",
+        "--text-body-size": "var(--font-size-lg)",
+        "--text-body-leading": "var(--text-large-leading)"
       }
     },
     "toggle-button-group": {
@@ -1095,6 +1114,10 @@ export const placeTheme = {
       "sender:user": {
         "backgroundColor": "var(--pa-color-bubble-me)",
         "color": "var(--color-text-primary)",
+        "fontSize": "var(--pa-chat-text-size)",
+        "lineHeight": "var(--pa-chat-text-leading)",
+        "fontWeight": "var(--font-weight-regular)",
+        "letterSpacing": "0",
         "padding": "var(--spacing-3) var(--spacing-4)",
         "borderRadius": "var(--radius-chat)"
       }

@@ -129,6 +129,11 @@ export const placeTheme = defineTheme({
     '--pa-color-text-mid': '#444444', // 중간 글자 (선택 안 한 칩, 조건 칩)
     '--pa-color-text-tag': '#555555', // 캐릭터 이름표, 대기 칩의 글자
     '--pa-color-bubble-me': '#EDEDED', // 내 말풍선
+    // 대화 글자: 에이전트가 하는 말과 내 말풍선입니다. SEED의 대화, 게시물 본문 글자(articleBody)와 같은 16/24, 굵기 400입니다(2026-12-07 팀 요청).
+    // SEED는 자간을 따로 정하지 않으므로 0(글꼴 기본)으로 둡니다.
+    '--pa-chat-text-size': 'var(--font-size-lg)', // 16 (SEED t5)
+    '--pa-chat-text-leading': '1.5', // 24 (SEED line-height t6)
+    '--pa-note-leading': '1.5714', // 22: 카드 아래 회색 글 14/22 (SEED articleNote, 2026-12-07)
     '--pa-color-selected-border': '#2B7BF7', // 선택 테두리, 1순위 칩 배경
     '--pa-color-chip-text': '#2B7BF7', // 상태 칩 글자
     '--pa-color-outline-border': '#CFCFCF', // 후보 카드 안 외곽선 버튼의 선
@@ -201,7 +206,9 @@ export const placeTheme = defineTheme({
     '--pa-button-lg-font-size': '1.125rem', // 18
     '--pa-button-lg-leading': '1.3333', // 18/24
     '--pa-radius-notice': '12px', // 알림 띠
-    '--pa-radius-field': '10px', // 입력칸 (피그마 F03-2 요청 사항)
+    // 입력칸(요청 사항, 진행자 비밀번호): SEED Text Input large와 같은 높이 52, 모서리 12, 좌우 16, 글자 16/22 굵기 400입니다(2026-12-07 팀 요청).
+    '--pa-radius-field': '12px',
+    '--pa-field-height': '52px',
     '--pa-radius-full': '999px', // 칩, 원형 버튼
 
     // 헤더
@@ -214,8 +221,16 @@ export const placeTheme = defineTheme({
     '--pa-header-button-size': '48px', // 왼쪽과 오른쪽 원형 버튼
     '--pa-mascot-size': '64px', // 캐릭터 원
     '--pa-name-tag-height': '28px', // 캐릭터 이름표
-    '--pa-shadow-float': '0 0 24px rgba(0, 0, 0, 0.12)', // 원형 버튼 그림자
-    '--pa-shadow-mascot': '0 0 16px rgba(0, 0, 0, 0.25)', // 캐릭터 원 그림자
+    // 헤더의 유리 모양(메뉴 버튼, 캐릭터 원, 이름표)입니다(2026-12-07 팀 요청).
+    // Liquid Glass UI(liquidglass.onemorethink.dev)의 clear GlassButton을 CSS로 옮겼습니다. 그 라이브러리는 WebGL로 그리므로 설치하지 않습니다.
+    // - 바탕: 흰색 60%에 뒤를 3.5px 흐리고 색을 조금 진하게 합니다(입력창 유리와 같은 흐림).
+    // - 그림자: 아래로 조금 내려온 부드러운 그림자, 가장자리의 아주 옅은 선입니다.
+    // - 테두리 빛: 안쪽 가장자리를 따라 흰 선, 위쪽의 밝은 빛과 아래쪽의 옅은 반사, 가장자리 안쪽의 옅은 회색 음영입니다.
+    '--pa-glass-bg': 'rgba(255, 255, 255, 0.6)',
+    '--pa-glass-backdrop': 'blur(3.5px) saturate(150%)',
+    '--pa-glass-shadow': '0 6px 16px -6px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.06)',
+    '--pa-glass-rim':
+      'inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 2px 1px rgba(255, 255, 255, 0.95), inset 0 -2px 2px rgba(255, 255, 255, 0.55), inset 0 0 8px rgba(0, 0, 0, 0.06)',
     '--pa-shadow-tag': '0 0 12px rgba(0, 0, 0, 0.12)', // 캐릭터와 이름표 묶음 그림자
 
     // 입력창 (2026-12-07 팀 요청으로 바꿈)
@@ -449,12 +464,14 @@ export const placeTheme = defineTheme({
         fontSize: 'var(--font-size-sm)',
         fontWeight: 'var(--font-weight-bold)',
       },
-      // 헤더의 흰 원형 버튼 (메뉴): 지름 48, 그림자
+      // 헤더의 원형 유리 버튼 (메뉴): 지름 48. 유리 모양은 위의 --pa-glass-* 값입니다(2026-12-07 팀 요청).
       'variant:float': {
-        backgroundColor: 'var(--color-background-surface)',
+        backgroundColor: 'var(--pa-glass-bg)',
+        backdropFilter: 'var(--pa-glass-backdrop)',
+        WebkitBackdropFilter: 'var(--pa-glass-backdrop)',
         color: 'var(--color-icon-primary)',
         borderRadius: 'var(--pa-radius-full)',
-        boxShadow: 'var(--pa-shadow-float)',
+        boxShadow: 'var(--pa-glass-shadow), var(--pa-glass-rim)',
         width: 'var(--pa-header-button-size)',
         height: 'var(--pa-header-button-size)',
       },
@@ -502,11 +519,13 @@ export const placeTheme = defineTheme({
         color: 'var(--color-text-warning)',
         fontWeight: 'var(--font-weight-medium)',
       },
-      // 헤더의 캐릭터 이름표: 흰 배경, 높이 28, 좌우 12, 글자 12 Bold #555
+      // 헤더의 캐릭터 이름표: 유리 바탕(메뉴 버튼과 같음), 높이 28, 좌우 12, 글자 12 Bold #555
       'color:tag': {
-        backgroundColor: 'var(--color-background-surface)',
+        backgroundColor: 'var(--pa-glass-bg)',
+        backdropFilter: 'var(--pa-glass-backdrop)',
+        WebkitBackdropFilter: 'var(--pa-glass-backdrop)',
         color: 'var(--pa-color-text-tag)',
-        boxShadow: 'var(--pa-shadow-tag)',
+        boxShadow: 'var(--pa-glass-shadow), var(--pa-glass-rim)',
       },
       // 이름표는 늘 큰 크기(lg)로 씁니다. 높이 28, 좌우 여백 12
       'size:lg+color:tag': {height: 'var(--pa-name-tag-height)', paddingInline: 'var(--spacing-3)'},
@@ -551,15 +570,18 @@ export const placeTheme = defineTheme({
       'size:sm+color:mapCenter': {height: '24px', fontSize: 'var(--font-size-sm)', paddingInline: 'var(--spacing-2)'},
     },
 
-    // 입력칸 (예약 요청 사항, 진행자 비밀번호): 피그마 F03-2(738:1967)처럼 선 없는 회색 칸, 모서리 10, 좌우 12, 글자 14 Medium.
+    // 입력칸 (예약 요청 사항, 진행자 비밀번호): 피그마 F03-2(738:1967)처럼 선 없는 회색 칸입니다. 크기는 SEED Text Input large(높이 52, 모서리 12, 좌우 16, 글자 16/22 굵기 400)입니다.
     // 대화 입력창(ChatInput)은 controlStyle로 배경과 선을 따로 지웁니다.
     'text-input': {
       base: {
         backgroundColor: 'var(--color-background-muted)',
         borderColor: 'transparent',
         borderRadius: 'var(--pa-radius-field)',
-        paddingInline: 'var(--spacing-3)',
-        fontWeight: 'var(--font-weight-medium)',
+        paddingInline: 'var(--spacing-4)',
+        minHeight: 'var(--pa-field-height)',
+        fontWeight: 'var(--font-weight-regular)',
+        '--text-body-size': 'var(--font-size-lg)',
+        '--text-body-leading': 'var(--text-large-leading)',
       },
     },
 
@@ -670,11 +692,15 @@ export const placeTheme = defineTheme({
       base: {backgroundColor: 'var(--pa-color-place-tab-selected)', transition: 'none'},
     },
 
-    // 내 말풍선: 배경 #EDEDED, 모서리 24, 안쪽 여백 12/16
+    // 내 말풍선: 배경 #EDEDED, 모서리 24, 안쪽 여백 12/16, 글자 16/24(SEED articleBody, 2026-12-07 팀 요청으로 14에서 바꿈)
     'chat-message-bubble': {
       'sender:user': {
         backgroundColor: 'var(--pa-color-bubble-me)',
         color: 'var(--color-text-primary)',
+        fontSize: 'var(--pa-chat-text-size)',
+        lineHeight: 'var(--pa-chat-text-leading)',
+        fontWeight: 'var(--font-weight-regular)',
+        letterSpacing: '0',
         padding: 'var(--spacing-3) var(--spacing-4)',
         borderRadius: 'var(--radius-chat)',
       },

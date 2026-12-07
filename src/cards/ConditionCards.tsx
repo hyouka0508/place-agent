@@ -105,12 +105,12 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
           value={foods}
           onChange={(value) => isActive && setFoods(nextFoods(foods, value))}
         />
-        <Text size="sm" weight="medium" color="secondary">
+        <Text color="secondary">
           여러 개를 고를 수 있어요
         </Text>
       </VStack>
       <VStack gap={2}>
-        <Text size="sm" weight="medium" color="secondary">
+        <Text size="lg" weight="bold">
           불러온 내 취향
         </Text>
         <ChoiceChips
@@ -120,7 +120,7 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
           value={prefs}
           onChange={(value) => isActive && setPrefs(value)}
         />
-        <Text size="sm" weight="medium" color="secondary">
+        <Text color="secondary">
           이번 만남에 쓰지 않을 취향은 눌러서 뺄 수 있어요
         </Text>
       </VStack>

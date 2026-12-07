@@ -15,13 +15,23 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {motion, useReducedMotion} from 'motion/react';
 import {mascotMedia, type MascotState} from '../assets';
 
+// 원의 그림자와 테두리 빛은 헤더의 유리 버튼과 같습니다(팀 테마의 --pa-glass-*, 2026-12-07 팀 요청).
+// 영상이 원을 꽉 채우므로, 테두리 빛은 영상 위에 겹친 층(RIM)에 그립니다.
 const FRAME: CSSProperties = {
   position: 'relative',
   flexShrink: 0,
   overflow: 'hidden',
   borderRadius: 'var(--pa-radius-full)',
   backgroundColor: 'var(--color-background-surface)',
-  boxShadow: 'var(--pa-shadow-mascot)',
+  boxShadow: 'var(--pa-glass-shadow)',
+};
+
+const RIM: CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+  borderRadius: 'inherit',
+  boxShadow: 'var(--pa-glass-rim)',
+  pointerEvents: 'none',
 };
 
 const LAYER: CSSProperties = {
@@ -46,6 +56,7 @@ export default function Mascot({state = 'Default'}: MascotProps) {
       <img src={media.image} alt="" style={LAYER} />
       {/* 상태가 바뀌면 영상을 새로 불러오고, 그동안 새 상태의 정지 그림이 보입니다. */}
       {!isReducedMotion && <MascotVideo key={state} src={media.video} />}
+      <VStack style={RIM} aria-hidden />
     </VStack>
   );
 }

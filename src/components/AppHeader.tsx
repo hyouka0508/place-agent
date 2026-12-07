@@ -1,7 +1,8 @@
 /**
  * 화면 위쪽 헤더입니다. 피그마 Header 컴포넌트(681:1106)와 같은 모양입니다.
  *
- * - 왼쪽에 흰 원형 메뉴 버튼이 있고, 가운데에 캐릭터와 이름표가 있습니다.
+ * - 왼쪽에 원형 메뉴 버튼이 있고, 가운데에 캐릭터와 이름표가 있습니다.
+ *   세 가지 모두 Liquid Glass UI를 참고한 유리 모양입니다(팀 테마의 --pa-glass-*, 2026-12-07 팀 요청).
  * - 화면 맨 위에서 --pa-header-top(8과 휴대폰 안전 영역)만큼 띄웁니다. 붙어 있으면 버튼과 캐릭터 위쪽이 잘려 보입니다.
  * - 캐릭터와 이름표는 헤더 아래로 넘쳐 있습니다. 그래서 대화는 위에서 --pa-chat-top(113px + 위 여백)부터 시작합니다.
  * - 헤더는 대화 위에 겹쳐 놓습니다. 대화를 위로 올리면 헤더의 흰 그러데이션과 흐림 층 아래로 지나갑니다.
@@ -83,13 +84,13 @@ function useHold(onHold: () => void) {
   };
 }
 
-// 피그마에서는 캐릭터와 이름표 묶음 전체에 그림자가 한 겹 더 있습니다.
+// 캐릭터와 이름표 묶음입니다. 그림자는 캐릭터와 이름표가 각각 유리 그림자로 갖습니다.
+// 묶음에 filter(drop-shadow)를 걸면 안쪽 유리의 흐림(backdrop-filter)이 뒤의 대화를 보지 못하므로 걸지 않습니다.
 const CENTER: CSSProperties = {
   position: 'absolute',
   insetBlockStart: 0,
   insetInlineStart: '50%',
   transform: 'translateX(-50%)',
-  filter: 'drop-shadow(var(--pa-shadow-tag))',
 };
 
 type AppHeaderProps = {

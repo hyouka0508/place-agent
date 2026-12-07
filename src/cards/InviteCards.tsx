@@ -112,7 +112,7 @@ function InviteSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (is
             </Card>
             <VStack gap={0.5} width="100%">
               <Text weight="bold">네이버 주소록에서 고르기</Text>
-              <Text size="sm" color="secondary">
+              <Text type="supporting">
                 연락처를 불러와 선택해요
               </Text>
             </VStack>

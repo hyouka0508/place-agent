@@ -313,6 +313,9 @@
     --pa-color-text-mid: #444444;
     --pa-color-text-tag: #555555;
     --pa-color-bubble-me: #EDEDED;
+    --pa-chat-text-size: var(--font-size-lg);
+    --pa-chat-text-leading: 1.5;
+    --pa-note-leading: 1.5714;
     --pa-color-selected-border: #2B7BF7;
     --pa-color-chip-text: #2B7BF7;
     --pa-color-outline-border: #CFCFCF;
@@ -373,7 +376,8 @@
     --pa-button-lg-font-size: 1.125rem;
     --pa-button-lg-leading: 1.3333;
     --pa-radius-notice: 12px;
-    --pa-radius-field: 10px;
+    --pa-radius-field: 12px;
+    --pa-field-height: 52px;
     --pa-radius-full: 999px;
     --pa-header-gradient: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
     --pa-header-fog-height: calc(100px + var(--pa-header-top));
@@ -382,8 +386,10 @@
     --pa-header-button-size: 48px;
     --pa-mascot-size: 64px;
     --pa-name-tag-height: 28px;
-    --pa-shadow-float: 0 0 24px rgba(0, 0, 0, 0.12);
-    --pa-shadow-mascot: 0 0 16px rgba(0, 0, 0, 0.25);
+    --pa-glass-bg: rgba(255, 255, 255, 0.6);
+    --pa-glass-backdrop: blur(3.5px) saturate(150%);
+    --pa-glass-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+    --pa-glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 2px 1px rgba(255, 255, 255, 0.95), inset 0 -2px 2px rgba(255, 255, 255, 0.55), inset 0 0 8px rgba(0, 0, 0, 0.06);
     --pa-shadow-tag: 0 0 12px rgba(0, 0, 0, 0.12);
     --pa-composer-bg: rgba(255, 255, 255, 0.74);
     --pa-composer-bg-entry: rgba(255, 255, 255, 0.85);
@@ -633,10 +639,12 @@
   }
 
   .astryx-button[data-variant="float"] {
-    background-color: var(--color-background-surface);
+    background-color: var(--pa-glass-bg);
+    backdrop-filter: var(--pa-glass-backdrop);
+    -webkit-backdrop-filter: var(--pa-glass-backdrop);
     color: var(--color-icon-primary);
     border-radius: var(--pa-radius-full);
-    box-shadow: var(--pa-shadow-float);
+    box-shadow: var(--pa-glass-shadow), var(--pa-glass-rim);
     width: var(--pa-header-button-size);
     height: var(--pa-header-button-size);
     --_button-radius: var(--pa-radius-full);
@@ -1015,9 +1023,11 @@
   }
 
   .astryx-token[data-color="tag"] {
-    background-color: var(--color-background-surface);
+    background-color: var(--pa-glass-bg);
+    backdrop-filter: var(--pa-glass-backdrop);
+    -webkit-backdrop-filter: var(--pa-glass-backdrop);
     color: var(--pa-color-text-tag);
-    box-shadow: var(--pa-shadow-tag);
+    box-shadow: var(--pa-glass-shadow), var(--pa-glass-rim);
   }
 
   .astryx-token[data-size="lg"][data-color="tag"] {
@@ -1091,8 +1101,11 @@
     background-color: var(--color-background-muted);
     border-color: transparent;
     border-radius: var(--pa-radius-field);
-    padding-inline: var(--spacing-3);
-    font-weight: var(--font-weight-medium);
+    padding-inline: var(--spacing-4);
+    min-height: var(--pa-field-height);
+    font-weight: var(--font-weight-regular);
+    --text-body-size: var(--font-size-lg);
+    --text-body-leading: var(--text-large-leading);
   }
 
   .astryx-toggle-button-group {
@@ -1213,6 +1226,10 @@
   .astryx-chat-message-bubble[data-sender="user"] {
     background-color: var(--pa-color-bubble-me);
     color: var(--color-text-primary);
+    font-size: var(--pa-chat-text-size);
+    line-height: var(--pa-chat-text-leading);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: 0;
     padding: var(--spacing-3) var(--spacing-4);
     border-radius: var(--radius-chat);
   }
