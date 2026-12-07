@@ -26,6 +26,7 @@ import {naverServiceIcons, onboardingImages} from '../assets';
 import {MeetingRows} from '../cards/InviteCards';
 import {CardTitle} from '../components/cards';
 import ChatInput from '../components/ChatInput';
+import {Pressable} from '../components/Pressable';
 import {ChoiceChips} from '../components/chips';
 import {AgentMessage, AgentText} from '../components/messages';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
@@ -228,10 +229,15 @@ const SERVICES = [
   {id: 'blog', name: '네이버 블로그', description: '장소를 정한 뒤 예약 결제까지 편하게 이어가요'},
 ] as const;
 
+const SELECT_ALL: CSSProperties = {height: 'var(--pa-button-lg-height)', paddingInline: 'var(--spacing-6)', borderRadius: 'var(--pa-radius-button-lg)'};
+
 function ConnectScreen({person, send, isSending}: StepProps) {
   const [selected, setSelected] = useState<string[]>(person.services);
   const toggle = (id: string, isOn: boolean) =>
     setSelected((prev) => (isOn ? [...prev, id] : prev.filter((item) => item !== id)));
+  // 위의 '전체 선택'은 모두 고른 상태에서 누르면 모두 풀고, 아니면 모두 고릅니다(2026-12-07 팀 요청).
+  const isAll = SERVICES.every((service) => selected.includes(service.id));
+  const toggleAll = () => setSelected(isAll ? [] : SERVICES.map((service) => service.id));
 
   return (
     <OnboardingFrame
@@ -249,6 +255,13 @@ function ConnectScreen({person, send, isSending}: StepProps) {
       }>
       <OnboardingTitle title="네이버 서비스를 연결하면 약속 준비가 더 간편해져요" />
       <VStack gap={4} paddingInline={4} paddingBlockEnd={4}>
+        {/* 체크 표시는 아래 서비스 줄과 같은 오른쪽 자리에 둡니다(줄 안쪽 여백 24). */}
+        <Pressable label="전체 선택" isPressed={isAll} onClick={toggleAll} isRow gap={4} vAlign="center" width="100%" style={SELECT_ALL}>
+          <Text size="lg" weight="bold" color={isAll ? 'accent' : 'primary'} style={{flex: '1 1 0', textAlign: 'start'}}>
+            전체 선택
+          </Text>
+          <SelectionMark isSelected={isAll} shape="check" />
+        </Pressable>
         {SERVICES.map((service) => {
           const isSelected = selected.includes(service.id);
           return (

@@ -19,10 +19,10 @@ export const actionSchema = z.discriminatedUnion('type', [
     type: z.literal('saveProfile'),
     profile: z.object({
       transport: z.string().max(20),
-      cantEat: z.array(z.string().max(20)).max(10),
-      avoid: z.array(z.string().max(20)).max(10),
+      cantEat: z.array(z.string().max(20)).max(30),
+      avoid: z.array(z.string().max(20)).max(30),
       budget: z.string().max(20),
-      areas: z.array(z.string().max(20)).max(10),
+      areas: z.array(z.string().max(20)).max(30),
     }),
   }),
   z.object({type: z.literal('finishOnboarding')}),
@@ -36,7 +36,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('submitConditions'),
     foods: z.array(z.string().max(20)).min(1).max(6),
-    prefs: z.array(z.string().max(40)).max(12).optional(),
+    prefs: z.array(z.string().max(40)).max(60).optional(),
   }),
   z.object({type: z.literal('editConditions')}),
   z.object({type: z.literal('remind')}),

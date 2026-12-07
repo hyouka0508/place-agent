@@ -186,7 +186,8 @@ export function ownConditionCount(person: Person, id: UserId): number {
   const food = wantedFoods(person).length;
   const cantEat = person.profile.cantEat.filter((item) => item !== '없음').length;
   const budget = person.profile.budget === '상관없어요' ? 0 : 1;
-  return food + 1 + person.profile.avoid.length + cantEat + budget + PEOPLE[id].privateConditions;
+  const avoid = person.profile.avoid.filter((item) => item !== '없음').length;
+  return food + 1 + avoid + cantEat + budget + PEOPLE[id].privateConditions;
 }
 
 /** 투표하는 사람입니다. 초대를 받아들이고 조건을 보낸 사람입니다. */
