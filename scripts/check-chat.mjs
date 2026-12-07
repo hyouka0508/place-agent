@@ -33,6 +33,8 @@ try {
   }
   await act('ara', {type: 'requestRecommend'});
   await act('ara', {type: 'chooseRegion', region: 'gangnam'});
+  // 추천 카드 바로 뒤의 첫 글은 3순위 후보를 빼는 흐름(E01)으로 가므로, 투표를 시작한 뒤에 GPT에게 묻습니다.
+  await act('ara', {type: 'startVote'});
   await act('ara', {type: 'say', text: '자매수산은 어떤 곳이야?'});
 
   let room = JSON.parse(await store.read());

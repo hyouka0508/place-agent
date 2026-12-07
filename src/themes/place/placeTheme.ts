@@ -192,13 +192,14 @@ export const placeTheme = defineTheme({
     '--pa-radius-button-md': '8px',
     '--pa-radius-button-lg': '12px', // 시트와 아래 고정 영역의 버튼, 높이 52 (SEED Large)
     '--pa-radius-notice': '12px', // 알림 띠
+    '--pa-radius-field': '10px', // 입력칸 (피그마 F03-2 요청 사항)
     '--pa-radius-full': '999px', // 칩, 원형 버튼
 
     // 헤더
     '--pa-header-gradient': 'linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0))',
     // 헤더 뒤 흐림 층입니다. Astryx ChatLayout이 입력창 뒤에 까는 층(높이 100, 12px 흐림, 위쪽 36px에서 서서히 사라짐)을
     // 위아래로 뒤집어 헤더 뒤에도 깝니다(2026-12-07 팀 요청).
-    '--pa-header-fog-height': '100px',
+    '--pa-header-fog-height': 'calc(100px + var(--pa-header-top))',
     '--pa-header-fog-blur': 'blur(12px)',
     '--pa-header-fog-mask': 'linear-gradient(to top, transparent, black 36px)',
     '--pa-header-button-size': '48px', // 왼쪽과 오른쪽 원형 버튼
@@ -229,6 +230,7 @@ export const placeTheme = defineTheme({
     '--pa-map-dot-center-size': '24px', // 만남 지역 점 지름
     '--pa-map-dot-border': '3px', // 점 둘레의 흰 테두리
     '--pa-color-radio-border': '#C3C8D1', // 고르지 않은 동그라미 선택 표시의 선
+    '--pa-color-photo-count-bg': 'rgba(0, 0, 0, 0.5)', // 최종 확정 카드 사진 위 '1 / 5' 바탕
     '--pa-color-photo-empty': '#ECEEF2', // 사진이 없는 후보의 회색 칸
     '--pa-color-fit-text': '#00A63E', // '나에게 맞는 점' 제목
     '--pa-entry-gradient': 'linear-gradient(to bottom, rgba(255, 255, 255, 0), #CCDEFF)', // 서비스 진입(A01) 아래 그러데이션 (높이 380)
@@ -240,7 +242,6 @@ export const placeTheme = defineTheme({
     '--pa-font-size-done': '1.375rem', // 22: 예약 완료(F03-3) 제목
     '--pa-font-size-title-sm': '1.125rem', // 18: 서비스 진입 제목, 시작하기 버튼, 최종 장소 이름
     '--pa-photo-size-sm': '72px', // 작은 후보 카드 사진
-    '--pa-final-photo-height': '110px', // 최종 확정 카드 사진 높이
 
     '--pa-photo-size': '120px', // 후보 카드 사진
     // 데스크톱에서 화면 틀의 최대 너비입니다. 높이는 브라우저 높이를 채웁니다(2026-12-05 팀 요청). 피그마 기준 화면은 402×874입니다.
@@ -248,7 +249,10 @@ export const placeTheme = defineTheme({
     // 상태 표시줄(52px) 그림을 그리지 않으므로 피그마(헤더 100, 대화 시작 165)보다 52px씩 올렸습니다.
     '--pa-header-height': '48px', // 헤더 높이
     '--pa-sheet-max-width': 'var(--pa-frame-width)', // 바텀 시트 너비 (데스크톱의 화면 틀 너비)
-    '--pa-chat-top': '113px', // 대화가 시작하는 위치 (캐릭터와 이름표가 헤더 아래로 넘침)
+    // 헤더 위 여백: 화면 맨 위에 붙으면 원형 버튼과 캐릭터의 위쪽(그림자 포함)이 잘려 보여서 8을 띄웁니다(2026-12-07 팀 요청).
+    // 휴대폰에서는 상태 표시줄과 노치 자리(안전 영역)를 더합니다.
+    '--pa-header-top': 'calc(var(--spacing-2) + env(safe-area-inset-top, 0px))',
+    '--pa-chat-top': 'calc(113px + var(--pa-header-top))', // 대화가 시작하는 위치 (캐릭터와 이름표가 헤더 아래로 넘침)
     '--pa-composer-height': '104px', // 입력 영역 높이 (위 16, 입력창 48, 아래 40)
   },
 
@@ -504,8 +508,27 @@ export const placeTheme = defineTheme({
         color: 'var(--color-on-accent)',
         boxShadow: 'var(--pa-shadow-tag)',
       },
+      // 후보 지도의 1순위 이름표: 파란 바탕, 흰 글자, 그림자(2026-12-07 팀 요청으로 초록에서 바꿈)
+      'color:mapFirst': {
+        backgroundColor: 'var(--color-accent)',
+        color: 'var(--color-on-accent)',
+        boxShadow: 'var(--pa-shadow-tag)',
+      },
       'size:sm+color:map': {height: '24px', fontSize: 'var(--font-size-sm)', paddingInline: 'var(--spacing-2)'},
+      'size:sm+color:mapFirst': {height: '24px', fontSize: 'var(--font-size-sm)', paddingInline: 'var(--spacing-2)'},
       'size:sm+color:mapCenter': {height: '24px', fontSize: 'var(--font-size-sm)', paddingInline: 'var(--spacing-2)'},
+    },
+
+    // 입력칸 (예약 요청 사항, 진행자 비밀번호): 피그마 F03-2(738:1967)처럼 선 없는 회색 칸, 모서리 10, 좌우 12, 글자 14 Medium.
+    // 대화 입력창(ChatInput)은 controlStyle로 배경과 선을 따로 지웁니다.
+    'text-input': {
+      base: {
+        backgroundColor: 'var(--color-background-muted)',
+        borderColor: 'transparent',
+        borderRadius: 'var(--pa-radius-field)',
+        paddingInline: 'var(--spacing-3)',
+        fontWeight: 'var(--font-weight-medium)',
+      },
     },
 
     // 선택 칩: 높이 36, 모서리 999, 좌우 14, 글자 14

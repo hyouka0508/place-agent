@@ -34,6 +34,14 @@ import reservationIcon from './services/reservation.webp';
 
 import coffeeIcon from './onboarding/icon-coffee.svg';
 import mapPinIcon from './onboarding/icon-map-pin.svg';
+import jamaesusanReview07 from './places/jamaesusan/photos/review-07.webp';
+import jamaesusanReview25 from './places/jamaesusan/photos/review-25.webp';
+import jamaesusanReview12 from './places/jamaesusan/photos/review-12.webp';
+import jamaesusanReview01 from './places/jamaesusan/photos/review-01.webp';
+import gugudangReview03 from './places/gugudang/photos/review-03.webp';
+import gugudangReview04 from './places/gugudang/photos/review-04.webp';
+import gugudangReview02 from './places/gugudang/photos/review-02.webp';
+import gugudangReview12 from './places/gugudang/photos/review-12.webp';
 import introImage from './onboarding/intro.webp';
 
 import chevronMoreIcon from './ui/chevron-more.svg';
@@ -75,7 +83,7 @@ export const mascotMedia: Record<MascotState, {video: string; image: string}> = 
 };
 
 /**
- * 음식점 대표 사진입니다. 후보 카드(120×120, 72×72)와 최종 확정 카드(327×110)에 씁니다.
+ * 음식점 대표 사진입니다. 후보 카드(120×120, 72×72)와 최종 확정 카드(정사각형, 옆으로 넘기는 사진의 첫 장)에 씁니다.
  * 구구당 강남본점은 팀 피그마의 사진입니다. 자매수산과 할머니의 부뚜막 강남역점은 2026-12-07에 팀이 준 사진입니다.
  * 재탐색에서 나온 새 후보는 사진이 없어서 회색 칸으로 보여 줍니다.
  */
@@ -83,6 +91,26 @@ export const placePhotos = {
   gugudang: gugudangPhoto,
   jamaesusan: jamaesusanPhoto,
   halmeoni: halmeoniPhoto,
+} as const;
+
+/**
+ * 최종 확정 카드에서 옆으로 넘겨 보는 매장 사진입니다. 대표 사진 다음에 붙습니다.
+ * 음식점 상세 화면의 방문자 리뷰 사진 중 사람 얼굴이나 손이 크게 나오지 않는 것만 골랐습니다.
+ * 할머니의 부뚜막 강남역점은 대표 사진만 있습니다.
+ */
+export const placeGalleryPhotos = {
+  jamaesusan: [
+    {src: jamaesusanReview07, alt: '방어회 한 상'},
+    {src: jamaesusanReview25, alt: '레몬을 올린 방어회'},
+    {src: jamaesusanReview12, alt: '방어회와 곁들임 반찬'},
+    {src: jamaesusanReview01, alt: '냄비 요리'},
+  ],
+  gugudang: [
+    {src: gugudangReview03, alt: '구구당 매장 입구'},
+    {src: gugudangReview04, alt: '구구당 매장 안'},
+    {src: gugudangReview02, alt: '파스타'},
+    {src: gugudangReview12, alt: '고기 국수'},
+  ],
 } as const;
 
 /** 네이버 서비스 연결 화면의 아이콘입니다. 화면에는 24×24로 보입니다. */
@@ -112,7 +140,7 @@ export const onboardingImages = {
  * - statusBar: 헤더 위쪽 상태 표시줄(9:41, 신호, 와이파이, 배터리), 402×52
  * - sendIdle, sendActive: 입력창의 보내기 버튼, 32×32. 글자가 없을 때는 연한 파란색입니다.
  * - userPlus: '초대하기' 버튼 아이콘, 20×20
- * - chevronMore: '후보 1곳 더 보기' 옆 화살표, 14×14
+ * - chevronMore: 파란 '더 보기' 화살표, 14×14(지금은 쓰는 곳이 없습니다)
  * - regionMap: 지역 카드(D02)의 지도 그림, 330×170. 이름표(재연, 아라, 강남)는 코드에서 위에 얹습니다.
  */
 export const uiImages = {

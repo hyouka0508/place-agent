@@ -56,5 +56,6 @@ declare module '@astryxdesign/core/Token' {
     'pref': true;
     'map': true;
     'mapCenter': true;
+    'mapFirst': true;
   }
 }

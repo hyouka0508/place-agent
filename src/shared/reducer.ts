@@ -406,11 +406,20 @@ function handleSay(room: Room, user: UserId, text: string) {
     return;
   }
 
-  // E01: '후보 1곳 더 보기'로 연 후보 바로 뒤에 한 말은 그 후보를 빼고 싶다는 말로 봅니다.
-  if (previous?.from === 'agent' && previous.card?.kind === 'peek' && canReject(room, previous.card.item.place)) {
+  // E01: 추천 카드 바로 뒤에 한 말은 3순위 후보를 빼고 싶다는 말로 봅니다(2026-12-07 팀 요청).
+  // 예전 방에 남은 '후보 1곳 더 보기' 카드 뒤의 말도 같은 흐름으로 봅니다.
+  const target =
+    previous?.from !== 'agent'
+      ? undefined
+      : previous.card?.kind === 'recommend'
+        ? previous.card.places[2]?.place
+        : previous.card?.kind === 'peek'
+          ? previous.card.item.place
+          : undefined;
+  if (target && canReject(room, target)) {
     agent(room, user, {
-      text: '이 후보를 뺄게요. 이유를 알려 주시면 다음 추천에 반영해요.',
-      card: {kind: 'rejectReason', place: previous.card.item.place, reason: guessReason(text)},
+      text: `${josa(PLACES[target].name, '을', '를')} 후보에서 뺄게요. 이유를 알려 주시면 다음 추천에 반영해요.`,
+      card: {kind: 'rejectReason', place: target, reason: guessReason(text)},
       mascot: 'Default',
     });
     return;

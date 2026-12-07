@@ -3,8 +3,8 @@
  * 그래서 진행자 화면에서 각 참가자가 어디까지 왔는지 볼 수 있습니다.
  *
  * - A01 서비스 진입(736:974, 모든 참가자): 인사와 추천 줄, 입력창. 입력한 글은 온보딩을 마친 뒤 대화로 보냅니다.
- *   수락자는 주최자가 초대하면 화면 아래쪽이 대화창으로 바뀌어 초대 메시지(InviteMessage)가 남고,
- *   그 위에 닫을 수 있는 초대 알림(InviteNotice)이 뜹니다. 둘 다 '초대 확인하기'로 온보딩을 시작합니다.
+ *   수락자는 주최자가 초대하면 화면 아래쪽이 대화창으로 바뀌어 초대 메시지(InviteMessage)가 남습니다.
+ *   메시지의 '초대 확인하기'로 온보딩을 시작합니다. 위에 뜨던 초대 알림은 2026-12-07 팀 요청으로 뺐습니다.
  * - A02 서비스 소개(736:1020): 큰 그림과 '시작하기'
  * - A03 네이버 서비스 연결(736:1036): 서비스 6개를 고릅니다.
  * - A04-1 기본 정보 입력(736:1114): 출발 장소와 선택 칩 5줄
@@ -71,7 +71,6 @@ const ENTRY_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', fo
 function EntryScreen({me, person, send, isSending}: StepProps) {
   const info = PEOPLE[me];
   const isInvited = me !== HOST && person.invite === 'pending';
-  const [isNoticeOpen, setIsNoticeOpen] = useState(true);
   const suggestions = [
     {icon: onboardingImages.mapPinIcon, text: '친구들과 만날 곳 함께 정하기'},
     {icon: onboardingImages.coffeeIcon, text: `${info.start.replace(/ 근처$/, '')} 주변 카페 찾기`},
@@ -91,7 +90,6 @@ function EntryScreen({me, person, send, isSending}: StepProps) {
       </HStack>
       {isInvited ? (
         <VStack style={INVITED_BODY}>
-          {isNoticeOpen && <InviteNotice send={send} isSending={isSending} onClose={() => setIsNoticeOpen(false)} />}
           <ChatLayout scrollButton={null} composer={input}>
             <ChatMessageList align="top" gap={3}>
               <InviteMessage send={send} isSending={isSending} />
@@ -135,42 +133,13 @@ function EntryScreen({me, person, send, isSending}: StepProps) {
   );
 }
 
-/* ---------- 수락자가 초대받았을 때: 초대 알림과 초대 메시지 ---------- */
+/* ---------- 수락자가 초대받았을 때: 초대 메시지 ---------- */
 
 // 초대받은 뒤 첫 화면 아래쪽은 대화창이 됩니다. 팀 테마는 대화 목록 위에 떠 있는 헤더 자리(--pa-chat-top)를 비워 두는데,
 // 이 화면의 헤더는 떠 있지 않으므로 그 자리를 좁힙니다.
 const INVITED_BODY = {flex: '1 1 0', minHeight: 0, '--pa-chat-top': 'var(--spacing-8)'} as CSSProperties;
-// 헤더 바로 아래에 휴대폰 알림처럼 그림자를 두고 뜹니다. 대화창의 초대 메시지를 가리지 않도록 메시지 위에 놓습니다.
-const INVITE_NOTICE: CSSProperties = {
-  marginInline: 'var(--spacing-4)',
-  marginBlockStart: 'var(--spacing-2)',
-  boxShadow: 'var(--pa-shadow-float)',
-};
-
 type InviteProps = Pick<StepProps, 'send' | 'isSending'>;
 const openInvite = (send: StepProps['send']) => send({type: 'goOnboarding', step: 'intro'});
-
-/**
- * 주최자가 초대하면 수락자의 첫 화면(A01) 위에 뜨는 알림입니다(2026-12-05 팀 요청).
- * 알림은 닫을 수 있고, 닫아도 아래 대화창의 초대 메시지(InviteMessage)가 기록으로 남습니다.
- */
-function InviteNotice({send, isSending, onClose}: InviteProps & {onClose: () => void}) {
-  const host = PEOPLE[HOST].name;
-  return (
-    <Card width="auto" style={INVITE_NOTICE} role="status">
-      <VStack gap={3}>
-        <HStack gap={2} vAlign="start" hAlign="between">
-          <VStack gap={1.5}>
-            <Text weight="semibold">{`${host} 님이 ${MEETING.title}에 초대했어요`}</Text>
-            <Text type="supporting">{`${MEETING.dateTime}에 만날 장소를 함께 정해요.`}</Text>
-          </VStack>
-          <Button variant="ghost" size="sm" isIconOnly label="알림 닫기" icon={<Icon icon={X} />} onClick={onClose} />
-        </HStack>
-        <Button variant="primary" label="초대 확인하기" width="100%" isDisabled={isSending} onClick={() => openInvite(send)} />
-      </VStack>
-    </Card>
-  );
-}
 
 /**
  * 초대받은 수락자의 첫 화면 대화창에 남는 에이전트의 초대 메시지입니다.

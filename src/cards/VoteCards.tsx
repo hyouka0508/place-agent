@@ -12,16 +12,19 @@
  * - ReservationCard (F03-2 예약 내용 검토, 주최자): 시연용이라 실제로 예약하지 않습니다.
  * - ReservedNoticeCard (수락자): 주최자가 예약하면 '예약 확인하기'로 예약 확인 화면을 엽니다.
  */
-import {useState, type CSSProperties} from 'react';
+import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
+import {Carousel} from '@astryxdesign/core/Carousel';
 import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
+import {useSnapPaging} from '@astryxdesign/core/SnapPaging';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {Check} from 'lucide-react';
+import {placeGalleryPhotos} from '../assets';
 import {BulletList, InfoRow, StatusBand} from '../components/cards';
 import {ChoiceChips, StatusChip} from '../components/chips';
 import {HOST, MEETING, PEOPLE, josa, type UserId} from '../shared/people';
@@ -260,24 +263,82 @@ export function RevoteCard({entryId, places}: {entryId: number; places: PlaceId[
 
 /* ---------- F03-1 최종 장소 확정 ---------- */
 
-const FINAL_PHOTO: CSSProperties = {
-  width: '100%',
-  height: 'var(--pa-final-photo-height)',
-  borderRadius: 'var(--pa-radius-photo)',
-  objectFit: 'cover',
+// 최종 확정 카드의 사진은 정사각형이고, 매장 사진을 옆으로 넘겨 봅니다(2026-12-07 팀 요청, 예전에는 327×110 띠).
+// Carousel은 사진마다 너비 없는 칸으로 감싸므로, 사진 너비는 묶음 너비(100cqw)로 정합니다.
+const GALLERY: CSSProperties = {position: 'relative', borderRadius: 'var(--pa-radius-photo)', overflow: 'hidden', containerType: 'inline-size'};
+const GALLERY_PHOTO: CSSProperties = {width: '100cqw', flexShrink: 0, aspectRatio: '1 / 1', objectFit: 'cover', display: 'block'};
+const SINGLE_PHOTO: CSSProperties = {width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block', borderRadius: 'var(--pa-radius-photo)'};
+const GALLERY_COUNT: CSSProperties = {
+  position: 'absolute',
+  insetBlockEnd: 'var(--spacing-3)',
+  insetInlineEnd: 'var(--spacing-3)',
+  paddingInline: 'var(--spacing-2)',
+  paddingBlock: 'var(--spacing-0-5)',
+  borderRadius: 'var(--pa-radius-full)',
+  backgroundColor: 'var(--pa-color-photo-count-bg)',
+  color: 'var(--color-on-accent)',
+  pointerEvents: 'none',
 };
-// 최종 확정 카드는 사진의 가로로 긴 띠만 보입니다. 구구당은 피그마처럼 위쪽(5%)을, 나머지는 음식이 있는 가운데를 보여 줍니다.
-const FINAL_PHOTO_POSITION: Partial<Record<PlaceId, string>> = {gugudang: 'center 5%'};
 const FINAL_EMPTY: CSSProperties = {
+  aspectRatio: '1 / 1',
   borderRadius: 'var(--pa-radius-photo)',
   backgroundColor: 'var(--pa-color-photo-empty)',
 };
+
+type GalleryPhoto = {src: string; alt: string};
+
+/** 대표 사진과 매장 사진을 순서대로 돌려줍니다. 사진이 없는 새 후보는 빈 목록입니다. */
+function galleryOf(place: PlaceId): GalleryPhoto[] {
+  const main = placePhoto(place);
+  const extra: readonly GalleryPhoto[] = place in placeGalleryPhotos ? placeGalleryPhotos[place as keyof typeof placeGalleryPhotos] : [];
+  return main ? [{src: main, alt: `${PLACES[place].name} 대표 사진`}, ...extra] : [...extra];
+}
+
+/** 정사각형 사진을 한 장씩 옆으로 넘겨 봅니다. 오른쪽 아래에 지금 몇 번째 사진인지 보여 줍니다. */
+function PhotoGallery({place}: {place: PlaceId}) {
+  const photos = galleryOf(place);
+  const paging = useSnapPaging();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const scroller = rootRef.current?.querySelector<HTMLElement>('.astryx-carousel-scroller');
+    if (!scroller) return;
+    const update = () => setIndex(Math.round(scroller.scrollLeft / Math.max(scroller.clientWidth, 1)));
+    scroller.addEventListener('scroll', update, {passive: true});
+    return () => scroller.removeEventListener('scroll', update);
+  }, []);
+
+  if (photos.length === 0) {
+    return (
+      <VStack hAlign="center" vAlign="center" style={FINAL_EMPTY}>
+        <Text size="xsm" weight="medium" color="secondary">
+          사진
+        </Text>
+      </VStack>
+    );
+  }
+  if (photos.length === 1) {
+    return <img src={photos[0].src} alt={photos[0].alt} style={SINGLE_PHOTO} />;
+  }
+  return (
+    <VStack style={GALLERY}>
+      <Carousel ref={rootRef} gap={0} hasSnap={paging} hasEdgeFade={false} aria-label={`${PLACES[place].name} 사진`}>
+        {photos.map((photo) => (
+          <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" draggable={false} style={GALLERY_PHOTO} />
+        ))}
+      </Carousel>
+      <Text size="xsm" weight="bold" style={GALLERY_COUNT} aria-hidden>
+        {`${Math.min(index + 1, photos.length)} / ${photos.length}`}
+      </Text>
+    </VStack>
+  );
+}
+
 const FINAL_NAME: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', flexShrink: 0};
 
 export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
   const {room, me, send, isSending} = useChat();
   const info = PLACES[place];
-  const photo = placePhoto(place);
   const people = voters(room);
   const isLatest = useIsLatest(entryId, 'final');
   const hasReservationCard = room.people[me].feed.some((entry) => entry.from === 'agent' && entry.card?.kind === 'reservation');
@@ -285,15 +346,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
   return (
     <Card variant="final" width="100%">
       <VStack gap={4}>
-        {photo ? (
-          <img src={photo} alt={`${info.name} 사진`} style={{...FINAL_PHOTO, objectPosition: FINAL_PHOTO_POSITION[place] ?? 'center'}} />
-        ) : (
-          <VStack height="var(--pa-final-photo-height)" hAlign="center" vAlign="center" style={FINAL_EMPTY}>
-            <Text size="xsm" weight="medium" color="secondary">
-              사진
-            </Text>
-          </VStack>
-        )}
+        <PhotoGallery place={place} />
         <HStack gap={2} vAlign="center">
           <Text weight="bold" style={FINAL_NAME}>
             {info.name}
@@ -376,7 +429,21 @@ export function ReservationCard() {
             onChange={(value) => !isDone && value && setMood(value)}
           />
         </VStack>
-        <TextInput label="요청 사항" value={request} onChange={setRequest} isReadOnly={isDone} placeholder="요청 사항을 적어 주세요" />
+        {/* 이름은 좌석, 분위기와 같은 모양으로 위에 따로 씁니다. */}
+        <VStack gap={2}>
+          <Text type="supporting" weight="bold">
+            요청 사항
+          </Text>
+          <TextInput
+            label="요청 사항"
+            isLabelHidden
+            value={request}
+            onChange={setRequest}
+            isReadOnly={isDone}
+            placeholder="요청 사항을 적어 주세요"
+            width="100%"
+          />
+        </VStack>
         <InfoRow label="예약금" value="10,000원 · 네이버페이" />
         <Button
           variant="primary"

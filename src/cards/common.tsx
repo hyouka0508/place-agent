@@ -215,7 +215,7 @@ export function CandidateMap({places}: {places: Ranked[]}) {
   const markers: MapMarker[] = places.flatMap((item, index) => {
     const position = PLACE_LOCATIONS[item.place];
     if (!position) return [];
-    return [{key: item.place, position, label: `${index + 1}순위 ${shortPlaceName(item.place)}`, isCenter: index === 0}];
+    return [{key: item.place, position, label: `${index + 1}순위 ${shortPlaceName(item.place)}`, isFirst: index === 0}];
   });
   return <NaverMapView markers={markers} label="후보 음식점 위치 지도" />;
 }

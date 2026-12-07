@@ -4,7 +4,7 @@
  * - AggregateCard (D01 조건 취합 현황, 주최자)
  * - RegionCard (D02 만남 지역 제안, 주최자)
  * - RecommendCard (D03 임시 추천, D04 늦은 응답 반영)
- * - PeekCard (E01 위쪽, '후보 1곳 더 보기'로 연 후보)
+ * - PeekCard (예전 방에 남은 '후보 1곳 더 보기' 카드. 2026-12-07부터 추천 카드가 후보를 모두 보여 줍니다)
  * - RejectReasonCard (E01 빼는 이유)
  * - AdjustCard (E02 조건 조정, 후보를 뺀 사람)
  * - ResearchCard (E03 재탐색 결과)
@@ -256,33 +256,19 @@ export function RecommendCard({
   places: Ranked[];
   hasVoteButton: boolean;
 }) {
-  const {room, me, send, isSending} = useChat();
+  const {me, room} = useChat();
   const person = room.people[me];
-  const isLatest = useIsLatest(entryId, 'recommend');
-  const canPeek = isLatest && !person.peeked && room.voting === 'none' && places.length >= 3 && !room.rejected;
   // 투표를 진행하는 카드이면, 투표를 시작한 뒤에는 이 자리에서 투표합니다.
   const isVoteHost = hasVoteButton && voteHostId(person) === entryId;
   if (isVoteHost && person.voteStarted) return <VotingCandidates />;
 
   return (
     <VStack gap={3}>
-      {/* 화면에 보이는 후보(위의 두 곳)만 지도에 표시합니다. 셋째 후보는 '후보 1곳 더 보기'를 누르기 전까지 보여 주지 않습니다. */}
-      <CandidateMap places={places.slice(0, 2)} />
-      {places.slice(0, 2).map((item, index) => (
+      {/* 처음부터 후보를 모두 보여 줍니다(2026-12-07 팀 요청으로 '후보 1곳 더 보기'를 뺐습니다). */}
+      <CandidateMap places={places} />
+      {places.map((item, index) => (
         <PlaceCandidate key={item.place} item={item} rank={index + 1} />
       ))}
-      {canPeek && (
-        <HStack hAlign="center">
-          <Button size="sm" variant="more" label="후보 1곳 더 보기" isDisabled={isSending} onClick={() => send({type: 'peek'})}>
-            <HStack gap={1} vAlign="center">
-              <Text size="sm" weight="bold" color="inherit">
-                후보 1곳 더 보기
-              </Text>
-              <img src={uiImages.chevronMore} alt="" width={14} height={14} />
-            </HStack>
-          </Button>
-        </HStack>
-      )}
       {isVoteHost && <VoteStartButton count={places.length} />}
     </VStack>
   );

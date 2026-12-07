@@ -36,6 +36,8 @@ export type MapMarker = {
   position: LatLng;
   label: string;
   isCenter?: boolean;
+  /** 후보 지도의 1순위입니다. 이름표를 파란 바탕으로 그립니다. */
+  isFirst?: boolean;
   /** true이면 좌표에 점을 찍고 이름표를 점 위(또는 아래)에 둡니다(지역 카드의 출발 장소와 만남 지역). */
   hasDot?: boolean;
   /** 점이 있을 때 이름표를 점 아래에 둡니다. 점선을 가리지 않게 할 때 씁니다. */
@@ -152,9 +154,9 @@ export default function NaverMapView({markers, routes = [], label, fallback = nu
           ) : null,
         )}
         {markers.map((marker) => (
-          <CustomOverlay key={marker.key} position={marker.position} zIndex={marker.isCenter ? 4 : 3}>
+          <CustomOverlay key={marker.key} position={marker.position} zIndex={marker.isCenter || marker.isFirst ? 4 : 3}>
             <HStack style={!marker.hasDot ? LABEL : marker.isLabelBelow ? LABEL_BELOW_DOT : LABEL_ABOVE_DOT}>
-              <StatusChip label={marker.label} kind={marker.isCenter ? 'mapCenter' : 'map'} />
+              <StatusChip label={marker.label} kind={marker.isFirst ? 'mapFirst' : marker.isCenter ? 'mapCenter' : 'map'} />
             </HStack>
           </CustomOverlay>
         ))}
