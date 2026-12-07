@@ -11,7 +11,8 @@
     "theme:build": "astryx theme build src/themes/place/placeTheme.ts",
     "doctor": "astryx doctor --built dist",
     "check:chat": "node scripts/check-chat.mjs",
-    "check:remove": "node scripts/check-remove.mjs"
+    "check:remove": "node scripts/check-remove.mjs",
+    "check:edit": "node scripts/check-edit.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.130",

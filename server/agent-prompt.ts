@@ -7,24 +7,59 @@
  * - 말투 규칙은 docs/writing-principles.md를 줄여서 옮겼습니다. 문서를 고치면 여기도 함께 고칩니다.
  */
 import {z} from 'zod';
-import {HOST, MEETING, PEOPLE, budgetText, type UserId} from '../src/shared/people.js';
+import {HOST, MEETING, PEOPLE, PROFILE_OPTIONS, budgetText, type UserId} from '../src/shared/people.js';
 import {PLACES, type PlaceId, type Ranked} from '../src/shared/places.js';
 import {conditionRows, currentPlaces, loadedPrefs, members, submitted, wantedFoods, type Card, type Entry, type Room} from '../src/shared/room.js';
 
 /** GPT가 고를 수 있는 캐릭터 상태입니다. 예약(Paying)처럼 흐름이 정하는 상태는 뺐습니다. */
 export const REPLY_MASCOTS = ['Talking', 'Noticing', 'Thinking', 'Enjoying', 'Default'] as const;
 
-/** 답 형식입니다. 글자가 차례로 나타나도록 text를 맨 앞에 둡니다. */
-export function replySchema(placeIds: PlaceId[]) {
-  return z.object({
+/**
+ * 저장된 조건을 고칠 때 GPT가 돌려주는 값입니다. 바꾸지 않는 항목은 null입니다.
+ * 고를 수 있는 값은 기본 정보(A04-1)의 선택지와 같습니다. 여러 개 고르는 항목은 바꾼 뒤의 전체 목록을 받습니다.
+ */
+const profileChange = z
+  .object({
+    transport: z.enum(PROFILE_OPTIONS.transport as [string, ...string[]]).nullable().describe('이동 수단. 바꾸지 않으면 null.'),
+    cantEat: z
+      .array(z.enum(PROFILE_OPTIONS.cantEat as [string, ...string[]]))
+      .nullable()
+      .describe('못 먹는 음식 전체 목록(바꾼 뒤). 없으면 ["없음"]. 바꾸지 않으면 null.'),
+    avoid: z
+      .array(z.enum(PROFILE_OPTIONS.avoid as [string, ...string[]]))
+      .nullable()
+      .describe('피하고 싶은 것 전체 목록(바꾼 뒤). 없으면 ["없음"]. 바꾸지 않으면 null.'),
+    budget: z.enum(PROFILE_OPTIONS.budget as [string, ...string[]]).nullable().describe('1인 예산. 바꾸지 않으면 null.'),
+  })
+  .nullable()
+  .describe('저장된 조건을 고칠 때 바꿀 값입니다. 참가자가 조건을 바꿔 달라고 하지 않았으면 null입니다.');
+
+/**
+ * 답 형식입니다. 글자가 차례로 나타나도록 text를 맨 앞에 둡니다.
+ * 저장된 조건을 고치는 중(canEditProfile)일 때만 profile 칸을 더합니다.
+ */
+export function replySchema(placeIds: PlaceId[], canEditProfile = false) {
+  const base = z.object({
     text: z.string().describe('참가자에게 보여 줄 답입니다. 1~3문장, 해요체.'),
     mascot: z.enum(REPLY_MASCOTS).describe('답할 때 캐릭터 상태입니다.'),
     place: z
       .enum(['none', ...placeIds] as [string, ...string[]])
       .describe('답 아래에 붙일 후보 카드입니다. 특정 후보 한 곳을 이야기할 때만 고르고, 아니면 none입니다.'),
   });
+  return canEditProfile ? base.extend({profile: profileChange}) : base;
 }
-export type Reply = {text: string; mascot: (typeof REPLY_MASCOTS)[number]; place: string};
+export type Reply = {
+  text: string;
+  mascot: (typeof REPLY_MASCOTS)[number];
+  place: string;
+  profile?: {transport: string | null; cantEat: string[] | null; avoid: string[] | null; budget: string | null} | null;
+};
+
+/** 저장된 조건(C01)에서 '고치기'를 눌러 입력창으로 조건을 고치는 중인지 봅니다. */
+export function isEditingSaved(room: Room, user: UserId): boolean {
+  const me = room.people[user];
+  return me.cond === 'saved' && me.editingSaved === true;
+}
 
 /** 그 사람 대화에 나온 후보입니다. 지금 순위 정보가 있으면 그것을 씁니다. */
 export function visiblePlaces(room: Room, user: UserId): {item: Ranked; rank: number}[] {
@@ -97,6 +132,14 @@ function stageText(room: Room, user: UserId): string {
   if (me.invite === 'pending') return "초대를 받았습니다. 초대 카드의 '수락하기'나 '거절하기'를 누르면 됩니다.";
   if (me.invite === 'declined') return '초대를 거절했습니다.';
   if (isHost && !room.invited) return "만남을 만들었습니다. 만남 요약 카드의 '초대하기'를 눌러 동행자를 초대합니다.";
+  if (isEditingSaved(room, user)) {
+    return [
+      "저장된 조건 카드에서 '고치기'를 눌러, 입력창에 쓴 말로 조건을 고치는 중입니다. 고칠 수 있는 조건은 이동 수단, 못 먹는 음식, 피하고 싶은 것, 1인 예산입니다.",
+      '참가자가 조건을 바꿔 달라고 하면 profile에 바꿀 값만 넣고, 나머지는 null로 둡니다. 화면이 그 값으로 조건을 바꾸고 답 아래에 바뀐 저장된 조건 카드를 붙입니다.',
+      "선택지에 없는 말은 가장 가까운 선택지로 고릅니다(버스, 지하철 → 대중교통, 차 → 자동차, 걸어서 → 도보). 맞는 선택지가 없으면 profile을 null로 두고 고를 수 있는 값을 알려 줍니다.",
+      "바꿨으면 text에 무엇을 무엇으로 바꿨는지 한 문장으로 알리고, 아래 카드를 확인한 뒤 '그대로 쓰기'를 누르면 된다고 안내합니다. 직접 바꿀 수 있으므로 '고치기'를 누르라고 안내하지 않습니다.",
+    ].join(' ');
+  }
   if (me.cond === 'saved') return "저장된 조건 카드에서 '그대로 쓰기'나 '고치기'를 누르면 됩니다.";
   if (me.cond === 'input') return "이번 만남 조건 카드에서 먹고 싶은 음식을 고르고, 불러온 내 취향 중 이번에 쓸 것만 남긴 뒤 '조건 보내기'를 누르면 됩니다.";
   if (room.reservation) return isHost ? '최종 장소를 예약했습니다.' : "주최자가 최종 장소를 예약했습니다. 예약 알림의 '예약 확인하기'를 누르면 예약 내용을 볼 수 있습니다.";
@@ -161,7 +204,8 @@ const RULES = `너는 네이버 플레이스의 'AI 플레이스 에이전트'�
 답 형식:
 - text: 참가자에게 보여 줄 답.
 - mascot: 설명할 때 Talking, 새 정보를 알려 줄 때 Noticing, 기다리거나 고민할 때 Thinking, 좋은 소식일 때 Enjoying, 그 밖에는 Default.
-- place: 특정 후보 한 곳에 대해 묻거나 이야기할 때 그 후보의 id. 아니면 none. 카드에 사진, 추천 이유, 상세보기 버튼이 함께 나오므로 text에서 같은 내용을 길게 되풀이하지 않는다.`;
+- place: 특정 후보 한 곳에 대해 묻거나 이야기할 때 그 후보의 id. 아니면 none. 카드에 사진, 추천 이유, 상세보기 버튼이 함께 나오므로 text에서 같은 내용을 길게 되풀이하지 않는다.
+- profile: 이 칸이 있을 때만 쓴다. '지금 단계'의 안내대로 바꿀 조건만 넣는다.`;
 
 /** 다른 사람이 공개한 조건입니다. 추천 근거 시트(D05)에 나오는 것과 같습니다. 이유는 알려 주지 않았으므로 넣지 않습니다. */
 function publicConditions(room: Room, id: UserId): string {
@@ -200,7 +244,8 @@ export function buildPrompt(room: Room, user: UserId, entryId: number) {
     .filter((line): line is string => line !== undefined);
 
   const system = `${RULES}\n\n지금 상황:\n${facts.join('\n')}\n\n보여 준 후보:\n${placeText}`;
+  const canEditProfile = isEditingSaved(room, user);
   const last = history.pop() ?? '';
   const prompt = `최근 대화:\n${history.join('\n') || '(없음)'}\n\n방금 참가자가 쓴 말에 답해 줘.\n${last}`;
-  return {system, prompt, places};
+  return {system, prompt, places, canEditProfile};
 }

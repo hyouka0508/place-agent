@@ -5,16 +5,16 @@
  * 1. 화면이 '답을 기다리는 말'의 번호를 보냅니다(POST {user, entryId}).
  * 2. 그 말을 '만드는 중'으로 바꿔 저장합니다. 같은 사람이 창을 두 개 열어도 GPT를 두 번 부르지 않게 하려는 것입니다.
  * 3. GPT 답을 받는 대로 글자만 화면에 흘려 보냅니다.
- * 4. 답이 끝나면 글, 캐릭터 상태, 후보 카드를 방에 저장합니다. 다른 화면은 1초마다 방을 불러와서 같은 답을 봅니다.
+ * 4. 답이 끝나면 글, 캐릭터 상태, 후보 카드를 방에 저장합니다. 저장된 조건을 고치는 중이면 바꾼 조건도 저장합니다. 다른 화면은 1초마다 방을 불러와서 같은 답을 봅니다.
  *
  * OpenAI 키가 없으면 GPT를 부르지 않고 안내 글을 답으로 저장합니다.
  */
 import {createOpenAI} from '@ai-sdk/openai';
 import {Output, streamText, type LanguageModel} from 'ai';
 import {z} from 'zod';
-import {USER_IDS, type UserId} from '../src/shared/people.js';
-import type {AgentEntry, Room} from '../src/shared/room.js';
-import {buildPrompt, replySchema, type Reply} from './agent-prompt.js';
+import {USER_IDS, type Profile, type UserId} from '../src/shared/people.js';
+import type {AgentEntry, Person, Room} from '../src/shared/room.js';
+import {buildPrompt, isEditingSaved, replySchema, type Reply} from './agent-prompt.js';
 import type {RoomStore} from './room-service.js';
 
 export const DEFAULT_MODEL = 'gpt-6.2-sol';
@@ -59,6 +59,28 @@ async function update(store: RoomStore, change: (room: Room) => boolean): Promis
   return false;
 }
 
+/** 여러 개 고르는 항목을 정리합니다. 비었으면 '없음', 다른 것과 함께 있으면 '없음'을 뺍니다. */
+function cleanList(items: string[]): string[] {
+  const unique = [...new Set(items)];
+  const rest = unique.filter((item) => item !== '없음');
+  return rest.length > 0 ? rest : ['없음'];
+}
+
+/**
+ * 저장된 조건을 고치는 중에 GPT가 돌려준 값으로 조건을 바꿉니다. 바뀐 것이 있으면 true입니다.
+ * 값은 답 형식(replySchema)에서 기본 정보의 선택지로만 고를 수 있습니다.
+ */
+function applyProfile(person: Person, change: NonNullable<Reply['profile']>): boolean {
+  const next: Profile = {...person.profile};
+  if (change.transport) next.transport = change.transport;
+  if (change.cantEat) next.cantEat = cleanList(change.cantEat);
+  if (change.avoid) next.avoid = cleanList(change.avoid);
+  if (change.budget) next.budget = change.budget;
+  if (JSON.stringify(next) === JSON.stringify(person.profile)) return false;
+  person.profile = next;
+  return true;
+}
+
 function textResponse(status: number, text: string): Response {
   return new Response(text, {status, headers: {'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store'}});
 }
@@ -82,7 +104,7 @@ export async function streamReply(store: RoomStore, input: unknown, env: ChatEnv
   if (!claimed || !snapshot) return textResponse(409, '이미 답을 만들고 있거나 답이 끝났습니다.');
   const room = snapshot;
 
-  const {system, prompt, places} = buildPrompt(room, user, entryId);
+  const {system, prompt, places, canEditProfile} = buildPrompt(room, user, entryId);
   const encoder = new TextEncoder();
 
   const body = new ReadableStream<Uint8Array>({
@@ -114,7 +136,7 @@ export async function streamReply(store: RoomStore, input: unknown, env: ChatEnv
             model,
             system,
             prompt,
-            output: Output.object({schema: replySchema(places.map((p) => p.item.place))}),
+            output: Output.object({schema: replySchema(places.map((p) => p.item.place), canEditProfile)}),
             // 짧은 답이라 생각하는 단계를 가장 낮게 둡니다. 끌 수 있는 모델은 끄고 바로 답하게 합니다.
             providerOptions: {openai: {reasoningEffort: canSkipReasoning ? 'none' : 'low', store: false}},
             // 생각하는 데 쓴 토큰도 이 한도에 들어가므로, 생각하는 모델은 한도를 넉넉히 둡니다.
@@ -143,6 +165,11 @@ export async function streamReply(store: RoomStore, input: unknown, env: ChatEnv
         entry.mascot = reply.mascot;
         entry.gpt = {state: 'done'};
         if (item) entry.card = {kind: 'place', item: item.item, rank: item.rank};
+        // 저장된 조건을 고치는 중이면 바꾼 조건을 저장하고, 답 아래에 바뀐 '저장된 조건' 카드를 붙입니다.
+        // 예전 카드는 마지막 카드가 아니게 되어 버튼을 누를 수 없습니다.
+        if (reply.profile && isEditingSaved(latest, user) && applyProfile(latest.people[user], reply.profile)) {
+          entry.card = {kind: 'savedConditions'};
+        }
         return true;
       });
 

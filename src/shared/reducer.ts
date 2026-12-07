@@ -152,6 +152,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
     case 'useSaved': {
       if (me.cond !== 'saved') return false;
       me.cond = 'input';
+      me.editingSaved = undefined;
       me.start = action.start;
       say(room, user, '그대로 쓸게');
       agent(room, user, {card: {kind: 'conditionInput'}, mascot: 'Typing'});
@@ -159,6 +160,8 @@ function apply(room: Room, user: UserId, action: Action): boolean {
     }
     case 'editSaved': {
       if (me.cond !== 'saved') return false;
+      // 이 뒤에 입력창에 쓴 글은 GPT가 읽고 조건을 바꿉니다(server/chat-service.ts). 바꾼 조건은 새 '저장된 조건' 카드로 보여 줍니다.
+      me.editingSaved = true;
       say(room, user, '고칠게');
       agent(room, user, {text: '고칠 조건을 말씀해 주세요. 말씀하신 내용으로 바꿔 드릴게요.', mascot: 'Default'});
       return true;

@@ -81,6 +81,8 @@ export type Person = {
   invite: 'none' | 'pending' | 'accepted' | 'declined' | 'host';
   /** 조건 모으기 단계입니다. saved: 저장된 조건 확인(C01), input: 이번 만남 조건(C02), submitted: 보냄(C03) */
   cond: 'none' | 'saved' | 'input' | 'submitted';
+  /** 저장된 조건(C01)에서 '고치기'를 눌러 입력창으로 조건을 고치는 중인지 정합니다. 이때 쓴 글은 GPT가 읽고 조건을 바꿉니다. */
+  editingSaved?: boolean;
   start?: string;
   /** 이번 만남에 먹고 싶은 음식입니다(여러 개 고를 수 있습니다). 읽을 때는 wantedFoods를 씁니다. */
   foods?: string[];

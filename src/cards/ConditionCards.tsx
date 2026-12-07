@@ -2,6 +2,7 @@
  * 조건 모으기 카드입니다(C01~C03). 참가자마다 따로 보고, 자세한 조건은 본인에게만 보입니다.
  *
  * - SavedConditionsCard (C01 저장된 조건 확인): 저장된 조건. '그대로 쓰기'로 다음 단계로 갑니다.
+ *   '고치기'를 누른 뒤 입력창에 쓴 말로 조건을 고치면 GPT 답 아래에 이 카드가 다시 붙습니다(설명 글이 바뀝니다).
  * - ConditionInputCard (C02 이번 만남 조건 입력): 주최자가 정한 조건, 먹고 싶은 음식, 불러온 내 취향(눌러서 빼거나 다시 넣기)
  * - MySubmittedCard (C03 조건 제출 완료): 내가 보낸 조건과 진행 상황 띠
  */
@@ -47,12 +48,17 @@ export function SavedConditionsCard({entryId}: {entryId: number}) {
   const {room, me, send, isSending} = useChat();
   const person = room.people[me];
   const isActive = useIsLatest(entryId, 'savedConditions') && person.cond === 'saved';
+  // '고치기' 뒤에 입력창으로 고치면 GPT 답 아래에 이 카드가 다시 붙습니다(server/chat-service.ts). 그때는 설명을 바꿉니다.
+  const isEdited = person.feed.some((entry) => entry.id === entryId && entry.from === 'agent' && entry.gpt !== undefined);
 
   // 출발 장소를 고르는 칩은 2026-12-05 팀 요청으로 뺐습니다. 처음에 정한 출발 장소를 그대로 씁니다.
   return (
     <Card width="100%">
       <VStack gap={5}>
-        <CardTitle title="저장된 조건" description="처음에 정리한 정보예요. 이번 만남에도 그대로 쓸까요?" />
+        <CardTitle
+          title="저장된 조건"
+          description={isEdited ? '말씀하신 대로 고쳤어요. 이번 만남에 이대로 쓸까요?' : '처음에 정리한 정보예요. 이번 만남에도 그대로 쓸까요?'}
+        />
         <ProfileRows profile={person.profile} />
         <ButtonRow>
           <Button
