@@ -82,7 +82,7 @@ function EntryScreen({me, person, send, isSending}: StepProps) {
   return (
     <VStack height="100%" style={ENTRY_BODY}>
       <VStack style={ENTRY_GRADIENT} />
-      <HStack height={52} paddingInline={5} hAlign="between" vAlign="center">
+      <HStack height={52} paddingInline={4} hAlign="between" vAlign="center">
         <Text style={ENTRY_TITLE}>AI 플레이스 에이전트</Text>
         <HStack gap={4} aria-hidden>
           <Icon icon={History} size="lg" />
@@ -107,7 +107,7 @@ function EntryScreen({me, person, send, isSending}: StepProps) {
               어떤 맛집을 찾으세요?
             </Text>
           </VStack>
-          <VStack gap={6} padding={5}>
+          <VStack gap={6} paddingInline={4} paddingBlock={5}>
             {suggestions.map((item) => (
               <Button
                 key={item.text}
@@ -125,7 +125,10 @@ function EntryScreen({me, person, send, isSending}: StepProps) {
               </Button>
             ))}
           </VStack>
-          {input}
+          {/* 대화 화면에서는 ChatLayout이 입력창 둘레에 12를 더 넣습니다. 첫 화면도 같은 자리(좌우 16, 아래 40)에 오도록 같은 값을 넣습니다. */}
+          <VStack paddingInline={3} paddingBlockEnd={3}>
+            {input}
+          </VStack>
         </>
       )}
     </VStack>
@@ -184,7 +187,7 @@ function InviteMessage({send, isSending}: InviteProps) {
           </Text>
         </AgentText>
         <Card width="100%">
-          <VStack gap={4}>
+          <VStack gap={5}>
             <CardTitle title={MEETING.title} />
             <MeetingRows withHost />
             <Button variant="primary" label="초대 확인하기" width="100%" isDisabled={isSending} onClick={() => openInvite(send)} />
@@ -226,7 +229,7 @@ function IntroScreen({send, isSending}: StepProps) {
               onClick={() => send({type: 'goOnboarding', step: 'connect'})}
             />
           }>
-          <VStack gap={2} paddingInline={5} paddingBlock={4}>
+          <VStack gap={2} paddingInline={4} paddingBlock={4}>
             <Text as="h1" weight="bold" style={INTRO_TITLE}>
               어디서 만날지 고민될 때,
               <br />
@@ -276,7 +279,7 @@ function ConnectScreen({person, send, isSending}: StepProps) {
         />
       }>
       <OnboardingTitle title="네이버 서비스를 연결하면 약속 준비가 더 간편해져요" />
-      <VStack gap={4} paddingInline={5} paddingBlockEnd={4}>
+      <VStack gap={4} paddingInline={4} paddingBlockEnd={4}>
         {SERVICES.map((service) => {
           const isSelected = selected.includes(service.id);
           return (
@@ -356,7 +359,7 @@ function InfoScreen({me, person, send, isSending}: StepProps) {
         />
       }>
       <OnboardingTitle title="자주 바뀌지 않는 정보를 알려 주세요" description="한 번만 답하면 다음 만남부터 다시 묻지 않아요" />
-      <VStack gap={2} paddingInline={5} paddingBlock={4}>
+      <VStack gap={2} paddingInline={4} paddingBlock={4}>
         <Text weight="bold" color="inherit" style={{color: 'var(--pa-color-text-mid)'}}>
           출발 장소
         </Text>
@@ -371,7 +374,7 @@ function InfoScreen({me, person, send, isSending}: StepProps) {
           </HStack>
         </Card>
       </VStack>
-      <VStack paddingInline={5} paddingBlockEnd={4}>
+      <VStack paddingInline={4} paddingBlockEnd={4}>
         {QUESTIONS.map((question) => (
           <VStack key={question.key} gap={2} paddingBlock={4}>
             <Text weight="bold" color="inherit" style={{color: 'var(--pa-color-text-mid)'}}>
@@ -434,7 +437,7 @@ function ReviewScreen({me, person, send, isSending}: StepProps) {
         </HStack>
       }>
       <OnboardingTitle title="이렇게 정리했어요" description="틀린 내용이 있으면 '이전으로'를 눌러 고칠 수 있어요" />
-      <VStack gap={4} paddingInline={5} paddingBlockEnd={4}>
+      <VStack gap={4} paddingInline={4} paddingBlockEnd={4}>
         {rows.map((row) => (
           <Card key={row.label} variant="muted" width="100%" padding={4}>
             <HStack gap={3} vAlign="end">

@@ -6,7 +6,7 @@
  *   npm run theme:build
  *
  * 간격은 Astryx 기본값이 팀 값과 같아서 바꾸지 않았습니다.
- *   --spacing-3 = 12px (대화 항목 간격), --spacing-4 = 16px (카드 안쪽 여백), --spacing-5 = 20px (좌우 여백)
+ *   --spacing-3 = 12px (대화 항목 간격, 정보 줄 사이), --spacing-4 = 16px (카드 안쪽 여백, 화면 좌우 여백 = SEED global gutter)
  *
  * 피그마는 화면 묶음마다 버튼 글자 크기와 굵기가 조금씩 다릅니다(15 Bold, 16 SemiBold, 18 SemiBold).
  * 인계 문서 7번에 정리한 값(큰 버튼 16 SemiBold)으로 맞췄습니다.
@@ -90,7 +90,7 @@ export const placeTheme = defineTheme({
     // 모서리
     '--radius-element': '16px', // 큰 버튼
     '--radius-container': '16px', // 카드
-    '--radius-page': '28px', // 바텀 시트 위쪽
+    '--radius-page': '24px', // 바텀 시트 위쪽 (SEED bottom sheet, 2026-12-07 간격 QA로 28에서 바꿈)
     '--radius-chat': '24px', // 내 말풍선, 입력창
 
     // 버튼과 입력창 높이
@@ -130,13 +130,16 @@ export const placeTheme = defineTheme({
     '--pa-color-person-orange-text': '#E07B00',
 
     '--pa-radius-photo': '12px', // 후보 카드 사진
-    '--pa-radius-button-sm': '8px', // 후보 카드 안 작은 버튼
+    '--pa-radius-button-sm': '8px', // 후보 카드 안 작은 버튼 (SEED Small)
+    // 아래 두 값은 2026-12-07 간격 QA에서 SEED Action Button에 맞췄습니다(피그마는 높이 44, 모서리 16).
+    '--pa-button-md-height': '40px', // 카드 안 큰 버튼 (SEED Medium)
+    '--pa-radius-button-md': '8px',
+    '--pa-radius-button-lg': '12px', // 시트와 아래 고정 영역의 버튼, 높이 52 (SEED Large)
     '--pa-radius-notice': '12px', // 알림 띠
     '--pa-radius-full': '999px', // 칩, 원형 버튼
 
     // 헤더
     '--pa-header-gradient': 'linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0))',
-    '--pa-status-bar-height': '52px', // 상태 표시줄 (데스크톱 확인용 틀에서만 보여 줌)
     '--pa-header-button-size': '48px', // 왼쪽과 오른쪽 원형 버튼
     '--pa-mascot-size': '64px', // 캐릭터 원
     '--pa-name-tag-height': '28px', // 캐릭터 이름표
@@ -207,6 +210,8 @@ export const placeTheme = defineTheme({
         borderColor: 'var(--color-border-emphasized)',
         borderWidth: 'var(--border-width)',
         borderStyle: 'solid',
+        // 기본 카드처럼 선을 포함해서 테두리에서 내용까지 16이 되게 합니다(2026-12-07 간격 QA, 전에는 17.5).
+        padding: 'calc(var(--spacing-4) - var(--border-width))',
       },
       // 투표한 후보 카드: 연한 파란 배경과 파란 선
       'variant:voted': {
@@ -214,6 +219,7 @@ export const placeTheme = defineTheme({
         borderColor: 'var(--pa-color-selected-border)',
         borderWidth: 'var(--border-width)',
         borderStyle: 'solid',
+        padding: 'calc(var(--spacing-4) - var(--border-width))',
       },
       // 알림 띠: 연한 주황 배경, 선 없음, 모서리 12, 안쪽 여백 위아래 10 좌우 14
       'variant:notice': {
@@ -262,6 +268,7 @@ export const placeTheme = defineTheme({
         borderColor: 'var(--pa-color-selected-border)',
         borderWidth: 'var(--border-width)',
         borderStyle: 'solid',
+        padding: 'calc(var(--spacing-4) - var(--border-width))',
       },
       // 초대 시트의 '연락처 불러오기' 줄: 회색 바탕, 선 없음, 높이 64, 모서리 16, 좌우 16
       'variant:contacts': {
@@ -287,9 +294,9 @@ export const placeTheme = defineTheme({
       base: {fontWeight: 'var(--font-weight-semibold)'},
       // 후보 카드 안 작은 버튼: 높이 36, 모서리 8, 글자 12
       'size:sm': {borderRadius: 'var(--pa-radius-button-sm)', fontSize: 'var(--font-size-sm)'},
-      // 큰 버튼(높이 44)과 시트·아래 고정 영역의 버튼(높이 52): 글자 16
-      'size:md': {fontSize: 'var(--font-size-lg)'},
-      'size:lg': {fontSize: 'var(--font-size-lg)'},
+      // 카드 안 큰 버튼(높이 40, 모서리 8)과 시트·아래 고정 영역의 버튼(높이 52, 모서리 12): 글자 16
+      'size:md': {height: 'var(--pa-button-md-height)', borderRadius: 'var(--pa-radius-button-md)', fontSize: 'var(--font-size-lg)'},
+      'size:lg': {borderRadius: 'var(--pa-radius-button-lg)', fontSize: 'var(--font-size-lg)'},
       // 회색 버튼 (기다리기, 취소, 고치기). variant를 적지 않은 버튼도 이 모양입니다.
       'variant:secondary': {
         backgroundColor: 'var(--pa-color-button-neutral)',
@@ -345,6 +352,8 @@ export const placeTheme = defineTheme({
       },
       // 원형 버튼은 작은 크기로 쓰지 않지만, 두 규칙이 겹칠 때 어느 모서리를 쓸지 정해 둡니다.
       'size:sm+variant:float': {borderRadius: 'var(--pa-radius-full)'},
+      'size:md+variant:float': {height: 'var(--pa-header-button-size)', borderRadius: 'var(--pa-radius-full)'},
+      'size:lg+variant:float': {borderRadius: 'var(--pa-radius-full)'},
       // 입력창의 보내기 버튼: 지름 32. 파란 원과 화살표는 피그마 그림(src/assets/ui/send-*.svg)에 들어 있습니다.
       'variant:send': {
         backgroundColor: 'transparent',
@@ -355,6 +364,8 @@ export const placeTheme = defineTheme({
         flexShrink: '0',
       },
       'size:sm+variant:send': {borderRadius: 'var(--pa-radius-full)'},
+      'size:md+variant:send': {height: 'var(--pa-send-button-size)', borderRadius: 'var(--pa-radius-full)'},
+      'size:lg+variant:send': {borderRadius: 'var(--pa-radius-full)'},
     },
 
     // 상태 칩: 모서리 999, 글자 12 Bold, 안쪽 여백 위아래 4 좌우 10
@@ -369,8 +380,8 @@ export const placeTheme = defineTheme({
       },
       // 상태 칩(완료, 대기 등): 높이 22
       'size:md': {height: '22px'},
-      // 순위 칩: 높이 19, 글자 11, 좌우 8
-      'size:sm': {height: '19px', fontSize: 'var(--font-size-xs)', paddingInline: 'var(--spacing-2)'},
+      // 순위 칩: 높이 22(2026-12-07 간격 QA로 상태 칩과 맞춤, 피그마는 19), 글자 11, 좌우 8
+      'size:sm': {height: '22px', fontSize: 'var(--font-size-xs)', paddingInline: 'var(--spacing-2)'},
       // 완료, 수락, 반영, 순위 올라감
       'color:blue': {backgroundColor: 'var(--color-accent-muted)', color: 'var(--pa-color-chip-text)'},
       // 대기
@@ -400,9 +411,11 @@ export const placeTheme = defineTheme({
         color: 'var(--pa-color-text-mid)',
         fontWeight: 'var(--font-weight-medium)',
       },
-      // 불러온 내 취향 (조용한 곳, 견과류 제외): 연한 파랑, 글자 11 Bold, 높이 25
+      // 불러온 내 취향 (조용한 곳, 견과류 제외): 연한 파랑, 글자 11 Bold, 높이 22(2026-12-07 간격 QA로 맞춤, 피그마는 25)
       'color:pref': {backgroundColor: 'var(--color-accent-muted)', color: 'var(--pa-color-chip-text)'},
-      'size:sm+color:pref': {height: '25px', paddingInline: '10px'},
+      'size:sm+color:pref': {height: '22px', paddingInline: '10px'},
+      // 조건 충족 칩: 선까지 합쳐서 높이 22(2026-12-07 간격 QA로 상태 칩과 맞춤, 피그마는 25)
+      'size:md+color:outline': {height: '22px'},
       // 지도 위 이름표 (재연, 아라): 흰 바탕에 파란 선과 그림자, 글자 12 Bold #111, 높이 24
       // 실제 지도 위에서도 잘 보이도록 피그마(글자 11, 높이 21)보다 키우고 선과 그림자를 더했습니다(2026-12-05 팀 요청).
       'color:map': {
@@ -421,8 +434,6 @@ export const placeTheme = defineTheme({
       },
       'size:sm+color:map': {height: '24px', fontSize: 'var(--font-size-sm)', paddingInline: 'var(--spacing-2)'},
       'size:sm+color:mapCenter': {height: '24px', fontSize: 'var(--font-size-sm)', paddingInline: 'var(--spacing-2)'},
-      // 조건 충족 칩은 선이 있어서 높이 25
-      'size:md+color:outline': {height: '25px'},
     },
 
     // 선택 칩: 높이 36, 모서리 999, 좌우 14, 글자 14
@@ -498,12 +509,12 @@ export const placeTheme = defineTheme({
       },
     },
 
-    // 대화 목록: 위에서 165px(--pa-chat-top)부터 시작하고, 좌우 여백은 20입니다.
+    // 대화 목록: 위에서 --pa-chat-top부터 시작하고, 좌우 여백은 16입니다(SEED global gutter, 2026-12-07 간격 QA).
     // 목록 안쪽에 Astryx가 넣는 여백 16을 뺀 값입니다(ChatLayout density가 balanced일 때).
     'chat-message-list': {
       base: {
         paddingBlockStart: 'calc(var(--pa-chat-top) - var(--spacing-4))',
-        paddingInline: 'var(--spacing-1)',
+        paddingInline: '0',
       },
     },
 

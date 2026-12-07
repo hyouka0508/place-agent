@@ -57,9 +57,9 @@ export default function ChatInput({
   };
 
   return (
-    // 입력 영역: 위 16, 좌우 20, 아래 40 (좌우와 아래는 ChatLayout이 넣는 여백 12를 더한 값)
+    // 입력 영역: 위 16, 좌우 16, 아래 40 (좌우와 아래는 ChatLayout이 넣는 여백 12를 더한 값)
     // 아래 28은 Stack의 간격 단계에 없어서 토큰(--spacing-7)을 인라인 스타일로 넣었습니다.
-    <VStack paddingBlockStart={4} paddingInline={2} style={COMPOSER_AREA}>
+    <VStack paddingBlockStart={4} paddingInline={1} style={COMPOSER_AREA}>
       <Card variant="composer">
         <HStack gap={3} vAlign="center">
           <TextInput

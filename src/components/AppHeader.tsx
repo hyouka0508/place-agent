@@ -2,7 +2,7 @@
  * 화면 위쪽 헤더입니다. 피그마 Header 컴포넌트(681:1106)와 같은 모양입니다.
  *
  * - 왼쪽에 흰 원형 메뉴 버튼이 있고, 가운데에 캐릭터와 이름표가 있습니다.
- * - 캐릭터와 이름표는 헤더 아래로 넘쳐 있습니다. 그래서 대화는 위에서 165px(--pa-chat-top)부터 시작합니다.
+ * - 캐릭터와 이름표는 헤더 아래로 넘쳐 있습니다. 그래서 대화는 위에서 --pa-chat-top(113px)부터 시작합니다.
  * - 헤더는 대화 위에 겹쳐 놓습니다. 대화를 위로 올리면 헤더의 흰 그러데이션 아래로 지나갑니다.
  *   버튼만 누를 수 있고, 나머지 부분은 아래 대화를 누를 수 있게 비워 둡니다.
  * - 피그마의 상태 표시줄(9:41, 신호, 와이파이, 배터리)은 그리지 않습니다. 휴대폰에는 휴대폰의 상태 표시줄이 있고,
@@ -66,7 +66,7 @@ export default function AppHeader({
     <VStack as="header" style={HEADER}>
       <HStack
         height="var(--pa-header-button-size)"
-        paddingInline={5}
+        paddingInline={4}
         hAlign="between"
         vAlign="start"
         style={TITLE_BAR}>

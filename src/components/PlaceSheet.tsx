@@ -1,15 +1,19 @@
 /**
  * 바텀 시트입니다. 피그마 B02 '초대 시트'(736:1339)와 같은 모양입니다.
- * 위쪽 모서리 28과 데스크톱에서의 너비(402)는 팀 테마(bottom-sheet)에서 정합니다.
+ * 위쪽 모서리 24와 데스크톱에서의 너비(화면 틀 너비)는 팀 테마(bottom-sheet)에서 정합니다.
  * 손잡이 막대(40×4)는 Astryx 기본값을 씁니다. 색은 #E5E7EB로, 피그마(#D1D5DB)보다 조금 연합니다.
  *
- * - 제목 20 Bold와 설명 13이 위에 있고(좌우 20, 위아래 16), 그 아래에 내용이 옵니다.
- * - footer에는 높이 52 버튼을 넣습니다(위 16, 좌우 20, 아래 40).
+ * - 제목 20 Bold와 설명 13이 위에 있고(좌우 16, 위아래 16, 제목과 설명 사이 8), 그 아래에 내용이 옵니다.
+ * - footer에는 높이 52 버튼을 넣습니다(위 12, 좌우 16, 아래 16에 휴대폰 아래 안전 영역을 더함).
+ * - 여백은 2026-12-07 간격 QA에서 SEED Bottom Sheet에 맞췄습니다(피그마는 좌우 20, 아래 버튼 영역 위 16 · 아래 40).
  */
-import type {ReactNode} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
 import {BottomSheet} from '@astryxdesign/core/BottomSheet';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
+
+// 아래 여백 16에 휴대폰 아래쪽 안전 영역(홈 막대 자리)을 더합니다. Stack의 간격 속성으로는 더할 수 없어서 인라인 스타일로 넣었습니다.
+const FOOTER: CSSProperties = {paddingBlockEnd: 'calc(var(--spacing-4) + env(safe-area-inset-bottom))'};
 
 type PlaceSheetProps = {
   isOpen: boolean;
@@ -25,7 +29,7 @@ export default function PlaceSheet({isOpen, onOpenChange, title, description, ch
   return (
     <BottomSheet isOpen={isOpen} onOpenChange={onOpenChange} label={title} height="hug" padding={0}>
       <VStack>
-        <VStack gap={3} paddingInline={5} paddingBlock={4}>
+        <VStack gap={2} paddingInline={4} paddingBlock={4}>
           <Text as="h2" size="xl" weight="bold">
             {title}
           </Text>
@@ -37,7 +41,7 @@ export default function PlaceSheet({isOpen, onOpenChange, title, description, ch
         </VStack>
         {children}
         {footer && (
-          <VStack paddingInline={5} paddingBlockStart={4} paddingBlockEnd={10}>
+          <VStack paddingInline={4} paddingBlockStart={3} style={FOOTER}>
             {footer}
           </VStack>
         )}

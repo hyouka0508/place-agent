@@ -283,7 +283,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
 
   return (
     <Card variant="final" width="100%">
-      <VStack gap={3}>
+      <VStack gap={4}>
         {photo ? (
           <img src={photo} alt={`${info.name} 사진`} style={FINAL_PHOTO} />
         ) : (
@@ -343,8 +343,8 @@ export function ReservationCard() {
 
   return (
     <Card width="100%">
-      <VStack gap={3}>
-        <VStack gap={2}>
+      <VStack gap={5}>
+        <VStack gap={3}>
           <InfoRow label="장소" value={PLACES[place].name} />
           <InfoRow label="날짜" value={MEETING.date} />
           <InfoRow label="시간" value={MEETING.time} />

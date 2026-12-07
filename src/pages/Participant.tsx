@@ -42,7 +42,7 @@ export default function Participant({me}: {me: UserId}) {
 
   if (!value || !room) {
     return (
-      <VStack height="100%" hAlign="center" vAlign="center" padding={5}>
+      <VStack height="100%" hAlign="center" vAlign="center" paddingInline={4} paddingBlock={5}>
         {query.isError ? (
           <Banner status="error" title="방을 불러오지 못했어요" description={String(query.error?.message ?? '')} />
         ) : (

@@ -109,7 +109,7 @@ export default function CandidateCard({
           </VStack>
         </HStack>
         {actions && (
-          <HStack gap={3} vAlign="center">
+          <HStack gap={2} vAlign="center">
             {actions}
           </HStack>
         )}

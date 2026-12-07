@@ -284,7 +284,7 @@
     --radius-inner: 0.375rem;
     --radius-element: 16px;
     --radius-container: 16px;
-    --radius-page: 28px;
+    --radius-page: 24px;
     --radius-chat: 24px;
     --radius-full: 9999px;
     --shadow-low: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
@@ -331,10 +331,12 @@
     --pa-color-person-orange-text: #E07B00;
     --pa-radius-photo: 12px;
     --pa-radius-button-sm: 8px;
+    --pa-button-md-height: 40px;
+    --pa-radius-button-md: 8px;
+    --pa-radius-button-lg: 12px;
     --pa-radius-notice: 12px;
     --pa-radius-full: 999px;
     --pa-header-gradient: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
-    --pa-status-bar-height: 52px;
     --pa-header-button-size: 48px;
     --pa-mascot-size: 64px;
     --pa-name-tag-height: 28px;
@@ -515,11 +517,16 @@
   }
 
   .astryx-button[data-size="md"] {
+    height: var(--pa-button-md-height);
+    border-radius: var(--pa-radius-button-md);
     font-size: var(--font-size-lg);
+    --_button-radius: var(--pa-radius-button-md);
   }
 
   .astryx-button[data-size="lg"] {
+    border-radius: var(--pa-radius-button-lg);
     font-size: var(--font-size-lg);
+    --_button-radius: var(--pa-radius-button-lg);
   }
 
   .astryx-button[data-variant="secondary"] {
@@ -582,6 +589,17 @@
     --_button-radius: var(--pa-radius-full);
   }
 
+  .astryx-button[data-size="md"][data-variant="float"] {
+    height: var(--pa-header-button-size);
+    border-radius: var(--pa-radius-full);
+    --_button-radius: var(--pa-radius-full);
+  }
+
+  .astryx-button[data-size="lg"][data-variant="float"] {
+    border-radius: var(--pa-radius-full);
+    --_button-radius: var(--pa-radius-full);
+  }
+
   .astryx-button[data-variant="send"] {
     background-color: transparent;
     border-radius: var(--pa-radius-full);
@@ -593,6 +611,17 @@
   }
 
   .astryx-button[data-size="sm"][data-variant="send"] {
+    border-radius: var(--pa-radius-full);
+    --_button-radius: var(--pa-radius-full);
+  }
+
+  .astryx-button[data-size="md"][data-variant="send"] {
+    height: var(--pa-send-button-size);
+    border-radius: var(--pa-radius-full);
+    --_button-radius: var(--pa-radius-full);
+  }
+
+  .astryx-button[data-size="lg"][data-variant="send"] {
     border-radius: var(--pa-radius-full);
     --_button-radius: var(--pa-radius-full);
   }
@@ -742,6 +771,7 @@
     border-color: var(--color-border-emphasized);
     border-width: var(--border-width);
     border-style: solid;
+    --astryx-card-padding: calc(var(--spacing-4) - var(--border-width));
   }
 
   .astryx-card[data-variant="voted"] {
@@ -749,6 +779,7 @@
     border-color: var(--pa-color-selected-border);
     border-width: var(--border-width);
     border-style: solid;
+    --astryx-card-padding: calc(var(--spacing-4) - var(--border-width));
   }
 
   .astryx-card[data-variant="notice"] {
@@ -841,6 +872,7 @@
     border-color: var(--pa-color-selected-border);
     border-width: var(--border-width);
     border-style: solid;
+    --astryx-card-padding: calc(var(--spacing-4) - var(--border-width));
   }
 
   .astryx-card[data-variant="contacts"] {
@@ -888,7 +920,7 @@
   }
 
   .astryx-token[data-size="sm"] {
-    height: 19px;
+    height: 22px;
     font-size: var(--font-size-xs);
     padding-inline: var(--spacing-2);
   }
@@ -940,8 +972,12 @@
   }
 
   .astryx-token[data-size="sm"][data-color="pref"] {
-    height: 25px;
+    height: 22px;
     padding-inline: 10px;
+  }
+
+  .astryx-token[data-size="md"][data-color="outline"] {
+    height: 22px;
   }
 
   .astryx-token[data-color="map"] {
@@ -969,10 +1005,6 @@
     height: 24px;
     font-size: var(--font-size-sm);
     padding-inline: var(--spacing-2);
-  }
-
-  .astryx-token[data-size="md"][data-color="outline"] {
-    height: 25px;
   }
 
   .astryx-toggle-button-group {
@@ -1042,7 +1074,7 @@
 
   .astryx-chat-message-list {
     padding-block-start: calc(var(--pa-chat-top) - var(--spacing-4));
-    padding-inline: var(--spacing-1);
+    padding-inline: 0;
   }
 
   .astryx-tab-list {

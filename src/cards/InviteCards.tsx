@@ -6,7 +6,7 @@
  * - InvitationCard (B03 초대 수락, 동행자): 수락하기와 거절하기
  * - InviteStatusCard (B04 초대 현황, 주최자): 동행자가 응답하면 바로 바뀝니다.
  */
-import {useState, type CSSProperties} from 'react';
+import {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -22,7 +22,6 @@ import {useChat} from '../state/room';
 import {ProgressSummary} from './progress';
 
 // B 카드의 제목과 항목 사이 간격은 28입니다. Stack의 간격 단계에 없어서 토큰을 인라인 스타일로 씁니다.
-const B_CARD_GAP: CSSProperties = {gap: 'var(--spacing-7)'};
 
 export function MeetingRows({withHost = false}: {withHost?: boolean}) {
   return (
@@ -42,7 +41,7 @@ export function MeetingSummaryCard() {
 
   return (
     <Card width="100%">
-      <VStack style={B_CARD_GAP}>
+      <VStack gap={5}>
         <CardTitle title="만남 요약" description="연락처에서 초대 후 상세 일정을 확인할 수 있어요." />
         <MeetingRows />
         <Button variant="primary" label={isDone ? '초대를 보냈어요' : '초대하기'} width="100%" isDisabled={isDone} onClick={() => setIsSheetOpen(true)}>
@@ -88,7 +87,7 @@ function InviteSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (is
           onClick={invite}
         />
       }>
-      <VStack gap={6} paddingInline={5}>
+      <VStack gap={6} paddingInline={4}>
         <VStack gap={3}>
           <Text type="supporting" weight="bold">
             대화에서 찾은 이름
@@ -133,7 +132,7 @@ export function InvitationCard() {
 
   return (
     <Card width="100%">
-      <VStack gap={4}>
+      <VStack gap={5}>
         <HStack>
           <StatusChip label="초대" kind="done" />
         </HStack>
@@ -179,7 +178,7 @@ export function InviteStatusCard() {
 
   return (
     <Card width="100%">
-      <VStack gap={6}>
+      <VStack gap={5}>
         <VStack gap={3}>
           <Text as="h3" size="xl" weight="bold">
             초대 현황

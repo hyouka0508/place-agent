@@ -37,11 +37,10 @@ type OnboardingFrameProps = {
 export function OnboardingFrame({onBack, step, children, footer}: OnboardingFrameProps) {
   return (
     <VStack height="100%">
-      <HStack height={52} paddingInline={5} hAlign="between" vAlign="center">
+      <HStack height={52} paddingInline={4} hAlign="between" vAlign="center">
         {onBack ? (
           <Button
             variant="ghost"
-            size="sm"
             isIconOnly
             label="뒤로 가기"
             icon={<Icon icon={ChevronLeft} size="lg" />}
@@ -58,7 +57,7 @@ export function OnboardingFrame({onBack, step, children, footer}: OnboardingFram
       </HStack>
       {step !== undefined && <StepBar step={step} />}
       <VStack style={SCROLL}>{children}</VStack>
-      <VStack paddingInline={5} paddingBlockStart={4} paddingBlockEnd={10}>
+      <VStack paddingInline={4} paddingBlockStart={4} paddingBlockEnd={10}>
         {footer}
       </VStack>
     </VStack>
@@ -73,7 +72,7 @@ export function StepBar({step}: {step: number}) {
     backgroundColor: 'var(--pa-color-selected-border)',
   };
   return (
-    <VStack paddingInline={5} paddingBlock={2}>
+    <VStack paddingInline={4} paddingBlock={2}>
       <HStack style={TRACK} role="progressbar" aria-valuenow={step} aria-valuemin={0} aria-valuemax={3} aria-label="온보딩 단계">
         <HStack style={fill} />
       </HStack>
@@ -83,7 +82,7 @@ export function StepBar({step}: {step: number}) {
 
 export function OnboardingTitle({title, description}: {title: string; description?: string}) {
   return (
-    <VStack gap={2} padding={5}>
+    <VStack gap={2} paddingInline={4} paddingBlock={5}>
       <Text as="h1" size="2xl" weight="bold">
         {title}
       </Text>

@@ -62,7 +62,7 @@ export function AggregateCard({entryId}: {entryId: number}) {
 
   return (
     <Card width="100%">
-      <VStack gap={6}>
+      <VStack gap={5}>
         <VStack gap={3}>
           <Text as="h3" size="xl" weight="bold">
             조건 취합 현황
@@ -187,7 +187,7 @@ export function RegionCard({entryId}: {entryId: number}) {
           </Text>
           <StatusChip label={`평균 ${averageMinutes(done)}분`} kind="done" />
         </HStack>
-        <VStack gap={2}>
+        <VStack gap={3}>
           {people.map((id) => {
             const person = room.people[id];
             const isDone = person.cond === 'submitted';
@@ -303,7 +303,7 @@ export function RejectReasonCard({entryId, place, reason}: {entryId: number; pla
 
   return (
     <Card width="100%">
-      <VStack gap={4}>
+      <VStack gap={5}>
         <CardTitle title="빼는 이유" />
         <ChoiceChips
           label="빼는 이유"
@@ -347,7 +347,7 @@ export function AdjustCard({entryId}: {entryId: number}) {
 
   return (
     <Card width="100%">
-      <VStack gap={4}>
+      <VStack gap={5}>
         <CardTitle title="조건 조정" description={`조건을 바꾸면 ${countWord(audienceCount)} 분 모두에게 알려요.`} />
         <VStack gap={2}>
           {WIDEN_OPTIONS.map((item) => (
@@ -437,8 +437,8 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
       onOpenChange={onOpenChange}
       title="반영한 조건"
       footer={<Button size="lg" variant="primary" label="확인" width="100%" onClick={() => onOpenChange(false)} />}>
-      <VStack gap={3} paddingInline={5}>
-        <VStack gap={2}>
+      <VStack gap={3} paddingInline={4}>
+        <VStack gap={3}>
           <SectionLabel>만남 맥락</SectionLabel>
           <InfoRow size="sm" label="날짜" value={MEETING.dateTime} />
           <InfoRow size="sm" label="인원과 목적" value={`${audience.length}명 · ${MEETING.purpose}`} />

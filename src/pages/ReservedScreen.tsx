@@ -58,7 +58,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
 
   return (
     <VStack height="100%">
-      <VStack gap={4} paddingInline={5} paddingBlockStart={10} style={SCROLL}>
+      <VStack gap={4} paddingInline={4} paddingBlockStart={10} style={SCROLL}>
         <HStack hAlign="center" vAlign="center" style={DONE_ICON}>
           <Check aria-hidden size={34} strokeWidth={3} color="var(--color-on-accent)" />
         </HStack>
@@ -93,7 +93,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
           />
         )}
       </VStack>
-      <HStack gap={2} paddingInline={5} paddingBlockStart={4} paddingBlockEnd={10}>
+      <HStack gap={2} paddingInline={4} paddingBlockStart={4} paddingBlockEnd={10}>
         {!isGuest && (
           <Button size="lg" variant="outline" label="예약 내역 보기" width="100%" isDisabled={isSending} onClick={close} />
         )}
