@@ -225,12 +225,11 @@ export const placeTheme = defineTheme({
     // Liquid Glass UI(liquidglass.onemorethink.dev)의 clear GlassButton을 CSS로 옮겼습니다. 그 라이브러리는 WebGL로 그리므로 설치하지 않습니다.
     // - 바탕: 흰색 60%에 뒤를 3.5px 흐리고 색을 조금 진하게 합니다(입력창 유리와 같은 흐림).
     // - 그림자: 아래로 조금 내려온 부드러운 그림자, 가장자리의 아주 옅은 선입니다.
-    // - 테두리 빛: 안쪽 가장자리를 따라 흰 선, 위쪽의 밝은 빛과 아래쪽의 옅은 반사, 가장자리 안쪽의 옅은 회색 음영입니다.
+    // - 테두리 빛: 안쪽 가장자리를 따라 흰 선, 위쪽의 밝은 빛, 가장자리 안쪽의 옅은 회색 음영입니다.
     '--pa-glass-bg': 'rgba(255, 255, 255, 0.6)',
     '--pa-glass-backdrop': 'blur(3.5px) saturate(150%)',
-    '--pa-glass-shadow': '0 6px 16px -6px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.06)',
-    '--pa-glass-rim':
-      'inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 2px 1px rgba(255, 255, 255, 0.95), inset 0 -2px 2px rgba(255, 255, 255, 0.55), inset 0 0 8px rgba(0, 0, 0, 0.06)',
+    '--pa-glass-shadow': '0 8px 18px -8px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.08)',
+    '--pa-glass-rim': 'inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 3px 2px -1px rgba(255, 255, 255, 0.95), inset 0 0 10px rgba(0, 0, 0, 0.1)',
     '--pa-shadow-tag': '0 0 12px rgba(0, 0, 0, 0.12)', // 캐릭터와 이름표 묶음 그림자
 
     // 입력창 (2026-12-07 팀 요청으로 바꿈)
