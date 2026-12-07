@@ -151,7 +151,7 @@ export function hostScore(answers: SurveyAnswers): number {
   return role * 2 + visits + uses + gather + decide;
 }
 
-/** 점수(hostScore)가 가장 높은 사람입니다. 같으면 앞 번호(P01) 사람입니다. */
+/** 점수(hostScore)가 가장 높은 사람입니다. 같으면 앞 번호(P1) 사람입니다. */
 export function topScorer(surveys: Record<UserId, SurveyAnswers>): UserId {
   let best: UserId = USER_IDS[0];
   for (const id of USER_IDS) {

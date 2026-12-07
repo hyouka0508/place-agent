@@ -43,7 +43,7 @@ reason은 쉬운 일상어의 해요체로 쓰고, 은유와 의인화를 쓰지
 function surveyPrompt(room: Room, surveys: Record<UserId, SurveyAnswers>): string {
   return USER_IDS.map((id, index) => {
     const lines = SURVEY.map((question) => `- ${question.number} ${question.title}: ${answerText(surveys[id], question.key)}`);
-    return [`P0${index + 1} id=${id} (${nameOf(room, id)})`, ...lines].join('\n');
+    return [`P${index + 1} id=${id} (${nameOf(room, id)})`, ...lines].join('\n');
   }).join('\n\n');
 }
 

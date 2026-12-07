@@ -13,6 +13,23 @@ export function isUserId(value: unknown): value is UserId {
   return typeof value === 'string' && (USER_IDS as readonly string[]).includes(value);
 }
 
+/** 참가자 번호입니다. 링크(?user=p1)와 진행자가 보는 이름표(P1)에 씁니다(2026-12-07 팀 요청으로 영문 이름 대신 씀). */
+export function participantLabel(id: UserId): string {
+  return `P${USER_IDS.indexOf(id) + 1}`;
+}
+
+/** 참가자 링크의 ?user= 값입니다. 예: p1 */
+export function userLink(id: UserId): string {
+  return `?user=${participantLabel(id).toLowerCase()}`;
+}
+
+/** 주소의 ?user= 값에서 참가자를 찾습니다. p1, P1과 예전 링크(ara 등)를 모두 읽습니다. 참가자가 아니면 null입니다. */
+export function userFromLink(value: string | null): UserId | null {
+  if (!value) return null;
+  if (isUserId(value)) return value;
+  return USER_IDS.find((id) => participantLabel(id).toLowerCase() === value.toLowerCase()) ?? null;
+}
+
 /** 기본 정보(A04-1)에서 고르는 값입니다. */
 export type Profile = {
   transport: string;

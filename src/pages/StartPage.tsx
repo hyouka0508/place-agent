@@ -6,7 +6,7 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Link} from '@astryxdesign/core/Link';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {PEOPLE, USER_IDS} from '../shared/people';
+import {USER_IDS, participantLabel, userLink} from '../shared/people';
 
 export default function StartPage() {
   return (
@@ -17,9 +17,9 @@ export default function StartPage() {
       </Text>
       <Card width="100%">
         <VStack gap={3}>
-          {USER_IDS.map((id, index) => (
-            <Link key={id} href={`?user=${id}`}>
-              {`P0${index + 1} ${PEOPLE[id].fullName}`}
+          {USER_IDS.map((id) => (
+            <Link key={id} href={userLink(id)}>
+              {participantLabel(id)}
             </Link>
           ))}
           <Link href="?user=admin">진행자 화면</Link>

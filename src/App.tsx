@@ -1,11 +1,11 @@
 import {VStack} from '@astryxdesign/core/Stack';
-import {isUserId} from './shared/people';
+import {userFromLink} from './shared/people';
 import AdminPage from './pages/AdminPage';
 import Participant from './pages/Participant';
 import StartPage from './pages/StartPage';
 
 /**
- * 주소의 ?user= 값으로 화면을 고릅니다.
+ * 주소의 ?user= 값으로 화면을 고릅니다. 참가자는 p1, p2, p3이고, 예전 링크(ara, jaeyeon, jiwon)도 읽습니다.
  * - ara, jaeyeon, jiwon: 참가자 화면 (휴대폰 틀)
  * - admin: 진행자 화면 (넓은 화면)
  * - 없음: 링크를 모은 첫 화면
@@ -20,6 +20,7 @@ import StartPage from './pages/StartPage';
  */
 export default function App() {
   const user = new URLSearchParams(window.location.search).get('user');
+  const me = userFromLink(user);
   if (user === 'admin') {
     return (
       <VStack hAlign="center" minHeight="100dvh" style={{backgroundColor: 'var(--color-background-muted)'}}>
@@ -42,7 +43,7 @@ export default function App() {
           backgroundColor: 'var(--color-background-body)',
           overflow: 'hidden',
         }}>
-        {isUserId(user) ? <Participant key={user} me={user} /> : <StartPage />}
+        {me ? <Participant key={me} me={me} /> : <StartPage />}
       </VStack>
     </VStack>
   );

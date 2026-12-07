@@ -27,9 +27,9 @@ npm run dev
 
 | 주소 | 화면 |
 |---|---|
-| `?user=ara` | P01 유아라 (주최자) |
-| `?user=jaeyeon` | P02 심재연 |
-| `?user=jiwon` | P03 유지원 (늦게 수락하는 사람) |
+| `?user=p1` | P1. 예시 인물은 유아라입니다. |
+| `?user=p2` | P2. 예시 인물은 심재연입니다. |
+| `?user=p3` | P3. 예시 인물은 유지원입니다(늦게 수락하는 사람). |
 | `?user=admin` | 진행자 화면. 세 사람의 진행 상황을 보고, '처음으로 되돌리기'로 방을 처음 상태로 돌립니다. |
 
 세 사람의 화면은 1초마다 공유 상태를 다시 불러옵니다. `npm run dev`에서는 개발 서버가 공유 상태를 메모리에 들고 있으므로, 서버를 다시 켜면 처음 상태로 돌아갑니다.
@@ -65,7 +65,7 @@ npm run check:chat
 
 ## 배포 (Vercel)
 
-배포 주소는 https://place-agent.vercel.app 입니다. 참가자 링크는 위 표처럼 주소 끝에 `?user=`를 붙입니다(예: https://place-agent.vercel.app/?user=ara).
+배포 주소는 https://place-agent.vercel.app 입니다. 참가자 링크는 위 표처럼 주소 끝에 `?user=`를 붙입니다(예: https://place-agent.vercel.app/?user=p1). 예전 링크(`?user=ara`, `?user=jaeyeon`, `?user=jiwon`)도 같은 사람의 화면을 엽니다.
 
 Vercel 프로젝트는 `hyouka0508/place-agent`입니다. 이 폴더는 이미 연결되어 있고(`.vercel/`), Vercel이 `npm run build`로 화면을 만들고 `api/` 폴더를 서버 함수로 올립니다.
 

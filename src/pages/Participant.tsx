@@ -1,5 +1,5 @@
 /**
- * 참가자 한 사람의 화면입니다(?user=ara, jaeyeon, jiwon).
+ * 참가자 한 사람의 화면입니다(?user=p1, p2, p3. 예전 링크 ?user=ara 등도 열립니다).
  * 방을 1초마다 불러오고, 참가자 상태에 따라 사전설문, 온보딩, 예약 완료(주최자)나 예약 확인(수락자), 음식점 상세, 대화 화면 중 하나를 보여 줍니다.
  */
 import {useEffect, useMemo, useState} from 'react';

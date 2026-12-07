@@ -16,9 +16,9 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {Table} from '@astryxdesign/core/Table';
 import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
-import {PEOPLE, USER_IDS} from '../shared/people';
+import {USER_IDS, participantLabel, userLink, type UserId} from '../shared/people';
 import {PLACES} from '../shared/places';
-import {fullNameOf, hostOf, isHostChosen, nameOf, type Person, type Room} from '../shared/room';
+import {hostOf, isHostChosen, nameOf, type Person, type Room} from '../shared/room';
 import {SURVEY, answerText} from '../shared/survey';
 import {readAdminPassword, saveAdminPassword, useRoomAction, useRoomQuery} from '../state/room';
 
@@ -35,11 +35,17 @@ function voteText(person: Person): string {
   return `${person.votes.map((id) => PLACES[id].name).join(', ')}${person.voteDone ? ' (완료)' : ''}`;
 }
 
+/** 진행자 화면의 참가자 이름표입니다. 사전설문에서 이름을 적었으면 'P1 김하늘', 아니면 'P1'입니다. */
+function adminName(room: Room, id: UserId): string {
+  const written = room.people[id].name?.trim();
+  return written ? `${participantLabel(id)} ${written}` : participantLabel(id);
+}
+
 function hostText(room: Room): string {
   if (isHostChosen(room)) {
     const pick = room.hostPick;
     const how = pick?.state === 'done' ? (pick.byAi ? ' (GPT가 고름)' : ' (GPT 없이 점수로 고름)') : '';
-    return `${fullNameOf(room, hostOf(room))}${how}`;
+    return `${adminName(room, hostOf(room))}${how}`;
   }
   if (room.hostPick) return '고르는 중';
   const answered = USER_IDS.filter((id) => room.people[id].survey).length;
@@ -150,8 +156,8 @@ function AdminBody({password, onDenied}: {password: string; onDenied: () => void
 
       <HStack gap={4} wrap="wrap">
         {USER_IDS.map((id) => (
-          <Link key={id} href={`?user=${id}`} isExternalLink newTabLabel="(새 탭에서 열림)">
-            {`P0${USER_IDS.indexOf(id) + 1} ${room ? fullNameOf(room, id) : PEOPLE[id].fullName} 화면 열기`}
+          <Link key={id} href={userLink(id)} isExternalLink newTabLabel="(새 탭에서 열림)">
+            {`${room ? adminName(room, id) : participantLabel(id)} 화면 열기`}
           </Link>
         ))}
       </HStack>
@@ -174,7 +180,7 @@ function AdminBody({password, onDenied}: {password: string; onDenied: () => void
                   const person = room.people[id];
                   return {
                     id,
-                    name: fullNameOf(room, id),
+                    name: adminName(room, id),
                     onboarding: ONBOARDING[person.onboarding],
                     invite: INVITE[person.invite],
                     cond: COND[person.cond],
@@ -190,7 +196,7 @@ function AdminBody({password, onDenied}: {password: string; onDenied: () => void
               <Table
                 columns={[
                   {key: 'question', header: '질문'},
-                  ...USER_IDS.map((id) => ({key: id, header: fullNameOf(room, id)})),
+                  ...USER_IDS.map((id) => ({key: id, header: adminName(room, id)})),
                 ]}
                 idKey="key"
                 data={SURVEY.map((question) => ({
