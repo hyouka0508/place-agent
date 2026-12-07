@@ -31,7 +31,7 @@ import {
 } from '../cards/RecommendCards';
 import {FinalCard, ReservationCard, ReservedNoticeCard, RevoteCard, VoteCard, VoteFooter, VoteWaitCard} from '../cards/VoteCards';
 import {HOST} from '../shared/people';
-import {currentMascot, pendingReply, type AgentEntry} from '../shared/room';
+import {currentMascot, pendingReply, voteHostId, type AgentEntry, type Person} from '../shared/room';
 import {useChat} from '../state/room';
 
 function renderCard(entry: AgentEntry): ReactNode {
@@ -80,6 +80,17 @@ function renderCard(entry: AgentEntry): ReactNode {
     case 'place':
       return <PlaceCandidate item={card.item} rank={card.rank} hasChange={false} />;
   }
+}
+
+/**
+ * 대화에서 그리지 않을 말인지 봅니다.
+ * '후보 1곳 더 보기'로 연 셋째 후보 카드는, 그 위의 추천 카드에서 투표를 시작하면 숨깁니다.
+ * 투표하는 카드가 모든 후보를 순위대로 보여 주므로, 그대로 두면 같은 순위가 두 번 나옵니다.
+ */
+function isHidden(person: Person, entry: AgentEntry): boolean {
+  if (entry.card?.kind !== 'peek' || !person.voteStarted) return false;
+  const hostId = voteHostId(person);
+  return hostId !== undefined && entry.id > hostId;
 }
 
 /** GPT 답 글입니다. 쓰는 중이면 지금까지 온 글자를, 아직 한 글자도 오지 않았으면 안내를 보여 줍니다. */
@@ -188,7 +199,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
           {person.feed.map((entry) =>
             entry.from === 'user' ? (
               <UserMessage key={entry.id}>{entry.text}</UserMessage>
-            ) : (
+            ) : isHidden(person, entry) ? null : (
               <AgentEntryView key={entry.id} entry={entry} />
             ),
           )}
