@@ -19,6 +19,7 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {VStack} from '@astryxdesign/core/Stack';
+import {Slider} from '@astryxdesign/core/Slider';
 import {Text} from '@astryxdesign/core/Text';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
 import {History, House, X} from 'lucide-react';
@@ -26,6 +27,7 @@ import {naverServiceIcons, onboardingImages} from '../assets';
 import {MeetingRows} from '../cards/InviteCards';
 import {CardTitle} from '../components/cards';
 import ChatInput from '../components/ChatInput';
+import PlaceSheet from '../components/PlaceSheet';
 import {Pressable} from '../components/Pressable';
 import {ChoiceChips} from '../components/chips';
 import {AgentMessage, AgentText} from '../components/messages';
@@ -363,7 +365,9 @@ function InfoScreen({me, person, send, isSending}: StepProps) {
             <Text weight="bold" color="inherit" style={{color: 'var(--pa-color-text-mid)'}}>
               {question.label}
             </Text>
-            {question.type === 'single' ? (
+            {question.key === 'budget' ? (
+              <BudgetChips label={question.label} value={profile.budget} onChange={(budget) => setProfile({...profile, budget})} />
+            ) : question.type === 'single' ? (
               <ChoiceChips
                 label={question.label}
                 type="single"
@@ -384,6 +388,109 @@ function InfoScreen({me, person, send, isSending}: StepProps) {
         ))}
       </VStack>
     </OnboardingFrame>
+  );
+}
+
+/* ---------- A04-1 예산 직접 정하기 ---------- */
+
+// 슬라이더 값은 천 원 단위입니다. 1인 1만 원부터 15만 원까지 5천 원씩 움직입니다.
+const BUDGET_MIN = 10;
+const BUDGET_MAX = 150;
+const BUDGET_STEP = 5;
+const BUDGET_DEFAULT: [number, number] = [20, 40];
+const CUSTOM = 'custom';
+const BUDGET_RANGE: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)'};
+
+/** 천 원 단위 값을 '2.5만'처럼 씁니다. */
+const manWon = (value: number) => `${value / 10}만`;
+/** 직접 정한 금액대를 저장하는 글로 바꿉니다. 예: [20, 45] → '2~4.5만원'. 다른 예산 글과 같은 모양이라 budgetText가 그대로 읽습니다. */
+const budgetValue = ([low, high]: [number, number]) => `${low / 10}~${high / 10}만원`;
+/** 저장한 글에서 금액대를 읽습니다. 직접 정한 값이 아니면 기본값을 돌려줍니다. */
+function budgetRange(budget: string): [number, number] {
+  const match = /^([\d.]+)~([\d.]+)만원$/.exec(budget);
+  if (!match) return BUDGET_DEFAULT;
+  const low = Math.round(Number(match[1]) * 10);
+  const high = Math.round(Number(match[2]) * 10);
+  return low >= BUDGET_MIN && high <= BUDGET_MAX && low < high ? [low, high] : BUDGET_DEFAULT;
+}
+
+/**
+ * 예산 칩입니다. 정해진 금액대 뒤에 '직접 정하기' 칩이 있습니다(2026-12-07 팀 요청).
+ * '직접 정하기'를 누르면 바텀 시트의 슬라이더로 금액대를 정하고, 정한 뒤에는 그 칩에 금액대가 보입니다.
+ */
+function BudgetChips({label, value, onChange}: {label: string; value: string; onChange: (value: string) => void}) {
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const isCustom = !PROFILE_OPTIONS.budget.includes(value);
+  const options = [
+    ...PROFILE_OPTIONS.budget.map((item) => ({value: item, label: item})),
+    {value: CUSTOM, label: isCustom ? value : '직접 정하기'},
+  ];
+  const select = (next: string | null) => {
+    // 고른 칩을 다시 누르면 null이 옵니다. 직접 정한 칩이면 시트를 다시 열어 고칠 수 있게 합니다.
+    if (next === CUSTOM || (next === null && isCustom)) setIsSheetOpen(true);
+    else if (next) onChange(next);
+  };
+  return (
+    <>
+      <ChoiceChips label={label} type="single" options={options} value={isCustom ? CUSTOM : value} onChange={select} />
+      <BudgetSheet
+        isOpen={isSheetOpen}
+        onOpenChange={setIsSheetOpen}
+        initial={budgetRange(value)}
+        onConfirm={(range) => {
+          onChange(budgetValue(range));
+          setIsSheetOpen(false);
+        }}
+      />
+    </>
+  );
+}
+
+function BudgetSheet({
+  isOpen,
+  onOpenChange,
+  initial,
+  onConfirm,
+}: {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  initial: [number, number];
+  onConfirm: (range: [number, number]) => void;
+}) {
+  const [range, setRange] = useState(initial);
+  // 시트를 열 때마다 저장한 값에서 시작합니다.
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setRange(initial);
+  }
+  return (
+    <PlaceSheet
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      title="예산 직접 정하기"
+      description="한 사람 기준으로 쓸 수 있는 금액대를 정해 주세요."
+      footer={<Button variant="primary" size="lg" label="이 금액으로 정하기" width="100%" onClick={() => onConfirm(range)} />}>
+      <VStack gap={4} paddingInline={4} paddingBlock={4}>
+        <Text weight="bold" color="accent" style={BUDGET_RANGE} aria-live="polite">
+          {`1인 ${manWon(range[0])} ~ ${manWon(range[1])} 원`}
+        </Text>
+        <Slider
+          label="1인 예산 금액대"
+          isLabelHidden
+          value={range}
+          onChange={(next: [number, number]) => setRange(next)}
+          min={BUDGET_MIN}
+          max={BUDGET_MAX}
+          step={BUDGET_STEP}
+          minStepsBetweenThumbs={1}
+          formatValue={(next) => `${manWon(next)} 원`}
+          valueDisplay="none"
+          marks={[10, 50, 100, 150].map((mark) => ({value: mark, label: `${manWon(mark)}`}))}
+          width="100%"
+        />
+      </VStack>
+    </PlaceSheet>
   );
 }
 
