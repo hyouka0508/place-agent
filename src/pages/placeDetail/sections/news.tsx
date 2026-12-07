@@ -434,7 +434,8 @@ export type BookingProductData = {
   badge: string;
   title: string;
   capacity: string;
-  rating: string;
+  /** 별점입니다. 없으면 별과 점수를 그리지 않습니다(할머니의 부뚜막 강남역점 예약 상품). */
+  rating?: string;
   reviews: number;
   description: string;
   dates: string[];
@@ -475,13 +476,17 @@ export function BookingProduct({product}: {product: BookingProductData}) {
               <Text size="base" style={tone.text}>
                 {capacity}
               </Text>
-              <Dot />
-              <HStack gap={0.5} vAlign="center">
-                <Icon icon={Star} size="sm" style={STAR_ICON} />
-                <Text size="base" style={tone.text}>
-                  {rating}
-                </Text>
-              </HStack>
+              {rating && (
+                <>
+                  <Dot />
+                  <HStack gap={0.5} vAlign="center">
+                    <Icon icon={Star} size="sm" style={STAR_ICON} />
+                    <Text size="base" style={tone.text}>
+                      {rating}
+                    </Text>
+                  </HStack>
+                </>
+              )}
               <Dot />
               <Text size="base" style={tone.text}>
                 리뷰 {reviews}

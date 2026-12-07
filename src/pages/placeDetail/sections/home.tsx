@@ -1,5 +1,5 @@
 /**
- * 음식점 상세 화면 홈 탭의 구역 부품입니다. 자매수산과 구구당 강남본점이 함께 씁니다.
+ * 음식점 상세 화면 홈 탭의 구역 부품입니다. 자매수산, 구구당 강남본점, 할머니의 부뚜막 강남역점이 함께 씁니다.
  * 네이버 플레이스 홈 탭 캡처(402px 너비)의 배치, 글자 크기, 간격을 옮겼습니다.
  * 글과 사진 데이터는 각 가게의 HomeTab.tsx에 있습니다.
  *
@@ -21,6 +21,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {
   Accessibility,
+  ArrowDownToLine,
   ArrowUp,
   BadgeCheck,
   BellPlus,
@@ -28,6 +29,7 @@ import {
   Bus,
   CalendarDays,
   Car,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -173,6 +175,12 @@ export type HomeHeaderData = {
   summary?: string;
   /** 방송 출연 이름입니다(예: 생방송투데이). */
   tv?: string;
+  /** 가게 이름 옆의 '쿠폰' 표시를 붙일지 정합니다(할머니의 부뚜막). */
+  hasCoupon?: boolean;
+  /** 영업 상태 줄입니다(예: 영업 중 · 20:20에 라스트오더). 할머니의 부뚜막 캡처에만 있습니다. */
+  hours?: {status: string; detail: string};
+  /** 거리와 지역 줄입니다(예: 13km · 서울 서초구 ⌄). 할머니의 부뚜막 캡처에만 있습니다. */
+  distance?: {value: string; area: string};
   photos: HeaderPhoto[];
 };
 
@@ -184,6 +192,13 @@ const PLUS_BADGE: CSSProperties = {
   background: 'linear-gradient(90deg, var(--pa-place-plus), var(--pa-place-accent))',
 };
 const AI_CHIP: CSSProperties = {height: '18px', paddingInline: '5px', borderRadius: 'var(--pa-place-radius-sm)', backgroundColor: 'var(--pa-place-box)'};
+const COUPON_MARK: CSSProperties = {
+  flexShrink: 0,
+  height: '18px',
+  paddingInline: '4px',
+  borderRadius: '3px',
+  backgroundColor: 'var(--pa-place-green-soft)',
+};
 const TV_CHIP: CSSProperties = {height: '16px', paddingInline: '5px', borderRadius: 'var(--radius-full)', border: '1px solid var(--pa-place-text-sub)'};
 const ACTION: CSSProperties = {
   flexShrink: 0,
@@ -237,9 +252,19 @@ export function HomeHeaderView({data}: {data: HomeHeaderData}) {
             place+
           </Text>
         </HStack>
-        <Text size="xl" weight="bold" style={tone.text}>
-          {data.name}
-        </Text>
+        <HStack gap={1.5} vAlign="center" wrap="wrap">
+          <Text size="xl" weight="bold" style={tone.text}>
+            {data.name}
+          </Text>
+          {data.hasCoupon && (
+            <HStack gap={0.5} vAlign="center" style={COUPON_MARK}>
+              <Icon icon={TicketPercent} size="xsm" style={tone.green} />
+              <Text size="xsm" weight="medium" style={tone.green}>
+                쿠폰
+              </Text>
+            </HStack>
+          )}
+        </HStack>
         <VStack gap={0.5}>
           <HStack vAlign="center" wrap="wrap">
             <Text size="base" style={tone.sub}>
@@ -270,6 +295,32 @@ export function HomeHeaderView({data}: {data: HomeHeaderData}) {
                 </Text>
                 <Icon icon={Info} size="xsm" style={tone.sub} />
               </HStack>
+            </HStack>
+          )}
+          {data.hours && (
+            <HStack vAlign="center" wrap="wrap">
+              <Text size="base" weight="bold" style={tone.text}>
+                {data.hours.status}
+              </Text>
+              <Dot />
+              <Text size="base" style={tone.text}>
+                {data.hours.detail}
+              </Text>
+            </HStack>
+          )}
+          {data.distance && (
+            // 지역 줄의 ⌄는 펼칠 데이터가 없어 누를 때 반응만 보입니다.
+            <HStack>
+              <Pressable isRow vAlign="center">
+                <Text size="base" weight="bold" style={tone.text}>
+                  {data.distance.value}
+                </Text>
+                <Dot />
+                <Text size="base" style={tone.text}>
+                  {data.distance.area}
+                </Text>
+                <Icon icon={ChevronDown} size="xsm" style={{...tone.sub, marginInlineStart: '4px'}} />
+              </Pressable>
             </HStack>
           )}
           {data.tv && (
@@ -384,6 +435,45 @@ export function CouponAndNotice({
           </VStack>
         </Pressable>
       </HScroll>
+    </VStack>
+  );
+}
+
+// ---------- 쿠폰 하나 (할머니의 부뚜막) ----------
+
+/**
+ * 쿠폰 상자입니다(알림 카드 없이 쿠폰 카드 하나). 오른쪽 ↓를 포함해 카드를 누르면 쿠폰을 받아 체크로 바뀝니다.
+ * 쿠폰 탭의 쿠폰 카드(sections/news.tsx)와 같은 방식입니다.
+ */
+export function CouponBox({photo, label, title}: {photo: PlacePhotoData; label: string; title: string}) {
+  const [isDone, setDone] = useState(false);
+  return (
+    <VStack paddingInline={4} paddingBlockStart={4} paddingBlockEnd={4}>
+      <VStack gap={3} padding={3} style={COUPON_BOX}>
+        <Text size="base" weight="bold" style={tone.text}>
+          쿠폰
+        </Text>
+        <Pressable
+          isRow
+          gap={2}
+          vAlign="center"
+          width="100%"
+          label={isDone ? `${title} 받음` : `${title} 받기`}
+          isPressed={isDone}
+          onClick={() => setDone(true)}
+          style={{...WHITE_CARD, padding: 'var(--spacing-3)'}}>
+          <PlacePhoto photo={photo} width={36} height={36} radius="6px" isStatic />
+          <VStack gap={0.5} style={FLEX_1}>
+            <Text size="sm" weight="medium" style={tone.green}>
+              {label}
+            </Text>
+            <Text size="base" style={tone.text} maxLines={1} hasTruncateTooltip={false}>
+              {title}
+            </Text>
+          </VStack>
+          <Icon icon={isDone ? Check : ArrowDownToLine} size="md" style={{...(isDone ? tone.greenStrong : tone.text), ...NO_SHRINK}} />
+        </Pressable>
+      </VStack>
     </VStack>
   );
 }
@@ -865,7 +955,7 @@ export function AiBriefing({data}: {data: AiBriefingData}) {
     <PlaceSection
       title={
         <>
-          <Icon icon={Sparkles} size="sm" style={{...tone.accent, verticalAlign: '-2px', marginInlineEnd: '6px'}} />
+          <Icon icon={Sparkles} size="sm" style={{...tone.accent, display: 'inline-block', verticalAlign: '-2px', marginInlineEnd: '6px'}} />
           AI 브리핑
         </>
       }

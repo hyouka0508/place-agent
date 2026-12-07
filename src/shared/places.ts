@@ -74,7 +74,7 @@ export const PLACES: Record<PlaceId, PlaceInfo> = {
     name: '할머니의 부뚜막 강남역점',
     category: '한식',
     hasPhoto: false,
-    hasDetail: false,
+    hasDetail: true,
     minutes: 36,
     tags: '국물 요리 · 단체석',
     foods: ['따뜻한 국물'],

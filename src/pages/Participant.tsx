@@ -13,12 +13,13 @@ import {markChatSeen} from '../components/useReveal';
 import ChatScreen from './ChatScreen';
 import Onboarding from './Onboarding';
 import PlaceDetailScreen from './PlaceDetailScreen';
+import type {PlaceDetailKey} from './placeDetail';
 import ReservedScreen from './ReservedScreen';
 
 export default function Participant({me}: {me: UserId}) {
   const query = useRoomQuery();
   const action = useRoomAction(me);
-  const [detail, setDetail] = useState<'gugudang' | 'jamaesusan' | null>(null);
+  const [detail, setDetail] = useState<PlaceDetailKey | null>(null);
   const [isReasonsOpen, setIsReasonsOpen] = useState(false);
   const [isReservedOpen, setIsReservedOpen] = useState(false);
   const room = query.data;

@@ -20,6 +20,7 @@ import {StatusChip} from '../components/chips';
 import NaverMapView, {type MapMarker} from '../components/NaverMapView';
 import SelectionMark from '../components/SelectionMark';
 import {PLACE_LOCATIONS} from '../shared/locations';
+import type {PlaceDetailKey} from '../pages/placeDetail';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
 import {isLatestCard, type Card as FeedCard} from '../shared/room';
 import {useChat} from '../state/room';
@@ -33,19 +34,20 @@ export function placePhoto(id: PlaceId): string | undefined {
   return id in placePhotos ? placePhotos[id as keyof typeof placePhotos] : undefined;
 }
 
-/** 상세보기 버튼입니다. 상세 화면은 구구당 강남본점과 자매수산에만 있습니다. */
+/** 상세보기 버튼입니다. 상세 화면은 구구당 강남본점, 자매수산, 할머니의 부뚜막 강남역점에 있습니다. */
 export function DetailButton({place}: {place: PlaceId}) {
   const {openDetail} = useChat();
-  const hasDetail = place === 'gugudang' || place === 'jamaesusan';
+  // 상세 화면이 있는 가게는 places.ts의 hasDetail이 true입니다(placeDetail/index.ts의 키와 같습니다).
+  const detailKey = PLACES[place].hasDetail ? (place as PlaceDetailKey) : undefined;
   return (
     <Button
       size="sm"
       variant="outline"
       label="상세보기"
       width="100%"
-      isDisabled={!hasDetail}
+      isDisabled={!detailKey}
       onClick={() => {
-        if (hasDetail) openDetail(place);
+        if (detailKey) openDetail(detailKey);
       }}
     />
   );

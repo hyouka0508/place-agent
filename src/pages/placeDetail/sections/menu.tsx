@@ -23,6 +23,8 @@ export type MenuItem = {
   photo?: PlacePhotoData;
   /** 이름 위의 '대표' 표시 */
   isSignature?: boolean;
+  /** 이름 위의 빨간 '신규' 표시(할머니의 부뚜막 메뉴 탭, 2026-12-07) */
+  isNew?: boolean;
 };
 
 const ROW_GAP: CSSProperties = {gap: '15px'};
@@ -34,6 +36,15 @@ const BADGE: CSSProperties = {
   borderRadius: 'var(--radius-full)',
   border: '1px solid var(--pa-place-line-strong)',
 };
+/** '신규' 표시입니다. 빨간 바탕에 흰 글자입니다. */
+const NEW_BADGE: CSSProperties = {
+  alignSelf: 'flex-start',
+  height: '16px',
+  paddingInline: '5px',
+  borderRadius: 'var(--radius-full)',
+  backgroundColor: 'var(--pa-place-new)',
+};
+const ON_RED: CSSProperties = {color: 'var(--color-on-dark, #fff)'};
 const NOTICE: CSSProperties = {...tone.weak, fontSize: 'var(--text-supporting-size)'};
 
 /**
@@ -97,6 +108,13 @@ export function MenuRow({
           <HStack vAlign="center" style={BADGE}>
             <Text size="xsm" style={tone.sub}>
               대표
+            </Text>
+          </HStack>
+        )}
+        {item.isNew && (
+          <HStack vAlign="center" style={NEW_BADGE}>
+            <Text size="xsm" style={ON_RED}>
+              신규
             </Text>
           </HStack>
         )}

@@ -1,5 +1,5 @@
 /**
- * 리뷰 탭에서 두 가게가 함께 쓰는 부품입니다(네이버 플레이스 리뷰 탭 캡처를 옮겼습니다).
+ * 리뷰 탭에서 여러 가게가 함께 쓰는 부품입니다(네이버 플레이스 리뷰 탭 캡처를 옮겼습니다).
  * 방문자 리뷰/블로그 리뷰 전환, '이런 점이 좋았어요' 키워드 막대, 별점 요약, 사진·영상 리뷰 줄, 리뷰 쓰기 안내,
  * 리뷰 수와 필터 칩, 정렬 줄, 리뷰 클렌징 안내 띠, 리뷰 카드, 펼쳐서 더보기, 키워드·별점 리뷰 줄을 그립니다.
  * 글과 사진은 각 가게의 ReviewTab.tsx에 둡니다.
@@ -53,7 +53,8 @@ export type VisitInfo = {
   time: 'lunch' | 'dinner';
   reservation: string;
   wait: string;
-  purpose: string;
+  /** 방문 목적입니다. 캡처에 없으면 비워 두고, 줄에서 그 칸과 구분선을 뺍니다(예: 할머니의 부뚜막 '혼자'만 있는 리뷰). */
+  purpose?: string;
   companion: string;
 };
 
@@ -64,6 +65,8 @@ export type ReviewData = {
   author: string;
   reviewCount: number;
   photoCount: number;
+  /** 이름 아래 줄을 통째로 바꿉니다. 팔로워, 테마 수가 붙거나 숫자에 쉼표가 있을 때 씁니다(예: '리뷰 6,709 · 사진 33,563 · 팔로워 692 · 테마 2'). */
+  statsText?: string;
   photos: ReviewPhoto[];
   /** 별점 아래 굵은 예약 정보 (예: 4~7인 예약) */
   booking?: string;
@@ -544,6 +547,24 @@ export function ReviewListHeader({
   );
 }
 
+/**
+ * 메뉴·특징 필터 칩 두 줄만 그립니다. 리뷰 수와 정렬 줄 없이 필터부터 시작하는 캡처(할머니의 부뚜막 리뷰 탭)에 씁니다.
+ * 고르는 방법은 ReviewListHeader와 같습니다(하나만 고르고, 다시 누르면 풉니다). 아래에 얇은 선을 긋습니다.
+ */
+export function ReviewFilterBar({menuFilters, featureFilters}: {menuFilters: [string, string][]; featureFilters: [string, string][]}) {
+  const [filter, setFilter] = useState<string | null>(null);
+  const toggleFilter = (key: string) => setFilter((current) => (current === key ? null : key));
+  return (
+    <VStack>
+      <VStack gap={3} paddingBlock={3}>
+        <FilterRow label="메뉴" items={menuFilters} selected={filter} onSelect={toggleFilter} />
+        <FilterRow label="특징" items={featureFilters} selected={filter} onSelect={toggleFilter} />
+      </VStack>
+      <Line />
+    </VStack>
+  );
+}
+
 /* ---------- 리뷰 카드 ---------- */
 
 /**
@@ -605,10 +626,14 @@ function VisitRow({visit}: {visit: VisitInfo}) {
           {visit.wait}
         </Text>
       </Text>
-      <Divider />
-      <Text type="supporting" weight="medium" style={tone.sub}>
-        {visit.purpose}
-      </Text>
+      {visit.purpose && (
+        <>
+          <Divider />
+          <Text type="supporting" weight="medium" style={tone.sub}>
+            {visit.purpose}
+          </Text>
+        </>
+      )}
       <Divider />
       <Text type="supporting" weight="medium" style={tone.sub}>
         {visit.companion}
@@ -705,7 +730,7 @@ export function ReviewCard({review, photoHeight}: {review: ReviewData; photoHeig
               {review.author}
             </Text>
             <Text type="supporting" style={tone.sub}>
-              리뷰 {review.reviewCount} · 사진 {review.photoCount}
+              {review.statsText ?? `리뷰 ${review.reviewCount} · 사진 ${review.photoCount}`}
             </Text>
           </VStack>
         </Pressable>

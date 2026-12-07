@@ -1,5 +1,5 @@
 /**
- * 음식점 상세 화면의 정보 탭 부품입니다. 자매수산과 구구당 강남본점이 함께 씁니다.
+ * 음식점 상세 화면의 정보 탭 부품입니다. 자매수산, 구구당 강남본점, 할머니의 부뚜막 강남역점이 함께 씁니다.
  * 캡처(네이버 플레이스 정보 탭)의 소개 말풍선, 편의시설 아이콘 격자, 주차, 좌석, 결제수단, SNS, 정보 수정 제안 상자를
  * 컴포넌트로 다시 그렸습니다. 글과 사진은 탭 파일에 둡니다.
  * 정보 탭의 구역 사이는 굵은 띠가 아니라 얇은 선입니다(소개 아래만 굵은 띠).
@@ -62,6 +62,7 @@ const ICON_LINE: CSSProperties = {gap: '10px'};
 const TAG: CSSProperties = {height: '20px', paddingInline: '5px', borderRadius: 'var(--pa-place-radius-sm)', flexShrink: 0};
 const TAG_SOFT: CSSProperties = {...TAG, backgroundColor: 'var(--pa-place-box)', ...tone.red};
 const TAG_FILLED: CSSProperties = {...TAG, borderRadius: 'var(--radius-full)', paddingInline: '7px', backgroundColor: 'var(--pa-place-red)', color: '#fff'};
+const TAG_MUTED: CSSProperties = {...TAG_FILLED, backgroundColor: 'var(--pa-place-tag-gray)'};
 const GRAY_CHIP: CSSProperties = {height: '22px', paddingInline: '5px', borderRadius: 'var(--pa-place-radius-sm)', backgroundColor: 'var(--pa-place-box)'};
 const CHIP_LIST: CSSProperties = {gap: '3px'};
 
@@ -160,7 +161,8 @@ export function FacilityGrid({items}: {items: Facility[]}) {
 /**
  * 아이콘이 앞에 붙는 줄입니다(콜키지 가능, 주차가능, 주차 불가). 글 옆에 작은 표시(tag)를 둘 수 있고,
  * children은 글 아래에 같은 들여쓰기로 놓습니다.
- * - tagTone 'soft': 회색 바탕 빨간 글자(매장 판매 주류 제외), 'filled': 빨간 바탕 흰 글자(유료)
+ * - tagTone 'soft': 회색 바탕 빨간 글자(매장 판매 주류 제외), 'filled': 빨간 바탕 흰 글자(유료),
+ *   'muted': 회색 바탕 흰 글자(할머니의 부뚜막의 '무료')
  */
 export function IconLine({
   icon,
@@ -172,7 +174,7 @@ export function IconLine({
   icon: IconType;
   title: string;
   tag?: string;
-  tagTone?: 'soft' | 'filled';
+  tagTone?: 'soft' | 'filled' | 'muted';
   children?: ReactNode;
 }) {
   return (
@@ -184,8 +186,8 @@ export function IconLine({
             {title}
           </Text>
           {tag && (
-            <HStack vAlign="center" style={tagTone === 'filled' ? TAG_FILLED : TAG_SOFT}>
-              <Text size="sm" weight={tagTone === 'filled' ? 'bold' : 'medium'} style={{color: 'inherit'}}>
+            <HStack vAlign="center" style={tagTone === 'filled' ? TAG_FILLED : tagTone === 'muted' ? TAG_MUTED : TAG_SOFT}>
+              <Text size="sm" weight={tagTone === 'soft' ? 'medium' : 'bold'} style={{color: 'inherit'}}>
                 {tag}
               </Text>
             </HStack>

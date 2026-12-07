@@ -162,6 +162,8 @@ export const placeTheme = defineTheme({
     '--pa-place-green-soft': '#E6F8EE', // 초록 띠 배경
     '--pa-place-star': '#F43821', // 별점 별
     '--pa-place-red': '#F04438', // 알림 표시, 유료 표시
+    '--pa-place-new': '#E35454', // 새 메뉴의 '신규' 표시 (할머니의 부뚜막 메뉴 탭)
+    '--pa-place-tag-gray': '#8F959F', // 회색 칩 바탕 (할머니의 부뚜막 정보 탭의 주차 '무료')
     '--pa-place-plus': '#4D6BFE', // place+ 표시
     '--pa-place-gap': '#F2F3F5', // 구역 사이 굵은 띠
     '--pa-place-line': '#EBEBEB', // 얇은 구분선, 칩 테두리

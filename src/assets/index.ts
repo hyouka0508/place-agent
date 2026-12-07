@@ -42,6 +42,10 @@ import gugudangReview03 from './places/gugudang/photos/review-03.webp';
 import gugudangReview04 from './places/gugudang/photos/review-04.webp';
 import gugudangReview02 from './places/gugudang/photos/review-02.webp';
 import gugudangReview12 from './places/gugudang/photos/review-12.webp';
+import halmeoniReview01 from './places/halmeoni/photos/review-01.webp';
+import halmeoniReview06 from './places/halmeoni/photos/review-06.webp';
+import halmeoniReview07 from './places/halmeoni/photos/review-07.webp';
+import halmeoniReview09 from './places/halmeoni/photos/review-09.webp';
 import introImage from './onboarding/intro.webp';
 
 import chevronMoreIcon from './ui/chevron-more.svg';
@@ -96,7 +100,6 @@ export const placePhotos = {
 /**
  * 최종 확정 카드에서 옆으로 넘겨 보는 매장 사진입니다. 대표 사진 다음에 붙습니다.
  * 음식점 상세 화면의 방문자 리뷰 사진 중 사람 얼굴이나 손이 크게 나오지 않는 것만 골랐습니다.
- * 할머니의 부뚜막 강남역점은 대표 사진만 있습니다.
  */
 export const placeGalleryPhotos = {
   jamaesusan: [
@@ -110,6 +113,12 @@ export const placeGalleryPhotos = {
     {src: gugudangReview04, alt: '구구당 매장 안'},
     {src: gugudangReview02, alt: '파스타'},
     {src: gugudangReview12, alt: '고기 국수'},
+  ],
+  halmeoni: [
+    {src: halmeoniReview01, alt: '가정식 백반 한 상과 청국장'},
+    {src: halmeoniReview06, alt: '은쟁반에 차린 불백 정식'},
+    {src: halmeoniReview07, alt: '나무 천장과 꽃무늬 벽지가 있는 매장 안'},
+    {src: halmeoniReview09, alt: '두부를 넣은 청국장'},
   ],
 } as const;
 

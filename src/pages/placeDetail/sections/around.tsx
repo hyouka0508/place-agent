@@ -1,5 +1,5 @@
 /**
- * 음식점 상세 화면의 주변 탭 부품입니다. 자매수산과 구구당 강남본점이 함께 씁니다.
+ * 음식점 상세 화면의 주변 탭 부품입니다. 자매수산, 구구당 강남본점, 할머니의 부뚜막 강남역점이 함께 씁니다.
  * 캡처(네이버 플레이스 주변 탭)의 분류 칩 두 줄과 가게 목록을 컴포넌트로 다시 그렸습니다.
  * 가게 이름, 표시, 혜택, 거리 같은 글과 사진은 탭 파일에 둡니다.
  *
@@ -32,8 +32,8 @@ export type AroundPlace = {
   category: string;
   /** 혜택 한 줄 (쿠폰, 이벤트) */
   benefit?: string;
-  /** 영업 상태 (영업 중, 영업 전, 영업 종료) */
-  status: string;
+  /** 영업 상태 (영업 중, 영업 전, 영업 종료, 곧 영업 시작). 캡처에 없으면 비워 두고 리뷰 수부터 씁니다. */
+  status?: string;
   review: string;
   /** 휠체어 표시가 있는 가게 */
   isAccessible?: boolean;
@@ -270,10 +270,14 @@ function AroundPlaceRow({place, photoWidth, photoHeight}: {place: AroundPlace; p
         )}
         <HStack gap={2} vAlign="center" hAlign="between">
           <HStack gap={1} vAlign="center" wrap="wrap">
-            <Text size="base" style={tone.text}>
-              {place.status}
-            </Text>
-            <Dot />
+            {place.status && (
+              <>
+                <Text size="base" style={tone.text}>
+                  {place.status}
+                </Text>
+                <Dot />
+              </>
+            )}
             <Text size="base" style={tone.text}>
               리뷰 {place.review}
             </Text>

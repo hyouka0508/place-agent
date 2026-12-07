@@ -10,6 +10,7 @@ import {useMutation, useQuery, useQueryClient, type QueryClient} from '@tanstack
 import type {Action} from '../shared/actions';
 import type {UserId} from '../shared/people';
 import {pendingReply, type Room} from '../shared/room';
+import type {PlaceDetailKey} from '../pages/placeDetail';
 
 const ROOM_KEY = ['room'] as const;
 const ROOM_URL = '/api/room';
@@ -132,7 +133,7 @@ export type ChatContextValue = {
   /** 서버에 보내는 중이면 true입니다. 버튼을 잠깐 막습니다. */
   isSending: boolean;
   /** 음식점 상세 화면(F01-2)을 엽니다. */
-  openDetail: (place: 'gugudang' | 'jamaesusan') => void;
+  openDetail: (place: PlaceDetailKey) => void;
   /** 추천 근거 시트(D05)를 엽니다. */
   openReasons: () => void;
   /** 수락자의 예약 확인 화면을 엽니다. */
