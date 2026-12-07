@@ -30,9 +30,9 @@ import ChatInput from '../components/ChatInput';
 import PlaceSheet from '../components/PlaceSheet';
 import {Pressable} from '../components/Pressable';
 import {ChoiceChips} from '../components/chips';
-import {MotionEntry, MotionPart, TypedText} from '../components/chatMotion';
+import {CardReveal, MotionEntry, MotionPart, TypedText} from '../components/chatMotion';
 import {AgentMessage, AgentText} from '../components/messages';
-import {typingMs} from '../components/useReveal';
+import {cardRevealMs, typingMs} from '../components/useReveal';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import SelectionMark from '../components/SelectionMark';
 import type {Action} from '../shared/actions';
@@ -164,14 +164,16 @@ function InviteMessage({send, isSending, isNew}: InviteProps) {
               <TypedText text={text} isAnimated={isNew} />
             </AgentText>
           </MotionPart>
-          <MotionPart delay={isNew ? typingMs(text) / 1000 : 0}>
-            <Card width="100%">
-              <VStack gap={5}>
-                <CardTitle title={MEETING.title} />
-                <MeetingRows withHost />
-                <Button variant="primary" label="초대 확인하기" width="100%" isDisabled={isSending} onClick={() => openInvite(send)} />
-              </VStack>
-            </Card>
+          <MotionPart>
+            <CardReveal isNew={isNew} revealMs={cardRevealMs(typingMs(text))}>
+              <Card width="100%">
+                <VStack gap={5}>
+                  <CardTitle title={MEETING.title} />
+                  <MeetingRows withHost />
+                  <Button variant="primary" label="초대 확인하기" width="100%" isDisabled={isSending} onClick={() => openInvite(send)} />
+                </VStack>
+              </Card>
+            </CardReveal>
           </MotionPart>
         </VStack>
       </AgentMessage>

@@ -3,7 +3,8 @@
  *
  * - 새로 온 말은 한 번에 하나씩 나타납니다. 에이전트 말 앞에는 점 세 개(입력 중 표시)가 잠깐 보입니다.
  * - 나타나는 말은 아래에서 살짝 올라오며 서서히 보입니다. 에이전트 말 안에서는 알림 띠 → 글 → 카드 → 회색 글이 차례로 나타납니다.
- * - 에이전트의 정해진 말은 한 글자씩 써지고, 마지막 몇 글자는 옅게 시작해 진해집니다(TypedText). 카드와 회색 글은 글이 다 써진 뒤 나타납니다.
+ * - 에이전트의 정해진 말은 한 글자씩 써지고, 마지막 몇 글자는 옅게 시작해 진해집니다(TypedText).
+ * - 카드는 말과 함께 스켈레톤(회색 막대가 깜빡이는 빈 카드)으로 먼저 보이고, 글이 다 써지면 실제 카드로 바뀝니다(CardReveal). 회색 글은 그 뒤 나타납니다.
  * - 내 말풍선은 오른쪽 아래에서 살짝 커지며 나타납니다.
  * - 화면을 처음 열 때 이미 있던 말은 움직이지 않고 그대로 보입니다.
  * - 휴대폰의 '동작 줄이기'가 켜져 있으면 움직이지 않고 모두 바로 보여 줍니다.
@@ -11,11 +12,13 @@
  * 언제 어떤 말을 보여 줄지는 useReveal.ts가 정합니다. motion 라이브러리의 motion.create로 Astryx VStack을 움직입니다.
  */
 import {useEffect, useState, type CSSProperties, type ReactNode} from 'react';
+import {Card} from '@astryxdesign/core/Card';
 import {ChatMessage} from '@astryxdesign/core/Chat';
 import {HStack} from '@astryxdesign/core/HStack';
+import {Skeleton} from '@astryxdesign/core/Skeleton';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {motion, useReducedMotion, type Variants} from 'motion/react';
+import {AnimatePresence, motion, useReducedMotion, type Variants} from 'motion/react';
 import {typingMs} from './useReveal';
 
 /** 에이전트 말 안의 부분이 차례로 나타나는 간격(초)입니다. */
@@ -106,6 +109,71 @@ export function TypedText({text, isAnimated}: {text: string; isAnimated: boolean
         {text.slice(count)}
       </Text>
     </Text>
+  );
+}
+
+// 스켈레톤은 실제 카드 위에 같은 크기로 겹쳐 그립니다. 그래서 카드로 바뀔 때 아래 내용이 움직이지 않습니다.
+const CARD_SLOT: CSSProperties = {position: 'relative'};
+const SKELETON_LAYER: CSSProperties = {position: 'absolute', inset: 0};
+const SKELETON_CARD: CSSProperties = {overflow: 'hidden'};
+const CARD_FADE = {duration: 0.3, ease: EASE_OUT};
+
+/** 카드 모양의 스켈레톤입니다. 제목, 글 두 줄, 아래 버튼 자리를 회색 막대로 보여 줍니다. */
+function CardSkeleton() {
+  return (
+    <Card width="100%" height="100%" style={SKELETON_CARD}>
+      <VStack height="100%" vAlign="between" gap={4}>
+        <VStack gap={2}>
+          <Skeleton width="45%" height="var(--spacing-5)" radius={2} index={0} />
+          <Skeleton width="85%" height="var(--spacing-3)" radius={2} index={1} />
+          <Skeleton width="60%" height="var(--spacing-3)" radius={2} index={2} />
+        </VStack>
+        <Skeleton width="100%" height="var(--pa-button-md-height)" radius={2} index={3} />
+      </VStack>
+    </Card>
+  );
+}
+
+/**
+ * 새로 온 말의 카드를 먼저 스켈레톤으로 보여 주고, revealMs(밀리초)가 지나면 실제 카드로 바꿉니다.
+ * 실제 카드는 처음부터 투명하게 자리를 차지하고, 바뀌기 전에는 누를 수 없습니다(inert).
+ * isNew가 아니거나 '동작 줄이기'가 켜져 있으면 바로 카드를 보여 줍니다.
+ */
+export function CardReveal({isNew, revealMs, children}: {isNew: boolean; revealMs: number; children: ReactNode}) {
+  const isReducedMotion = useReducedMotion() ?? false;
+  const [isWaiting, setIsWaiting] = useState(isNew && !isReducedMotion);
+  const isReady = !isWaiting || isReducedMotion;
+
+  useEffect(() => {
+    if (isReady) return;
+    const timer = window.setTimeout(() => setIsWaiting(false), revealMs);
+    return () => window.clearTimeout(timer);
+  }, [isReady, revealMs]);
+
+  return (
+    <VStack width="100%" style={CARD_SLOT}>
+      <MotionStack
+        width="100%"
+        initial={isReady ? false : {opacity: 0}}
+        animate={{opacity: isReady ? 1 : 0}}
+        transition={CARD_FADE}
+        inert={!isReady}>
+        {children}
+      </MotionStack>
+      <AnimatePresence initial={false}>
+        {!isReady && (
+          <MotionStack
+            key="skeleton"
+            style={SKELETON_LAYER}
+            exit={{opacity: 0}}
+            transition={CARD_FADE}
+            role="status"
+            aria-label="카드를 준비하고 있어요">
+            <CardSkeleton />
+          </MotionStack>
+        )}
+      </AnimatePresence>
+    </VStack>
   );
 }
 

@@ -24,6 +24,17 @@ export function typingMs(text: string): number {
   return Math.min(text.length * CHAR_MS, MAX_TYPE_MS);
 }
 
+/** 카드가 스켈레톤으로 보이는 가장 짧은 시간(밀리초)입니다. */
+const SKELETON_MIN_MS = 700;
+
+/**
+ * 새로 온 말의 카드가 스켈레톤에서 실제 카드로 바뀌는 때(말이 나타난 때부터, 밀리초)입니다.
+ * 글이 다 써진 뒤이고, 스켈레톤이 SKELETON_MIN_MS보다 짧게 보이지 않게 합니다. chatMotion.tsx의 CardReveal이 씁니다.
+ */
+export function cardRevealMs(typeMs: number): number {
+  return Math.max(typeMs, SKELETON_MIN_MS);
+}
+
 /**
  * hasTyping: 앞에 점 세 개를 보여 줄 말인지(에이전트의 정해진 말).
  * holdMs: 이 말이 다 나타나는 데 걸리는 시간(밀리초). 다음 말은 이 시간이 지난 뒤 점 세 개부터 시작합니다.

@@ -17,8 +17,8 @@ import {Text} from '@astryxdesign/core/Text';
 import AppHeader from '../components/AppHeader';
 import ChatInput from '../components/ChatInput';
 import {NoticeBand} from '../components/cards';
-import {MotionEntry, MotionPart, TypedText, TypingDots} from '../components/chatMotion';
-import {typingMs, useReveal} from '../components/useReveal';
+import {CardReveal, MotionEntry, MotionPart, TypedText, TypingDots} from '../components/chatMotion';
+import {cardRevealMs, typingMs, useReveal} from '../components/useReveal';
 import {AgentMessage, AgentText, UserMessage} from '../components/messages';
 import {PlaceCandidate} from '../cards/common';
 import {ConditionInputCard, MySubmittedCard, SavedConditionsCard} from '../cards/ConditionCards';
@@ -127,13 +127,15 @@ function entryTypeMs(entry: AgentEntry): number {
 /** 말 하나가 다 나타나는 데 걸리는 시간(밀리초)입니다. 다음 말은 이 시간이 지난 뒤 점 세 개부터 시작합니다. */
 function entryHoldMs(entry: Entry): number {
   if (entry.from === 'user') return 250;
-  const partsAfterText = (entry.card ? 1 : 0) + (entry.note ? 1 : 0);
-  return entryTypeMs(entry) + 350 + partsAfterText * 120;
+  const shownMs = entry.card ? cardRevealMs(entryTypeMs(entry)) : entryTypeMs(entry);
+  return shownMs + 350 + (entry.note ? 120 : 0);
 }
 
 function AgentEntryView({entry, isNew}: {entry: AgentEntry; isNew: boolean}) {
-  // 새로 온 말이면 글을 한 글자씩 쓰고, 카드와 회색 글은 글이 다 써진 뒤 나타납니다.
-  const afterText = isNew ? entryTypeMs(entry) / 1000 : 0;
+  // 새로 온 말이면 글을 한 글자씩 쓰고, 카드는 그동안 스켈레톤으로 보입니다. 회색 글은 카드가 나타난 뒤(카드가 없으면 글이 다 써진 뒤) 나타납니다.
+  const typeMs = entryTypeMs(entry);
+  const cardMs = cardRevealMs(typeMs);
+  const noteDelay = isNew ? (entry.card ? cardMs : typeMs) / 1000 : 0;
   return (
     <AgentMessage>
       <VStack gap={3} width="100%">
@@ -147,9 +149,15 @@ function AgentEntryView({entry, isNew}: {entry: AgentEntry; isNew: boolean}) {
             <AgentText>{entry.gpt ? <GptText entry={entry} /> : <TypedText text={entry.text ?? ''} isAnimated={isNew} />}</AgentText>
           </MotionPart>
         )}
-        {entry.card && <MotionPart delay={afterText}>{renderCard(entry)}</MotionPart>}
+        {entry.card && (
+          <MotionPart>
+            <CardReveal isNew={isNew} revealMs={cardMs}>
+              {renderCard(entry)}
+            </CardReveal>
+          </MotionPart>
+        )}
         {entry.note && (
-          <MotionPart delay={afterText}>
+          <MotionPart delay={noteDelay}>
             <Text color="secondary" style={NOTE}>
               {entry.note}
             </Text>
