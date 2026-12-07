@@ -100,7 +100,7 @@ export function StatusBand({title, description, end}: {title: string; descriptio
   }
   return (
     <Card variant="band" width="100%">
-      <VStack gap={1}>
+      <VStack gap={1.5}>
         <Text size="sm" weight="bold" color="inherit">
           {title}
         </Text>

@@ -160,7 +160,7 @@ function InviteNotice({send, isSending, onClose}: InviteProps & {onClose: () => 
     <Card width="auto" style={INVITE_NOTICE} role="status">
       <VStack gap={3}>
         <HStack gap={2} vAlign="start" hAlign="between">
-          <VStack gap={1}>
+          <VStack gap={1.5}>
             <Text weight="semibold">{`${host} 님이 ${MEETING.title}에 초대했어요`}</Text>
             <Text type="supporting">{`${MEETING.dateTime}에 만날 장소를 함께 정해요.`}</Text>
           </VStack>
@@ -292,7 +292,8 @@ function ConnectScreen({person, send, isSending}: StepProps) {
               width="100%">
               <HStack gap={4} vAlign="center" height={64} paddingInline={6}>
                 <img src={naverServiceIcons[service.id]} alt="" width={24} height={24} />
-                <VStack gap={2} width="100%">
+                {/* 제목과 설명 사이는 SEED 목록 줄과 같은 2입니다. */}
+                <VStack gap={0.5} width="100%">
                   <Text size="lg" weight="bold" color={isSelected ? 'accent' : 'primary'}>
                     {service.name}
                   </Text>
@@ -441,7 +442,7 @@ function ReviewScreen({me, person, send, isSending}: StepProps) {
         {rows.map((row) => (
           <Card key={row.label} variant="muted" width="100%" padding={4}>
             <HStack gap={3} vAlign="end">
-              <VStack gap={2}>
+              <VStack gap={1.5}>
                 <Text size="sm" weight="medium" color="secondary">
                   {row.label}
                 </Text>

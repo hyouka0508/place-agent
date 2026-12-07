@@ -82,7 +82,7 @@ export function StepBar({step}: {step: number}) {
 
 export function OnboardingTitle({title, description}: {title: string; description?: string}) {
   return (
-    <VStack gap={2} paddingInline={4} paddingBlock={5}>
+    <VStack gap={1.5} paddingInline={4} paddingBlock={5}>
       <Text as="h1" size="2xl" weight="bold">
         {title}
       </Text>

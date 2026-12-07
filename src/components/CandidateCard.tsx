@@ -97,12 +97,15 @@ export default function CandidateCard({
               </HStack>
               {changeChip && <StatusChip label={changeChip.label} kind={changeChip.kind} />}
             </HStack>
-            <Text size="lg" weight="bold">
-              {name}
-            </Text>
-            <Text size="sm" weight="medium" color="secondary">
-              {reason}
-            </Text>
+            {/* 이름과 추천 이유는 한 묶음입니다. 사이는 SEED 목록 줄의 제목과 설명처럼 2입니다. */}
+            <VStack gap={0.5}>
+              <Text size="lg" weight="bold">
+                {name}
+              </Text>
+              <Text size="sm" weight="medium" color="secondary">
+                {reason}
+              </Text>
+            </VStack>
             <HStack>
               <StatusChip label={conditionText} kind="condition" />
             </HStack>

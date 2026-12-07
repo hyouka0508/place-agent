@@ -127,12 +127,14 @@ export function CompactCandidate({item, rank, isMine = false}: {item: Ranked; ra
             </HStack>
             {isMine && <StatusChip label="내 투표" kind="rank" />}
           </HStack>
-          <Text size="lg" weight="bold">
-            {place.name}
-          </Text>
-          <Text size="sm" weight="medium" color="secondary">
-            {item.condition} · 이동 {place.minutes}분
-          </Text>
+          <VStack gap={0.5}>
+            <Text size="lg" weight="bold">
+              {place.name}
+            </Text>
+            <Text size="sm" weight="medium" color="secondary">
+              {item.condition} · 이동 {place.minutes}분
+            </Text>
+          </VStack>
         </VStack>
       </HStack>
     </Card>
