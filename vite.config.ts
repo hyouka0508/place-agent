@@ -32,7 +32,7 @@ function devApi(env: Record<string, string>): Plugin {
     const result =
       req.method === 'POST'
         ? await service.postAction(store, await readBody(req), {password: env.ADMIN_PASSWORD, isRequired: false})
-        : await service.getRoom(store);
+        : await service.getRoom(store, new URL(req.url ?? '/', 'http://localhost').searchParams.get('viewer'));
     res.statusCode = result.status;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');

@@ -66,10 +66,23 @@ export function applyAction(current: Room, request: RoomRequest): Room {
   // 되돌리기는 진행자만 합니다. 비밀번호는 서버(server/room-service.ts)가 먼저 확인합니다.
   if (action.type === 'reset' && user === 'admin') {
     const fresh = initialRoom();
+    fresh.createdAt = Math.max(fresh.createdAt, current.createdAt + 1);
     fresh.version = current.version + 1;
     return fresh;
   }
-  if (user === 'admin') return current;
+  if (user === 'admin') {
+    if (action.type === 'openFeedback' && !current.feedbackOpen && USER_IDS.some((id) => current.people[id].survey)) {
+      return {...current, feedbackOpen: true, version: current.version + 1};
+    }
+    return current;
+  }
+  if (current.feedbackOpen) {
+    if (action.type !== 'submitFeedback' || current.people[user].feedback) return current;
+    const next = structuredClone(current);
+    next.people[user].feedback = action.answers;
+    next.version++;
+    return next;
+  }
 
   const room = structuredClone(current);
   const changed = apply(room, user, action);
@@ -88,6 +101,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
     const name = action.name.trim();
     if (!name || !isCompleteSurvey(action.answers)) return false;
     me.name = name;
+    me.isNickname = action.isNickname;
     me.survey = action.answers;
     // 세 사람이 모두 답하면 주최자를 고를 차례입니다. 화면이 /api/host를 부르면 서버가 GPT에게 고르게 합니다.
     if (USER_IDS.every((id) => room.people[id].survey)) room.hostPick = {state: 'waiting'};
@@ -155,7 +169,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
     case 'invite': {
       if (user !== hostOf(room) || !room.meeting || room.invited) return false;
       const invitees = action.invitees.filter((id) => id !== hostOf(room));
-      if (invitees.length === 0) return false;
+      if (new Set(invitees).size !== USER_IDS.length - 1) return false;
       room.invited = true;
       for (const id of invitees) {
         room.people[id].invite = 'pending';
@@ -170,7 +184,9 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       return true;
     }
     case 'respondInvite': {
-      if (me.invite !== 'pending') return false;
+      // 추천이 시작되기 전에는 실수로 거절한 동행자도 돌아올 수 있습니다.
+      const rejoin = me.invite === 'declined' && action.accept && room.recommend === 'none';
+      if (me.invite !== 'pending' && !rejoin) return false;
       if (action.accept) {
         me.invite = 'accepted';
         say(room, user, '수락할게');
@@ -252,7 +268,7 @@ function apply(room: Room, user: UserId, action: Action): boolean {
     case 'requestRecommend': {
       if (user !== hostOf(room) || !room.aggregateShown || room.recommend !== 'none') return false;
       const done = submitted(room);
-      if (done.length < 2) return false;
+      if (done.length < 2 || me.cond !== 'submitted') return false;
       const isEveryone = notSubmitted(room).length === 0;
       say(room, user, isEveryone ? '추천받을게' : '먼저 추천받을게');
       agent(room, user, {
@@ -417,18 +433,22 @@ function apply(room: Room, user: UserId, action: Action): boolean {
       for (const id of members(room)) {
         if (id === hostOf(room)) continue;
         agent(room, id, {
-          text: `${nameOf(room, hostOf(room))} 님이 ${josa(placeName, '을', '를')} 예약했어요. ${MEETING.dateTime}, ${MEETING.size}명 · ${action.seat} · ${josa(action.mood, '이에요', '예요')}.`,
+          text: `${nameOf(room, hostOf(room))} 님이 ${josa(placeName, '을', '를')} 예약했어요. ${MEETING.dateTime}, ${members(room).length}명 · ${action.seat} · ${josa(action.mood, '이에요', '예요')}.`,
           card: {kind: 'reservedNotice'},
           mascot: 'Enjoying',
         });
       }
       return true;
     }
+    case 'viewReservation':
     case 'closeReserved': {
-      if (me.reservedSeen) return false;
+      if (!room.reservation || me.reservedSeen || !members(room).includes(user)) return false;
+      if ((action.type === 'closeReserved') !== (user === hostOf(room))) return false;
       me.reservedSeen = true;
       return true;
     }
+    case 'openFeedback':
+    case 'submitFeedback':
     case 'reset':
     case 'checkAdmin':
       return false;
@@ -446,7 +466,7 @@ function handleSay(room: Room, user: UserId, text: string) {
   if (user === hostOf(room) && !room.meeting) {
     room.meeting = true;
     agent(room, user, {
-      text: `토요일 저녁 7시에 ${nameOf(room, hostOf(room))}님 일정이 비어 있어요. 오랜만에 좋은 만남 가지시네요. 반가운 친구들과의 모임 장소 탐색을 시작할게요. 다른분들의 일정을 확인하려면 초대가 필요해요.`,
+      text: `토요일 저녁 7시에 ${nameOf(room, hostOf(room))}님 일정이 비어 있어요. 오랜만에 좋은 만남 가지시네요. 반가운 친구들과의 모임 장소 탐색을 시작할게요. 다른 분들의 일정을 확인하려면 초대가 필요해요.`,
       card: {kind: 'meetingSummary'},
       mascot: 'Talking',
     });
@@ -545,7 +565,12 @@ function afterSubmit(room: Room, user: UserId) {
   }
 
   // D04: 두 사람 조건으로 먼저 추천한 뒤 마지막 사람의 조건이 오면 순위를 다시 정합니다.
-  if (missing.length === 0 && room.recommend === 'provisional' && room.people[user].cond === 'submitted') {
+  if (missing.length === 0 && room.recommend === 'provisional') {
+    // 마지막 사람이 거절하면 기다릴 조건이 없습니다. 참여한 두 사람에게 투표 가능한 카드를 보냅니다.
+    if (room.people[user].invite === 'declined') {
+      recommend(room);
+      return;
+    }
     room.recommend = 'final';
     const places = rankPlaces('final', {
       rejected: room.rejected?.place,
@@ -564,7 +589,7 @@ function afterSubmit(room: Room, user: UserId) {
         text: isLate
           ? `${nameOf(room, hostOf(room))} 님이 정한 강남에서 ${countWord(done.length)} 분 조건에 맞춰 순위를 정했어요.`
           : `${nameOf(room, user)} 님 조건 ${added}개를 더해 순위를 다시 정했어요.`,
-        card: {kind: 'recommend', phase: 'final', places, hasVoteButton: true},
+        card: {kind: 'recommend', phase: 'final', places: isLate ? currentPlaces(room) : places, hasVoteButton: true},
         mascot: 'Noticing',
       });
     }

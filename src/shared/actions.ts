@@ -9,6 +9,7 @@ import {SURVEY_KEYS} from './survey.js';
 const place = z.enum(PLACE_IDS);
 const shortText = z.string().max(500);
 
+const rating = z.number().int().min(0).max(5).optional();
 const surveyAnswer = z.string().max(60);
 
 export const actionSchema = z.discriminatedUnion('type', [
@@ -17,6 +18,7 @@ export const actionSchema = z.discriminatedUnion('type', [
     type: z.literal('submitSurvey'),
     /** UT 참가자의 이름입니다. 화면과 에이전트의 말에 이 이름을 씁니다. */
     name: z.string().max(20),
+    isNickname: z.boolean().optional(),
     answers: z.object({
       visits: surveyAnswer,
       uses: z.array(surveyAnswer).max(10),
@@ -78,8 +80,14 @@ export const actionSchema = z.discriminatedUnion('type', [
     mood: z.string().max(20),
     request: z.string().max(200),
   }),
+  z.object({type: z.literal('viewReservation')}),
   z.object({type: z.literal('closeReserved')}),
-  z.object({type: z.literal('reset')}),
+  z.object({type: z.literal('openFeedback')}),
+  z.object({
+    type: z.literal('submitFeedback'),
+    answers: z.strictObject({ease: rating, clarity: rating, fit: rating, comment: z.string().trim().max(300).optional()}),
+  }),
+  z.object({type: z.literal('reset'), expectedVersion: z.number().int().optional()}),
   /** 진행자 비밀번호가 맞는지만 확인합니다. 방은 바꾸지 않습니다. */
   z.object({type: z.literal('checkAdmin')}),
 ]);
@@ -90,6 +98,7 @@ export type Action = z.infer<typeof actionSchema>;
 export const requestSchema = z.object({
   user: z.enum(['ara', 'jaeyeon', 'jiwon', 'admin']),
   action: actionSchema,
+  createdAt: z.number().int().optional(),
   password: z.string().max(200).optional(),
 });
 export type RoomRequest = z.infer<typeof requestSchema>;

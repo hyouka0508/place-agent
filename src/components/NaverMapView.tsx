@@ -8,7 +8,7 @@
  * - 이름표는 지역 카드의 이름표와 같은 StatusChip입니다. 점이 없으면 좌표의 가운데에, 점이 있으면 점 바로 위에 둡니다.
  * - 지역 카드에는 출발 장소에서 만남 지역까지 점선을 그립니다. 실제 이동 경로가 아니라 곧은 선입니다(피그마 지역 지도와 같음).
  */
-import {createContext, useContext, useLayoutEffect, useState, type CSSProperties, type ReactNode} from 'react';
+import {createContext, useContext, useCallback, useState, type CSSProperties, type ReactNode} from 'react';
 import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Container, CustomOverlay, NaverMap, NavermapsProvider, Polyline} from 'react-naver-maps';
@@ -97,13 +97,11 @@ function boundsOf(points: LatLng[]) {
  * 처음 그릴 때는 아직 값을 읽지 못해서 선을 그리지 않고, 읽은 뒤에 그립니다.
  */
 function useRouteColor(isNeeded: boolean) {
-  const [element, setElement] = useState<HTMLElement | null>(null);
   const [color, setColor] = useState<string | null>(null);
-  useLayoutEffect(() => {
-    if (!isNeeded || !element) return;
-    setColor(getComputedStyle(element).getPropertyValue('--pa-color-map-route').trim() || null);
-  }, [isNeeded, element]);
-  return {color, ref: setElement};
+  const ref = useCallback((element: HTMLElement | null) => {
+    if (isNeeded && element) setColor(getComputedStyle(element).getPropertyValue('--pa-color-map-route').trim() || null);
+  }, [isNeeded]);
+  return {color, ref};
 }
 
 type NaverMapViewProps = {

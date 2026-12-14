@@ -1,7 +1,6 @@
 /**
  * 대화 카드들이 함께 쓰는 조각입니다.
  *
- * - useIsLatest: 같은 종류의 카드 중 마지막 카드인지 봅니다. 버튼은 마지막 카드에서만 누를 수 있습니다.
  * - PlaceCandidate: 후보 한 곳의 큰 카드(사진 120)입니다. 상세보기와 추천 근거 버튼이 붙습니다.
  * - CompactCandidate: 후보 한 곳의 작은 카드(사진 72)입니다(후보 1곳 더 보기, 투표 대기).
  * - RankRow: 순위 칩, 이름, 조건 충족 글이 한 줄인 목록 줄입니다(그대로인 후보).
@@ -14,7 +13,7 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {placePhotos} from '../assets';
+import {placePhoto} from './cardHelpers';
 import CandidateCard from '../components/CandidateCard';
 import {StatusChip} from '../components/chips';
 import NaverMapView, {type MapMarker} from '../components/NaverMapView';
@@ -22,17 +21,8 @@ import SelectionMark from '../components/SelectionMark';
 import {PLACE_LOCATIONS} from '../shared/locations';
 import type {PlaceDetailKey} from '../pages/placeDetail';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
-import {fillNames, isLatestCard, type Card as FeedCard} from '../shared/room';
+import {fillNames} from '../shared/room';
 import {useChat} from '../state/room';
-
-export function useIsLatest(entryId: number, kind: FeedCard['kind']): boolean {
-  const {room, me} = useChat();
-  return isLatestCard(room.people[me], entryId, kind);
-}
-
-export function placePhoto(id: PlaceId): string | undefined {
-  return id in placePhotos ? placePhotos[id as keyof typeof placePhotos] : undefined;
-}
 
 /** 상세보기 버튼입니다. 상세 화면은 구구당 강남본점, 자매수산, 할머니의 부뚜막 강남역점에 있습니다. */
 export function DetailButton({place}: {place: PlaceId}) {

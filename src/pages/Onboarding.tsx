@@ -235,14 +235,13 @@ function IntroScreen({send, isSending}: StepProps) {
 
 /* ---------- A03 네이버 서비스 연결 ---------- */
 
-// 카페와 블로그 설명은 피그마에서 네이버 페이 설명을 복사해 둔 상태라, 그대로 옮겼습니다.
 const SERVICES = [
   {id: 'calendar', name: '네이버 캘린더', description: '예정된 약속에 맞춰 만날 장소를 먼저 제안해요'},
   {id: 'contacts', name: '네이버 주소록', description: '함께 만날 친구를 연락처에서 쉽게 초대해요'},
   {id: 'reservation', name: '네이버 예약', description: '지난 예약을 참고해 자주 찾는 장소를 반영해요'},
   {id: 'pay', name: '네이버 페이', description: '장소를 정한 뒤 예약 결제까지 편하게 이어가요'},
-  {id: 'cafe', name: '네이버 카페', description: '장소를 정한 뒤 예약 결제까지 편하게 이어가요'},
-  {id: 'blog', name: '네이버 블로그', description: '장소를 정한 뒤 예약 결제까지 편하게 이어가요'},
+  {id: 'cafe', name: '네이버 카페', description: '카페 활동을 참고해 피하고 싶은 조건을 제안해요'},
+  {id: 'blog', name: '네이버 블로그', description: '블로그 글을 참고해 먹지 못하는 음식을 제안해요'},
 ] as const;
 
 const SELECT_ALL: CSSProperties = {height: 'var(--pa-button-lg-height)', paddingInline: 'var(--spacing-6)', borderRadius: 'var(--pa-radius-button-lg)'};
@@ -269,7 +268,7 @@ function ConnectScreen({person, send, isSending}: StepProps) {
           onClick={() => send({type: 'saveServices', services: selected})}
         />
       }>
-      <OnboardingTitle title="네이버 서비스를 연결하면 약속 준비가 더 간편해져요" />
+      <OnboardingTitle title="연결할 서비스를 골라 주세요" description="실험용 예시 정보를 사용해요. 실제 계정이나 연락처에는 접근하지 않아요." />
       <VStack gap={4} paddingInline={4} paddingBlockEnd={4}>
         {/* 체크 표시는 아래 서비스 줄과 같은 오른쪽 자리에 둡니다(줄 안쪽 여백 24). */}
         <Pressable label="전체 선택" isPressed={isAll} onClick={toggleAll} isRow gap={4} vAlign="center" width="100%" style={SELECT_ALL}>

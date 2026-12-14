@@ -1,8 +1,11 @@
 import {VStack} from '@astryxdesign/core/Stack';
 import {userFromLink} from './shared/people';
-import AdminPage from './pages/AdminPage';
+import {lazy, Suspense} from 'react';
+import {Spinner} from '@astryxdesign/core/Spinner';
 import Participant from './pages/Participant';
 import StartPage from './pages/StartPage';
+
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 /**
  * 주소의 ?user= 값으로 화면을 고릅니다. 참가자는 p1, p2, p3이고, 예전 링크(ara, jaeyeon, jiwon)도 읽습니다.
@@ -24,7 +27,9 @@ export default function App() {
   if (user === 'admin') {
     return (
       <VStack hAlign="center" minHeight="100dvh" style={{backgroundColor: 'var(--color-background-muted)'}}>
-        <AdminPage />
+        <Suspense fallback={<Spinner label="진행자 화면 불러오는 중" />}>
+          <AdminPage />
+        </Suspense>
       </VStack>
     );
   }

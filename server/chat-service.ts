@@ -29,7 +29,7 @@ const STALE_MS = 60_000;
 const NO_KEY_REPLY = '지금은 GPT가 연결되지 않아서 답할 수 없어요. 카드의 버튼으로 계속 진행해 주세요.';
 const ERROR_REPLY = '답을 만들지 못했어요. 잠시 뒤에 다시 써 주세요.';
 
-const chatRequest = z.object({user: z.enum(USER_IDS), entryId: z.number().int()});
+const chatRequest = z.object({user: z.enum(USER_IDS), entryId: z.number().int(), createdAt: z.number().int().optional()});
 
 export type ChatEnv = {
   apiKey?: string;
@@ -93,6 +93,7 @@ export async function streamReply(store: RoomStore, input: unknown, env: ChatEnv
   // 2. '만드는 중'으로 바꿉니다. 이미 다른 창이 만들고 있거나 답이 끝났으면 409를 돌려줍니다.
   let snapshot: Room | undefined;
   const claimed = await update(store, (room) => {
+    if (room.feedbackOpen || (request.data.createdAt !== undefined && request.data.createdAt !== room.createdAt)) return false;
     const entry = findEntry(room, user, entryId);
     const gpt = entry?.gpt;
     if (!entry || !gpt || gpt.state === 'done') return false;
@@ -140,6 +141,8 @@ export async function streamReply(store: RoomStore, input: unknown, env: ChatEnv
             // 짧은 답이라 생각하는 단계를 가장 낮게 둡니다. 끌 수 있는 모델은 끄고 바로 답하게 합니다.
             providerOptions: {openai: {reasoningEffort: canSkipReasoning ? 'none' : 'low', store: false}},
             // 생각하는 데 쓴 토큰도 이 한도에 들어가므로, 생각하는 모델은 한도를 넉넉히 둡니다.
+            abortSignal: AbortSignal.timeout(30000),
+            maxRetries: 0,
             maxOutputTokens: canSkipReasoning ? 400 : 2000,
           });
           // 3. 답 글(text)이 늘어난 만큼만 화면에 보냅니다.
@@ -149,8 +152,8 @@ export async function streamReply(store: RoomStore, input: unknown, env: ChatEnv
           }
           reply = (await result.output) as Reply;
           if (reply.text.startsWith(sent)) push(reply.text.slice(sent.length));
-        } catch (error) {
-          console.error('[chat] GPT 답을 받지 못했습니다.', error);
+        } catch {
+          console.error('[chat] GPT 답을 받지 못했습니다.');
           if (!sent) push(ERROR_REPLY);
           reply = {text: sent, mascot: 'Default', place: 'none'};
         }
@@ -160,7 +163,9 @@ export async function streamReply(store: RoomStore, input: unknown, env: ChatEnv
       const item = places.find((p) => p.item.place === reply.place);
       await update(store, (latest) => {
         const entry = findEntry(latest, user, entryId);
-        if (!entry || entry.gpt?.state === 'done') return false;
+        const claim = findEntry(room, user, entryId)?.gpt;
+        if (latest.createdAt !== room.createdAt || latest.feedbackOpen || entry?.gpt?.state !== 'streaming' ||
+          claim?.state !== 'streaming' || entry.gpt.at !== claim.at) return false;
         entry.text = reply.text.trim() || ERROR_REPLY;
         entry.mascot = reply.mascot;
         entry.gpt = {state: 'done'};

@@ -8,7 +8,8 @@
 import {createHash, timingSafeEqual} from 'node:crypto';
 import {requestSchema} from '../src/shared/actions.js';
 import {applyAction} from '../src/shared/reducer.js';
-import {initialRoom, type Room} from '../src/shared/room.js';
+import {PEOPLE, USER_IDS, type UserId} from '../src/shared/people.js';
+import {initialRoom, ownConditionCount, type Room} from '../src/shared/room.js';
 
 export type RoomStore = {
   /** 저장된 JSON 글을 읽습니다. 아직 없으면 null입니다. */
@@ -19,12 +20,45 @@ export type RoomStore = {
 
 export type ServiceResponse = {status: number; body: unknown};
 
-function parse(raw: string | null): Room {
-  return raw ? (JSON.parse(raw) as Room) : initialRoom();
+// 첫 조회도 같은 방을 공유해야 세 탭의 설문 초안이 첫 제출 때 사라지지 않습니다.
+async function readRoom(store: RoomStore) {
+  let raw = await store.read();
+  if (!raw) {
+    const fresh = JSON.stringify(initialRoom());
+    raw = await store.writeIfUnchanged(null, fresh) ? fresh : await store.read();
+    if (!raw) throw new Error('방을 준비하지 못했어요.');
+  }
+  return {raw, room: JSON.parse(raw) as Room};
 }
 
-export async function getRoom(store: RoomStore): Promise<ServiceResponse> {
-  return {status: 200, body: parse(await store.read())};
+// 저장한 원본은 바꾸지 않습니다. GET의 viewer는 화면 선택용이며 진행자 권한을 부여하지 않습니다.
+function respond(room: Room, viewer?: UserId | 'admin'): ServiceResponse {
+  if (viewer === 'admin') return {status: 200, body: room};
+  const view = structuredClone(room);
+  for (const id of USER_IDS) {
+    const person = view.people[id];
+    person.surveySubmitted = Boolean(person.survey);
+    person.feedbackSubmitted = Boolean(person.feedback);
+    delete person.survey;
+    delete person.feedback;
+    if (id !== viewer) {
+      // 다른 화면에는 조건 개수와 공개한 취향만 필요합니다.
+      person.sharedConditionCount = ownConditionCount(person, id);
+      person.profile = {transport: '', budget: '', avoid: [], cantEat: [], areas: []};
+      person.services = [];
+      person.prefs = person.prefs?.filter(pref => pref === PEOPLE[id].likes[0]);
+      if (room.voting !== 'done' && room.voting !== 'revote') person.votes = [];
+      person.feed = [];
+      delete person.pendingText;
+    }
+  }
+  if (view.reservation) view.reservation.request = '';
+  if (view.hostPick?.state === 'done' && viewer !== room.host) view.hostPick.reason = '';
+  return {status: 200, body: view};
+}
+
+export async function getRoom(store: RoomStore, viewer?: string | null): Promise<ServiceResponse> {
+  return respond((await readRoom(store)).room, USER_IDS.find((id) => id === viewer));
 }
 
 /**
@@ -58,11 +92,17 @@ export async function postAction(store: RoomStore, input: unknown, auth: AdminAu
   }
 
   for (let attempt = 0; attempt < 6; attempt += 1) {
-    const raw = await store.read();
-    const room = parse(raw);
+    const {raw, room} = await readRoom(store);
+    const {createdAt, user, action} = request.data;
+    if (action.type !== 'checkAdmin' && createdAt !== undefined && createdAt !== room.createdAt) {
+      return {status: 409, body: {error: '진행자가 방을 초기화했어요. 새 화면을 확인해 주세요.'}};
+    }
+    if (user === 'admin' && action.type === 'reset' && action.expectedVersion !== undefined && action.expectedVersion !== room.version) {
+      return {status: 409, body: {error: '확인하는 동안 새 기록이 생겼어요. 결과를 다시 저장한 뒤 초기화해 주세요.'}};
+    }
     const next = applyAction(room, request.data);
-    if (next === room) return {status: 200, body: room};
-    if (await store.writeIfUnchanged(raw, JSON.stringify(next))) return {status: 200, body: next};
+    if (next === room) return respond(room, user);
+    if (await store.writeIfUnchanged(raw, JSON.stringify(next))) return respond(next, user);
   }
   return {status: 409, body: {error: '다른 사람이 동시에 바꾸고 있습니다. 다시 눌러 주세요.'}};
 }

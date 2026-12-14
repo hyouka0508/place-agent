@@ -2,7 +2,7 @@
  * 만남 만들기와 초대 카드입니다(B01~B04). B 줄은 팀이 완성한 화면이라 항목 값이 SemiBold입니다.
  *
  * - MeetingSummaryCard (B01 만남 요약, 주최자): '초대하기'를 누르면 InviteSheet가 열립니다.
- * - InviteSheet (B02 동행자 초대): 대화에서 찾은 이름을 골라 초대합니다.
+ * - InviteSheet (B02 동행자 초대): 함께 참여하는 사람을 골라 초대합니다.
  * - InvitationCard (B03 초대 수락, 동행자): 수락하기와 거절하기
  * - InviteStatusCard (B04 초대 현황, 주최자): 동행자가 응답하면 바로 바뀝니다.
  */
@@ -44,7 +44,7 @@ export function MeetingSummaryCard() {
   return (
     <Card width="100%">
       <VStack gap={5}>
-        <CardTitle title="만남 요약" description="연락처에서 초대 후 상세 일정을 확인할 수 있어요." />
+        <CardTitle title="만남 요약" description="동행자 두 분을 초대하면 각자 조건을 보낼 수 있어요." />
         <MeetingRows />
         <Button variant="primary" label={isDone ? '초대를 보냈어요' : '초대하기'} width="100%" isDisabled={isDone} onClick={() => setIsSheetOpen(true)}>
           {!isDone && (
@@ -78,24 +78,24 @@ function InviteSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (is
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title="동행자 초대"
-      description="이름을 말하거나 연락처에서 골라 주세요"
+      description="이번 모임에 함께할 두 사람을 모두 골라 주세요."
       footer={
         <Button
           size="lg"
           variant="primary"
-          label={`${invitees.length}명 초대하기`}
+          label={invitees.length === companions.length ? '2명 초대하기' : '두 사람을 모두 골라 주세요'}
           width="100%"
-          isDisabled={invitees.length === 0 || isSending}
+          isDisabled={invitees.length !== companions.length || isSending}
           onClick={invite}
         />
       }>
       <VStack gap={6} paddingInline={4}>
         <VStack gap={3}>
           <Text type="supporting" weight="bold">
-            대화에서 찾은 이름
+            함께 참여하는 사람
           </Text>
           <ChoiceChips
-            label="대화에서 찾은 이름"
+            label="함께 참여하는 사람"
             type="multiple"
             options={companions.map((id) => ({
               value: id,
@@ -112,14 +112,11 @@ function InviteSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (is
               <img src={naverServiceIcons.contacts} alt="" width={24} height={24} />
             </Card>
             <VStack gap={0.5} width="100%">
-              <Text weight="bold">네이버 주소록에서 고르기</Text>
+              <Text weight="bold">네이버 주소록</Text>
               <Text type="supporting">
-                연락처를 불러와 선택해요
+                이번 실험에서는 연락처를 불러오지 않아요.
               </Text>
             </VStack>
-            <Text size="xl" color="secondary">
-              ›
-            </Text>
           </HStack>
         </Card>
       </VStack>
@@ -130,6 +127,7 @@ function InviteSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (is
 export function InvitationCard() {
   const {room, me, send, isSending} = useChat();
   const invite = room.people[me].invite;
+  const [confirmDecline, setConfirmDecline] = useState(false);
   const isPending = invite === 'pending';
 
   return (
@@ -143,23 +141,27 @@ export function InvitationCard() {
           <CardTitle title={MEETING.title} description="수락하면 내가 공개한 조건만 전달돼요" />
         </VStack>
         <MeetingRows withHost />
+        {isPending && confirmDecline && <Text>거절하면 모임에서 빠져요. 추천이 시작되기 전까지 다시 참여할 수 있어요.</Text>}
         {isPending ? (
           <ButtonRow>
             <Button
               variant="secondary"
-              label="거절하기"
+              label={confirmDecline ? '거절 확정' : '거절하기'}
               width="100%"
               isDisabled={isSending}
-              onClick={() => send({type: 'respondInvite', accept: false})}
+              onClick={() => confirmDecline ? send({type: 'respondInvite', accept: false}) : setConfirmDecline(true)}
             />
             <Button
               variant="primary"
-              label="수락하기"
+              label={confirmDecline ? '돌아가기' : '수락하기'}
               width="100%"
               isDisabled={isSending}
-              onClick={() => send({type: 'respondInvite', accept: true})}
+              onClick={() => confirmDecline ? setConfirmDecline(false) : send({type: 'respondInvite', accept: true})}
             />
           </ButtonRow>
+        ) : invite === 'declined' && room.recommend === 'none' ? (
+          <Button variant="secondary" label="다시 참여하기" width="100%" isDisabled={isSending}
+            onClick={() => send({type: 'respondInvite', accept: true})} />
         ) : (
           <Button variant="secondary" label={invite === 'declined' ? '거절했어요' : '수락했어요'} width="100%" isDisabled />
         )}

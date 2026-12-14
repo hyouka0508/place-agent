@@ -33,7 +33,8 @@ import {MEETING, josa, type UserId} from '../shared/people';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
 import {currentPlaces, nameOf, supporters, voters, wantedFoods, type Room} from '../shared/room';
 import {useChat} from '../state/room';
-import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, PlaceMap, placePhoto, useIsLatest} from './common';
+import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, PlaceMap} from './common';
+import {placePhoto, useIsLatest} from './cardHelpers';
 
 /* ---------- F01-1, F02-1 추천 카드 안의 투표 ---------- */
 
@@ -223,14 +224,14 @@ function revoteHints(room: Room, me: UserId, tie: PlaceId[]): string[] {
     const foods = entry.foods.join(', ');
     return [`${entry.count}명은 ${josa(foods, '을', '를')} 원해서 ${josa(short, '이', '가')} 더 맞아요.`];
   });
-  hints.push(`${nameOf(room, me)} 님의 예산과 이동 시간은 ${tie.length === 2 ? '두' : '모든'} 곳 모두 맞아요.`);
+  hints.push('한 곳을 골라 주세요. 다시 동점이면 처음 추천 순위가 높은 곳으로 정해요.');
   return hints;
 }
 
 export function RevoteCard({entryId, places}: {entryId: number; places: PlaceId[]}) {
   const {room, me, send, isSending} = useChat();
   const person = room.people[me];
-  const [choice, setChoice] = useState<PlaceId>(person.revote ?? places[0]);
+  const [choice, setChoice] = useState<PlaceId | undefined>(person.revote);
   const isActive = useIsLatest(entryId, 'revote') && room.voting === 'revote' && !person.revote;
   const votes = (place: PlaceId) => voters(room).filter((id) => room.people[id].votes.includes(place)).length;
 
@@ -246,7 +247,7 @@ export function RevoteCard({entryId, places}: {entryId: number; places: PlaceId[
             label={PLACES[place].name}
             title={PLACES[place].name}
             description={`${PLACES[place].tags} · ${votes(place)}표`}
-            isSelected={choice === place}
+            isSelected={(person.revote ?? choice) === place}
             isDisabled={!isActive}
             onSelect={() => setChoice(place)}
           />
@@ -257,8 +258,8 @@ export function RevoteCard({entryId, places}: {entryId: number; places: PlaceId[
         variant="primary"
         label={person.revote ? '다시 투표했어요' : '다시 투표하기'}
         width="100%"
-        isDisabled={!isActive || isSending}
-        onClick={() => send({type: 'revote', place: choice})}
+        isDisabled={!isActive || isSending || !choice}
+        onClick={() => choice && send({type: 'revote', place: choice})}
       />
     </VStack>
   );
@@ -342,7 +343,10 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
           <StatusChip label={`동의 ${supporters(room, place).length} / ${people.length}`} kind="done" />
         </HStack>
         <PlaceMap place={place} />
-        <BulletList title="선택 근거" items={info.final.reasons} />
+        <BulletList
+          title="선택 근거"
+          items={people.length === 2 ? [info.tags, '두 분 모두 40분 안에 도착해요'] : info.final.reasons}
+        />
         <BulletList
           title={`${nameOf(room, me)} 님에게 맞는 점`}
           titleColor="var(--pa-color-fit-text)"
@@ -423,13 +427,14 @@ export function ReservationCard() {
             label="요청 사항"
             isLabelHidden
             value={request}
-            onChange={setRequest}
+            onChange={next => setRequest(next.slice(0, 200))}
             isReadOnly={isDone}
             placeholder="요청 사항을 적어 주세요"
             width="100%"
           />
         </VStack>
         <InfoRow label="예약금" value="10,000원 · 네이버페이" />
+        <Text size="sm" color="secondary">실험용 화면이에요. 실제 예약이나 결제는 진행되지 않아요.</Text>
         <Button
           variant="primary"
           label={isDone ? '예약했어요' : '이대로 예약하기'}

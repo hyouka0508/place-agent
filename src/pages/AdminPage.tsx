@@ -2,7 +2,7 @@
  * 진행자 화면입니다(?user=admin). 세 참가자가 어디까지 왔는지 보고, UT 사이에 방을 처음 상태로 되돌립니다.
  * 휴대폰 틀이 아니라 넓은 화면에서 봅니다.
  *
- * 처음에 진행자 비밀번호(Vercel 환경 변수 ADMIN_PASSWORD)를 묻습니다. 맞으면 이 탭을 닫을 때까지 다시 묻지 않습니다.
+ * 처음에 진행자 비밀번호(Vercel 환경 변수 ADMIN_PASSWORD)를 묻습니다. 비밀번호는 이 화면을 보는 동안만 메모리에 둡니다.
  * 내 컴퓨터의 개발 서버에서 ADMIN_PASSWORD를 넣지 않았으면 아무 글이나 넣어도 들어갑니다.
  */
 import {useState} from 'react';
@@ -13,16 +13,27 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Link} from '@astryxdesign/core/Link';
 import {VStack} from '@astryxdesign/core/Stack';
-import {Table} from '@astryxdesign/core/Table';
+import {Table, pixel} from '@astryxdesign/core/Table';
 import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {USER_IDS, participantLabel, userLink, type UserId} from '../shared/people';
 import {PLACES} from '../shared/places';
 import {hostOf, isHostChosen, nameOf, type Person, type Room} from '../shared/room';
 import {SURVEY, answerText} from '../shared/survey';
-import {readAdminPassword, saveAdminPassword, useRoomAction, useRoomQuery} from '../state/room';
+import {useQueryClient} from '@tanstack/react-query';
+import {ChoiceChips, StatusChip} from '../components/chips';
+import {downloadResults, feedbackState} from './utResults';
+import {COMMENT, RATINGS, ratingText} from '../shared/feedback';
+import {useRoomAction, useRoomQuery} from '../state/room';
 
-const ONBOARDING = {entry: 'A01 진입', intro: 'A02 소개', connect: 'A03 서비스 연결', info: 'A04-1 기본 정보', review: 'A04-2 정보 확인', done: '마침'};
+const ONBOARDING = {
+  entry: 'A01 진입',
+  intro: 'A02 소개',
+  connect: 'A03 서비스 연결',
+  info: 'A04-1 기본 정보',
+  review: 'A04-2 정보 확인',
+  done: '마침',
+};
 const INVITE = {host: '주최자', none: '초대 전', pending: '응답 전', accepted: '수락', declined: '거절'};
 const COND = {none: '-', saved: 'C01 저장된 조건', input: 'C02 조건 입력', submitted: '보냄'};
 const RECOMMEND = {none: '-', region: '지역 정하는 중', provisional: '두 분 조건으로 추천', final: '모든 조건으로 추천'};
@@ -35,7 +46,7 @@ function voteText(person: Person): string {
   return `${person.votes.map((id) => PLACES[id].name).join(', ')}${person.voteDone ? ' (완료)' : ''}`;
 }
 
-/** 진행자 화면의 참가자 이름표입니다. 사전설문에서 이름을 적었으면 'P1 김하늘', 아니면 'P1'입니다. */
+/** 진행자 화면의 참가자 이름표입니다. 사전설문에서 이름을 적었으면 'P1 하늘', 아니면 'P1'입니다. */
 function adminName(room: Room, id: UserId): string {
   const written = room.people[id].name?.trim();
   return written ? `${participantLabel(id)} ${written}` : participantLabel(id);
@@ -72,7 +83,7 @@ function PasswordGate({onPass}: {onPass: (password: string) => void}) {
   const check = useRoomAction('admin');
   const [password, setPassword] = useState('');
   const submit = () => {
-    if (!password) return;
+    if (!password || check.isPending) return;
     check.mutate({action: {type: 'checkAdmin'}, password}, {onSuccess: () => onPass(password)});
   };
 
@@ -96,133 +107,343 @@ function PasswordGate({onPass}: {onPass: (password: string) => void}) {
 }
 
 export default function AdminPage() {
-  const [password, setPassword] = useState(readAdminPassword);
-  if (!password) {
-    return (
-      <PasswordGate
-        onPass={(value) => {
-          saveAdminPassword(value);
-          setPassword(value);
-        }}
-      />
-    );
-  }
+  const client = useQueryClient();
+  const [password, setPassword] = useState('');
+  if (!password) return <PasswordGate onPass={setPassword} />;
   return (
     <AdminBody
       password={password}
-      onDenied={() => {
-        saveAdminPassword('');
+      onExit={() => {
         setPassword('');
+        client.clear();
       }}
     />
   );
 }
 
-function AdminBody({password, onDenied}: {password: string; onDenied: () => void}) {
-  const query = useRoomQuery();
-  const action = useRoomAction('admin');
-  const [isConfirming, setIsConfirming] = useState(false);
+function participantStage(room: Room, id: UserId) {
+  const person = room.people[id];
+  if (room.feedbackOpen) return person.feedback ? '참여 종료' : '사후설문 대기';
+  if (!isHostChosen(room)) return person.survey ? '역할 배정 대기' : '사전설문 미제출';
+  if (room.hostPick && !person.hostNoticeSeen) return '역할 안내';
+  if (person.invite === 'declined') return '초대 거절';
+  if (person.invite === 'none' && person.onboarding === 'entry') return '초대 대기';
+  if (person.onboarding !== 'done') return ONBOARDING[person.onboarding];
+  if (!room.invited) return id !== hostOf(room) ? '초대 대기' : room.meeting ? '동행자 초대' : '만남 만들기';
+  if (person.invite === 'pending') return '초대 응답 대기';
+  if (person.cond !== 'submitted') return COND[person.cond];
+  if (room.reservation && id !== hostOf(room)) return person.reservedSeen ? '예약 확인 열람' : '예약 알림 발송';
+  if (room.reservation) return '예약 완료';
+  if (room.finalPlace) return id === hostOf(room) ? '예약 진행' : '예약 대기';
+  if (room.voting === 'revote') return person.revote ? '재투표 완료' : '재투표 대기';
+  if (person.voteDone) return '투표 완료';
+  if (room.rejected && !room.widened) return room.rejected.by === id ? '조건 조정' : '조정 대기';
+  if (room.recommend === 'final') return person.voteStarted ? '투표 중' : '후보 비교';
+  if (room.recommend === 'provisional') return '먼저 추천받음';
+  if (room.recommend === 'region') return id === hostOf(room) ? '지역 선택' : '지역 대기';
+  return room.aggregateShown && id === hostOf(room) ? '추천 요청' : '조건 대기';
+}
+
+function stage(room: Room) {
+  if (room.feedbackOpen) return USER_IDS.every((id) => room.people[id].feedback) ? '사후설문 종료' : '사후설문';
+  if (!isHostChosen(room)) return room.hostPick ? '주최자 선정' : '사전설문';
+  if (room.reservation) return '예약 완료';
+  if (room.finalPlace) return '예약';
+  if (room.voting !== 'none') return VOTING[room.voting];
+  if (room.rejected && !room.widened) return '조건 조정';
+  if (room.recommend !== 'none') return RECOMMEND[room.recommend];
+  if (room.invited) return '초대 응답과 조건 수집';
+  return room.meeting ? '동행자 초대' : '역할 안내와 만남 만들기';
+}
+
+function ParticipantLink({id}: {id: UserId}) {
+  const [result, setResult] = useState('');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(new URL(userLink(id), location.href).href);
+      setResult('복사됨');
+    } catch {
+      setResult('링크 우클릭');
+    }
+    setTimeout(() => setResult(''), 2500);
+  };
+  return (
+    <HStack gap={2} vAlign="center" wrap="wrap">
+      <Link href={userLink(id)} isExternalLink newTabLabel="(새 탭에서 열림)">
+        {participantLabel(id)}
+      </Link>
+      <Button size="sm" variant="secondary" label={result || '링크 복사'} onClick={copy} />
+    </HStack>
+  );
+}
+
+const PANELS = ['진행 요약', '사전설문', '사후설문', '투표 내역'];
+
+function DetailTable({room}: {room: Room}) {
+  const [panel, setPanel] = useState(PANELS[0]);
+  const questions =
+    panel === '사전설문'
+      ? SURVEY.map((q) => ({
+          question: `${q.number}. ${q.title}`,
+          answer: (p: Person) => (p.survey ? answerText(p.survey, q.key) : '미제출'),
+        }))
+      : [
+          ...RATINGS.map((q) => ({
+            question: q.title,
+            answer: (p: Person) => ratingText(p.feedback?.[q.key]),
+          })),
+          {question: COMMENT, answer: (p: Person) => p.feedback?.comment || '미응답'},
+        ];
+  return (
+    <Card width="100%">
+      <VStack gap={4}>
+        <ChoiceChips
+          type="single"
+          label="상세 기록"
+          options={PANELS.map((label) => ({label, value: label}))}
+          value={panel}
+          onChange={(next) => next && setPanel(next)}
+        />
+        {panel === '진행 요약' ? (
+          <Table
+            idKey="label"
+            data={roomRows(room)}
+            columns={[
+              {key: 'label', header: '항목', width: pixel(200)},
+              {key: 'value', header: '현재 상태'},
+            ]}
+          />
+        ) : panel === '투표 내역' ? (
+          <Table
+            idKey="id"
+            columns={[
+              {key: 'name', header: '참가자'},
+              {key: 'vote', header: '선택한 후보'},
+            ]}
+            data={USER_IDS.map((id) => ({id, name: adminName(room, id), vote: voteText(room.people[id])}))}
+          />
+        ) : (
+          <Table
+            idKey="question"
+            verticalAlign="top"
+            dividers="grid"
+            columns={[{key: 'question', header: '질문'}, ...USER_IDS.map((id) => ({key: id, header: adminName(room, id)}))]}
+            data={questions.map((q) => ({
+              question: q.question,
+              ...Object.fromEntries(USER_IDS.map((id) => [id, q.answer(room.people[id])])),
+            }))}
+          />
+        )}
+      </VStack>
+    </Card>
+  );
+}
+
+function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
+  const query = useRoomQuery({password});
   const room = query.data;
+  const action = useRoomAction('admin', room?.createdAt);
+  const [confirm, setConfirm] = useState<{type: 'reset' | 'openFeedback'; version: number}>();
+  const [phrase, setPhrase] = useState('');
+  const [download, setDownload] = useState<number>();
+  const stale = query.isError || query.isPaused;
+  const disabled = stale || action.isPending;
+  const close = () => {
+    setConfirm(undefined);
+    setPhrase('');
+  };
+  const disconnected = query.error?.message.includes('비밀번호');
+  const pre = USER_IDS.filter((id) => room?.people[id].survey).length;
+  const post = USER_IDS.filter((id) => room?.people[id].feedback).length;
+  const unread = room ? USER_IDS.filter((id) => room.people[id].invite === 'accepted' && !room.people[id].reservedSeen) : [];
+  const resetting = confirm?.type === 'reset';
+  const changed = confirm && confirm.version !== room?.version;
 
   return (
-    <VStack gap={6} padding={6} width="100%" maxWidth={960}>
-      <HStack hAlign="between" vAlign="center" gap={4}>
-        <Heading level={1}>진행자 화면</Heading>
-        {isConfirming ? (
-          <HStack gap={2} vAlign="center">
-            <Text>세 참가자의 진행을 모두 지웁니다.</Text>
-            <Button variant="secondary" label="취소" onClick={() => setIsConfirming(false)} />
-            <Button
-              variant="primary"
-              label="되돌리기"
-              isDisabled={action.isPending}
-              onClick={() => {
-                // 비밀번호가 바뀌었으면 다시 묻습니다.
-                action.mutate(
-                  {action: {type: 'reset'}, password},
-                  {onError: (error) => error.message.includes('비밀번호') && onDenied()},
-                );
-                setIsConfirming(false);
-              }}
-            />
-          </HStack>
-        ) : (
-          <Button variant="primary" label="처음으로 되돌리기" onClick={() => setIsConfirming(true)} />
-        )}
+    <VStack width="100%" maxWidth={1200} padding={6} gap={5}>
+      <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3}>
+        <VStack gap={1}>
+          <Text color="accent" weight="bold" size="sm">
+            AI 플레이스 에이전트 · 3인 UT
+          </Text>
+          <Heading level={1}>진행자 화면</Heading>
+        </VStack>
+        <HStack gap={3} vAlign="center" wrap="wrap">
+          <StatusChip
+            kind={stale ? 'warning' : room ? 'done' : 'waiting'}
+            label={stale ? '동기화 중단' : room ? '자동 갱신 중' : '연결 중'}
+          />
+          {!!query.dataUpdatedAt && (
+            <Text color="secondary" size="sm">
+              마지막 확인 {new Date(query.dataUpdatedAt).toLocaleTimeString('ko-KR', {hour12: false})}
+            </Text>
+          )}
+          <Button label="나가기" variant="ghost" onClick={onExit} />
+        </HStack>
       </HStack>
-
-      {query.isError && <Banner status="error" title="방을 불러오지 못했어요" description={query.error.message} />}
-      {action.isError && <Banner status="error" title="되돌리지 못했어요" description={action.error.message} />}
-
-      <HStack gap={4} wrap="wrap">
-        {USER_IDS.map((id) => (
-          <Link key={id} href={userLink(id)} isExternalLink newTabLabel="(새 탭에서 열림)">
-            {`${room ? adminName(room, id) : participantLabel(id)} 화면 열기`}
-          </Link>
-        ))}
-      </HStack>
-
-      {room && (
+      {stale && (
+        <Banner
+          status="error"
+          title="최신 상태를 확인할 수 없어요"
+          description={
+            disconnected ? '나간 뒤 비밀번호를 다시 입력해 주세요.' : '마지막으로 받은 기록이에요. 연결을 확인해 주세요.'
+          }
+        />
+      )}
+      {action.isError && <Banner status="error" title="변경하지 못했어요" description={action.error.message} />}
+      {room && !disconnected && (
         <>
           <Card width="100%">
-            <VStack gap={3}>
-              <Heading level={2}>참가자</Heading>
+            <VStack gap={4}>
+              <HStack vAlign="center" hAlign="between" wrap="wrap" gap={3}>
+                <VStack gap={1}>
+                  <Heading level={2}>{stage(room)}</Heading>
+                  <Text color="secondary">
+                    사전 제출 {pre}/3명 · 사후 종료 {post}/3명 · 기록 {room.version}
+                  </Text>
+                </VStack>
+                <HStack gap={2} wrap="wrap">
+                  <Button
+                    variant="secondary"
+                    label="결과 CSV 저장"
+                    isDisabled={disabled}
+                    onClick={() => {
+                      downloadResults(room);
+                      setDownload(room.version);
+                    }}
+                  />
+                  {!room.feedbackOpen && (
+                    <Button
+                      variant="primary"
+                      label="사후설문 열기"
+                      isDisabled={disabled || !pre || !!confirm}
+                      onClick={() => setConfirm({type: 'openFeedback', version: room.version})}
+                    />
+                  )}
+                </HStack>
+              </HStack>
+              {room.reservation && !room.feedbackOpen && unread.length > 0 && (
+                <Text weight="medium">예약 확인을 아직 누르지 않은 동행자 · {unread.map(participantLabel).join(', ')}</Text>
+              )}
+              {download !== undefined && (
+                <Text color="secondary" size="sm" role="status">
+                  기록 {download} 다운로드를 요청했어요.{' '}
+                  {download !== room.version
+                    ? '새 기록이 있어요. 다시 저장해 주세요.'
+                    : '파일에 세 사람의 행이 있는지 확인해 주세요.'}
+                </Text>
+              )}
+              {confirm && !resetting && (
+                <VStack gap={2}>
+                  <Banner
+                    status="warning"
+                    title={room.reservation ? '예약 결과를 모두 확인했나요?' : '예약 전에 과업을 종료할까요?'}
+                    description="세 화면이 사후설문으로 전환돼요. 작성 중인 내용은 사라지며 과업으로 돌아갈 수 없어요."
+                  />
+                  <HStack gap={2}>
+                    <Button variant="secondary" label="취소" onClick={close} />
+                    <Button
+                      variant="primary"
+                      label="과업 종료 및 설문 시작"
+                      isDisabled={disabled}
+                      onClick={() => action.mutate({action: {type: 'openFeedback'}, password}, {onSuccess: close})}
+                    />
+                  </HStack>
+                </VStack>
+              )}
               <Table
+                idKey="id"
                 columns={[
+                  {key: 'link', header: '개별 링크', width: pixel(178), renderCell: (row) => <ParticipantLink id={row.id} />},
                   {key: 'name', header: '참가자'},
-                  {key: 'onboarding', header: '온보딩'},
+                  {
+                    key: 'stage',
+                    header: '진행 단계',
+                    renderCell: (row) => (
+                      <Text weight="bold" color="accent">
+                        {row.stage}
+                      </Text>
+                    ),
+                  },
+                  {key: 'pre', header: '사전설문'},
                   {key: 'invite', header: '초대'},
                   {key: 'cond', header: '조건'},
                   {key: 'vote', header: '투표'},
+                  {key: 'post', header: '사후설문'},
                 ]}
-                idKey="id"
                 data={USER_IDS.map((id) => {
-                  const person = room.people[id];
+                  const p = room.people[id];
                   return {
                     id,
+                    link: id,
                     name: adminName(room, id),
-                    onboarding: ONBOARDING[person.onboarding],
-                    invite: INVITE[person.invite],
-                    cond: COND[person.cond],
-                    vote: voteText(person),
+                    stage: participantStage(room, id),
+                    pre: p.survey ? '제출' : '미제출',
+                    invite: INVITE[p.invite],
+                    cond: COND[p.cond],
+                    vote: p.revote
+                      ? '재투표 완료'
+                      : room.voting === 'revote' && p.voteDone
+                        ? '재투표 대기'
+                        : p.voteDone
+                          ? '완료'
+                          : p.voteStarted
+                            ? '고르는 중'
+                            : '–',
+                    post: room.feedbackOpen ? feedbackState(p) : '–',
                   };
                 })}
               />
+              <Text size="sm" color="secondary">
+                진행 단계는 저장된 행동 기준이에요. 접속 여부는 각 기기에서 확인해 주세요. 링크는 한 사람에게 하나씩만 보내
+                주세요.
+              </Text>
             </VStack>
           </Card>
+          <DetailTable key={room.createdAt} room={room} />
           <Card width="100%">
             <VStack gap={3}>
-              <Heading level={2}>사전설문</Heading>
-              <Table
-                columns={[
-                  {key: 'question', header: '질문'},
-                  ...USER_IDS.map((id) => ({key: id, header: adminName(room, id)})),
-                ]}
-                idKey="key"
-                data={SURVEY.map((question) => ({
-                  key: question.key,
-                  question: `${question.number}. ${question.title}`,
-                  ...Object.fromEntries(
-                    USER_IDS.map((id) => {
-                      const survey = room.people[id].survey;
-                      return [id, survey ? answerText(survey, question.key) : '-'];
-                    }),
-                  ),
-                }))}
-              />
-            </VStack>
-          </Card>
-          <Card width="100%">
-            <VStack gap={3}>
-              <Heading level={2}>공유 상태 (번호 {room.version})</Heading>
-              <Table
-                columns={[
-                  {key: 'label', header: '항목'},
-                  {key: 'value', header: '값'},
-                ]}
-                idKey="label"
-                data={roomRows(room)}
-              />
+              <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
+                <VStack gap={1}>
+                  <Heading level={2}>다음 실험 준비</Heading>
+                  <Text color="secondary">초기화하면 세 사람의 설문과 대화, 투표 기록이 모두 지워져요.</Text>
+                </VStack>
+                <Button
+                  variant="secondary"
+                  label="처음으로 되돌리기"
+                  isDisabled={disabled || !!confirm}
+                  onClick={() => setConfirm({type: 'reset', version: room.version})}
+                />
+              </HStack>
+              {confirm && resetting && (
+                <VStack gap={3}>
+                  <Banner
+                    status="warning"
+                    title={changed ? '새 기록이 생겼어요. 취소하고 다시 확인해 주세요.' : '초기화하면 복구할 수 없어요'}
+                    description={`사후설문 종료 ${post}/3명. 필요한 결과를 저장한 뒤 아래에 ‘초기화’를 입력해 주세요.`}
+                  />
+                  <TextInput label="확인 문구" value={phrase} onChange={setPhrase} autoComplete="off" />
+                  <HStack gap={2}>
+                    <Button variant="secondary" label="취소" onClick={close} />
+                    <Button
+                      variant="primary"
+                      label="세 사람 기록 삭제"
+                      isDisabled={disabled || changed || phrase !== '초기화'}
+                      onClick={() =>
+                        action.mutate(
+                          {action: {type: 'reset', expectedVersion: confirm.version}, password},
+                          {
+                            onSuccess: () => {
+                              close();
+                              setDownload(undefined);
+                            },
+                          },
+                        )
+                      }
+                    />
+                  </HStack>
+                </VStack>
+              )}
             </VStack>
           </Card>
         </>

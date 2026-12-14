@@ -29,12 +29,13 @@ type OnboardingFrameProps = {
   onBack?: () => void;
   /** 오른쪽 위의 단계 글입니다. 예: 1 / 3 */
   step?: number;
+  section?: string;
   children: ReactNode;
   /** 아래에 고정할 버튼입니다(높이 52). */
   footer: ReactNode;
 };
 
-export function OnboardingFrame({onBack, step, children, footer}: OnboardingFrameProps) {
+export function OnboardingFrame({onBack, step, section, children, footer}: OnboardingFrameProps) {
   return (
     <VStack height="100%">
       <HStack height={52} paddingInline={4} hAlign="between" vAlign="center">
@@ -47,7 +48,7 @@ export function OnboardingFrame({onBack, step, children, footer}: OnboardingFram
             onClick={onBack}
           />
         ) : (
-          <HStack />
+          section ? <Text weight="bold" color="accent">{section}</Text> : <HStack />
         )}
         {step !== undefined && (
           <Text weight="bold" color="secondary">

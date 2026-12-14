@@ -91,8 +91,8 @@ export const PLACES: Record<PlaceId, PlaceInfo> = {
   },
   newPlace: {
     id: 'newPlace',
-    name: '새 후보 (이름 미정)',
-    category: '종류 미정',
+    name: '추가 후보 (가상)',
+    category: '모의 식당',
     hasPhoto: false,
     hasDetail: false,
     minutes: 36,
@@ -155,7 +155,14 @@ export function rankPlaces(
 ): Ranked[] {
   const base = phase === 'provisional' ? PROVISIONAL : FINAL;
   const list = base.filter((item) => item.place !== options.rejected).map((item) => ({...item}));
-  if (options.hasNewPlace) list.push({...NEW_PLACE, change: 'new'});
+  if (options.hasNewPlace) {
+    const item = {...NEW_PLACE};
+    if (phase === 'provisional') {
+      item.condition = '조건을 넓혀 찾은 곳';
+      item.short = '새 후보';
+    }
+    list.push({...item, change: 'new'});
+  }
   if (options.withChange && phase === 'final') {
     for (const item of list) {
       if (item.change) continue;

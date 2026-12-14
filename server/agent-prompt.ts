@@ -9,7 +9,7 @@
 import {z} from 'zod';
 import {MEETING, PEOPLE, PROFILE_OPTIONS, budgetText, type UserId} from '../src/shared/people.js';
 import {PLACES, type PlaceId, type Ranked} from '../src/shared/places.js';
-import {conditionRows, currentPlaces, fillNames, fullNameOf, hostOf, loadedPrefs, nameOf, members, submitted, wantedFoods, type Card, type Entry, type Room} from '../src/shared/room.js';
+import {conditionRows, currentPlaces, fillNames, fullNameOf, hostOf, loadedPrefs, nameOf, members, invitedPeople, submitted, wantedFoods, type Card, type Entry, type Room} from '../src/shared/room.js';
 
 /** GPT가 고를 수 있는 캐릭터 상태입니다. 예약(Paying)처럼 흐름이 정하는 상태는 뺐습니다. */
 export const REPLY_MASCOTS = ['Talking', 'Noticing', 'Thinking', 'Enjoying', 'Default'] as const;
@@ -130,7 +130,9 @@ function stageText(room: Room, user: UserId): string {
   if (!room.meeting) return '아직 만남을 만들기 전입니다. 누구와 언제 만나는지 말하면 만남을 만듭니다.';
   if (!isHost && me.invite === 'none') return '아직 초대를 받기 전입니다.';
   if (me.invite === 'pending') return "초대를 받았습니다. 초대 카드의 '수락하기'나 '거절하기'를 누르면 됩니다.";
-  if (me.invite === 'declined') return '초대를 거절했습니다.';
+  if (me.invite === 'declined') {
+    return room.recommend === 'none' ? "초대 카드의 '다시 참여하기'를 누를 수 있습니다." : '초대를 거절했고 추천이 이미 시작됐습니다.';
+  }
   if (isHost && !room.invited) return "만남을 만들었습니다. 만남 요약 카드의 '초대하기'를 눌러 동행자를 초대합니다.";
   if (isEditingSaved(room, user)) {
     return [
@@ -223,7 +225,7 @@ export function buildPrompt(room: Room, user: UserId, entryId: number) {
 
   const facts = [
     `말하는 사람: ${fullNameOf(room, user)}(${nameOf(room, user)} 님), ${user === hostOf(room) ? '주최자' : '동행자'}.`,
-    `만남: ${MEETING.title}, ${MEETING.dateTime}, ${MEETING.size}명, ${MEETING.purpose}. 주최자는 ${fullNameOf(room, hostOf(room))}.`,
+    `만남: ${MEETING.title}, ${MEETING.dateTime}, ${room.invited ? invitedPeople(room).length : MEETING.size}명, ${MEETING.purpose}. 주최자는 ${fullNameOf(room, hostOf(room))}.`,
     `이 사람의 정보: 출발 ${me.start ?? info.start}, 이동 수단 ${me.profile.transport}, 못 먹는 음식 ${me.profile.cantEat.join(', ')}, 피하고 싶은 것 ${me.profile.avoid.join(', ') || '없음'}, 예산 ${budgetText(me.profile.budget)}, 좋아하는 것 ${info.likes.join(', ')}${wantedFoods(me).length > 0 ? `, 이번에 먹고 싶은 음식 ${wantedFoods(me).join(', ')}` : ''}${me.prefs ? `, 이번 만남에 쓰기로 고른 취향 ${loadedPrefs(me, user).join(', ') || '없음'}` : ''}. 강남까지 약 ${info.minutesToGangnam}분.`,
     others.length > 0
       ? `함께하는 사람: ${others.map((id) => `${nameOf(room, id)} 님(${publicConditions(room, id)})`).join(', ')}.`

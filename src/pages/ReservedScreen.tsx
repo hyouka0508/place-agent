@@ -70,17 +70,18 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
             {isGuest ? '아래 내용으로 예약했어요' : `동행자 ${companions.length}명에게도 알렸어요`}
           </Text>
         </VStack>
+        <Text color="secondary">실험용 예약이에요. 실제 결제나 일정 등록은 없어요.</Text>
         <Card variant="muted" width="100%">
           <VStack gap={3}>
             <InfoRow size="sm" label="장소" value={PLACES[place].name} />
             <InfoRow size="sm" label="일시" value={MEETING.dateTime} />
             <InfoRow size="sm" label="인원" value={`${companions.length + 1}명`} />
             <InfoRow size="sm" label="좌석" value={`${reservation.seat} · ${reservation.mood}`} />
-            <InfoRow size="sm" label="예약금" value={isGuest ? `10,000원 (${nameOf(room, host)} 님 결제)` : '10,000원 결제 완료'} />
+            <InfoRow size="sm" label="예약금" value={isGuest ? `10,000원 (${nameOf(room, host)} 님 결제)` : '10,000원 (모의 결제)'} />
           </VStack>
         </Card>
         <PlaceMap place={place} />
-        <DoneRow title="네이버 캘린더에 등록했어요" description={`${MEETING.dateTime} ${MEETING.title}`} />
+        <DoneRow title="네이버 캘린더 등록 예시" description={`${MEETING.dateTime} ${MEETING.title}`} />
         {isGuest ? (
           <DoneRow
             title="함께 가는 사람"
@@ -94,9 +95,6 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
         )}
       </VStack>
       <HStack gap={2} paddingInline={4} paddingBlockStart={4} paddingBlockEnd={10}>
-        {!isGuest && (
-          <Button size="lg" variant="outline" label="예약 내역 보기" width="100%" isDisabled={isSending} onClick={close} />
-        )}
         <Button size="lg" variant="primary" label="채팅으로 돌아가기" width="100%" isDisabled={!isGuest && isSending} onClick={close} />
       </HStack>
     </VStack>

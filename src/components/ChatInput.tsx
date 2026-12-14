@@ -74,7 +74,7 @@ export default function ChatInput({
             label="메시지"
             isLabelHidden
             value={value}
-            onChange={setValue}
+            onChange={next => setValue(next.slice(0, 500))}
             onEnter={submit}
             placeholder={placeholder}
             enterKeyHint="send"
@@ -85,7 +85,7 @@ export default function ChatInput({
           />
           {/* 그림을 icon 자리에 넣으면 Astryx가 16px로 줄이므로, 버튼 내용으로 넣고 그림의 alt를 버튼 이름으로 씁니다. */}
           {/* 보낼 글이 생겨 버튼이 파랗게 바뀔 때 살짝 커졌다 돌아옵니다(2026-12-07 팀 요청). 회색으로 돌아갈 때는 움직이지 않습니다. */}
-          <Button variant="send" label="보내기" onClick={submit}>
+          <Button variant="send" label="보내기" isDisabled={isDisabled || !text} onClick={submit}>
             <motion.img
               key={text ? 'active' : 'idle'}
               src={text ? uiImages.sendActive : uiImages.sendIdle}

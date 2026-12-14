@@ -41,7 +41,8 @@ import {
 import {useChat} from '../state/room';
 import NaverMapView from '../components/NaverMapView';
 import {GANGNAM, START_LOCATIONS} from '../shared/locations';
-import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, RankRow, useIsLatest} from './common';
+import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, RankRow} from './common';
+import {useIsLatest} from './cardHelpers';
 import {VotingCandidates} from './VoteCards';
 import {ProgressSummary} from './progress';
 
@@ -67,7 +68,7 @@ export function AggregateCard({entryId}: {entryId: number}) {
       <VStack gap={5}>
         <VStack gap={3}>
           <Text as="h3" size="xl" weight="bold">
-            조건 취합 현황
+            모인 조건
           </Text>
           <ProgressSummary label="조건을 보낸 사람" text={`현재 ${done.length}명이 조건을 보냈어요.`} value={done.length} max={people.length} />
         </VStack>
@@ -114,7 +115,7 @@ export function AggregateCard({entryId}: {entryId: number}) {
             variant="primary"
             label={missing.length > 0 ? '먼저 추천받기' : '추천받기'}
             width="100%"
-            isDisabled={!isActive || isSending || done.length < 2}
+            isDisabled={!isActive || isSending || done.length < 2 || !done.includes(host)}
             onClick={() => send({type: 'requestRecommend'})}
           />
         </ButtonRow>
@@ -239,13 +240,18 @@ function VoteStartButton({count}: {count: number}) {
   const isWaitingWiden = room.rejected !== undefined && room.widened === undefined;
   const isDisabled = person.voteStarted || room.voting === 'revote' || room.voting === 'done' || isWaitingWiden || isSending;
   return (
-    <Button
-      variant="primary"
-      label={`후보 ${count}곳 비교하고 투표하기`}
-      width="100%"
-      isDisabled={isDisabled}
-      onClick={() => send({type: 'startVote'})}
-    />
+    <VStack gap={2}>
+      {room.voting === 'open' && !person.voteStarted && (
+        <StatusBand title="투표가 시작됐어요" description="원하는 곳을 고른 뒤 투표를 완료해 주세요." />
+      )}
+      <Button
+        variant="primary"
+        label={`후보 ${count}곳 비교하고 투표하기`}
+        width="100%"
+        isDisabled={isDisabled}
+        onClick={() => send({type: 'startVote'})}
+      />
+    </VStack>
   );
 }
 

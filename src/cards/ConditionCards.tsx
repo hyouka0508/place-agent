@@ -16,7 +16,7 @@ import {ChoiceChips} from '../components/chips';
 import {MEETING, PEOPLE, budgetText, type Profile} from '../shared/people';
 import {invitedPeople, joinNames, loadedPrefs, nameOf, notSubmitted, submitted, wantedFoods} from '../shared/room';
 import {useChat} from '../state/room';
-import {useIsLatest} from './common';
+import {useIsLatest} from './cardHelpers';
 
 const ANY_FOOD = '상관없어요';
 const FOODS = ['회', '따뜻한 국물', '고기', ANY_FOOD];
@@ -176,11 +176,13 @@ export function MySubmittedCard({entryId}: {entryId: number}) {
       <StatusBand
         title={`${total}명 중 ${done}명이 조건을 보냈어요`}
         description={
-          missing.length > 0
-            ? `${joinNames(room, missing)}의 응답을 기다리고 있어요.`
-            : room.recommend === 'none'
-              ? `${nameOf(room, host)} 님이 만날 지역을 정하면 알려 드릴게요.`
-              : '모두 조건을 보냈어요.'
+          room.recommend === 'region'
+            ? me === host ? '만날 지역을 골라 주세요.' : `${nameOf(room, host)} 님이 만날 지역을 고르고 있어요.`
+            : missing.length > 0
+              ? `${joinNames(room, missing)}의 응답을 기다리고 있어요.`
+              : room.recommend === 'none' && me !== host
+                ? `${nameOf(room, host)} 님이 만날 지역을 정하면 알려 드릴게요.`
+                : '모두 조건을 보냈어요.'
         }
       />
     </VStack>

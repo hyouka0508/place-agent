@@ -13,7 +13,7 @@ export default function StartPage() {
     <VStack gap={5} padding={6} hAlign="center" vAlign="center" height="100%">
       <Heading level={1}>AI 플레이스 에이전트 UT</Heading>
       <Text color="secondary" justify="center">
-        참가자마다 다른 창에서 주소를 열어 주세요.
+        진행자가 안내한 번호 하나만 열어 주세요. 세 분이 같은 방에서 진행해요.
       </Text>
       <Card width="100%">
         <VStack gap={3}>

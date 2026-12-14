@@ -8,6 +8,7 @@
  */
 import {PEOPLE, USER_IDS, type Profile, type UserId} from './people.js';
 import {rankPlaces, type PlaceId, type Ranked} from './places.js';
+import type {Feedback} from './feedback.js';
 import type {SurveyAnswers} from './survey.js';
 
 /** 캐릭터 상태 이름입니다. src/assets의 MascotState와 같습니다. */
@@ -74,8 +75,14 @@ export type Entry = UserEntry | AgentEntry;
 export type Person = {
   /** 사전설문에서 적은 UT 참가자의 이름입니다. 화면과 에이전트의 말에 이 이름을 씁니다(nameOf, fullNameOf). */
   name?: string;
+  isNickname?: boolean;
+  sharedConditionCount?: number;
   /** 실험 전에 앱 안에서 받은 사전설문의 답입니다(survey.ts). */
   survey?: SurveyAnswers;
+  feedback?: Feedback;
+  // 참가자 응답에는 설문 내용 대신 제출 여부만 보냅니다.
+  surveySubmitted?: boolean;
+  feedbackSubmitted?: boolean;
   /** 주최자를 정했다는 화면에서 '시작하기'를 눌렀는지 정합니다. */
   hostNoticeSeen?: boolean;
   onboarding: OnboardingStep;
@@ -103,7 +110,7 @@ export type Person = {
   voteStarted: boolean;
   voteDone: boolean;
   revote?: PlaceId;
-  /** 예약 완료 화면(F03-3)을 닫았는지 정합니다. */
+  /** 주최자는 완료 화면을 닫았는지, 동행자는 예약 확인을 눌렀는지 기록합니다. */
   reservedSeen: boolean;
   /** 닫은 카드(취소한 '빼는 이유' 카드 등)의 대화 번호입니다. */
   closed: number[];
@@ -126,6 +133,7 @@ export type Room = {
    */
   host?: UserId | null;
   hostPick?: HostPick;
+  feedbackOpen?: boolean;
   version: number;
   nextId: number;
   meeting: boolean;
@@ -204,6 +212,7 @@ export function fullNameOf(room: Room, id: UserId): string {
 export function nameOf(room: Room, id: UserId): string {
   const written = room.people[id].name?.trim();
   if (!written) return PEOPLE[id].name;
+  if (room.people[id].isNickname) return written;
   if (/^[가-힣]{3}$/.test(written)) return written.slice(1);
   if (/^[가-힣]{4}$/.test(written)) return written.slice(2);
   return written;
@@ -254,6 +263,7 @@ export function wantedFoods(person: Person): string[] {
 
 /** 한 사람이 정한 조건 수입니다(조건 취합 현황 D01). 먹고 싶은 음식, 분위기, 피하는 것, 못 먹는 음식, 예산을 셉니다. */
 export function ownConditionCount(person: Person, id: UserId): number {
+  if (person.sharedConditionCount !== undefined) return person.sharedConditionCount;
   const food = wantedFoods(person).length;
   const cantEat = person.profile.cantEat.filter((item) => item !== '없음').length;
   const budget = person.profile.budget === '상관없어요' ? 0 : 1;
@@ -276,7 +286,9 @@ export function supporters(room: Room, place: PlaceId): UserId[] {
 
 /** 지금 투표할 수 있는 후보 목록입니다. */
 export function currentPlaces(room: Room): Ranked[] {
-  const phase = room.recommend === 'provisional' ? 'provisional' : 'final';
+  // 한 명이 거절하면 투표는 열되 두 사람 기준의 순위와 설명을 유지합니다.
+  const two = room.recommend === 'provisional' || (room.recommend === 'final' && voters(room).length === 2);
+  const phase = two ? 'provisional' : 'final';
   return rankPlaces(phase, {
     rejected: room.rejected?.place,
     hasNewPlace: room.widened !== undefined && room.widened !== 'keep',

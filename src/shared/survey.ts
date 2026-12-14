@@ -25,6 +25,7 @@ export type SurveyQuestion = {
 };
 
 export const ETC = '기타';
+export const UNUSED = '사용해 본 적이 없다';
 
 export const SURVEY: SurveyQuestion[] = [
   {
@@ -50,6 +51,7 @@ export const SURVEY: SurveyQuestion[] = [
       '예약이나 주문',
       '장소 저장',
       '다른 사람에게 장소 보내기',
+      UNUSED,
       ETC,
     ],
     hasEtc: true,
@@ -66,6 +68,7 @@ export const SURVEY: SurveyQuestion[] = [
       '다른 사람이 만나자고 했고, 나는 장소 정하기를 도왔다',
       '다른 사람이 만나자고 했고, 나는 정해진 대로 따랐다',
       '기억나지 않는다',
+      '이런 약속을 잡아 본 적이 없다',
     ],
     isLong: true,
   },
@@ -122,6 +125,7 @@ export function isCompleteSurvey(answers: SurveyAnswers): boolean {
     const value = answers[question.key];
     const values = Array.isArray(value) ? value : [value];
     if (values.length === 0 || (question.type === 'single' && values.length !== 1)) return false;
+    if (new Set(values).size !== values.length || (values.includes(UNUSED) && values.length > 1)) return false;
     return values.every((item) => question.options.includes(item));
   });
 }

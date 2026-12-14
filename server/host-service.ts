@@ -14,7 +14,7 @@ import {generateText, Output} from 'ai';
 import {z} from 'zod';
 import {USER_IDS, type UserId} from '../src/shared/people.js';
 import {chooseHost} from '../src/shared/reducer.js';
-import {nameOf, type Room} from '../src/shared/room.js';
+import type {Room} from '../src/shared/room.js';
 import {SURVEY, answerText, topScorer, type SurveyAnswers} from '../src/shared/survey.js';
 import {DEFAULT_MODEL, NO_REASONING_MODELS, update, type ChatEnv} from './chat-service.js';
 import type {RoomStore, ServiceResponse} from './room-service.js';
@@ -22,7 +22,7 @@ import type {RoomStore, ServiceResponse} from './room-service.js';
 /** 고르는 중인 상태가 이 시간(밀리초)이 지나도록 끝나지 않았으면 멈춘 것으로 보고 다시 고릅니다. */
 const STALE_MS = 60_000;
 
-const FALLBACK_REASON = '사전설문 답을 보면 약속을 잡고 장소를 정해 본 경험이 가장 많아서 이번 만남의 주최를 맡겼어요.';
+const FALLBACK_REASON = '사전설문에서 답한 약속 조율 방식과 지도 이용 경험을 바탕으로 주최를 맡겼어요.';
 
 const pickSchema = z.object({
   host: z.enum(USER_IDS).describe('주최자에 가장 맞는 사람의 id'),
@@ -40,10 +40,10 @@ const SYSTEM = `너는 장소 정하기 앱의 사용성 평가(UT)를 돕는다
 reason은 고른 사람에게 보여 준다. 그 사람 자신의 답만 근거로 쓰고, 다른 사람의 이름이나 답은 쓰지 않는다.
 reason은 쉬운 일상어의 해요체로 쓰고, 은유와 의인화를 쓰지 않는다. 예: '최근 약속에서 직접 만나자고 하고 장소도 정했고, 네이버 지도로 장소를 자주 찾아서 이번 만남의 주최를 맡겼어요.'`;
 
-function surveyPrompt(room: Room, surveys: Record<UserId, SurveyAnswers>): string {
+function surveyPrompt(surveys: Record<UserId, SurveyAnswers>): string {
   return USER_IDS.map((id, index) => {
     const lines = SURVEY.map((question) => `- ${question.number} ${question.title}: ${answerText(surveys[id], question.key)}`);
-    return [`P${index + 1} id=${id} (${nameOf(room, id)})`, ...lines].join('\n');
+    return [`P${index + 1} id=${id}`, ...lines].join('\n');
   }).join('\n\n');
 }
 
@@ -59,7 +59,7 @@ export async function pickHost(store: RoomStore, env: ChatEnv): Promise<ServiceR
   let snapshot: Room | null = null;
   const claimed = await update(store, (room) => {
     const pick = room.hostPick;
-    if (!pick || pick.state === 'done') return false;
+    if (room.feedbackOpen || !pick || pick.state === 'done') return false;
     if (pick.state === 'picking' && Date.now() - pick.at < STALE_MS) return false;
     surveys = surveysOf(room);
     if (!surveys) return false;
@@ -82,20 +82,27 @@ export async function pickHost(store: RoomStore, env: ChatEnv): Promise<ServiceR
       const {output} = await generateText({
         model,
         system: SYSTEM,
-        prompt: surveyPrompt(room, answers),
+        prompt: surveyPrompt(answers),
         output: Output.object({schema: pickSchema}),
         providerOptions: {openai: {reasoningEffort: NO_REASONING_MODELS.has(modelId) ? 'none' : 'low', store: false}},
+        abortSignal: AbortSignal.timeout(15000),
+        maxRetries: 0,
         maxOutputTokens: 2000,
       });
       host = output.host;
       reason = output.reason.trim() || FALLBACK_REASON;
       byAi = true;
-    } catch (error) {
-      console.error('[host] GPT가 주최자를 고르지 못해서 점수로 골랐습니다.', error);
+    } catch {
+      console.error('[host] GPT가 주최자를 고르지 못해서 점수로 골랐습니다.');
     }
   }
 
   // 4. 방에 저장합니다.
-  await update(store, (latest) => chooseHost(latest, host, reason, byAi));
+  const claim = room.hostPick;
+  const saved = await update(store, (latest) =>
+    latest.createdAt === room.createdAt && !latest.feedbackOpen &&
+    latest.hostPick?.state === 'picking' && claim?.state === 'picking' &&
+    latest.hostPick.at === claim.at && chooseHost(latest, host, reason, byAi));
+  if (!saved) return {status: 409, body: {error: '방의 진행 상태가 바뀌었어요.'}};
   return {status: 200, body: {host}};
 }

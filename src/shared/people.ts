@@ -106,11 +106,12 @@ export const PEOPLE: Record<UserId, PersonInfo> = {
   },
 };
 
+const meetingDate = '12월 19일(토)';
 export const MEETING = {
   title: '동기 모임',
-  date: '12월 12일(토)',
+  date: meetingDate,
   time: '저녁 7시',
-  dateTime: '12월 12일(토) 저녁 7시',
+  dateTime: `${meetingDate} 저녁 7시`,
   purpose: '저녁 식사',
   size: 3,
 };
