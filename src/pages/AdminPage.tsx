@@ -9,6 +9,7 @@ import {useState} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
+import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {Heading} from '@astryxdesign/core/Heading';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Link} from '@astryxdesign/core/Link';
@@ -24,6 +25,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {ChoiceChips, StatusChip} from '../components/chips';
 import {downloadResults, feedbackState} from './utResults';
 import {COMMENT, RATINGS, ratingText} from '../shared/feedback';
+import {INTERVIEW} from '../shared/interview';
 import {useRoomAction, useRoomQuery} from '../state/room';
 
 const ONBOARDING = {
@@ -239,6 +241,47 @@ function DetailTable({room}: {room: Room}) {
   );
 }
 
+/** 세 사람이 모두 사후설문을 끝내면 진행자에게만 보이는 인터뷰 질문입니다. 답은 저장하지 않습니다. */
+function InterviewGuide() {
+  return (
+    <Card width="100%">
+      <Collapsible
+        trigger={
+          <HStack gap={2} vAlign="center" wrap="wrap">
+            <Heading level={2}>사후 인터뷰 질문</Heading>
+            <StatusChip kind="done" label={`진행자 전용 · ${INTERVIEW.length}문항`} />
+          </HStack>
+        }
+      >
+        <VStack gap={4}>
+          <Text color="secondary">
+            질문마다 먼저 답할 분을 바꿔 주세요. 경험하지 않은 단계는 건너뛰고, 필요할 때만 이어서 물어보세요.
+          </Text>
+          <Table
+            idKey="topic"
+            verticalAlign="top"
+            columns={[
+              {
+                key: 'topic',
+                header: '주제',
+                width: pixel(150),
+                renderCell: (row) => (
+                  <Text weight="bold" color="accent">
+                    {row.topic}
+                  </Text>
+                ),
+              },
+              {key: 'first', header: '먼저 물어볼 질문'},
+              {key: 'followUp', header: '이어 물어볼 질문 · 선택'},
+            ]}
+            data={INTERVIEW.map((q, index) => ({...q, topic: `${index + 1}. ${q.topic}`}))}
+          />
+        </VStack>
+      </Collapsible>
+    </Card>
+  );
+}
+
 function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
   const query = useRoomQuery({password});
   const room = query.data;
@@ -256,6 +299,7 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
   const pre = USER_IDS.filter((id) => room?.people[id].survey).length;
   const post = USER_IDS.filter((id) => room?.people[id].feedback).length;
   const unread = room ? USER_IDS.filter((id) => room.people[id].invite === 'accepted' && !room.people[id].reservedSeen) : [];
+  const interview = !!room?.feedbackOpen && post === USER_IDS.length;
   const resetting = confirm?.type === 'reset';
   const changed = confirm && confirm.version !== room?.version;
 
@@ -395,11 +439,13 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
                 })}
               />
               <Text size="sm" color="secondary">
-                진행 단계는 저장된 행동 기준이에요. 접속 여부는 각 기기에서 확인해 주세요. 링크는 한 사람에게 하나씩만 보내
-                주세요.
+                {interview
+                  ? '아래에 사후 인터뷰 질문이 열렸어요. 인터뷰 답은 CSV에 저장되지 않으니 따로 기록해 주세요.'
+                  : '진행 단계는 저장된 행동 기준이에요. 접속 여부는 각 기기에서 확인해 주세요. 링크는 한 사람에게 하나씩만 보내 주세요.'}
               </Text>
             </VStack>
           </Card>
+          {interview && <InterviewGuide />}
           <DetailTable key={room.createdAt} room={room} />
           <Card width="100%">
             <VStack gap={3}>
