@@ -51,8 +51,7 @@ function useBooking(entryId: number) {
 const SUMMARY: CSSProperties = {borderRadius: '12px', backgroundColor: 'var(--color-background-muted)'};
 const THUMB: CSSProperties = {width: '56px', height: '56px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0, display: 'block'};
 const THUMB_EMPTY: CSSProperties = {width: '56px', height: '56px', borderRadius: '8px', flexShrink: 0, backgroundColor: 'var(--pa-color-photo-empty)'};
-const NOTICE: CSSProperties = {borderRadius: '12px', border: '1px solid var(--color-border)'};
-const ROW_ICON: CSSProperties = {flexShrink: 0, color: 'var(--color-text-secondary)'};
+const ROW_ICON: CSSProperties = {flexShrink: 0, color: 'var(--color-icon-secondary)'};
 const LINK: CSSProperties = {
   appearance: 'none',
   margin: 0,
@@ -85,7 +84,7 @@ const PRODUCT_ROW: CSSProperties = {minHeight: '44px', paddingInline: 'var(--spa
 const RADIO: CSSProperties = {width: '18px', height: '18px', borderRadius: '50%', flexShrink: 0, border: '1.5px solid var(--pa-color-radio-border)'};
 const RADIO_ON: CSSProperties = {...RADIO, border: '5px solid var(--color-accent)'};
 const SCROLL_ROW: CSSProperties = {overflowX: 'auto', scrollbarWidth: 'none', marginInline: 'calc(var(--spacing-4) * -1)', paddingInline: 'var(--spacing-4)'};
-const ACCENT_TEXT: CSSProperties = {color: 'var(--color-accent)'};
+const ACCENT_TEXT: CSSProperties = {color: 'var(--color-text-accent)'};
 
 function productsOf(place: PlaceId) {
   return PLACES[place]?.record.booking?.products ?? [];
@@ -152,7 +151,7 @@ function BookingNotice({place, booking}: {place: PlaceId; booking: Booking}) {
   const notice = PLACES[place]?.record.booking?.notice;
   const extra = [product?.description, notice].filter(Boolean).join('\n\n');
   return (
-    <VStack gap={2} padding={4} style={NOTICE}>
+    <VStack gap={1.5}>
       <Text type="supporting" weight="bold" color="primary">
         예약 시 확인해 주세요!
       </Text>
@@ -270,7 +269,7 @@ export function BookingPickerCard({entryId}: {entryId: number}) {
   };
   return (
     <Card width="100%">
-      <VStack gap={5} style={isActive ? undefined : PAST}>
+      <VStack gap={4} style={isActive ? undefined : PAST}>
         <PickerSection title="날짜">
           <HStack gap={2} style={SCROLL_ROW}>
             {dates.map((item) => (

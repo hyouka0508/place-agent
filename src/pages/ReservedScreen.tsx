@@ -81,7 +81,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
           {isConfirmed ? (
             <Check aria-hidden size={34} strokeWidth={3} color="var(--color-on-accent)" />
           ) : (
-            <Clock aria-hidden size={32} strokeWidth={2.5} color="var(--color-text-secondary)" />
+            <Clock aria-hidden size={32} strokeWidth={2.5} color="var(--color-icon-secondary)" />
           )}
         </HStack>
         <VStack gap={1.5}>
@@ -100,13 +100,14 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
             {product && <InfoRow size="sm" label="예약 상품" value={product.title} />}
             {reservation.request && <InfoRow size="sm" label="요청 사항" value={reservation.request} />}
             <InfoRow size="sm" label="상태" value={isConfirmed ? '예약 확정' : '확정 대기'} />
+            <InfoRow
+              size="sm"
+              label="함께 가는 사람"
+              value={(isGuest ? [host, ...others] : companions).map((id) => nameOf(room, id)).join(', ')}
+            />
           </VStack>
         </Card>
         <PlaceMap place={place} />
-        <DoneRow
-          title="함께 가는 사람"
-          description={(isGuest ? [host, ...others] : companions).map((id) => nameOf(room, id)).join(', ')}
-        />
         {!isGuest && isConfirmed && <DoneRow title="동행자에게 알렸어요" description="친구들의 대화에 예약 내용을 보냈어요" />}
       </VStack>
       <HStack gap={2} paddingInline={4} paddingBlockStart={4} paddingBlockEnd={10}>
