@@ -348,7 +348,7 @@ function FlSides({sides}: {sides: {side: AB; text: string}[]}) {
 
 /* ---------- 비교 화면 ---------- */
 
-/** 비교 화면 이미지 주소입니다. Q1이 C2·C4 캡처를 public/survey/에 넣습니다. */
+/** 비교 화면 이미지 주소입니다. C2·C4·v2-base 화면을 찍어 자른 것(public/survey/, LOG-SPEC의 비교 화면 이미지 줄). */
 function stimulusSrc(compare: string, variant: AB): string {
   return `/survey/${compare.toLowerCase()}-${variant.toLowerCase()}.png`;
 }
