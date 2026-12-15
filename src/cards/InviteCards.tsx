@@ -105,7 +105,7 @@ function InviteSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (is
             onChange={setInvitees}
           />
         </VStack>
-        {/* 연락처 불러오기는 시연하지 않습니다. 모양만 보여 줍니다. */}
+        {/* 연락처 불러오기는 동작하지 않습니다. 모양만 보여 줍니다. */}
         <Card variant="contacts" width="100%">
           <HStack gap={3} vAlign="center">
             <Card variant="iconSlot" padding={1.5}>

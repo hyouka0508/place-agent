@@ -1,22 +1,18 @@
 /**
- * 투표, 확정, 예약 카드입니다(F01~F03).
+ * 투표, 투표 결과, 확정 카드입니다(F01~F03). 2판(C2)에서 다듬었습니다.
  *
- * - VotingCandidates (F01-1, F02-1): 추천 카드 안에서 투표합니다. 투표를 시작하면 '추천 근거' 버튼이 '투표하기'로 바뀌고,
+ * - VotingCandidates (F01-1, F02-1): 추천 카드 안에서 투표합니다. 투표하는 동안에도 '상세보기'로 가게를 볼 수 있습니다(기존 방식 유지).
  *   투표를 마치면 같은 자리에 진행 상황 띠와 '투표 바꾸기'가 나옵니다(2026-12-05 팀 요청). 새 카드를 붙이지 않습니다.
  * - VoteCard, VoteWaitCard: 예전 방(투표 카드를 따로 붙이던 때)의 대화를 그리기 위해 남겨 둡니다.
- * - VoteCard (F01-1 후보 비교와 투표): 카드마다 '투표하기'를 눌러 여러 곳에 투표합니다.
  * - VoteFooter (F01-1 아래 고정 영역): 'N곳 투표 완료하기'. 투표하는 동안 입력창 자리에 놓습니다.
- * - VoteWaitCard (F02-1 투표 대기): 다른 사람이 투표하면 진행 상황 띠가 바로 바뀝니다.
- * - RevoteCard (F02-2 동점 재투표): 보는 사람에게 맞춘 설명과 동점인 곳 고르기
- * - FinalCard (F03-1 최종 장소 확정): '나에게 맞는 점'은 사람마다 다릅니다. 예약은 주최자만 합니다.
- * - ReservationCard (F03-2 예약 내용 검토, 주최자): 시연용이라 실제로 예약하지 않습니다.
- * - ReservedNoticeCard (수락자): 주최자가 예약하면 '예약 확인하기'로 예약 확인 화면을 엽니다.
+ * - VoteResultCard (2판): 곳마다 몇 표, 누가 골랐는지 보여 주고 주최자가 최종 장소를 고릅니다.
+ * - FinalCard (F03-1 최종 장소 확정): 선택 근거, 나에게 맞는 점, 맞지 않는 점은 그 후보의 근거(evidence)에서 씁니다.
+ * - ReservedNoticeCard: 예전 방의 친구 대화를 그리기 위해 남겨 둡니다.
  */
-import {useState, type CSSProperties} from 'react';
+import {type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {Carousel} from '@astryxdesign/core/Carousel';
-import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {useSnapPaging} from '@astryxdesign/core/SnapPaging';
@@ -24,16 +20,16 @@ import {PhotoViewer} from '../pages/placeDetail/PhotoViewer';
 import {PlacePhoto} from '../pages/placeDetail/parts';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {TextInput} from '@astryxdesign/core/TextInput';
 import {Check} from 'lucide-react';
 import {placeGalleryPhotos} from '../assets';
-import {BulletList, InfoRow, StatusBand} from '../components/cards';
-import {ChoiceChips, StatusChip} from '../components/chips';
-import {MEETING, josa, type UserId} from '../shared/people';
+import {BulletList, CardTitle, StatusBand} from '../components/cards';
+import {StatusChip} from '../components/chips';
+import {type UserId} from '../shared/people';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
-import {currentPlaces, nameOf, supporters, voters, wantedFoods, type Room} from '../shared/room';
+import {countWord, currentPlaces, nameOf, supporters, voters, type Room, type VoteCount} from '../shared/room';
 import {useChat} from '../state/room';
-import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, PlaceMap} from './common';
+import {CandidateMap, CompactCandidate, PlaceCandidate, PlaceMap, SmallPhoto} from './common';
+import {findRanked, legsFor} from './v2helpers';
 import {placePhoto, useIsLatest} from './cardHelpers';
 
 /* ---------- F01-1, F02-1 추천 카드 안의 투표 ---------- */
@@ -196,75 +192,6 @@ export function VoteWaitCard({entryId, places}: {entryId: number; places: Ranked
   );
 }
 
-/* ---------- F02-2 동점 재투표 ---------- */
-
-/**
- * 보는 사람에게 맞춘 설명입니다. 다른 사람이 원하는 음식과 맞는 곳을 알려 줍니다.
- * 다른 사람의 이름은 쓰지 않고 몇 명인지만 씁니다(2026-12-05 팀 요청).
- */
-function revoteHints(room: Room, me: UserId, tie: PlaceId[]): string[] {
-  // 한 사람은 원하는 음식과 맞는 첫 후보 한 곳에만 셉니다.
-  const fits = new Map<PlaceId, {count: number; foods: string[]}>();
-  for (const id of voters(room)) {
-    if (id === me) continue;
-    const foods = wantedFoods(room.people[id]);
-    const fit = tie.find((place) => foods.some((food) => PLACES[place].foods.includes(food)));
-    if (!fit) continue;
-    const entry = fits.get(fit) ?? {count: 0, foods: []};
-    entry.count += 1;
-    for (const food of foods) {
-      if (PLACES[fit].foods.includes(food) && !entry.foods.includes(food)) entry.foods.push(food);
-    }
-    fits.set(fit, entry);
-  }
-  const hints = tie.flatMap((place) => {
-    const entry = fits.get(place);
-    if (!entry) return [];
-    const short = PLACES[place].name.split(' ')[0];
-    const foods = entry.foods.join(', ');
-    return [`${entry.count}명은 ${josa(foods, '을', '를')} 원해서 ${josa(short, '이', '가')} 더 맞아요.`];
-  });
-  hints.push('한 곳을 골라 주세요. 다시 동점이면 처음 추천 순위가 높은 곳으로 정해요.');
-  return hints;
-}
-
-export function RevoteCard({entryId, places}: {entryId: number; places: PlaceId[]}) {
-  const {room, me, send, isSending} = useChat();
-  const person = room.people[me];
-  const [choice, setChoice] = useState<PlaceId | undefined>(person.revote);
-  const isActive = useIsLatest(entryId, 'revote') && room.voting === 'revote' && !person.revote;
-  const votes = (place: PlaceId) => voters(room).filter((id) => room.people[id].votes.includes(place)).length;
-
-  return (
-    <VStack gap={3}>
-      <Card variant="explain" width="100%">
-        <BulletList title={`${nameOf(room, me)} 님에게 드리는 설명`} titleColor="var(--pa-color-chip-text)" items={revoteHints(room, me, places)} />
-      </Card>
-      <VStack gap={2}>
-        {places.map((place) => (
-          <OptionCard
-            key={place}
-            label={PLACES[place].name}
-            title={PLACES[place].name}
-            description={`${PLACES[place].tags} · ${votes(place)}표`}
-            isSelected={(person.revote ?? choice) === place}
-            isDisabled={!isActive}
-            onSelect={() => setChoice(place)}
-          />
-        ))}
-      </VStack>
-      <Button
-        size="lg"
-        variant="primary"
-        label={person.revote ? '다시 투표했어요' : '다시 투표하기'}
-        width="100%"
-        isDisabled={!isActive || isSending || !choice}
-        onClick={() => choice && send({type: 'revote', place: choice})}
-      />
-    </VStack>
-  );
-}
-
 /* ---------- F03-1 최종 장소 확정 ---------- */
 
 // 최종 확정 카드의 사진은 작은 정사각형(88)을 한 줄로 늘어놓고 옆으로 넘겨 봅니다(2026-12-07 팀 요청).
@@ -322,12 +249,34 @@ function PhotoGallery({place}: {place: PlaceId}) {
 
 const FINAL_NAME: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', flexShrink: 0};
 
+/** 확정 카드의 근거 줄입니다. 후보의 evidence에서 나에게 맞는 점과 맞지 않는 점을 나눕니다. */
+function finalPoints(room: Room, me: UserId, place: PlaceId): {fits: string[]; misses: string[]} {
+  const evidence = findRanked(room, me, place)?.item.evidence ?? [];
+  const fits = evidence.filter((e) => e.owner === me && e.fit === 'ok').map((e) => e.label);
+  const misses: string[] = [];
+  for (const e of evidence) {
+    if (e.fit === 'ok') continue;
+    const who = e.owner === me ? '나' : nameOf(room, e.owner);
+    const what = e.hidden ? '비공개 조건' : e.label;
+    misses.push(`${who} · ${what} ${e.fit === 'partial' ? '일부만 맞아요' : '맞지 않아요'}`);
+  }
+  return {fits, misses};
+}
+
+const BOOKING_LABEL = {draft: '예약 진행 중', requested: '예약 요청함', confirmed: '예약 확정'} as const;
+
 export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
   const {room, me, send, isSending, host} = useChat();
   const info = PLACES[place];
   const people = voters(room);
   const isLatest = useIsLatest(entryId, 'final');
-  const hasReservationCard = room.people[me].feed.some((entry) => entry.from === 'agent' && entry.card?.kind === 'reservation');
+  const travel = legsFor(room, me, info.hub);
+  const {fits, misses} = finalPoints(room, me, place);
+  const canBook = info.record.amenities.reservation !== false && (info.record.booking?.products.length ?? 0) > 0;
+  const reasons = [
+    ...(travel ? [`${countWord(travel.legs.length)} 분 모두 ${travel.longest}분 안에 와요`] : []),
+    ...info.final.reasons,
+  ];
 
   return (
     <Card variant="final" width="100%">
@@ -343,105 +292,80 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
           <StatusChip label={`동의 ${supporters(room, place).length} / ${people.length}`} kind="done" />
         </HStack>
         <PlaceMap place={place} />
-        <BulletList
-          title="선택 근거"
-          items={people.length === 2 ? [info.tags, '두 분 모두 40분 안에 도착해요'] : info.final.reasons}
-        />
-        <BulletList
-          title={`${nameOf(room, me)} 님에게 맞는 점`}
-          titleColor="var(--pa-color-fit-text)"
-          color="fit"
-          items={info.final.fits[me]}
-        />
-        <BulletList title="맞지 않는 점" titleColor="var(--color-text-warning)" color="warning" items={info.final.misses} />
-        {me === host ? (
-          <Button
-            variant="primary"
-            label={room.reservation ? '예약했어요' : '예약하기'}
-            width="100%"
-            isDisabled={!isLatest || hasReservationCard || room.reservation !== undefined || isSending}
-            onClick={() => send({type: 'startReservation'})}
-          />
-        ) : (
+        <BulletList title="선택 근거" items={reasons} />
+        {fits.length > 0 && (
+          <BulletList title={`${nameOf(room, me)}에게 맞는 점`} titleColor="var(--pa-color-fit-text)" color="fit" items={fits} />
+        )}
+        {misses.length > 0 && <BulletList title="미리 알아 둘 점" titleColor="var(--color-text-warning)" color="warning" items={misses} />}
+        {me !== host ? (
           <StatusBand
             title={room.reservation ? `${nameOf(room, host)} 님이 예약했어요` : `${nameOf(room, host)} 님이 예약을 진행해요`}
-            description={room.reservation ? `${MEETING.dateTime} · ${room.reservation.seat} · ${room.reservation.mood}` : '예약을 마치면 알려 드릴게요.'}
+            description={room.reservation ? `${room.reservation.date} ${room.reservation.time} · ${room.reservation.people}명` : '예약을 마치면 알려 드릴게요.'}
           />
+        ) : canBook ? (
+          <Button
+            variant="primary"
+            label={room.reservation ? BOOKING_LABEL[room.reservation.status] : '예약하기'}
+            width="100%"
+            isDisabled={!isLatest || room.reservation !== undefined || isSending}
+            onClick={() => send({type: 'startReservation', where: 'final_card'})}
+          />
+        ) : (
+          <StatusBand title="네이버 예약을 받지 않는 곳이에요" description="가게에 직접 연락해 주세요." />
         )}
       </VStack>
     </Card>
   );
 }
 
-/* ---------- F03-2 예약 내용 검토 ---------- */
+/* ---------- 2판 투표 결과 ---------- */
 
-export function ReservationCard() {
-  const {room, me, send, isSending} = useChat();
-  const place = room.finalPlace ?? currentPlaces(room)[0]?.place ?? 'jamaesusan';
-  const cantEat = room.people[me].profile.cantEat.filter((item) => item !== '없음');
-  const [seat, setSeat] = useState('룸');
-  const [mood, setMood] = useState('조용한 자리');
-  const [request, setRequest] = useState(cantEat.length > 0 ? `${cantEat.join(', ')}는 빼 주세요` : '');
-  const isDone = room.reservation !== undefined;
+export function VoteResultCard({entryId, counts, top}: {entryId: number; counts: VoteCount[]; top: PlaceId[]}) {
+  const {room, me, send, isSending, host} = useChat();
+  const isLatest = useIsLatest(entryId, 'voteResult');
+  const isOpen = isLatest && me === host && room.voting === 'open' && !room.finalPlace;
+  const people = voters(room).length;
+  // 표가 많은 곳부터, 같으면 후보 순서대로 놓습니다.
+  const rows = counts.map((item, index) => ({...item, index})).sort((a, b) => b.count - a.count || a.index - b.index);
+  const single = top.length === 1 ? top[0] : undefined;
 
   return (
     <Card width="100%">
-      <VStack gap={5}>
+      <VStack gap={4}>
+        <CardTitle title="투표 결과" description={`${people}명이 모두 투표했어요. 표를 보고 최종 장소를 골라 주세요.`} />
         <VStack gap={3}>
-          <InfoRow label="장소" value={PLACES[place].name} />
-          <InfoRow label="날짜" value={MEETING.date} />
-          <InfoRow label="시간" value={MEETING.time} />
-          <InfoRow label="인원" value={`${voters(room).length}명`} />
+          {rows.map((item) => {
+            const isTop = top.includes(item.place);
+            const isChosen = room.finalPlace === item.place;
+            return (
+              <HStack key={item.place} gap={3} vAlign="center">
+                <SmallPhoto place={item.place} />
+                <VStack gap={0.5} width="100%">
+                  <HStack gap={1.5} vAlign="center">
+                    <Text weight="bold" maxLines={1}>
+                      {PLACES[item.place].name}
+                    </Text>
+                  </HStack>
+                  <Text type="supporting" weight={isTop ? 'bold' : 'normal'} color={isTop ? 'accent' : 'secondary'}>
+                    {item.count}표
+                    {item.voters.length > 0 ? ` · ${item.voters.map((id) => nameOf(room, id)).join(', ')}` : ''}
+                  </Text>
+                </VStack>
+                {isChosen ? (
+                  <StatusChip label="결정" kind="rank" />
+                ) : (
+                  <Button
+                    size="sm"
+                    variant={item.place === single ? 'primary' : 'outline'}
+                    label="정하기"
+                    isDisabled={!isOpen || isSending}
+                    onClick={() => send({type: 'chooseFinal', place: item.place})}
+                  />
+                )}
+              </HStack>
+            );
+          })}
         </VStack>
-        <Divider />
-        <VStack gap={2}>
-          <Text size="lg" weight="bold">
-            좌석
-          </Text>
-          <ChoiceChips
-            label="좌석"
-            type="single"
-            options={['홀', '룸', '창가'].map((value) => ({value, label: value}))}
-            value={seat}
-            onChange={(value) => !isDone && value && setSeat(value)}
-          />
-        </VStack>
-        <VStack gap={2}>
-          <Text size="lg" weight="bold">
-            분위기
-          </Text>
-          <ChoiceChips
-            label="분위기"
-            type="single"
-            options={['조용한 자리', '상관없음'].map((value) => ({value, label: value}))}
-            value={mood}
-            onChange={(value) => !isDone && value && setMood(value)}
-          />
-        </VStack>
-        {/* 이름은 좌석, 분위기와 같은 모양으로 위에 따로 씁니다. */}
-        <VStack gap={2}>
-          <Text size="lg" weight="bold">
-            요청 사항
-          </Text>
-          <TextInput
-            label="요청 사항"
-            isLabelHidden
-            value={request}
-            onChange={next => setRequest(next.slice(0, 200))}
-            isReadOnly={isDone}
-            placeholder="요청 사항을 적어 주세요"
-            width="100%"
-          />
-        </VStack>
-        <InfoRow label="예약금" value="10,000원 · 네이버페이" />
-        <Text size="sm" color="secondary">실험용 화면이에요. 실제 예약이나 결제는 진행되지 않아요.</Text>
-        <Button
-          variant="primary"
-          label={isDone ? '예약했어요' : '이대로 예약하기'}
-          width="100%"
-          isDisabled={isDone || isSending}
-          onClick={() => send({type: 'reserve', seat, mood, request})}
-        />
       </VStack>
     </Card>
   );

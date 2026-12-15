@@ -23,6 +23,7 @@ import type {PlaceDetailKey} from '../pages/placeDetail';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
 import {fillNames} from '../shared/room';
 import {useChat} from '../state/room';
+import {setReasonsPlace} from './v2helpers';
 
 /** 상세보기 버튼입니다. 상세 화면은 구구당 강남본점, 자매수산, 할머니의 부뚜막 강남역점에 있습니다. */
 export function DetailButton({place}: {place: PlaceId}) {
@@ -54,8 +55,14 @@ type PlaceCandidateProps = {
 };
 
 export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: PlaceCandidateProps) {
-  const {room, openReasons} = useChat();
+  const {room, openReasons, send} = useChat();
   const place = PLACES[item.place];
+  // 근거 시트는 이 후보 한 곳을 보여 줍니다(시트를 여는 함수는 후보를 받지 않아서 먼저 적어 둡니다).
+  const showReasons = () => {
+    setReasonsPlace(item.place);
+    openReasons();
+    send({type: 'track', event: 'evidence_sheet_open', data: {place: item.place, rank}});
+  };
   return (
     <CandidateCard
       name={place.name}
@@ -69,7 +76,7 @@ export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: 
       actions={
         <>
           <DetailButton place={item.place} />
-          {action ?? <Button size="sm" variant="soft" label="추천 근거" width="100%" onClick={openReasons} />}
+          {action ?? <Button size="sm" variant="soft" label="추천 근거" width="100%" onClick={showReasons} />}
         </>
       }
     />

@@ -76,15 +76,79 @@ export function fromModel(m: ModelIntent, text: string): Intent {
 
 const FRIEND_WORD: Record<FriendId, RegExp> = {minji: /민지/, seoyeon: /서연/};
 
-/** '민지한테 늦는다고 전해줘' → '늦는다고' 부분을 뽑습니다. */
+/* 한글 음절을 초성·중성·종성으로 나누고 합칩니다. 전할 말을 높임말로 바꿀 때만 씁니다. */
+const HANGUL_BASE = 0xac00;
+function split(ch: string): [number, number, number] | undefined {
+  const code = ch.charCodeAt(0) - HANGUL_BASE;
+  if (code < 0 || code > 11171) return undefined;
+  return [Math.floor(code / 588), Math.floor((code % 588) / 28), code % 28];
+}
+function join(lead: number, vowel: number, tail = 0): string {
+  return String.fromCharCode(HANGUL_BASE + lead * 588 + vowel * 28 + tail);
+}
+// 중성 번호: ㅏ0 ㅐ1 ㅓ4 ㅔ5 ㅕ6 ㅗ8 ㅘ9 ㅜ13 ㅝ14 ㅡ18 ㅣ20
+const TAIL_N = 4;
+const B_IRREGULAR = /(고맙|반갑|춥|덥|어렵|쉽|가깝|무섭|즐겁|아쉽|귀엽|부럽|싱겁|가볍|무겁|새롭)$/u;
+
+/** 동사·형용사 줄기에 '-아요/-어요'를 붙입니다. 예: 늦 → 늦어요, 괜찮 → 괜찮아요, 가 → 가요, 오 → 와요, 하 → 해요. */
+function politeOf(stem: string): string {
+  const last = stem.slice(-1);
+  const head = stem.slice(0, -1);
+  const parts = split(last);
+  if (!parts) return `${stem}요`;
+  const [lead, vowel, tail] = parts;
+  if (last === '하') return `${head}해요`;
+  // ㅂ 불규칙 형용사: 고맙 → 고마워요, 반갑 → 반가워요
+  if (tail === 17 && B_IRREGULAR.test(stem)) return `${head}${join(lead, vowel)}워요`;
+  if (tail !== 0) return `${stem}${vowel === 0 || vowel === 8 ? '아요' : '어요'}`;
+  if (vowel === 0 || vowel === 4 || vowel === 1 || vowel === 5 || vowel === 6) return `${stem}요`;
+  if (vowel === 8) return `${head}${join(lead, 9)}요`;
+  if (vowel === 13) return `${head}${join(lead, 14)}요`;
+  if (vowel === 20) return `${head}${join(lead, 6)}요`;
+  if (vowel === 18) return `${head}${join(lead, 4)}요`;
+  return `${stem}어요`;
+}
+
+/**
+ * 간접으로 옮긴 말('늦는다고', '간다고', '준비 중이라고', '언제 오냐고')을 친구에게 바로 하는 높임말로 바꿉니다.
+ * 바꿀 수 없는 꼴이면 받은 말을 그대로 둡니다(말을 자르지 않습니다).
+ */
+export function toDirect(clause: string): string {
+  const text = clause.trim();
+  const question = /(느?냐|니)고$/.test(text);
+  const end = question ? '?' : '';
+  // 명사 + (이)라고: '준비 중이라고' → '준비 중이에요', '친구라고' → '친구예요'
+  const noun = text.match(/^(.*?)(이)?라고$/u);
+  if (noun && !/(한|간|온|는)다?$/.test(noun[1])) {
+    const body = noun[1];
+    if (noun[2]) return `${body}이에요${end}`;
+    const parts = split(body.slice(-1));
+    return `${body}${parts && parts[2] !== 0 ? '이에요' : '예요'}${end}`;
+  }
+  // 동사 '-는다고'·'-ㄴ다고', 형용사·과거 '-다고', 권유 '-자고', 물음 '-(느)냐고'·'-니고'
+  const m = text.match(/^(.*?)(는다고|다고|자고|느냐고|냐고|니고)$/u);
+  if (!m) return text;
+  let stem = m[1];
+  if (m[2] === '다고' || m[2] === '냐고' || m[2] === '니고') {
+    // '간다고'처럼 줄기 끝 글자에 받침 ㄴ이 붙은 동사는 ㄴ을 뗍니다. 형용사('괜찮다고')와 과거('늦었다고')는 그대로입니다.
+    const last = stem.slice(-1);
+    const parts = split(last);
+    if (m[2] === '다고' && parts && parts[2] === TAIL_N && !/(았|었|였|겠)$/.test(stem)) stem = stem.slice(0, -1) + join(parts[0], parts[1]);
+  }
+  if (!stem) return text;
+  return `${politeOf(stem)}${end}`;
+}
+
+/** '민지한테 10분 늦는다고 전해 줘' → '10분 늦어요'. 따옴표 안의 말은 그대로 씁니다. */
 function relayMessage(text: string): string {
   const quoted = text.match(/["'“”‘’「」](.+?)["'“”‘’「」]/);
   if (quoted) return quoted[1].trim();
-  return text
+  const clause = text
     .replace(/(민지|서연)(\s*(님|이|씨))?\s*(한테|에게|께|이랑|랑)?/g, '')
     .replace(/(다들|모두|친구들?)(\s*(한테|에게))?/g, '')
-    .replace(/(라고|다고|고)?\s*(전해|말해|알려|보내|물어|얘기해)\s*(줘|주세요|줄래|줄래요|봐|봐줘)?[.!?]*$/u, '')
+    .replace(/\s*(전해|말해|알려|보내|물어|얘기해)\s*(줘|주세요|줄래|줄래요|봐|봐줘|봐\s*줘|봐\s*주세요)?[.!?\s]*$/u, '')
     .trim();
+  return toDirect(clause);
 }
 
 function numberWord(s: string): number | undefined {

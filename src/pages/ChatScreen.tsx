@@ -12,6 +12,8 @@
 import {useEffect, useRef, type CSSProperties, type ReactNode} from 'react';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
 import {Markdown} from '@astryxdesign/core/Markdown';
+import {Button} from '@astryxdesign/core/Button';
+import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import AppHeader from '../components/AppHeader';
@@ -33,7 +35,9 @@ import {
   RejectReasonCard,
   ResearchCard,
 } from '../cards/RecommendCards';
-import {FinalCard, ReservationCard, ReservedNoticeCard, RevoteCard, VoteCard, VoteFooter, VoteWaitCard} from '../cards/VoteCards';
+import {FinalCard, ReservedNoticeCard, VoteCard, VoteFooter, VoteResultCard, VoteWaitCard} from '../cards/VoteCards';
+import {BookingConfirmCard, BookingPickerCard, BookingStatusCard} from '../cards/BookingCards';
+import {FriendRequestCard} from '../cards/FriendCards';
 import {currentMascot, pendingReply, voteHostId, type AgentEntry, type Entry, type Person} from '../shared/room';
 import {useChat} from '../state/room';
 
@@ -60,9 +64,9 @@ function renderCard(entry: AgentEntry): ReactNode {
     case 'aggregate':
       return <AggregateCard entryId={id} />;
     case 'region':
-      return <RegionCard entryId={id} />;
+      return <RegionCard entryId={id} hubs={card.hubs} people={card.people} />;
     case 'recommend':
-      return <RecommendCard entryId={id} places={card.places} hasVoteButton={card.hasVoteButton} />;
+      return <RecommendCard entryId={id} card={card} />;
     case 'peek':
       return <PeekCard item={card.item} rank={card.rank} />;
     case 'rejectReason':
@@ -75,12 +79,22 @@ function renderCard(entry: AgentEntry): ReactNode {
       return <VoteCard entryId={id} places={card.places} />;
     case 'voteWait':
       return <VoteWaitCard entryId={id} places={card.places} />;
-    case 'revote':
-      return <RevoteCard entryId={id} places={card.places} />;
+    case 'friendRequest':
+      return <FriendRequestCard entryId={id} from={card.from} text={card.text} variant={card.variant} />;
+    case 'voteResult':
+      return <VoteResultCard entryId={id} counts={card.counts} top={card.top} />;
     case 'final':
       return <FinalCard entryId={id} place={card.place} />;
+    case 'bookingConfirm':
+      return <BookingConfirmCard entryId={id} />;
+    case 'bookingPicker':
+      return <BookingPickerCard entryId={id} />;
+    case 'bookingStatus':
+      return <BookingStatusCard entryId={id} />;
+    // 1판 카드(재투표, 예약 카드)는 2판에서 그리지 않습니다.
+    case 'revote':
     case 'reservation':
-      return <ReservationCard />;
+      return null;
     case 'reservedNotice':
       return <ReservedNoticeCard />;
     case 'place':
@@ -130,6 +144,21 @@ function entryHoldMs(entry: Entry): number {
   return shownMs + 350 + (entry.note ? 120 : 0);
 }
 
+/** 에이전트 말 아래 추천 문장 칩입니다. 누르면 그 문장을 내가 친 것처럼 보냅니다. 마지막 말에서만 누를 수 있습니다. */
+function Suggestions({entryId, items}: {entryId: number; items: string[]}) {
+  const {room, me, send, isSending} = useChat();
+  const feed = room.people[me].feed;
+  const isLatest = feed[feed.length - 1]?.id === entryId;
+  if (!isLatest) return null;
+  return (
+    <HStack gap={2} wrap="wrap">
+      {items.map((text) => (
+        <Button key={text} size="sm" variant="chip" label={text} isDisabled={isSending} onClick={() => send({type: 'say', text})} />
+      ))}
+    </HStack>
+  );
+}
+
 function AgentEntryView({entry, isNew}: {entry: AgentEntry; isNew: boolean}) {
   // 새로 온 말이면 글을 한 글자씩 쓰고, 카드는 그동안 스켈레톤으로 보입니다. 회색 글은 카드가 나타난 뒤(카드가 없으면 글이 다 써진 뒤) 나타납니다.
   const typeMs = entryTypeMs(entry);
@@ -153,6 +182,11 @@ function AgentEntryView({entry, isNew}: {entry: AgentEntry; isNew: boolean}) {
             <CardReveal isNew={isNew} revealMs={cardMs}>
               {renderCard(entry)}
             </CardReveal>
+          </MotionPart>
+        )}
+        {entry.suggestions && entry.suggestions.length > 0 && (
+          <MotionPart delay={noteDelay}>
+            <Suggestions entryId={entry.id} items={entry.suggestions} />
           </MotionPart>
         )}
         {entry.note && (

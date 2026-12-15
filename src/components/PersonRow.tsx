@@ -26,17 +26,26 @@ type PersonRowProps = {
   end?: ReactNode;
 };
 
-export default function PersonRow({name, description, color, end}: PersonRowProps) {
-  const avatarColors = {
+function avatarColors(color: PersonColor): CSSProperties {
+  return {
     '--pa-avatar-bg': `var(--pa-color-person-${color}-bg)`,
     '--pa-avatar-text': `var(--pa-color-person-${color}-text)`,
   } as CSSProperties;
+}
 
+/** 사람 색 아바타만 그립니다(친구가 보낸 말 카드). */
+export function PersonAvatar({name, color, size = 'md'}: {name: string; color: PersonColor; size?: 'sm' | 'md'}) {
+  return (
+    <HStack style={{...avatarColors(color), flexShrink: 0}}>
+      <Avatar name={name} size={size} tooltip={false} />
+    </HStack>
+  );
+}
+
+export default function PersonRow({name, description, color, end}: PersonRowProps) {
   return (
     <HStack gap={3} vAlign="center">
-      <HStack style={avatarColors}>
-        <Avatar name={name} size="md" tooltip={false} />
-      </HStack>
+      <PersonAvatar name={name} color={color} />
       <VStack gap={0.5} width="100%">
         <Text weight="bold">{name}</Text>
         <Text size="xsm" weight="medium" color="secondary">
