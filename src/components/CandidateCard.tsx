@@ -84,7 +84,7 @@ export default function CandidateCard({
               <Text size="lg" weight="bold">
                 {name}
               </Text>
-              <Text type="supporting">
+              <Text type="supporting" style={{whiteSpace: 'pre-line', wordBreak: 'keep-all'}}>
                 {reason}
               </Text>
             </VStack>

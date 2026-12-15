@@ -176,9 +176,9 @@ export function CiteChip({service, isOn, isOpen, onOpenChange, onAction}: CiteCh
   );
   return (
     <Popover isOpen={isOpen} onOpenChange={onOpenChange} content={content} width={POPOVER_WIDTH} label={`${info.name} 기록`} hasAutoFocus={false}>
-      <Pressable label={`${info.name} 근거 보기`} style={CITE_PRESS}>
+      <HStack aria-label={`${info.name} 근거 보기`} style={CITE_PRESS}>
         <Token label={info.short} size="md" color={isOn ? 'source' : 'sourceOff'} icon={<ServiceIcon id={service} size={14} tile={false} isOff={!isOn} />} />
-      </Pressable>
+      </HStack>
     </Popover>
   );
 }
@@ -233,7 +233,7 @@ function ConditionSection({conditionKey, hint, draft, services, onToggleHidden, 
 }
 
 /** 채워 둔 칸의 출처 칩입니다. 바꾸면 '직접 고름'이 됩니다. */
-function SourceTag({conditionKey, draft, services, onOpen}: {conditionKey: ConditionKey; draft: ConditionDraft; services: readonly string[]; onOpen?: (key: ConditionKey) => void}) {
+export function SourceTag({conditionKey, draft, services, onOpen}: {conditionKey: ConditionKey; draft: ConditionDraft; services: readonly string[]; onOpen?: (key: ConditionKey) => void}) {
   if (!draft.from.includes(conditionKey)) return null;
   if (draft.edited.includes(conditionKey)) {
     return (
@@ -268,9 +268,9 @@ function SourceTag({conditionKey, draft, services, onOpen}: {conditionKey: Condi
   );
   return (
     <Popover content={content} width={POPOVER_WIDTH} label={`${CONDITION_LABEL[conditionKey]} 출처`} hasAutoFocus={false} onOpenChange={(open) => open && onOpen?.(conditionKey)}>
-      <Pressable label={`${CONDITION_LABEL[conditionKey]}을 채운 기록 보기`} style={CITE_PRESS}>
+      <HStack aria-label={`${CONDITION_LABEL[conditionKey]}을 채운 기록 보기`} style={CITE_PRESS}>
         <Token
-          label={CONDITION_SOURCES[conditionKey].chip}
+          label={sources.map(id => SERVICE_BY_ID[id].short).join(' · ')}
           size="md"
           color="source"
           icon={
@@ -281,7 +281,7 @@ function SourceTag({conditionKey, draft, services, onOpen}: {conditionKey: Condi
             </HStack>
           }
         />
-      </Pressable>
+      </HStack>
     </Popover>
   );
 }
@@ -402,7 +402,7 @@ function PreviewRow({conditionKey, draft, isHidden}: {conditionKey: ConditionKey
         {isHidden ? ' · 나만 봐요' : ''}
       </Text>
       <Text size="sm" color="secondary">
-        {fromRecord ? CONDITION_SOURCES[conditionKey].chip : '내 조건'}
+        {fromRecord ? '연결한 기록' : '내 조건'}
       </Text>
     </HStack>
   );

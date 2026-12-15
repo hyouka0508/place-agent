@@ -8,36 +8,17 @@ import {Spinner} from '@astryxdesign/core/Spinner';
 import {VStack} from '@astryxdesign/core/Stack';
 import type {UserId} from '../shared/people';
 import {hostOf, isHostChosen, type Room} from '../shared/room';
-import {ChatContext, currentSid, useAgentReply, useRoomAction, useRoomQuery, type ChatContextValue} from '../state/room';
+import {ChatContext, useAgentReply, useRoomAction, useRoomQuery, type ChatContextValue} from '../state/room';
 import {markChatSeen} from '../components/useReveal';
+import ConditionChat from '../cards/ConditionChat';
 import ChatScreen from './ChatScreen';
 import Onboarding from './Onboarding';
 import type {PlaceDetailKey} from './placeDetail';
 import ReservedScreen from './ReservedScreen';
-import {ScenarioStart} from './StartPage';
+import {useStudy} from '../survey/studyContext';
 import SurveyScreen, {FeedbackScreen} from './SurveyScreen';
 
 const PlaceDetailScreen = lazy(() => import('./PlaceDetailScreen'));
-
-// 2판 시작 화면을 확인했는지 이 방(sid와 방 만든 시각) 기준으로 적어 둡니다. 새로고침해도 다시 묻지 않습니다.
-const SCENARIO_PREFIX = 'pa:v2:scenario:';
-const scenarioKey = (sid: string | null, createdAt: number) => `${SCENARIO_PREFIX}${sid ?? 'none'}:${createdAt}`;
-
-function isScenarioConfirmed(sid: string | null, createdAt: number): boolean {
-  try {
-    return window.localStorage.getItem(scenarioKey(sid, createdAt)) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function markScenarioConfirmed(sid: string | null, createdAt: number): void {
-  try {
-    window.localStorage.setItem(scenarioKey(sid, createdAt), '1');
-  } catch {
-    // 저장소를 못 쓰는 브라우저에서는 이번 화면에서만 기억합니다(Session의 상태).
-  }
-}
 
 export default function Participant({me}: {me: UserId}) {
   const query = useRoomQuery(me);
@@ -59,8 +40,7 @@ export default function Participant({me}: {me: UserId}) {
 // 방을 초기화하면 이전 화면의 입력값, 상세 페이지, 열려 있던 시트도 함께 비웁니다.
 function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected: boolean}) {
   const action = useRoomAction(me, room.createdAt);
-  // 2판 시작 화면을 이 방에서 확인했는지입니다. 방을 초기화하면(createdAt이 바뀌면) Session이 새로 만들어져 다시 보입니다.
-  const [scenarioSeen, setScenarioSeen] = useState(() => isScenarioConfirmed(currentSid(), room.createdAt));
+  const {intercept} = useStudy();
   const [detail, setDetail] = useState<PlaceDetailKey | null>(null);
   const [isReasonsOpen, setIsReasonsOpen] = useState(false);
   const [isReservedOpen, setIsReservedOpen] = useState(false);
@@ -68,7 +48,7 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
 
   // 온보딩 중에는 지금까지 온 말을 본 것으로 적어 둡니다. 온보딩을 마친 뒤 오는 말은 대화 화면에서 한 글자씩 써집니다.
   const mine = room.people[me];
-  const onboardingSeen = mine && mine.onboarding !== 'done' ? (mine.feed.at(-1)?.id ?? 0) : undefined;
+  const onboardingSeen = mine && (mine.onboarding !== 'done' || (room.regionFirst && mine.cond === 'input')) ? (mine.feed.at(-1)?.id ?? 0) : undefined;
   const seenKey = `${me}:${room.createdAt}`;
   useEffect(() => {
     if (onboardingSeen !== undefined) markChatSeen(seenKey, onboardingSeen);
@@ -79,7 +59,7 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
       room,
       me,
       host: hostOf(room),
-      send: (next) => action.mutate(next),
+      send: (next) => { if (!intercept(next)) action.mutate(next); },
       isSending: action.isPending || disconnected,
       openDetail: setDetail,
       openReasons: () => setIsReasonsOpen(true),
@@ -89,11 +69,10 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
       },
       streaming,
     }),
-    [room, me, action, streaming, disconnected],
+    [room, me, action, streaming, disconnected, intercept],
   );
 
   const person = room.people[me];
-  const host = value.host;
   let screen;
   if (room.feedbackOpen) {
     screen = <FeedbackScreen />;
@@ -101,25 +80,10 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
     // 실험 전 사전설문, 주최자를 고르는 동안 기다리는 화면, 주최자 안내입니다.
     // 사전설문을 넣기 전에 만든 방은 주최자가 아라로 정해져 있고 hostPick이 없어서 건너뜁니다.
     screen = <SurveyScreen />;
-  } else if (person.onboarding === 'entry' && me === host && person.invite !== 'pending' && !scenarioSeen) {
-    screen = (
-      <ScenarioStart
-        onConfirm={() => {
-          markScenarioConfirmed(currentSid(), room.createdAt);
-          setScenarioSeen(true);
-        }}
-      />
-    );
-  } else if (person.onboarding !== 'done') {
-    screen = (
-      <Onboarding
-        me={me}
-        person={person}
-        send={value.send}
-        sendAsync={(next) => action.mutateAsync(next)}
-        isSending={value.isSending}
-      />
-    );
+  } else if (person.onboarding !== 'done' || !room.meeting) {
+    screen = <Onboarding me={me} person={person} send={value.send} isSending={value.isSending} />;
+  } else if (person.cond === 'input' && room.regionFirst) {
+    screen = <ConditionChat />;
   } else if (room.reservation && isReservedOpen) {
     // 예약 내역은 주최자도 '예약 내역 보기'(openReserved)로만 엽니다. 예약 확인 단계부터 화면이 바뀌지 않게 합니다(BOOKING-SPEC §9).
     screen = <ReservedScreen onClose={() => setIsReservedOpen(false)} />;

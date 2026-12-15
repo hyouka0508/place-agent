@@ -27,6 +27,7 @@ import {PLACES, type PlaceId} from '../shared/places';
 import {productIdOf} from '../shared/reducer';
 import type {Booking} from '../shared/room';
 import {useChat} from '../state/room';
+import DepartureReminder from './DepartureReminder';
 import {placePhoto, useIsLatest} from './cardHelpers';
 
 const DOTTED_LINK: CSSProperties = {
@@ -352,7 +353,7 @@ export function BookingPickerCard({entryId}: {entryId: number}) {
 /* ---------- B4·B5 예약 상태 ---------- */
 
 export function BookingStatusCard({entryId}: {entryId: number}) {
-  const {room, send, openReserved} = useChat();
+  const {room, openReserved} = useChat();
   const isLatest = useIsLatest(entryId, 'bookingStatus');
   const place = room.finalPlace;
   const booking = room.reservation;
@@ -374,11 +375,11 @@ export function BookingStatusCard({entryId}: {entryId: number}) {
             label="예약 내역 보기"
             width="100%"
             onClick={() => {
-              send({type: 'viewReservation'});
               openReserved();
             }}
           />
         )}
+        {isConfirmed && <DepartureReminder place={place} booking={booking} />}
       </VStack>
     </Card>
   );

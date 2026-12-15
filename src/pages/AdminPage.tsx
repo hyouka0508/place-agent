@@ -242,7 +242,7 @@ function DetailTable({room}: {room: Room}) {
   );
 }
 
-/** 세 사람이 모두 사후설문을 끝내면 진행자에게만 보이는 인터뷰 질문입니다. 답은 저장하지 않습니다. */
+/** 사후설문 이후 진행자만 참고하는 인터뷰 질문입니다. 답은 저장하지 않습니다. */
 function InterviewGuide() {
   return (
     <Card width="100%">
@@ -256,7 +256,7 @@ function InterviewGuide() {
       >
         <VStack gap={4}>
           <Text color="secondary">
-            질문마다 먼저 답할 분을 바꿔 주세요. 경험하지 않은 단계는 건너뛰고, 필요할 때만 이어서 물어보세요.
+            사후 설문 제출을 확인한 뒤 진행하세요. 경험하지 않은 단계는 건너뛰고, 필요할 때만 이어서 물어보세요.
           </Text>
           <Table
             idKey="topic"
@@ -305,7 +305,7 @@ function SurveyExportCard({password}: {password: string}) {
         <VStack gap={1}>
           <Heading level={2}>앱 안 설문 결과</Heading>
           <Text color="secondary">
-            모든 응답자의 답과 행동 기록이에요. 다섯 파일을 한 폴더에 받아 analysis.py에 넣으면 분석표가 나와요.
+            플로우 A의 중간 설문 15문항과 사후 설문 5문항은 응답 파일의 V3_ 열에 있어요. 코드북에서 문항과 척도를 확인할 수 있어요.
           </Text>
         </VStack>
         <HStack gap={2} wrap="wrap">
@@ -357,7 +357,7 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
       <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3}>
         <VStack gap={1}>
           <Text color="accent" weight="bold" size="sm">
-            플레이스 에이전트 · 2판 설문
+            플레이스 에이전트 · 플로우 A
           </Text>
           <Heading level={1}>진행자 화면</Heading>
         </VStack>
@@ -385,7 +385,20 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
       )}
       {action.isError && <Banner status="error" title="변경하지 못했어요" description={action.error.message} />}
       <SurveyExportCard password={password} />
-      {room && !disconnected && (
+      {room?.session && !disconnected && (
+        <Card width="100%">
+          <VStack gap={2}>
+            <Heading level={2}>현재 참여자</Heading>
+            <Text>참여자 {room.session.rid} · {room.session.attempt}번째 진행</Text>
+            <Text color="secondary">
+              {room.reservation?.status === 'confirmed' ? '예약 확정 이후 설문 제출 여부는 응답 파일의 completed_at 열에서 확인하세요.' :
+                room.meeting ? '채팅에서 약속을 정하고 있어요.' : '시작 안내와 연결 설정을 확인하고 있어요.'}
+            </Text>
+          </VStack>
+        </Card>
+      )}
+      {(!room || room.session) && <InterviewGuide />}
+      {room && !room.session && !disconnected && (
         <>
           <Card width="100%">
             <VStack gap={4}>
@@ -497,12 +510,16 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
           </Card>
           {interview && <InterviewGuide />}
           <DetailTable key={room.createdAt} room={room} />
+        </>
+      )}
+      {room && !disconnected && (
+        <>
           <Card width="100%">
             <VStack gap={3}>
               <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
                 <VStack gap={1}>
                   <Heading level={2}>다음 실험 준비</Heading>
-                  <Text color="secondary">초기화하면 세 사람의 설문과 대화, 투표 기록이 모두 지워져요.</Text>
+                  <Text color="secondary">{room.session ? '이 참여자의 대화를 처음부터 다시 시작해요. 이전 응답은 별도 시도로 남아요.' : '초기화하면 세 사람의 설문과 대화, 투표 기록이 모두 지워져요.'}</Text>
                 </VStack>
                 <Button
                   variant="secondary"
@@ -516,7 +533,7 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
                   <Banner
                     status="warning"
                     title={changed ? '새 기록이 생겼어요. 취소하고 다시 확인해 주세요.' : '초기화하면 복구할 수 없어요'}
-                    description={`사후설문 종료 ${post}/3명. 필요한 결과를 저장한 뒤 아래에 ‘초기화’를 입력해 주세요.`}
+                    description={room.session ? '같은 주소에서 다시 시작하려면 아래에 ‘초기화’를 입력해 주세요.' : `사후설문 종료 ${post}/3명. 필요한 결과를 저장한 뒤 아래에 ‘초기화’를 입력해 주세요.`}
                   />
                   <TextInput label="확인 문구" value={phrase} onChange={setPhrase} autoComplete="off" />
                   <HStack gap={2}>

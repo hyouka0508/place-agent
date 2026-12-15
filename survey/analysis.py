@@ -1252,6 +1252,39 @@ def run(resp, ev, key, cb, out, simulated):
     return df, C, X
 
 
+def summarize_study(resp, cb, out):
+    """플로우 A 응답은 단계별로 문항 원점수를 요약한다. 구판 가설 검정에는 넣지 않는다."""
+    columns = [key for key in resp if key.startswith("V3_")]
+    if not columns:
+        return resp
+    selected = resp[columns].notna().any(axis=1)
+    if "progress" in resp:
+        selected |= resp["progress"].fillna("").str.contains('"version":3', regex=False)
+    if not selected.any():
+        return resp
+    scores = [key for key in columns if key != "V3_POST_1"]
+    if len(scores) != 19 or "V3_POST_1" not in columns:
+        raise ValueError("플로우 A의 응답 열 20개가 모두 필요해요.")
+    study = resp.loc[selected].copy()
+    complete = study["completed_at"].notna() & study["V3_POST_1"].fillna("").str.strip().ne("")
+    complete &= study[scores].isin(list("1234567")).all(axis=1)
+    complete &= study["S3"].eq("동의해요")
+    if "override" in study:
+        complete &= study["override"].ne("1")
+    valid = study.loc[complete].sort_values("completed_at", kind="stable").drop_duplicates("rid")
+    os.makedirs(out, exist_ok=True)
+    rows = []
+    for key in scores:
+        series = pd.to_numeric(valid[key])
+        rows.append(dict(id=key, ko=cb.at[key, "ko"] if key in cb.index else "", n=len(series),
+                         mean=series.mean(), median=series.median(),
+                         **{str(n): int(series.eq(n).sum()) for n in range(1, 8)}))
+    pd.DataFrame(rows).to_csv(os.path.join(out, "study-scores.csv"), index=False, encoding="utf-8-sig")
+    valid[["rid", "attempt_id", "V3_POST_1"]].to_csv(os.path.join(out, "study-open.csv"), index=False, encoding="utf-8-sig")
+    print(f"플로우 A는 {len(study)}건 중 {len(valid)}명의 첫 완료 응답을 요약했어요. 결과는 {out}/study-*.csv에 있어요.")
+    return resp.loc[~selected]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data")
@@ -1280,7 +1313,12 @@ def main():
         if not a.data:
             ap.error("--data 또는 --simulate 가 필요해요")
         resp = pd.read_csv(a.data, encoding="utf-8-sig", dtype=str)
+        resp = summarize_study(resp, cb, a.out)
+        if resp.empty:
+            return
         ev = pd.read_csv(a.events, encoding="utf-8-sig") if a.events else None
+        if ev is not None and "attempt_id" in ev and "attempt_id" in resp:
+            ev = ev.loc[ev["attempt_id"].isin(resp["attempt_id"])]
         if ev is None:
             print("경고: events 파일이 없어 H4, X2~X4, X6, 시간 기준 제외를 계산하지 못해요")
         key = json.load(open(a.key)) if a.key else {}

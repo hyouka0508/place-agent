@@ -10,12 +10,14 @@
  *   GPT 답은 스스로 '답을 쓰고 있어요'를 보여 주므로 점 세 개 없이 바로 나타납니다.
  */
 import {useEffect, useRef, type CSSProperties, type ReactNode} from 'react';
+import {useReducedMotion} from 'motion/react';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
 import {Markdown} from '@astryxdesign/core/Markdown';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
+import {useStudy} from '../survey/studyContext';
 import AppHeader from '../components/AppHeader';
 import {logEvent} from '../survey/log';
 import ChatInput from '../components/ChatInput';
@@ -36,6 +38,7 @@ import {
   RegionCard,
   RejectReasonCard,
   ResearchCard,
+  ResumeVoteCard,
 } from '../cards/RecommendCards';
 import {FinalCard, ReservedNoticeCard, VoteCard, VoteFooter, VoteResultCard, VoteWaitCard} from '../cards/VoteCards';
 import {BookingConfirmCard, BookingPickerCard, BookingStatusCard} from '../cards/BookingCards';
@@ -77,6 +80,8 @@ function renderCard(entry: AgentEntry): ReactNode {
       return <AdjustCard entryId={id} />;
     case 'research':
       return <ResearchCard entryId={id} widened={card.widened} places={card.places} />;
+    case 'resumeVote':
+      return <ResumeVoteCard entryId={id} />;
     case 'vote':
       return <VoteCard entryId={id} places={card.places} />;
     case 'voteWait':
@@ -110,6 +115,7 @@ function renderCard(entry: AgentEntry): ReactNode {
  * 투표하는 카드가 모든 후보를 순위대로 보여 주므로, 그대로 두면 같은 순위가 두 번 나옵니다.
  */
 function isHidden(person: Person, entry: AgentEntry): boolean {
+  if (entry.card?.kind === 'conditionInput' && person.cond === 'submitted' && person.feed.some(next => next.id > entry.id && next.from === 'agent' && next.card?.kind === 'region')) return true;
   if (entry.card?.kind !== 'peek' || !person.voteStarted) return false;
   const hostId = voteHostId(person);
   return hostId !== undefined && entry.id > hostId;
@@ -243,10 +249,13 @@ function scrollToNew(endElement: HTMLElement | null, behavior: ScrollBehavior) {
   if (!node || !target) return scrollToEnd(endElement, behavior);
   const box = node.getBoundingClientRect();
   const header = document.querySelector('header');
-  const overlap = header ? Math.max(0, header.getBoundingClientRect().bottom - box.top) : 0;
+  const overlap = header ? Math.max(0, ...[header, ...header.children].map(el => el.getBoundingClientRect().bottom - box.top)) : 0;
   const rect = target.getBoundingClientRect();
-  if (rect.height <= node.clientHeight - overlap - 24) return scrollToEnd(endElement, behavior);
-  node.scrollTo({top: node.scrollTop + rect.top - box.top - overlap - 12, behavior});
+  // 아래 입력창과 위 캐릭터가 차지하는 공간을 모두 빼고 목록의 첫 행을 맞춥니다.
+  const bottomSpace = node.scrollHeight - (rect.bottom - box.top + node.scrollTop);
+  if (rect.height <= node.clientHeight - overlap - bottomSpace - 12) return scrollToEnd(endElement, behavior);
+  // 긴 목록은 Astryx의 자동 스크롤이 카드 아래로 다시 당기기 전에 첫 행에 고정합니다.
+  node.scrollTo({top: node.scrollTop + rect.top - box.top - overlap - 12, behavior: 'instant'});
 }
 
 /** 아직 대화가 없을 때 보여 주는 안내입니다. */
@@ -270,6 +279,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   const pending = pendingReply(person);
   const streamedText = pending && streaming?.entryId === pending.id ? streaming.text : '';
   const isCovered = useChatCovered();
+  const {showScenario} = useStudy();
 
   // 새로 온 말을 하나씩 보여 줍니다. 에이전트의 정해진 말 앞에는 점 세 개를 보여 줍니다.
   const visible = person.feed.filter((entry) => entry.from === 'user' || !isHidden(person, entry));
@@ -283,18 +293,21 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
 
   // 새 말이 나타나거나 점 세 개가 보이면 맨 아래로 내립니다.
   const endRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
   const lastSeenRef = useRef(0);
+  const wasVoting = useRef(false);
   const lastId = Math.min(shownId, person.feed[person.feed.length - 1]?.id ?? 0);
   useEffect(() => {
-    if (lastId === lastSeenRef.current) return;
+    const startedVote = isVoting && !wasVoting.current;
+    wasVoting.current = isVoting;
+    if (!startedVote && lastId === lastSeenRef.current) return;
     const isFirst = lastSeenRef.current === 0;
     lastSeenRef.current = lastId;
-    if (isFirst) return scrollToEnd(endRef.current, 'instant');
-    scrollToEnd(endRef.current, 'smooth');
-    // 카드가 다 그려진 뒤 높이를 재서, 긴 카드면 위끝으로 다시 맞춥니다.
-    const timer = window.setTimeout(() => scrollToNew(endRef.current, 'smooth'), 450);
+    const behavior = isFirst || reduced ? 'instant' : 'smooth';
+    // Astryx가 새 메시지 높이를 반영한 직후 긴 카드의 시작점에 맞춥니다.
+    const timer = window.setTimeout(() => scrollToNew(endRef.current, behavior), reduced ? 40 : 250);
     return () => window.clearTimeout(timer);
-  }, [lastId]);
+  }, [lastId, reduced, isVoting]);
   useEffect(() => {
     if (isTyping) scrollToEnd(endRef.current, 'smooth');
   }, [isTyping]);
@@ -311,7 +324,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
 
   return (
     <>
-      <AppHeader mascotState={streamedText ? 'Talking' : currentMascot(person)} />
+      <AppHeader endButton={<Button variant="ghost" size="sm" label="시나리오" onClick={showScenario} />} mascotState={streamedText ? 'Talking' : currentMascot(person)} />
       {/* 새 말이 오면 직접 맨 아래로 내리므로, Astryx의 영어 'New messages' 버튼은 끕니다. */}
       <ChatLayout
         scrollButton={null}

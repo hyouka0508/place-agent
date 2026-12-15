@@ -1,91 +1,97 @@
-/**
- * 2판 시작 화면입니다(계획 2판 §2 '시작 화면'). 혼자 하는 주최자에게 오늘 할 일을 한 장으로 보여 줍니다.
- *
- * - 예전 링크 화면(P1·P2·P3)과 역할 이해 확인 문항(SCN_CHECK)은 뺐습니다(사용자 2026-12-15 "다음 이해 확인은 없어도 될 것 같아").
- * - 세 사람을 앱 안과 같은 색·첫 글자(나·민·서)로 보여 줍니다.
- * - 친구가 미리 정한 대로 움직인다는 말은 여기서 한 번만 합니다. '시연용' 문구는 앱 화면에 두지 않고 설문 시작 안내에서만 말합니다(2판 결정 '시연용 띠 없애기').
- * - 버튼은 '확인했어요' 하나입니다. 누르면 이 방(sid와 방 만든 시각)에서는 다시 보이지 않습니다(새로고침해도 이어짐).
- *
- * Participant가 온보딩 첫 단계(entry)에서 아직 확인하지 않았으면 이 화면을 먼저 보여 줍니다.
- * 확인했는지는 Participant가 이 방 기준으로 브라우저에 적어 둡니다. 설문 흐름(C6)의 시나리오 단계도 ScenarioStart를 그대로 쓸 수 있습니다.
- */
-import {useEffect, useRef, type CSSProperties} from 'react';
-import {Button} from '@astryxdesign/core/Button';
-import {Card} from '@astryxdesign/core/Card';
-import {Divider} from '@astryxdesign/core/Divider';
-import {HStack} from '@astryxdesign/core/HStack';
-import {VStack} from '@astryxdesign/core/Stack';
+import {useEffect, useRef} from 'react';
+import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
-import PersonRow from '../components/PersonRow';
-import {MEETING} from '../shared/people';
+import {Icon} from '@astryxdesign/core/Icon';
+import {X} from 'lucide-react';
+import {motion, useReducedMotion} from 'motion/react';
+import illustration from '../assets/onboarding/scenario.webp';
 import {logEvent} from '../survey/log';
 
-/** 번호 폭을 같게 해서 할 일 글자가 한 줄로 맞게 합니다. */
-const STEP_NUMBER: CSSProperties = {fontVariantNumeric: 'tabular-nums', minWidth: 'var(--spacing-3)'};
-const START_STEPS = ['내 조건 고르기', '만날 지역과 식당 정하기', '예약 신청까지 해 보기'];
+const Stack = motion.create(VStack);
 
-const NOTICE: CSSProperties = {
-  borderRadius: 'var(--pa-radius-notice)',
-  backgroundColor: 'var(--color-background-muted)',
-};
-
-type ScenarioStartProps = {
-  onConfirm: () => void;
-  isSending?: boolean;
-};
-
-export function ScenarioStart({onConfirm, isSending = false}: ScenarioStartProps) {
-  // 단계 화면 이름(onboarding:entry)은 SurveyGate가 남깁니다. 여기서는 시작 화면을 본 시간만 따로 남깁니다(LOG-SPEC §2).
-  const shownAt = useRef(0);
+export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; survey: boolean}) {
+  const close = useRef<HTMLButtonElement>(null);
+  const reduced = useReducedMotion();
+  const duration = reduced ? 0 : 0.46;
   useEffect(() => {
-    shownAt.current = Date.now();
+    const start = Date.now();
     logEvent('scenario_start_shown');
+    close.current?.focus({preventScroll: true});
+    return () => logEvent('scenario_viewed', {ms: Date.now() - start});
   }, []);
-  const confirm = () => {
-    logEvent('scenario_confirmed', {ms: Date.now() - shownAt.current});
-    onConfirm();
-  };
   return (
-    <OnboardingFrame
-      section="플레이스 에이전트"
-      footer={<Button variant="primary" size="lg" label="확인했어요" width="100%" isDisabled={isSending} onClick={confirm} />}>
-      <OnboardingTitle title="토요일 모임 시작" description={`${MEETING.date} ${MEETING.time}, 세 명이 만날 곳을 정해요.`} />
-      <VStack gap={4} paddingInline={4} paddingBlockEnd={4}>
-        <Card width="100%">
-          <VStack gap={4}>
-            <VStack gap={1}>
-              <Text weight="bold">오늘 해 볼 일</Text>
-              <Text size="sm" color="secondary">
-                내가 모임을 열었어요. 민지·서연 님은 이미 초대돼 들어와 있어요.
-              </Text>
-            </VStack>
-            <VStack gap={3}>
-              <PersonRow name="나" description="출발지·조건은 직접 골라요" color="blue" />
-              <PersonRow name="민지" description="안양 출발 · 자동차" color="green" />
-              <PersonRow name="서연" description="수유 출발 · 지하철" color="orange" />
-            </VStack>
-            <Divider />
-            <VStack gap={3}>
-              {START_STEPS.map((step, index) => (
-                <HStack key={step} gap={3} vAlign="center">
-                  <Text color="secondary" weight="medium" style={STEP_NUMBER}>
-                    {index + 1}
-                  </Text>
-                  <Text weight="medium">{step}</Text>
-                </HStack>
-              ))}
-            </VStack>
-          </VStack>
-        </Card>
-        <VStack gap={1} padding={4} style={NOTICE}>
-          <Text size="sm" color="secondary">
-            민지·서연 님과 두 분의 에이전트는 미리 정한 대로 움직여요.
+    <Stack
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="scenario-title"
+      paddingInline={5}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onConfirm();
+      }}
+      initial={{opacity: 0}}
+      animate={{opacity: 1}}
+      exit={{opacity: 0}}
+      transition={{duration: duration / 2}}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 20,
+        paddingBlockStart: 'max(5.7dvh, env(safe-area-inset-top))',
+        paddingBlockEnd: 'var(--spacing-5)',
+        backdropFilter: 'blur(var(--spacing-1))',
+        WebkitBackdropFilter: 'blur(var(--spacing-1))',
+      }}
+    >
+      <Stack
+        padding={5}
+        gap={4}
+        initial={{clipPath: 'inset(0% 30% 99% 30% round 2rem)'}}
+        animate={{clipPath: 'inset(0% 0% 0% 0% round 1.5rem)'}}
+        exit={{clipPath: 'inset(0% 30% 99% 30% round 2rem)'}}
+        transition={{duration, ease: [0.18, 0.78, 0.24, 1]}}
+        style={{
+          background: 'var(--pa-scenario-bg)',
+          borderRadius: 'var(--radius-page)',
+          color: 'var(--pa-scenario-text)',
+          maxHeight: '100%',
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
+          flexShrink: 1,
+          wordBreak: 'keep-all',
+        }}
+      >
+        <HStack hAlign="between" vAlign="center" style={{flexShrink: 0}}>
+          <Text id="scenario-title" as="h2" color="inherit" size="xl" weight="bold">
+            시나리오
+          </Text>
+          <HStack
+            as="button"
+            ref={close}
+            aria-label="시나리오 닫기"
+            onClick={onConfirm}
+            hAlign="center"
+            vAlign="center"
+            width="var(--size-element-md)"
+            height="var(--size-element-md)"
+            style={{cursor: 'pointer', background: 'transparent', border: 0, color: 'inherit', margin: 'calc(-1 * var(--spacing-2))'}}
+          >
+            <Icon icon={X} size="lg" color="inherit" />
+          </HStack>
+        </HStack>
+        <img
+          src={illustration}
+          alt="저녁에 식당 앞에서 만난 세 친구"
+          style={{width: '100%', aspectRatio: '3 / 2', objectFit: 'cover', borderRadius: 'var(--radius-page)', flexShrink: 0}}
+        />
+        <VStack gap={3} style={{flexShrink: 0}}>
+          <Text size="lg" weight="medium" color="inherit">
+            이번 주 토요일 저녁 7시, 민지와 서연을 만나요. 채팅에서 내 조건을 알려 주고 세 사람이 만날 지역과 식당을 골라 예약해 주세요.
+          </Text>
+          <Text color="inherit">
+            {survey ? '도중에 짧은 설문이 열려요. 접으면 방금 본 화면을 다시 볼 수 있어요.' : '친구 두 명과 각자의 에이전트가 자동으로 답해요.'}
           </Text>
         </VStack>
-      </VStack>
-    </OnboardingFrame>
+      </Stack>
+    </Stack>
   );
 }
-
-export default ScenarioStart;

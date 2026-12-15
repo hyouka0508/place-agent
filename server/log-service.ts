@@ -16,6 +16,7 @@
  */
 import {Redis} from '@upstash/redis';
 import {z} from 'zod';
+import {studyItems} from '../src/survey/study.js';
 import {sidSchema} from '../src/shared/actions.js';
 import type {LogEvent, Room} from '../src/shared/room.js';
 import {
@@ -183,6 +184,10 @@ export async function postLog(
   const fields: Record<string, string> = {...answers};
   if (progress !== undefined) fields._progress = progress;
   const saved = await store.readAnswers(sid, attempt);
+  if (complete && studyItems.some(({id}) => id in answers || id in saved)) {
+    const missing = studyItems.filter(({id}) => !(answers[id] ?? saved[id])?.trim());
+    if (missing.length) return {status: 400, body: {error: '아직 답하지 않은 문항이 있어요.', items: missing.map(({id}) => id)}};
+  }
   if (complete && !saved._completed_at) fields._completed_at = new Date(t).toISOString();
   await store.saveAnswers(sid, attempt, fields);
   const count = lines.length ? await store.pushEvents(sid, attempt, lines) : 0;

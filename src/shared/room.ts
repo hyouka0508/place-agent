@@ -94,6 +94,7 @@ export type Card =
   | {kind: 'rejectReason'; place: PlaceId; reason: string}
   | {kind: 'adjust'}
   | {kind: 'research'; widened: Widen; places: Ranked[]}
+  | {kind: 'resumeVote'}
   | {kind: 'vote'; places: Ranked[]}
   | {kind: 'voteWait'; places: Ranked[]}
   /** @deprecated 2판에는 동점 흐름이 없습니다. */
@@ -191,6 +192,8 @@ export type Room = {
   nextId: number;
   meeting: boolean;
   invited: boolean;
+  /** 채팅에서 조건을 받은 모임은 지역을 정한 뒤 전체 조건을 함께 확인한다. */
+  regionFirst?: boolean;
   aggregateShown: boolean;
   recommend: 'none' | 'region' | 'provisional' | 'final';
   /** 2판: 만날 지역 */
@@ -416,7 +419,7 @@ export function voteHostId(person: Person): number | undefined {
   for (let i = person.feed.length - 1; i >= 0; i -= 1) {
     const entry = person.feed[i];
     if (entry.from !== 'agent' || !entry.card) continue;
-    if (entry.card.kind === 'research' || (entry.card.kind === 'recommend' && entry.card.hasVoteButton)) return entry.id;
+    if (entry.card.kind === 'resumeVote' || entry.card.kind === 'research' || (entry.card.kind === 'recommend' && entry.card.hasVoteButton)) return entry.id;
   }
   return undefined;
 }

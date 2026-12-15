@@ -5,12 +5,13 @@
  * - A/B 비교 순서는 응답자 칸(room.session.cell)을 따릅니다. 화면에는 '설명 1·2', '화면 1·2'로 보이고 저장은 A/B로 합니다.
  * - Kano 기능 순서는 세션 id로 섞습니다. 같은 사람은 새로 고쳐도 같은 순서이고, 서버도 같은 순서를 다시 계산합니다.
  */
+import {studyItems} from './study.js';
 import {SURVEY_DATA} from './items.js';
 import type {AB, SurveyItem, SurveyScreenDef} from './types.js';
 
 export type {AB, SurveyItem, SurveyScreenDef} from './types.js';
 
-export const ITEMS: SurveyItem[] = SURVEY_DATA.items;
+export const ITEMS: SurveyItem[] = [...studyItems, ...SURVEY_DATA.items];
 export const ITEM_BY_ID: ReadonlyMap<string, SurveyItem> = new Map(ITEMS.map((item) => [item.id, item]));
 export const ANSWER_KEYS = SURVEY_DATA.answerKeys;
 
@@ -272,7 +273,7 @@ export function isValidAnswer(item: SurveyItem, value: string): boolean {
       return parts.length > 0 && new Set(parts).size === parts.length && parts.every((part) => (item.options ?? []).includes(part));
     }
     case 'open':
-      return value.length <= OPEN_MAX;
+      return value.length <= OPEN_MAX && (!item.required || value.trim().length > 0);
     case 'nav':
       return (NAV_RESULTS as readonly string[]).includes(value);
     case 'info':

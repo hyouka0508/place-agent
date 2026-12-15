@@ -54,6 +54,7 @@ const CARD_NAMES: Record<Card['kind'], string> = {
   rejectReason: '후보를 빼는 이유 카드',
   adjust: '조건 조정 카드',
   research: '다시 찾은 후보 카드',
+  resumeVote: '친구 요청에 답한 뒤 투표를 시작하는 버튼',
   vote: '투표 카드',
   voteWait: '투표 기다림 카드',
   revote: '재투표 카드',

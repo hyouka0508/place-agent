@@ -1,0 +1,142 @@
+/** 메모리 서버에서 플로우 A의 조건 입력, 지역 결정, 취합, 투표, 예약과 설문 내보내기를 검사합니다. */
+import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {createServer} from 'vite';
+
+const vite = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, watch: null},
+  appType: 'custom',
+  logLevel: 'error',
+});
+try {
+  const service = await vite.ssrLoadModule('/server/room-service.ts');
+  const logs = await vite.ssrLoadModule('/server/log-service.ts');
+  const input = await vite.ssrLoadModule('/src/assets/onboarding/conditionDraft.ts');
+  const {studyItems, sequence, questions, answered} = await vite.ssrLoadModule('/src/survey/study.ts');
+  const {ANSWER_COLUMNS, isValidAnswer} = await vite.ssrLoadModule('/src/survey/core.ts');
+  const script = await vite.ssrLoadModule('/src/shared/v2/script.ts');
+  const {voteHostId} = await vite.ssrLoadModule('/src/shared/room.ts');
+  assert.deepEqual(
+    sequence.map((group) => questions(group).length),
+    [3, 3, 3, 3, 3, 5],
+  );
+  assert.equal(new Set(studyItems.map(({id}) => id)).size, 20);
+  assert.equal(studyItems.filter(({type}) => type === 'open').length, 1);
+  for (const item of studyItems) {
+    assert.ok(ANSWER_COLUMNS.includes(item.id));
+    assert.equal(isValidAnswer(item, item.type === 'open' ? '  ' : '8'), false);
+    assert.equal(isValidAnswer(item, item.type === 'open' ? '기억나는 기능이 없어요.' : '7'), true);
+  }
+  const empty = input.draftFromServices([]);
+  assert.equal(input.draftToConditions(empty), null);
+  const manual = input.draftFromMessage(empty, '홍대입구역에서 지하철로 갈게. 예산은 2~3만 원, 한식 먹고 싶어');
+  assert.deepEqual(input.draftToConditions(manual), {
+    start: 'hongdae',
+    transport: 'transit',
+    budget: '2~3만원',
+    foods: ['한식'],
+    avoid: [],
+    hidden: [],
+  });
+  const edited = input.draftFromMessage(manual, '해산물은 빼고 조용한 곳이 좋아');
+  assert.deepEqual(edited.avoid, ['해산물', '시끄러운 곳']);
+  assert.deepEqual(edited.foods, ['한식']);
+  const services = ['pay', 'blog'];
+  const draft = input.draftFromServices(services);
+  assert.deepEqual(input.missingConditions(draft), ['start']);
+  assert.deepEqual(draft.avoid, ['날것']);
+  const submitted = input.toggleHidden(input.draftFromMessage(draft, '잠실역에서 자동차로 갈게'), 'budget');
+  assert.equal(submitted.transport, 'car');
+  assert.deepEqual(submitted.edited, ['transport']);
+
+  const auth = {password: 'local-test', isRequired: true};
+  const backend = service.createMemoryBackend();
+  const store = logs.createMemoryLogStore();
+  let time = 1800000000000;
+  const now = () => time;
+  const session = await service.createSession(backend, {}, auth, '127.0.0.1', now);
+  const {sid, room: initial} = session.body;
+  let room = initial;
+  const post = async (action) => {
+    const result = await service.postAction(backend, {sid, user: 'me', action}, auth, now);
+    assert.equal(result.status, 200, action.type);
+    room = result.body;
+  };
+  const after = async (ms) => {
+    time += ms + 1;
+    room = (await service.getRoom(backend, {sid}, auth, now)).body;
+  };
+  const last = () => room.people.me.feed.at(-1).card;
+  await post({type: 'goOnboarding', step: 'connect'});
+  await post({type: 'saveServices', services});
+  await post({type: 'finishOnboarding'});
+  assert.equal(room.meeting, false);
+  await post({type: 'say', text: '친구들과 만날 곳 함께 정하기'});
+  assert.equal(room.people.me.cond, 'input');
+  await post({type: 'setConditions', conditions: input.draftToConditions(submitted)});
+  assert.equal(last().kind, 'region');
+  const [first, ...others] = last().hubs;
+  assert.equal(first.legs.length, 3);
+  assert.ok(others.every((h) => h.transfers >= first.transfers));
+  await post({type: 'chooseRegion', region: 'other'});
+  assert.notEqual(first.hub, last().hubs[0].hub);
+  await post({type: 'chooseRegion', region: last().hubs[0].hub});
+  assert.equal(last().kind, 'aggregate');
+  assert.equal(room.people.minji.conditions.budget, undefined);
+  await post({type: 'requestRecommend'});
+  assert.equal(last().kind, 'recommend');
+  assert.equal(last().places.length, 3);
+  assert.ok(last().places.every((p) => p.evidence.length > 0));
+  await post({type: 'startVote'});
+  assert.equal(last().kind, 'friendRequest');
+  await post({type: 'answerRequest', accept: false});
+  assert.equal(last().kind, 'resumeVote');
+  assert.equal(voteHostId(room.people.me), room.people.me.feed.at(-1).id);
+  await post({type: 'startVote'});
+  await post({type: 'toggleVote', place: room.ballot[0]});
+  await post({type: 'finishVote'});
+  await after(Math.max(...Object.values(script.FRIEND_VOTE_DELAY)));
+  assert.equal(last().kind, 'voteResult');
+  await post({type: 'chooseFinal', place: last().top[0]});
+  await post({type: 'startReservation', where: 'final_card'});
+  await post({type: 'agreeBooking'});
+  await after(script.BOOKING_APPROVE_DELAY);
+  assert.equal(room.reservation.status, 'confirmed');
+
+  const save = (answers, complete = false) =>
+    logs.postLog(
+      backend,
+      store,
+      {
+        sid,
+        attempt: 1,
+        answers,
+        complete,
+        progress: JSON.stringify({phase: complete ? 'done' : 'demo', page: 0}),
+      },
+      now,
+    );
+  assert.equal((await save({V3_CONNECT_1: '0'})).status, 400);
+  assert.equal((await save({V3_CONNECT_1: '1'}, true)).status, 400);
+  const answers = {S3: '동의해요'};
+  for (const group of sequence) {
+    assert.equal(answered(group, answers), false);
+    for (const item of questions(group)) answers[item.id] = item.type === 'open' ? '조건 취합, 출발 알림' : '6';
+    assert.ok(answered(group, answers));
+    assert.equal((await save(answers, group === 'post')).status, 200);
+  }
+  const progress = (await logs.getOwnProgress(backend, store, sid)).body;
+  assert.equal(progress.completed, true);
+  assert.deepEqual(progress.answers, answers);
+  for (const kind of ['responses', 'codebook']) {
+    const file = await logs.exportLog(backend, store, {kind, password: auth.password}, auth);
+    assert.equal(file.status, 200);
+    assert.ok(studyItems.every(({id, ko}) => file.body.includes(id) && (kind === 'responses' || file.body.includes(ko))));
+    if (process.env.STUDY_TEST_OUT) writeFileSync(join(process.env.STUDY_TEST_OUT, kind + '.csv'), file.body);
+  }
+  console.log('✓ 플로우 A와 채팅 조건, 예약 확정, 설문 20문항 저장 및 CSV 검사 통과');
+} finally {
+  await vite.close();
+}

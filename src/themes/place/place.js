@@ -226,6 +226,11 @@ export const placeTheme = {
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)",
+    "--pa-scenario-bg": "#333333",
+    "--pa-scenario-text": "#FFFFFF",
+    "--pa-study-shadow": "0 0 12px rgba(0, 0, 0, .22)",
+    "--pa-study-disabled": "#CCCCCC",
+    "--pa-study-radius": "16px",
     "--pa-color-text-mid": "#444444",
     "--pa-color-text-tag": "#555555",
     "--pa-color-bubble-me": "#EDEDED",
@@ -347,6 +352,11 @@ export const placeTheme = {
   },
   __localTokenOwners: {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral",
+    "--pa-scenario-bg": "place",
+    "--pa-scenario-text": "place",
+    "--pa-study-shadow": "place",
+    "--pa-study-disabled": "place",
+    "--pa-study-radius": "place",
     "--pa-color-text-mid": "place",
     "--pa-color-text-tag": "place",
     "--pa-color-bubble-me": "place",

@@ -2,6 +2,8 @@
  * 설문 진행 위치와 답을 이 브라우저와 서버에 남깁니다.
  * 새로 고침하면 이 브라우저의 값을, 다른 브라우저에서 같은 링크(?s=)를 열면 서버 값을 씁니다.
  */
+import {sequence, type Section} from './study';
+import {isHubId, type HubId} from '../shared/v2/travel';
 import {currentSid} from '../state/room';
 import {flushLog} from './log';
 
@@ -9,6 +11,8 @@ export type Phase = 'pre' | 'demo' | 'post' | 'nav' | 'final' | 'done' | 'ended'
 
 export type Progress = {
   phase: Phase;
+  active?: Section;
+  region?: HubId;
   /** 지금 단계(pre/post/final) 안의 쪽 번호입니다. */
   page: number;
   /** 답한 SEQ 문항입니다. */
@@ -43,15 +47,17 @@ export function saveLocal(sid: string, attempt: number, progress: Progress) {
 
 /** 서버에 남길 진행 위치(짧게)입니다. */
 export function progressText(progress: Progress): string {
-  return JSON.stringify({phase: progress.phase, page: progress.page, seq: progress.seqDone, nav: progress.nav, seen: Object.keys(progress.seen)}).slice(0, 300);
+  return JSON.stringify({version: 3, phase: progress.phase, page: progress.page, active: progress.active, region: progress.region, seen: Object.keys(progress.seen)}).slice(0, 300);
 }
 
 export function fromServer(answers: Record<string, string>, text: string | null): Progress {
   try {
-    const p = text ? (JSON.parse(text) as {phase?: Phase; page?: number; seq?: string[]; nav?: number; seen?: string[]}) : {};
+    const p = text ? (JSON.parse(text) as {phase?: Phase; active?: Section; region?: HubId; page?: number; seq?: string[]; nav?: number; seen?: string[]}) : {};
     return {
       phase: p.phase ?? 'pre',
       page: p.page ?? 0,
+      active: p.active && sequence.includes(p.active) ? p.active : undefined,
+      region: isHubId(p.region) ? p.region : undefined,
       seqDone: p.seq ?? [],
       nav: p.nav ?? 0,
       answers,
@@ -75,13 +81,13 @@ export async function fetchServerProgress(): Promise<{attempt: number; progress:
   }
 }
 
-/** 답과 진행 위치를 서버에 보냅니다. 실패하면 몇 번 다시 보냅니다. */
+/** 매번 전체 답을 보내므로 다음 페이지에서도 복구됩니다. 최종 제출은 실패 시 재시도합니다. */
 export async function sendAnswers(attempt: number, answers: Record<string, string>, progress: Progress, complete = false): Promise<boolean> {
   const sid = currentSid();
   if (!sid) return false;
   await flushLog();
   const body = JSON.stringify({sid, attempt, sentAt: Date.now(), answers, progress: progressText(progress), complete});
-  for (let tryNo = 0; tryNo < 4; tryNo += 1) {
+  for (let tryNo = 0; tryNo < (complete ? 3 : 1); tryNo += 1) {
     try {
       const response = await fetch('/api/log', {method: 'POST', headers: {'Content-Type': 'application/json'}, body, keepalive: true, signal: AbortSignal.timeout(8000)});
       if (response.ok) return true;
@@ -89,7 +95,7 @@ export async function sendAnswers(attempt: number, answers: Record<string, strin
     } catch {
       // 다시 보냅니다.
     }
-    await new Promise((resolve) => setTimeout(resolve, 1500 * (tryNo + 1)));
+    if (complete && tryNo < 2) await new Promise((resolve) => setTimeout(resolve, 750 * (tryNo + 1)));
   }
   return false;
 }

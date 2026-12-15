@@ -130,6 +130,11 @@ export const placeTheme = defineTheme({
 
   /** Astryx 토큰에 없는 팀 값입니다. 화면 코드에서는 var(--pa-...)로 씁니다. */
   localTokens: {
+    '--pa-scenario-bg': '#333333',
+    '--pa-scenario-text': '#FFFFFF',
+    '--pa-study-shadow': '0 0 12px rgba(0, 0, 0, .22)',
+    '--pa-study-disabled': '#CCCCCC',
+    '--pa-study-radius': '16px',
     '--pa-color-text-mid': '#444444', // 중간 글자 (선택 안 한 칩, 조건 칩)
     '--pa-color-text-tag': '#555555', // 캐릭터 이름표, 대기 칩의 글자
     '--pa-color-bubble-me': '#EDEDED', // 내 말풍선

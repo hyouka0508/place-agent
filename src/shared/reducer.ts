@@ -39,7 +39,7 @@ import {
   requestText,
   type TalkEvent,
 } from './v2/script.js';
-import {HUBS, rankHubs, type HubId} from './v2/travel.js';
+import {HUBS, ORIGINS, rankHubs, type HubId} from './v2/travel.js';
 
 /** 한 번 바꾸는 동안 쓰는 방과 시각입니다. */
 type Ctx = {room: Room; now: number};
@@ -244,7 +244,10 @@ function apply(c: Ctx, action: Action): boolean {
       setHostConditions(c, action.conditions, room.meeting ? 'card' : 'onboarding');
       if (room.meeting) {
         if (first) {
-          say(c, '조건 보낼게');
+          if (room.regionFirst) {
+            const {start, transport} = action.conditions;
+            say(c, `${ORIGINS[start].name}에서 ${josa(TRANSPORT_LABEL[transport], '으로', '로')} 갈게`);
+          } else say(c, '조건 보낼게');
           afterHostConditions(c);
         } else {
           agent(c, {text: '조건을 바꿨어요.', mascot: 'Default'});
@@ -292,7 +295,8 @@ function apply(c: Ctx, action: Action): boolean {
       const early = notSubmitted(room).length > 0;
       say(c, early ? '먼저 추천받을게' : '추천받을게');
       log(c, 'recommend_requested', {early});
-      showRegion(c);
+      if (room.regionFirst && room.hub) recommend(c);
+      else showRegion(c);
       return true;
     }
     case 'chooseRegion': {
@@ -449,9 +453,10 @@ function handleSay(c: Ctx, text: string) {
 function startMeeting(c: Ctx) {
   const room = c.room;
   room.meeting = true;
+  room.regionFirst = room.people.me.cond !== 'submitted';
   room.invited = true;
   log(c, 'meeting_created');
-  agent(c, {
+  if (!room.regionFirst) agent(c, {
     text: `${MEETING.dateTime}, 민지 님과 서연 님과의 ${MEETING.purpose} 모임을 만들었어요. 두 분은 초대를 받아들였어요.`,
     card: {kind: 'meetingSummary'},
     mascot: 'Talking',
@@ -463,7 +468,7 @@ function startMeeting(c: Ctx) {
     afterHostConditions(c);
   } else {
     room.people.me.cond = 'input';
-    agent(c, {text: '이번 만남에 쓸 조건을 정해 주세요.', card: {kind: 'conditionInput'}, mascot: 'Typing'});
+    agent(c, {text: '토요일 저녁 7시, 민지·서연 님과 만날 때 쓸 조건이에요.', card: {kind: 'conditionInput'}, mascot: 'Typing'});
   }
 }
 
@@ -506,9 +511,21 @@ function setHostConditions(c: Ctx, conditions: Conditions, source: string) {
   });
 }
 
-/** 주최자 조건이 저장되고 만남이 만들어지면: 서연 조건을 1분 뒤로 예약하고 취합 현황을 보여 줍니다. */
+/** 채팅에서 조건을 받으면 세 사람의 이동을 비교합니다. 이전 순서로 시작한 모임에서는 서연의 지연 응답을 유지합니다. */
 function afterHostConditions(c: Ctx) {
   const room = c.room;
+  if (room.regionFirst) {
+    const friend = room.people.seoyeon;
+    if (friend.cond !== 'submitted' && PEOPLE.seoyeon.conditions) {
+      friend.conditions = structuredClone(PEOPLE.seoyeon.conditions);
+      friend.foods = [...friend.conditions.foods];
+      friend.cond = 'submitted';
+      talk(c, 'agents', 'seoyeonAgent', publicSummary('seoyeon'), 'conditions');
+      log(c, 'friend_cond_arrived', {friend:'seoyeon', stage:room.recommend});
+    }
+    showRegion(c);
+    return;
+  }
   if (room.people.seoyeon.cond !== 'submitted' && !(room.queue ?? []).some((q) => q.action.type === 'friendConditions')) {
     enqueue(c, SEOYEON_CONDITIONS_DELAY, {type: 'friendConditions', friend: 'seoyeon'});
   }
@@ -550,15 +567,20 @@ export function hubViews(room: Room): HubView[] {
 function showRegion(c: Ctx, isOther = false) {
   const room = c.room;
   const all = hubViews(room);
+  if (room.regionFirst) all.sort((a,b) => a.transfers - b.transfers || a.longest - b.longest);
   const skip = (room.hubSkip ?? 0) % all.length;
   const hubs = [...all.slice(skip), ...all.slice(0, skip)];
   const first = hubs[0];
+  const transit = first.legs.filter(leg => leg.mode === 'transit');
+  const direct = transit.filter(leg => !leg.transfers).length;
+  const reason = !transit.length ? '모두 차로 ' + first.longest + '분 안에 올 수 있어요.'
+    : direct === transit.length ? '대중교통을 타는 분은 모두 환승 없이 올 수 있어요.'
+    : direct > 0 ? '대중교통을 타는 ' + transit.length + '명 중 ' + direct + '명은 환승 없이 올 수 있어요.'
+    : '대중교통으로 최대 ' + Math.max(...transit.map(leg => leg.transfers)) + '번 갈아타면 돼요.';
   room.recommend = 'region';
   const people = conditionHolders(room).map((p) => p.id);
   agent(c, {
-    text: isOther
-      ? `${josa(first.area, '은', '는')} 어때요? 가장 오래 걸리는 분이 ${first.longest}분이에요.`
-      : `${countWord(people.length)} 분 모두 ${first.longest}분 안에 올 수 있는 곳은 ${josa(first.area, '이에요', '예요')}.`,
+    text: (isOther ? '그럼 ' : '') + first.station + ' 근처는 어때요? ' + reason,
     card: {kind: 'region', hubs, people},
     mascot: 'Thinking',
   });
@@ -571,6 +593,15 @@ function setHub(c: Ctx, hub: HubId) {
   room.extra = 0;
   room.shown = [];
   log(c, 'region_chosen', {hub});
+  if (room.regionFirst && !room.aggregateShown) {
+    room.aggregateShown = true;
+    room.recommend = 'none';
+    agent(c, {
+      text: area(hub) + '에서 식당을 찾기 전에 세 사람의 조건을 모아 봤어요.',
+      card: {kind:'aggregate'}, mascot:'Noticing',
+    });
+    return;
+  }
   recommend(c);
 }
 
@@ -643,7 +674,11 @@ function answerRequest(c: Ctx, accept: boolean): boolean {
   if (!accept) {
     say(c, '지금 후보로 정할게');
     talk(c, 'seoyeon', 'greeni', '이번에는 지금 후보 안에서 정하기로 했어요.', 'answer');
-    agent(c, {text: '서연 님에게 지금 후보로 정한다고 전했어요.', mascot: 'Default'});
+    agent(c, {
+      text: '서연 님에게 지금 후보로 정한다고 전했어요.',
+      card: room.regionFirst ? {kind: 'resumeVote'} : undefined,
+      mascot: 'Default',
+    });
     return true;
   }
   say(c, variant === 'region' ? '다른 지역도 볼게' : '후보 더 볼게');
@@ -915,6 +950,12 @@ function runIntent(c: Ctx, intent: Intent): IntentReply | undefined {
       return {text: `${who}에게 "${quote}"라고 ${asked ? '물어봤어요' : '전했어요'}. 답이 오면 알려 드릴게요.`, mascot: 'Calling'};
     }
     case 'otherRegion': {
+      if (room.regionFirst && !room.aggregateShown && intent.hub && HUBS_WITH_PLACES.includes(intent.hub)) {
+        const list = hubViews(room).sort((a,b) => a.transfers - b.transfers || a.longest - b.longest);
+        room.hubSkip = list.findIndex(h => h.hub === intent.hub);
+        showRegion(c, true);
+        return undefined;
+      }
       log(c, 'region_change_request', {source: 'text', hub: intent.hub ?? null});
       if (room.voting !== 'none') return {text: '투표를 시작해서 지금은 지역을 바꿀 수 없어요.'};
       if (room.recommend === 'none') return {text: '조건이 모이면 만날 지역부터 제안할게요.'};
@@ -963,7 +1004,7 @@ function runIntent(c: Ctx, intent: Intent): IntentReply | undefined {
         intent.patch.transport && `이동 수단 ${TRANSPORT_LABEL[intent.patch.transport]}`,
       ].filter(Boolean);
       const changed = `${parts.join(', ')}(으)로 바꿨어요.`;
-      if (room.meeting && !room.aggregateShown) {
+      if (room.meeting && !room.aggregateShown && room.recommend === 'none') {
         afterHostConditions(c);
         return {text: changed};
       }

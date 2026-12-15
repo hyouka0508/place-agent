@@ -1,23 +1,4 @@
-/**
- * 온보딩 화면입니다. 참가자마다 따로 진행하고, 지금 단계는 공유 상태(person.onboarding)에 저장합니다.
- * 그래서 진행자 화면에서 각 참가자가 어디까지 왔는지 볼 수 있습니다.
- *
- * 2판 흐름(C4): 시작 화면(StartPage의 ScenarioStart, Participant가 먼저 보여 줌) → A01 서비스 진입 → A02 서비스 소개
- * → 네이버 연동 한 화면(1 / 2) → 조건 입력(2 / 2) → 확인 시트 '친구들에게 이렇게 보여요' → 대화.
- *
- * - A01 서비스 진입(736:974): 인사와 추천 줄, 입력창. 입력한 글은 온보딩을 마친 뒤 대화로 보내고, 이 글로 모임이 만들어집니다.
- *   수락자는 주최자가 초대하면 화면 아래쪽이 대화창으로 바뀌어 초대 메시지(InviteMessage)가 남습니다(1판, 2판에서는 주최자만 씀).
- * - A02 서비스 소개(736:1020): 화면 전체 배경 그림(2026-12-07 팀이 준 그림)과 '시작하기'
- * - 네이버 연동(R5 CONNECT-SPEC, mock.html): 계정 줄과 전체 스위치, 서비스 6개 줄(펼치면 가져오는 것·안 가져오는 것),
- *   '연결하면 이렇게 달라져요' 예시 답과 근거 칩, 연결 중 시트. 6개는 처음에 모두 켜져 있습니다.
- * - 조건 입력: 출발지 → 이동수단 → 예산 → 먹고 싶은 것 → 빼고 싶은 것 순서이고 앞일수록 크게 보입니다.
- *   연결한 서비스로 채운 칸에는 출처 칩이 붙고, 바꾸면 '직접 고름'이 됩니다. 예산·먹고 싶은 것·빼고 싶은 것은 숨길 수 있습니다.
- *   '확인하기'를 누르면 보이는 것과 숨긴 것을 나눈 확인 시트가 뜨고, '이대로 보내기'로 setConditions와 finishOnboarding을 차례로 보냅니다.
- *
- * 화면 기록은 C6의 logEvent·useScreenLog로 남깁니다(LOG-SPEC §2). 단계 화면 전환(onboarding:{단계})은 SurveyGate가 남기고,
- * 여기서는 그 위에 뜨는 시트와 누른 것만 남깁니다. 저장한 결과(services_saved, conditions_set)는 서버 reducer가 남기므로
- * 같은 이름을 화면에서 다시 쓰지 않습니다.
- */
+/** 참여 동의 → 연결 설정 → 연결 결과 → 시나리오와 첫 대화. 이후 조건은 채팅에서 받습니다. */
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -30,7 +11,7 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Text} from '@astryxdesign/core/Text';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
-import {Check, History, X} from 'lucide-react';
+import {Check} from 'lucide-react';
 import {mascotMedia, onboardingImages} from '../assets';
 import {MeetingRows} from '../cards/InviteCards';
 import {CardTitle} from '../components/cards';
@@ -43,8 +24,8 @@ import {ChoiceChips} from '../components/chips';
 import {CardReveal, MotionEntry, MotionPart, TypedText} from '../components/chatMotion';
 import {AgentMessage, AgentText} from '../components/messages';
 import {cardRevealMs, typingMs} from '../components/useReveal';
-import {CiteChip, ConditionForm, ConditionPreview, OnboardingFrame, OnboardingTitle, ServiceIcon} from '../components/onboarding';
-import {conditionText, draftFromServices, draftToConditions, missingConditions, type ConditionDraft} from '../assets/onboarding/conditionDraft';
+import {CiteChip, OnboardingFrame, OnboardingTitle, ServiceIcon} from '../components/onboarding';
+import {useStudy} from '../survey/studyContext';
 import {
   CONNECT_BENEFITS,
   NAVER_SERVICES,
@@ -55,34 +36,26 @@ import {
   type ServiceId,
 } from '../assets/services/naverServices';
 import type {Action} from '../shared/actions';
-import {AGENT_NAME, CONDITION_LABEL, MEETING, type ConditionKey, type UserId} from '../shared/people';
+import {AGENT_NAME, MEETING, type UserId} from '../shared/people';
 import {nameOf, type Person} from '../shared/room';
 import {useChat} from '../state/room';
-
-type SetConditions = Extract<Action, {type: 'setConditions'}>;
-
 
 type StepProps = {
   me: UserId;
   person: Person;
   send: (action: Action) => void;
-  /** 차례대로 보내야 할 때 씁니다(조건을 저장한 뒤 온보딩 마치기). 실패하면 거부됩니다. */
-  sendAsync: (action: Action) => Promise<unknown>;
   isSending: boolean;
-  /** 화면 로그입니다. 보내는 동안에도 버튼을 잠그지 않습니다. */
 };
 
 export default function Onboarding(props: StepProps) {
   switch (props.person.onboarding) {
-    case 'entry':
+    case 'done':
       return <EntryScreen {...props} />;
+    case 'entry':
     case 'intro':
       return <IntroScreen {...props} />;
-    case 'connect':
-      return <ConnectScreen {...props} />;
     default:
-      // 'conditions'입니다. 1판 단계('info', 'review')에 머문 방도 2판 조건 화면으로 보냅니다.
-      return <ConditionsScreen {...props} />;
+      return <ConnectScreen key={props.person.onboarding} {...props} />;
   }
 }
 
@@ -104,6 +77,7 @@ const SUGGESTION: CSSProperties = {justifyContent: 'flex-start', paddingInline: 
 const ENTRY_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', fontWeight: 'var(--font-weight-bold)'};
 
 function EntryScreen({person, send, isSending}: StepProps) {
+  const study = useStudy();
   const isInvited = person.invite === 'pending';
   // 화면을 연 뒤에 초대가 오면 초대 메시지가 움직이며 나타나고, 글은 한 글자씩 써집니다. 처음부터 초대가 있었으면 그대로 보입니다.
   const [wasInvited] = useState(isInvited);
@@ -113,7 +87,7 @@ function EntryScreen({person, send, isSending}: StepProps) {
     {icon: onboardingImages.coffeeIcon, text: '토요일 저녁 식당 예약하기'},
   ];
   const greetingName = person.name?.trim();
-  const start = (pendingText: string) => send({type: 'goOnboarding', step: 'intro', pendingText});
+  const start = (text: string) => send({type: 'say', text});
   const input = <ChatInput onSubmit={start} isDisabled={isSending} placeholder={`${AGENT_NAME}에게 물어보세요`} />;
 
   return (
@@ -121,10 +95,7 @@ function EntryScreen({person, send, isSending}: StepProps) {
       <VStack style={ENTRY_GRADIENT} />
       <HStack height={52} paddingInline={4} hAlign="between" vAlign="center">
         <Text style={ENTRY_TITLE}>플레이스 에이전트</Text>
-        <HStack gap={4} aria-hidden>
-          <Icon icon={History} size="lg" />
-          <Icon icon={X} size="lg" />
-        </HStack>
+        <Button variant="ghost" size="sm" label="시나리오" onClick={study.showScenario} />
       </HStack>
       {isInvited ? (
         <VStack style={INVITED_BODY}>
@@ -216,55 +187,35 @@ function InviteMessage({send, isSending, isNew}: InviteProps) {
 
 /* ---------- A02 서비스 소개 ---------- */
 
-// 2026-12-07에 팀이 준 그림(403×874)은 화면 전체 크기의 배경이라 맨 위부터 꽉 채웁니다.
-const INTRO_IMAGE: CSSProperties = {
-  position: 'absolute',
-  inset: 0,
-  width: '100%',
-  height: '100%',
-  objectFit: 'cover',
-  objectPosition: 'center',
-  pointerEvents: 'none',
-};
-const INTRO_TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-intro)', lineHeight: 'var(--pa-line-height-intro)'};
-
 function IntroScreen({send, isSending}: StepProps) {
+  const {enabled} = useStudy();
   return (
-    <VStack height="100%" style={{position: 'relative'}}>
-      <img src={onboardingImages.intro} alt="" style={INTRO_IMAGE} />
-      <VStack height="100%" style={{position: 'relative'}}>
-        <OnboardingFrame
-          onBack={() => send({type: 'goOnboarding', step: 'entry'})}
-          footer={
-            <Button
-              variant="primary"
-              size="lg"
-              label="시작하기"
-              width="100%"
-              isDisabled={isSending}
-              onClick={() => send({type: 'goOnboarding', step: 'connect'})}
-            />
-          }>
-          <VStack gap={1.5} paddingInline={4} paddingBlock={4}>
-            <Text as="h1" weight="bold" style={INTRO_TITLE}>
-              어디서 만날지 고민될 때,
-              <br />
-              모두의 취향을 모아드려요
-            </Text>
-            <Text size="lg" color="secondary">
-              나와 친구들의 취향을 함께 살펴
-              <br />
-              만날 장소 추천부터 예약까지 도와드려요
-            </Text>
-          </VStack>
-        </OnboardingFrame>
+    <VStack height="100%" style={{position:'relative', overflow:'hidden'}}>
+      <VStack style={{position:'relative', flex:'1 1 0', minHeight:0, overflowY:'auto'}}>
+        <VStack gap={5} paddingInline={5} style={{zIndex:1, paddingBlockStart:'clamp(var(--spacing-8), 10dvh, 6rem)', wordBreak:'keep-all', flexShrink:0}}>
+          <Text as="h1" weight="bold" style={{fontSize:'var(--pa-font-size-intro)', lineHeight:'var(--pa-line-height-intro)'}}>
+            플레이스 에이전트{enabled ? ' 조사' : ''}
+          </Text>
+          <Text size="lg" style={{lineHeight:1.55}}>
+            {enabled ? '안녕하세요. 국민대학교 테크노디자인전문대학원에서 약속을 정할 때 플레이스 에이전트를 어떻게 쓰는지 알아보고 있어요.' : '친구들과 만날 지역과 식당을 정하고 예약까지 해 보세요.'}
+          </Text>
+          <Text style={{lineHeight:1.55}}>
+            {enabled && '설문 답변과 이용 기록은 연구에만 쓰고, 개인을 알아볼 수 있는 형태로 공개하지 않아요. '}
+            네이버 기록과 친구의 답변은 가상이며 실제 예약은 이루어지지 않아요.
+          </Text>
+          {enabled && <Text weight="medium">참여에 동의하시면 시작하기를 눌러 주세요.</Text>}
+        </VStack>
+        <VStack style={{flex:'1 0 13rem', position:'relative'}}>
+          <img src={onboardingImages.intro} alt="" style={{position:'absolute', bottom:'-29%', height:'207%', width:'100%', objectFit:'contain', objectPosition:'center bottom', pointerEvents:'none', maskImage:'linear-gradient(transparent 10%, black 40% 76%, transparent 86%), linear-gradient(90deg, transparent, black 8% 92%, transparent)', maskComposite:'intersect'}} />
+        </VStack>
+      </VStack>
+      <VStack paddingInline={5} paddingBlockStart={4} paddingBlockEnd={10} style={{position:'relative'}}>
+        <Button variant="primary" size="lg" label="시작하기" width="100%" isDisabled={isSending}
+          style={{borderRadius:'var(--pa-study-radius)'}} onClick={() => send({type:'goOnboarding', step:'connect'})} />
       </VStack>
     </VStack>
   );
 }
-
-/* ---------- 화면 로그 ---------- */
-
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -287,8 +238,10 @@ const MASCOT: CSSProperties = {width: '32px', height: '32px', borderRadius: 'var
 
 type LoadingState = {ids: ServiceId[]; done: number; isFinished: boolean};
 
-function ConnectScreen({send, isSending}: StepProps) {
-  const [on, setOn] = useState<Record<ServiceId, boolean>>(() => allServices(DEFAULT_ON));
+function ConnectScreen({person, send, isSending}: StepProps) {
+  const {waitingForConnection} = useStudy();
+  const saved = person.onboarding !== 'connect';
+  const [on, setOn] = useState<Record<ServiceId, boolean>>(() => saved ? {...allServices(false), ...Object.fromEntries(person.services.map(id => [id,true]))} : allServices(DEFAULT_ON));
   const [openRow, setOpenRow] = useState<ServiceId | null>(null);
   const [isSourcesOpen, setIsSourcesOpen] = useState(true);
   const [flashRow, setFlashRow] = useState<ServiceId | null>(null);
@@ -344,39 +297,59 @@ function ConnectScreen({send, isSending}: StepProps) {
   };
 
   const connect = () => {
-    const ids = onIds;
-    logEvent('connect_submit', {services: ids, count: ids.length});
+    logEvent('connect_submit', {services: onIds, count});
+    send({type:'saveServices', services: onIds});
+  };
+  const selected = person.services.join(',');
+  useEffect(() => {
+    if (!saved || waitingForConnection) return;
+    const ids = SERVICE_IDS.filter(id => selected.split(',').includes(id));
+    if (!ids.length) return;
+
     // 가져오는 모습을 보여 줍니다. 0.25초 간격, 모두 1.5초 안에 끝나고 0.4초 뒤에 결과를 보여 줍니다. '동작 줄이기'면 바로 끝냅니다.
-    if (prefersReducedMotion()) {
-      setLoading({ids, done: ids.length, isFinished: true});
-      return;
-    }
-    setLoading({ids, done: 0, isFinished: false});
+    const reduced = prefersReducedMotion();
+    const first = window.setTimeout(() => setLoading({ids, done: reduced ? ids.length : 0, isFinished: reduced}), 0);
+    if (reduced) return () => window.clearTimeout(first);
+    timers.current.push(first);
     const step = Math.min(250, 1500 / ids.length);
     ids.forEach((_, index) => {
       timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, done: index + 1}), 300 + step * (index + 1)));
     });
     timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, isFinished: true}), 300 + step * ids.length + 400));
-  };
+    const running = timers.current;
+    return () => running.forEach(id => window.clearTimeout(id));
+  }, [saved, waitingForConnection, selected]);
   const skip = (via: 'later' | 'none') => {
     logEvent('connect_skip', {via});
+    toggleAll(false);
     send({type: 'saveServices', services: []});
   };
+
+  if (saved && !selected && !waitingForConnection) {
+    return (
+      <OnboardingFrame step={1} total={2} onBack={() => send({type:'goOnboarding', step:'connect'})}
+        footer={<Button variant="primary" size="lg" label="채팅에서 직접 입력하기" width="100%" isDisabled={isSending} onClick={() => send({type:'finishOnboarding'})} />}>
+        <OnboardingTitle title="내 조건을 직접 알려 주세요" description="네이버 기록을 가져오지 않아요. 채팅에서 출발지와 이동 수단, 예산을 입력하거나 선택할 수 있어요." />
+      </OnboardingFrame>
+    );
+  }
 
   return (
     <>
       <OnboardingFrame
         step={1}
         total={2}
-        onBack={() => send({type: 'goOnboarding', step: 'intro'})}
+        onBack={() => send({type: 'goOnboarding', step: 'entry'})}
         footer={
-          <VStack gap={1}>
-            {count > 0 ? (
+          <VStack gap={1} style={{visibility: waitingForConnection ? 'hidden' : 'visible'}}>
+            {saved ? (
+              <Button variant="primary" size="lg" label={count ? '연결 완료' : '채팅에서 직접 입력하기'} width="100%" isDisabled={isSending} onClick={() => send({type:'finishOnboarding'})} />
+            ) : count > 0 ? (
               <Button variant="primary" size="lg" label={`${count}개 서비스 연결하기`} width="100%" isDisabled={isSending || loading !== null} onClick={connect} />
             ) : (
               <Button variant="secondary" size="lg" label="연결 없이 계속하기" width="100%" isDisabled={isSending} onClick={() => skip('none')} />
             )}
-            {count > 0 && <Button variant="ghost" label="나중에 할게요" width="100%" isDisabled={isSending || loading !== null} onClick={() => skip('later')} />}
+            {!saved && count > 0 && <Button variant="ghost" label="나중에 할게요" width="100%" isDisabled={isSending || loading !== null} onClick={() => skip('later')} />}
           </VStack>
         }>
         <OnboardingTitle title="내 네이버를 연결하면 약속 준비가 빨라져요" description={`${AGENT_NAME}가 아래 서비스에서 이번 약속에 필요한 기록만 찾아봐요.`} />
@@ -482,20 +455,20 @@ function ConnectScreen({send, isSending}: StepProps) {
       <PlaceSheet
         isOpen={loading !== null}
         onOpenChange={(isOpen) => {
-          // 가져오는 동안에는 닫히지 않습니다. 다 가져온 뒤 닫으면 연결 화면에 남습니다.
-          if (!isOpen && loading?.isFinished) setLoading(null);
+          // 연결이 끝난 뒤 닫으면 시나리오로 넘어갑니다.
+          if (!isOpen && loading?.isFinished && !isSending) send({type:'finishOnboarding'});
         }}
         title={loading?.isFinished ? `${loading.ids.length}개 서비스를 연결했어요` : '내 네이버에서 가져오고 있어요'}
-        description={loading?.isFinished ? '가져온 기록 24건으로 다음 화면의 조건을 채워 둘게요.' : undefined}
+        description={loading?.isFinished ? '연결한 기록으로 채팅에서 약속 조건을 제안할게요.' : undefined}
         footer={
           loading?.isFinished ? (
             <Button
               variant="primary"
               size="lg"
-              label="조건 확인하기"
+              label="채팅 시작하기"
               width="100%"
               isDisabled={isSending}
-              onClick={() => send({type: 'saveServices', services: loading.ids})}
+              onClick={() => send({type: 'finishOnboarding'})}
             />
           ) : undefined
         }>
@@ -577,96 +550,5 @@ function DetailLine({label, value, isStruck = false}: {label: string; value: str
         {value}
       </Text>
     </VStack>
-  );
-}
-
-/* ---------- 조건 입력(2 / 2)과 확인 시트 ---------- */
-
-function ConditionsScreen({person, send, sendAsync, isSending}: StepProps) {
-  const [draft, setDraft] = useState<ConditionDraft>(() => draftFromServices(person.services));
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  useScreenLog(isSheetOpen ? 'conditions_review_sheet' : 'onboarding:conditions');
-
-  const missing = missingConditions(draft);
-  const onChange = (next: ConditionDraft, key: ConditionKey) => {
-    setDraft(next);
-    logEvent('condition_pick', {item: key, value: conditionText(key, next), from_record: draft.from.includes(key) && !draft.edited.includes(key)});
-  };
-  const onToggleHidden = (next: ConditionDraft, key: ConditionKey) => {
-    setDraft(next);
-    logEvent('condition_visibility_toggle', {item: key, visible: !next.hidden.includes(key)});
-  };
-  const openSheet = () => {
-    setIsSheetOpen(true);
-    logEvent('conditions_review_open', {hidden: draft.hidden, from_record: draft.from.filter((key) => !draft.edited.includes(key))});
-  };
-  const submit = async () => {
-    const conditions = draftToConditions(draft);
-    if (!conditions) return;
-    setIsSubmitting(true);
-    try {
-      // 조건을 먼저 저장해야 온보딩을 마칠 때 대화에서 조건 카드를 다시 묻지 않습니다(reducer startMeeting).
-      // 초안의 값은 모두 people.ts 선택지에서 고른 것이라 액션 스키마의 선택지와 같습니다.
-      await sendAsync({type: 'setConditions', conditions: conditions as SetConditions['conditions']});
-      await sendAsync({type: 'finishOnboarding'});
-    } catch {
-      // 실패 알림은 Participant의 '보내지 못했어요'가 보여 줍니다. 다시 누를 수 있게 풉니다.
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <>
-      <OnboardingFrame
-        step={2}
-        total={2}
-        onBack={() => send({type: 'goOnboarding', step: 'connect'})}
-        footer={
-          <VStack gap={2}>
-            {missing.length > 0 && (
-              <Text size="sm" color="secondary" justify="center">
-                {missing.map((key) => CONDITION_LABEL[key]).join('·')}만 고르면 돼요
-              </Text>
-            )}
-            <Button variant="primary" size="lg" label="확인하기" width="100%" isDisabled={missing.length > 0 || isSending} onClick={openSheet} />
-          </VStack>
-        }>
-        <OnboardingTitle
-          title={`${MEETING.title} 조건을 골라요`}
-          description={draft.from.length > 0 ? '연결한 기록으로 채워 둔 칸이 있어요. 다르면 바꾸시면 돼요.' : '출발지부터 차례로 골라 주세요.'}
-        />
-        <ConditionForm
-          draft={draft}
-          services={person.services}
-          onChange={onChange}
-          onToggleHidden={onToggleHidden}
-          onSourceOpen={(key) => logEvent('condition_source_tap', {item: key})}
-        />
-      </OnboardingFrame>
-      <PlaceSheet
-        isOpen={isSheetOpen}
-        onOpenChange={(isOpen) => !isSubmitting && setIsSheetOpen(isOpen)}
-        title="친구들에게 이렇게 보여요"
-        description={`${AGENT_NAME}가 민지·서연 님 에이전트에게 이대로 전해요.`}
-        footer={
-          <HStack gap={2}>
-            <Button
-              variant="secondary"
-              size="lg"
-              label="고치기"
-              width="100%"
-              isDisabled={isSubmitting}
-              onClick={() => {
-                setIsSheetOpen(false);
-                logEvent('conditions_review_edit');
-              }}
-            />
-            <Button variant="primary" size="lg" label="이대로 보내기" width="100%" isLoading={isSubmitting} onClick={submit} />
-          </HStack>
-        }>
-        <ConditionPreview draft={draft} />
-      </PlaceSheet>
-    </>
   );
 }

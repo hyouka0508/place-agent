@@ -1,10 +1,15 @@
-/**
- * 2판 조건 입력의 초안(고르는 중인 값)을 다루는 함수입니다. 조건 화면(src/pages/Onboarding.tsx)과
- * 조건 부품(src/components/onboarding.tsx의 ConditionForm, ConditionPreview)이 함께 쓰고, 대화의 조건 카드(C2)도 가져다 쓸 수 있습니다.
- * C4가 고칠 수 있는 폴더라 여기에 두었습니다. 합칠 때(Q1) src/shared/v2로 옮겨도 됩니다.
- */
-import {TRANSPORT_LABEL, prefillConditions, type ConditionKey, type Conditions, type Transport} from '../../shared/people';
-import {ORIGINS, type OriginId} from '../../shared/v2/travel';
+/** 채팅에서 고르는 중인 조건입니다. 확인 시트와 대화 카드가 같은 초안을 사용합니다. */
+import {
+  AVOID_OPTIONS,
+  FOOD_OPTIONS,
+  BUDGET_OPTIONS,
+  TRANSPORT_LABEL,
+  prefillConditions,
+  type ConditionKey,
+  type Conditions,
+  type Transport,
+} from '../../shared/people';
+import {HOST_ORIGINS, ORIGINS, type OriginId} from '../../shared/v2/travel';
 
 /** 고르는 중인 조건입니다. 출발지, 이동수단, 예산은 골라야 보낼 수 있습니다. */
 export type ConditionDraft = {
@@ -78,3 +83,42 @@ export function toggleHidden(draft: ConditionDraft, key: ConditionKey): Conditio
   return {...draft, hidden};
 }
 
+/** 채팅 초안만 고친다. 확인하기 전에는 일부만 해석한 조건을 서버로 제출하지 않는다. */
+export function draftFromMessage(draft: ConditionDraft, text: string): ConditionDraft {
+  let next = draft;
+  const set = (key: ConditionKey, patch: Partial<ConditionDraft>) => {
+    next = changeDraft(next, key, patch);
+  };
+  const start = HOST_ORIGINS.find((id) => text.includes(ORIGINS[id].name.replace(/역$/, ''))) ?? (text.includes('홍대') ? 'hongdae' : null);
+  if (start) set('start', {start});
+  if (/지하철|대중교통|버스|전철/.test(text)) set('transport', {transport: 'transit'});
+  else if (/자동차|자가용|운전|차로|차\s*타/.test(text)) set('transport', {transport: 'car'});
+  const amount = text.match(/(?:([1-3])\s*[~-]\s*)?([1-5])\s*만/);
+  if (amount) {
+    const range = amount[1]
+      ? BUDGET_OPTIONS.find((b) => b === amount[1] + '~' + amount[2] + '만원')
+      : BUDGET_OPTIONS[Number(amount[2]) <= 1 ? 0 : Number(amount[2]) <= 3 ? 1 : 2];
+    if (range) set('budget', {budget: range});
+  } else if (/예산.{0,4}상관\s*없/.test(text)) set('budget', {budget: '상관없어요'});
+
+  const foods: string[] = [];
+  const avoid: string[] = [];
+  for (const part of text.split(/[,，.\n]|(?:빼고|말고|제외하고|싫고|못 먹고)\s*/g).filter(Boolean)) {
+    const at = text.indexOf(part) + part.length;
+    const negative = /싫|못\s*먹|안\s*먹|피하고|빼|제외|알레르기|말고/.test(part + text.slice(at, at + 3));
+    const foodWords = FOOD_OPTIONS.filter((f) =>
+      f === '회' ? /(?:^|\s|생선)회(?![의사])/.test(part) : f === '면' ? /(?:^|\s|냉|라)면(?:요리|이|을|$|\s)/.test(part) : part.includes(f),
+    );
+    if (negative) {
+      for (const option of AVOID_OPTIONS) if (part.includes(option.split(' ')[0])) avoid.push(option);
+      if (foodWords.includes('회')) avoid.push('날것');
+    } else foods.push(...foodWords);
+  }
+  if (/조용한|조용히/.test(text)) avoid.push('시끄러운 곳');
+  if (/주차\s*(가능|되는|필요)/.test(text)) avoid.push('주차 불가');
+  if (foods.length) set('foods', {foods: [...new Set(foods)]});
+  if (avoid.length) set('avoid', {avoid: [...new Set(avoid)]});
+  if (/아무거나|음식.{0,4}상관\s*없/.test(text)) set('foods', {foods: []});
+  if (/빼고 싶은.{0,4}없|못 먹는.{0,4}없/.test(text)) set('avoid', {avoid: []});
+  return next;
+}

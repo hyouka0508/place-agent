@@ -17,7 +17,6 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Circle, Minus, Triangle, X} from 'lucide-react';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {uiImages} from '../assets';
 import {ButtonRow, CardTitle, InfoRow, SectionLabel, StatusBand} from '../components/cards';
 import {ChoiceChips, StatusChip} from '../components/chips';
 import PersonRow from '../components/PersonRow';
@@ -59,7 +58,7 @@ export function AggregateCard({entryId}: {entryId: number}) {
   const people = invitedPeople(room);
   const done = submitted(room).filter((id) => people.includes(id));
   const missing = notSubmitted(room);
-  const isActive = useIsLatest(entryId, 'aggregate') && room.recommend === 'none';
+  const isActive = useIsLatest(entryId, 'aggregate') && room.recommend === 'none' && room.voting === 'none';
 
   // 2026-12-15 사용자 요청: 조건 모임 카드는 지금처럼 쉽게. 사람마다 한 줄로, 조건은 위계 순서로 씁니다.
   const description = (id: UserId) => {
@@ -94,7 +93,7 @@ export function AggregateCard({entryId}: {entryId: number}) {
           )}
           <Button
             variant="primary"
-            label={missing.length > 0 ? '먼저 추천받기' : '추천받기'}
+            label={room.regionFirst ? '식당 추천받기' : missing.length > 0 ? '먼저 추천받기' : '추천받기'}
             width="100%"
             isDisabled={!isActive || isSending || done.length < 2 || !done.includes(host)}
             onClick={() => send({type: 'requestRecommend'})}
@@ -106,34 +105,6 @@ export function AggregateCard({entryId}: {entryId: number}) {
 }
 
 /* ---------- D02 만날 지역 ---------- */
-
-const MAP: CSSProperties = {
-  position: 'relative',
-  width: '100%',
-  height: '170px',
-  borderRadius: 'var(--pa-radius-photo)',
-  backgroundColor: 'var(--pa-color-map-bg)',
-  overflow: 'hidden',
-};
-// 지도 그림(330×170)과 이름표는 한 칸에 겹쳐 놓고, 카드가 넓으면 가운데에 둡니다. 그림은 강남 지도라서 강남일 때만 씁니다.
-const MAP_CANVAS: CSSProperties = {position: 'relative', width: '330px', height: '170px', flexShrink: 0};
-const MAP_IMAGE: CSSProperties = {position: 'absolute', insetBlockStart: 0, insetInlineStart: 0};
-
-// 지도 그림 위 이름표 위치입니다(피그마 737:1335).
-const LABEL_POSITION: Record<UserId | 'center', {x: number; y: number}> = {
-  seoyeon: {x: 52, y: 54},
-  me: {x: 238, y: 96},
-  minji: {x: 70, y: 120},
-  center: {x: 184, y: 76},
-};
-
-function MapLabel({label, at, isCenter = false}: {label: string; at: {x: number; y: number}; isCenter?: boolean}) {
-  return (
-    <HStack style={{position: 'absolute', insetInlineStart: `${at.x}px`, insetBlockStart: `${at.y}px`}}>
-      <StatusChip label={label} kind={isCenter ? 'mapCenter' : 'map'} />
-    </HStack>
-  );
-}
 
 /** 출발 좌표입니다. 응답자는 고른 출발지, 친구는 대본 출발지입니다. */
 function startPoint(room: Room, id: UserId): LatLng {
@@ -148,7 +119,8 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
   if (!first) return null;
   const people = shown ?? first.legs.map((leg) => leg.who);
   const legsOf = (id: UserId) => first.legs.find((leg) => leg.who === id);
-  const hasTransfers = first.legs.some((leg) => leg.mode === 'transit');
+  const maxTransfers = Math.max(...first.legs.map(leg => leg.transfers));
+  const hasTransfers = first.legs.some(leg => leg.mode === 'transit');
 
   return (
     <Card width="100%">
@@ -161,17 +133,14 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
           ]}
           routes={people.map((id) => ({key: id, from: startPoint(room, id), to: HUB_LOCATIONS[first.hub]}))}
           fallback={
-            first.hub === 'gangnam' ? (
-              <VStack style={MAP} hAlign="center">
-                <VStack style={MAP_CANVAS}>
-                  <img src={uiImages.regionMap} alt="" width={330} height={170} style={MAP_IMAGE} />
-                  {people.map((id) => (
-                    <MapLabel key={id} label={nameOf(room, id)} at={LABEL_POSITION[id]} />
-                  ))}
-                  <MapLabel label={first.area} at={LABEL_POSITION.center} isCenter />
-                </VStack>
-              </VStack>
-            ) : null
+            <VStack gap={3} padding={4} style={{background:'var(--color-background-muted)', borderRadius:'var(--pa-radius-photo)'}}>
+              {first.legs.map(leg => (
+                <HStack key={leg.who} hAlign="between" gap={2} vAlign="center">
+                  <Text weight="medium">{originName(leg.who,room.people[leg.who].conditions)} → {first.station}</Text>
+                  <Text size="sm" color="secondary">{leg.mode === 'car' ? '자동차' : leg.route ?? '대중교통'} · 약 {leg.minutes}분</Text>
+                </HStack>
+              ))}
+            </VStack>
           }
         />
         {/* 처음에는 한 줄만 보입니다(2026-12-15 사용자 요청). 자세한 이동은 펼쳐서 봅니다. */}
@@ -180,10 +149,10 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
             <Text size="lg" weight="bold">
               {first.station} 근처
             </Text>
-            <StatusChip label={`가장 오래 ${first.longest}분`} kind="done" />
+            <StatusChip label={hasTransfers ? (maxTransfers ? '환승 최대 ' + maxTransfers + '회' : '환승 없이') : '자동차'} kind="done" />
           </HStack>
           <Text type="supporting">
-            {`${countWord(people.length)} 분 모두 ${first.longest}분 안에 와요${first.gap > 0 ? ` · 서로 ${first.gap}분 차이` : ''}${hasTransfers ? (first.transfers > 0 ? ` · 환승 최대 ${first.transfers}번` : ' · 환승 없이') : ''}`}
+            {`${countWord(people.length)} 분 모두 ${first.longest}분 안에 와요${first.gap > 0 ? ` · 서로 ${first.gap}분 차이` : ''}`}
           </Text>
         </VStack>
         <Collapsible
@@ -273,6 +242,14 @@ function VoteStartButton({count}: {count: number}) {
       />
     </VStack>
   );
+}
+
+// 친구 요청에 답한 자리에서 투표를 이어갑니다. 후보를 더 받으면 최신 목록으로 버튼을 옮깁니다.
+export function ResumeVoteCard({entryId}: {entryId: number}) {
+  const {room, me} = useChat();
+  const person = room.people[me];
+  if (voteHostId(person) !== entryId) return null;
+  return person.voteStarted ? <VotingCandidates /> : <VoteStartButton count={currentPlaces(room).length} />;
 }
 
 type RecommendFeedCard = Extract<FeedCard, {kind: 'recommend'}>;

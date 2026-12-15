@@ -23,7 +23,7 @@ const MapAvailable = createContext(false);
 /** 앱 바깥에 한 번 둡니다. 지도 스크립트는 처음 지도를 그릴 때 불러옵니다. */
 export function MapProvider({children}: {children: ReactNode}) {
   const [isFailed, setIsFailed] = useState(false);
-  if (!KEY_ID) return <MapAvailable.Provider value={false}>{children}</MapAvailable.Provider>;
+  if (!KEY_ID || window.location.hostname === '127.0.0.1') return <MapAvailable.Provider value={false}>{children}</MapAvailable.Provider>;
   return (
     <NavermapsProvider ncpKeyId={KEY_ID} onAuthFailure={() => setIsFailed(true)}>
       <MapAvailable.Provider value={!isFailed}>{children}</MapAvailable.Provider>

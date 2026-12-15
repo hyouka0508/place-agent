@@ -11,6 +11,7 @@
     "theme:build": "astryx theme build src/themes/place/placeTheme.ts",
     "doctor": "astryx doctor --built dist",
     "check:v2": "node scripts/check-v2.mjs",
+    "check:study": "node scripts/check-study.mjs",
     "check:survey": "node scripts/check-survey-v2.mjs"
   },
   "dependencies": {
