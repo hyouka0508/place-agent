@@ -96,7 +96,7 @@ export default function ThreadView({room, thread, onBack, onClose, onSeen, seenB
   }, [lastId, mark, isFirstVisit]);
 
   const title = isAgents ? '에이전트끼리 나눈 대화' : PEOPLE[thread].name;
-  const subtitle = isAgents ? '그린이 ↔ 민지·서연 님 에이전트' : `${PEOPLE[thread].name} 님과 나눈 말`;
+  const subtitle = isAgents ? '그린이와 민지·서연 님 에이전트' : `${PEOPLE[thread].name} 님과 나눈 말`;
   const isEmpty = lastId === 0;
 
   return (

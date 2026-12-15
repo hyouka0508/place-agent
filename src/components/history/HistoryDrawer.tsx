@@ -55,7 +55,6 @@ const DRAG_LIMIT = {left: 0, right: 0};
 const DRAG_ELASTIC = {left: 0.9, right: 0};
 const MIN_0: CSSProperties = {minWidth: 0};
 // 에이전트 대화 줄의 겹친 아바타 세 개(그린이, 민지, 서연)
-const STACKED: CSSProperties = {marginInlineStart: 'calc(var(--spacing-3) * -1)'};
 
 type Seen = ReturnType<typeof useHistorySeen>;
 
@@ -285,14 +284,9 @@ function ThreadRow({summary, isNew, onClick}: {summary: ThreadSummary; isNew: bo
     <Pressable onClick={onClick} isRow width="100%" style={ROW} label={`${summary.title} 대화 보기${isNew ? ', 새 기록 있음' : ''}`}>
       <HStack gap={3} vAlign="center" padding={3} width="100%">
         {isAgents ? (
-          <HStack style={SHRINK_0} paddingInlineEnd={0}>
-            <SpeakerAvatar from="greeni" size="sm" />
-            <HStack style={STACKED}>
-              <SpeakerAvatar from="minjiAgent" size="sm" hasAgentMark={false} />
-            </HStack>
-            <HStack style={STACKED}>
-              <SpeakerAvatar from="seoyeonAgent" size="sm" hasAgentMark={false} />
-            </HStack>
+          // 겹친 원 세 개는 글자가 가려져서, 그린이 하나만 두고 누구와 나눴는지는 제목에 씁니다(V1 시각 검수).
+          <HStack style={SHRINK_0}>
+            <SpeakerAvatar from="greeni" size="md" />
           </HStack>
         ) : (
           <HStack style={SHRINK_0}>

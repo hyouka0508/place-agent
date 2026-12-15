@@ -58,18 +58,20 @@ const AGENT_MARK: CSSProperties = {
 
 const GREENI_AVATAR: CSSProperties = {borderRadius: 'var(--pa-radius-full)', backgroundColor: 'var(--color-accent-muted)'};
 
-// 말풍선: 모서리 16, 안쪽 여백 8/12입니다. 말한 사람 쪽 위 모서리만 덜 둥글게 해서 누가 한 말인지 보이게 합니다. 색은 말한 쪽마다 다릅니다.
+// 말풍선: 메인 채팅의 내 말풍선과 같은 모양입니다(테마 chat-message-bubble: 모서리 --radius-chat, 여백 12/16).
+// 우리 쪽(그린이·나)은 메인 채팅 내 말풍선과 같은 회색, 친구 쪽은 흰 바탕에 얇은 선으로 나눕니다(V1 시각 검수).
 const BUBBLE: CSSProperties = {
   maxWidth: '78%',
-  paddingBlock: 'var(--spacing-2)',
-  paddingInline: 'var(--spacing-3)',
-  borderRadius: 'var(--radius-element)',
+  paddingBlock: 'var(--spacing-3)',
+  paddingInline: 'var(--spacing-4)',
+  borderRadius: 'var(--radius-chat)',
   whiteSpace: 'pre-wrap',
   overflowWrap: 'anywhere',
 };
-const BUBBLE_START: CSSProperties = {...BUBBLE, backgroundColor: 'var(--color-background-muted)', borderStartStartRadius: 'var(--radius-inner)'};
-const BUBBLE_GREENI: CSSProperties = {...BUBBLE, backgroundColor: 'var(--color-accent-muted)', borderStartEndRadius: 'var(--radius-inner)'};
-const BUBBLE_ME: CSSProperties = {...BUBBLE, backgroundColor: 'var(--pa-color-bubble-me)', borderStartEndRadius: 'var(--radius-inner)'};
+const BUBBLE_START: CSSProperties = {...BUBBLE, backgroundColor: 'var(--color-background-body)', border: '1px solid var(--color-border)'};
+const BUBBLE_OURS: CSSProperties = {...BUBBLE, backgroundColor: 'var(--pa-color-bubble-me)'};
+const BUBBLE_GREENI = BUBBLE_OURS;
+const BUBBLE_ME = BUBBLE_OURS;
 
 /** 말 한 줄입니다. 왼쪽 말은 아바타와 이름, 오른쪽 말은 이름(또는 설명)과 시각을 위에 씁니다. */
 export function HistoryLine({message, showHead = true}: {message: HistoryMessage; showHead?: boolean}) {

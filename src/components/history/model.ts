@@ -166,7 +166,7 @@ export type ThreadSummary = {
 export function threadSummary(room: Room, thread: HistoryThreadId): ThreadSummary {
   const messages = threadMessages(room, thread);
   const last = messages[messages.length - 1];
-  const title = thread === 'agents' ? '그린이 ↔ 민지·서연 님 에이전트' : PEOPLE[thread].name;
+  const title = thread === 'agents' ? '그린이와 민지·서연 님 에이전트' : PEOPLE[thread].name;
   let preview: string;
   if (!last) preview = thread === 'agents' ? '아직 주고받은 말이 없어요' : '아직 나눈 말이 없어요';
   else if (thread === 'agents') preview = `${speakerName(last.from)}: ${last.text}`;
