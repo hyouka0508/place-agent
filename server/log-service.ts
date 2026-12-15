@@ -90,6 +90,39 @@ export function createMemoryLogStore(): LogStore & {keys(): string[]} {
   };
 }
 
+/**
+ * Upstash HGETALL 결과를 {필드: 글}로 바꿉니다.
+ * automaticDeserialization: false로 만든 클라이언트는 명령별 변환까지 꺼서 HGETALL이 [필드, 값, 필드, 값, …] 배열 그대로 옵니다
+ * (@upstash/redis 1.41의 Command 생성자). 예전에는 이 배열을 객체로 여겨 _completed_at과 문항 답을 하나도 읽지 못했고,
+ * 진행자 현황이 '제출 완료' 대신 '예약 완료 · 0/20'으로, 응답 CSV와 미리보기가 빈 채로 나왔습니다(2026-12-16 고침).
+ * 자동 변환을 켜면 "5"가 숫자 5로 바뀌므로 끄는 쪽을 그대로 두고 여기서 글로 맞춥니다.
+ */
+export function hashFields(raw: unknown): Record<string, string> {
+  const text = (value: unknown) => (typeof value === 'string' ? value : value === null || value === undefined ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value));
+  const out: Record<string, string> = {};
+  if (Array.isArray(raw)) {
+    for (let i = 0; i + 1 < raw.length; i += 2) out[text(raw[i])] = text(raw[i + 1]);
+    return out;
+  }
+  if (raw && typeof raw === 'object') for (const [key, value] of Object.entries(raw)) out[key] = text(value);
+  return out;
+}
+
+/**
+ * 이 시도의 설문을 끝까지 냈는지 봅니다. _completed_at이 가장 확실하고, 그 표시가 없는 기록도 저장된 값으로 판단합니다.
+ * - _progress의 phase가 done: 완료 요청(complete: true)만 이 값을 보냅니다.
+ * - 한 판(V4 또는 V3)의 20문항이 모두 있음: 사후 2~5번 답은 완료 요청으로만 저장되므로, 모두 있으면 완료 요청이 받아들여진 것입니다.
+ */
+export function isCompleted(answers: Record<string, string>): boolean {
+  if (answers._completed_at) return true;
+  try {
+    if ((JSON.parse(answers._progress ?? '{}') as {phase?: string}).phase === 'done') return true;
+  } catch {
+    // 진행 위치가 깨져 있으면 문항으로만 판단합니다.
+  }
+  return [studyItems, legacyItems].some((items) => items.every(({id}) => Boolean(answers[id]?.trim())));
+}
+
 /** Vercel 서버 함수용입니다(Upstash Redis, KV_REST_API_URL·KV_REST_API_TOKEN). */
 export function createRedisLogStore(): LogStore {
   const redis = Redis.fromEnv({automaticDeserialization: false});
@@ -101,7 +134,7 @@ export function createRedisLogStore(): LogStore {
       await redis.expire(key, SESSION_TTL_SECONDS);
     },
     async readAnswers(sid, attempt) {
-      return ((await redis.hgetall(LOG_KEYS.answers(sid, attempt))) as Record<string, string> | null) ?? {};
+      return hashFields(await redis.hgetall(LOG_KEYS.answers(sid, attempt)));
     },
     async pushEvents(sid, attempt, lines) {
       if (lines.length === 0) return 0;
@@ -213,7 +246,7 @@ export async function getOwnProgress(backend: SessionBackend, store: LogStore, s
   if (!room?.session) return {status: 404, body: {error: '응답자를 찾지 못했어요.'}};
   const all = await store.readAnswers(parsed.data, room.session.attempt);
   const answers = Object.fromEntries(Object.entries(all).filter(([key]) => !key.startsWith('_')));
-  return {status: 200, body: {attempt: room.session.attempt, answers, progress: all._progress ?? null, completed: Boolean(all._completed_at)}};
+  return {status: 200, body: {attempt: room.session.attempt, answers, progress: all._progress ?? null, completed: isCompleted(all)}};
 }
 
 /* ---------- 기록을 분석 모양으로 ---------- */
@@ -552,10 +585,11 @@ export async function exportLog(
         const {attempt} = room.session;
         const answers = await store.readAnswers(meta.sid, attempt);
         const count = [...studyItems, ...legacyItems].filter(item => answers[item.id]).length;
-        const stage = answers._completed_at ? '제출 완료' : count > 15 ? '사후 설문' :
+        const completed = isCompleted(answers);
+        const stage = completed ? '제출 완료' : count > 15 ? '사후 설문' :
           room.reservation?.status === 'confirmed' ? '예약 완료' : room.finalPlace ? '장소 확정' :
           room.voting !== 'none' ? '투표' : room.meeting ? '조건·장소 조율' : '시작 안내';
-        return {rid: ridLabel(meta.rid), attempt, device: room.session.device, startedAt: room.session.startedAt, count, stage, completed: Boolean(answers._completed_at)};
+        return {rid: ridLabel(meta.rid), attempt, device: room.session.device, startedAt: room.session.startedAt, count, stage, completed};
       }));
       rows.push(...batch.filter(Boolean).slice(0, 100 - rows.length));
     }
@@ -566,7 +600,7 @@ export async function exportLog(
     const attempts = await responseRows(backend, store, only);
     if (query.kind === 'responses') return {status: 200, body: responsesCsv(attempts), contentType: 'text/csv; charset=utf-8', filename: 'place-agent-responses.csv'};
     const rows = attempts.map(({attemptId, answers}) => ({
-      attemptId, completed: !!answers._completed_at,
+      attemptId, completed: isCompleted(answers),
       answers: Object.fromEntries(ANSWER_COLUMNS.filter(id => answers[id]).map(id => [id, answers[id]])),
     }));
     return {status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({rows})};

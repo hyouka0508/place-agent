@@ -79,12 +79,15 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
 
   if (!progress)
     return (
-      <VStack height="100%" hAlign="center" vAlign="center" gap={4}>
+      <VStack height="100%" hAlign="center" vAlign="center" gap={4} paddingInline={4}>
         {loadFailed ? (
           <>
-            <Text>설문을 불러오지 못했어요.</Text>
+            <Text size="lg">설문을 불러오지 못했어요.</Text>
             <Button
-              label="다시 시도"
+              variant="primary"
+              size="lg"
+              width="100%"
+              label="다시 불러오기"
               onClick={() => {
                 setLoadFailed(false);
                 setRetry(retry + 1);
@@ -100,10 +103,10 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
     return (
       <VStack height="100%" hAlign="center" vAlign="center" gap={3} padding={6}>
         <Icon icon={CircleCheck} size="lg" color="success" />
-        <Text as="h1" size="2xl" weight="bold">
-          참여해 주셔서 감사합니다.
+        <Text as="h1" size="2xl" weight="bold" justify="center">
+          참여해 주셔서 감사해요
         </Text>
-        <Text color="secondary">
+        <Text size="lg" color="secondary" justify="center" style={{wordBreak: 'keep-all'}}>
           {progress.phase === 'done' ? '답변을 모두 제출했어요. 이제 창을 닫아도 돼요.' : '이번 조사는 여기서 마칠게요.'}
         </Text>
       </VStack>
@@ -210,11 +213,17 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
           />
         )}
         {active === 'post' ? (
-          <PostSurvey key="post" version={progress.version} answers={progress.answers} busy={busy} error={error}
+          <PostSurvey key="post" version={progress.version} answers={progress.answers} busy={busy} error={error} page={progress.page}
             onChange={(id, value) => {
-              const next = {...progress, page: 0, answers: {...progress.answers, [id]: value}};
+              // 고를 때마다 이 브라우저에 남깁니다. 서버에는 쪽을 넘길 때와 제출할 때 보냅니다.
+              const next = {...progress, answers: {...progress.answers, [id]: value}};
               setProgress(next);
               saveLocal(sid, attempt, next);
+            }}
+            onPage={(next) => {
+              if (busy) return;
+              setError(false);
+              update({active: 'post', page: next});
             }}
             onSubmit={submitPost} />
         ) : active && item && (

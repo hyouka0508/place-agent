@@ -73,3 +73,8 @@ export const questions = (section: Section, version = 4) =>
   (version === 3 ? legacyItems : studyItems).filter(item => item.block === section);
 export const answered = (section: Section, answers: Record<string, string>, version = 4) =>
   questions(section, version).every(item => Boolean(answers[item.id]?.trim()));
+/** 사후 설문 쪽 나누기입니다. 1번(가로로 넘기는 카드)은 혼자 한 쪽에 두어 세로 넘김과 겹치지 않게 하고, 2~5번은 다음 쪽에 둡니다(2026-12-16 팀 요청). */
+export const postPages = (version = 4) => {
+  const items = questions('post', version);
+  return [items.slice(0, 1), items.slice(1)];
+};

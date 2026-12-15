@@ -471,9 +471,10 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
             <Text color="secondary">{room.session.device ?? '기기 정보 없음'}</Text>
             <Text>참여자 {room.session.rid} · {room.session.attempt}번째 진행</Text>
             <Text color="secondary">
-              {room.reservation?.status === 'confirmed' ? '예약 확정 이후 설문 제출 여부는 응답 파일의 completed_at 열에서 확인하세요.' :
+              {room.reservation?.status === 'confirmed' ? '예약까지 마쳤어요. 설문 제출 여부는 아래 표시를 확인해 주세요.' :
                 room.meeting ? '채팅에서 약속을 정하고 있어요.' : '시작 안내와 연결 설정을 확인하고 있어요.'}
             </Text>
+            <SubmissionStatus password={password} attempt={room.session.attempt} />
           </VStack>
         </Card>
       )}
@@ -638,6 +639,32 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
         </>
       )}
     </VStack>
+  );
+}
+
+/** 개별 진행 화면(?s=)에서 이번 시도의 설문 제출 여부를 보여 줍니다. 현황판과 같은 서버 판단(isCompleted)을 씁니다. */
+function SubmissionStatus({password, attempt}: {password: string; attempt: number}) {
+  const sid = new URLSearchParams(window.location.search).get('s');
+  const status = useQuery({
+    queryKey: ['survey-preview', sid, attempt],
+    enabled: Boolean(sid),
+    queryFn: async ({signal}): Promise<PreviewRow | null> => {
+      const response = await fetch('/api/log?export=preview&sid=' + encodeURIComponent(sid ?? ''), {headers: {'x-admin-password': password}, cache: 'no-store', signal});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? '설문 응답을 불러올 수 없어요.');
+      return (data.rows as PreviewRow[]).find(row => row.attemptId.endsWith('-' + attempt)) ?? null;
+    },
+    retry: false,
+    refetchInterval: 15000,
+  });
+  if (!sid || status.isError) return null;
+  const row = status.data;
+  const count = row ? Object.keys(row.answers).filter(id => /^V[34]_/.test(id)).length : 0;
+  return (
+    <HStack gap={2} vAlign="center">
+      <Text size="sm" color="secondary">설문</Text>
+      <StatusChip kind={row?.completed ? 'done' : 'waiting'} label={status.isPending ? '확인 중' : row?.completed ? '제출 완료' : `미제출 · ${count}/20문항`} />
+    </HStack>
   );
 }
 

@@ -9,7 +9,7 @@ import fold from '../assets/ui/fold.svg';
 import type {SurveyItem} from './types';
 import FeatureVote from './FeatureVote';
 import {isValidAnswer, OPEN_MAX} from './core';
-import {questions, sections, type Section} from './study';
+import {postPages, questions, sections, type Section} from './study';
 import {logEvent, logScreen} from './log';
 
 const Stack = motion.create(VStack);
@@ -24,7 +24,10 @@ const panel: CSSProperties = {
   overflowY: 'auto',
   overscrollBehavior: 'contain',
 };
-const footer: CSSProperties = {borderRadius: 'var(--pa-radius-button-lg)', flex: '1 1 0', minWidth: 0};
+// 아래 버튼은 앱의 다른 아래 고정 버튼(Button size="lg")과 같은 모양입니다. 모서리, 글자, 누를 수 없을 때의 모양은 테마를 따르고, 나란히 놓을 때 너비만 나눕니다.
+const footer: CSSProperties = {flex: '1 1 0', minWidth: 0};
+// 질문 글자는 18/26입니다(2026-12-16 팀 요청 '중간 설문 시인성', 16에서 한 단계 키움). 18은 테마의 --pa-font-size-title-sm 값입니다.
+const question: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', lineHeight: 1.45, wordBreak: 'keep-all', overflowWrap: 'anywhere'};
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
 type Props = {
@@ -104,7 +107,7 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
       <Stack
         ref={sheet}
         tabIndex={-1}
-        style={{...panel, paddingBlockEnd: 'max(var(--spacing-4), env(safe-area-inset-bottom))', outline: 'none', pointerEvents: 'auto'}}
+        style={{...panel, paddingBlockEnd: 'var(--pa-cta-bottom)', outline: 'none', pointerEvents: 'auto'}}
         paddingInline={4}
         paddingBlock={4}
         initial={{y: reduced ? 0 : 32}}
@@ -113,8 +116,8 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
         transition={{duration: ms, ease}}
       >
         <VStack style={{flexShrink: 0}}>
-          <HStack vAlign="center" hAlign="between" style={{position: 'relative', marginBlockEnd: 'var(--spacing-3)'}}>
-            <Text color="accent" weight="medium">
+          <HStack vAlign="center" hAlign="between" style={{position: 'relative', marginBlockEnd: 'var(--spacing-4)'}}>
+            <Text size="lg" color="accent" weight="medium">
               {title} {page + 1}/{items.length}
             </Text>
             <HStack
@@ -153,7 +156,7 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
             animate={{opacity: 1, y: 0}}
             transition={{duration: ms, ease}}
           >
-            <Text as="h2" size="lg" weight="bold" aria-live="polite" style={{wordBreak: 'keep-all', lineHeight: 1.5, textWrap: 'balance', overflowWrap: 'anywhere'}}>
+            <Text as="h2" size="lg" weight="bold" aria-live="polite" textWrap="balance" style={question}>
               {item.ko}
             </Text>
           </Stack>
@@ -165,7 +168,7 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
             aria-hidden={!open}
             style={{overflow: 'hidden'}}
           >
-            <VStack key={item.id} gap={4} paddingBlockStart={4} style={{flexShrink: 0, paddingInline: 'var(--spacing-0-5, 0.125rem)'}}>
+            <VStack key={item.id} gap={5} paddingBlockStart={5} style={{flexShrink: 0, paddingInline: 'var(--spacing-0-5, 0.125rem)'}}>
               <AnswerField item={item} value={value} setValue={setValue} busy={busy} />
               {error && (
                 <Text role="alert" color="secondary">
@@ -182,7 +185,7 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
                   label={label}
                   isDisabled={!canAdvance || busy}
                   isLoading={busy}
-                  style={{...footer, ...(!canAdvance && {background: 'var(--pa-study-disabled)', opacity: 1})}}
+                  style={footer}
                   onClick={() => onAdvance(value.trim())}
                 />
               </HStack>
@@ -203,15 +206,16 @@ function AnswerField({item, value, setValue, busy}: AnswerProps) {
     <TextArea
       label={item.ko}
       isLabelHidden
-      rows={3}
+      rows={4}
       htmlMaxLength={OPEN_MAX}
       value={value}
       onChange={setValue}
       placeholder="자유롭게 적어 주세요. 없다면 ‘없어요’라고 적어 주세요."
     />
   ) : (
-    <VStack gap={2} width="100%" style={{maxWidth: 'calc(9 * var(--size-element-md))', marginInline: 'auto'}}>
-      <HStack role="group" aria-label={item.ko} hAlign="between" gap={1}>
+    // 칸은 52(--size-element-lg), 사이 8입니다(2026-12-16 시인성 요청으로 44·4에서 키움). 묶음 너비를 칸 너비 합에 맞춰 양 끝 글이 첫 칸·끝 칸 아래에 옵니다.
+    <VStack gap={2} width="100%" style={{maxWidth: `calc(${points} * var(--size-element-lg) + ${points - 1} * var(--spacing-2))`, marginInline: 'auto'}}>
+      <HStack role="group" aria-label={item.ko} hAlign="between" gap={2}>
         {Array.from({length: points}, (_, i) => i + 1).map((number) => {
           const chosen = value === String(number);
           return (
@@ -223,7 +227,7 @@ function AnswerField({item, value, setValue, busy}: AnswerProps) {
               onClick={() => setValue(String(number))}
               hAlign="center"
               vAlign="center"
-              style={{minWidth: 0, flex: '1 1 0', maxWidth: 'var(--size-element-md)', aspectRatio: '1', alignSelf: 'center'}}
+              style={{minWidth: 0, flex: '1 1 0', maxWidth: 'var(--size-element-lg)', aspectRatio: '1', alignSelf: 'center'}}
             >
               <HStack
                 hAlign="center"
@@ -238,7 +242,7 @@ function AnswerField({item, value, setValue, busy}: AnswerProps) {
                   background: chosen ? 'var(--color-accent-muted)' : 'var(--color-background-body)',
                 }}
               >
-                <Text size="base" weight={chosen ? 'bold' : 'medium'} color={chosen ? 'accent' : 'primary'}>
+                <Text size="lg" weight={chosen ? 'bold' : 'medium'} color={chosen ? 'accent' : 'primary'}>
                   {number}
                 </Text>
               </HStack>
@@ -246,9 +250,9 @@ function AnswerField({item, value, setValue, busy}: AnswerProps) {
           );
         })}
       </HStack>
-      <HStack hAlign="between">
+      <HStack hAlign="between" gap={2}>
         {scale?.map((end) => (
-          <Text key={end} size="xsm" color="secondary">
+          <Text key={end} type="supporting" color="secondary">
             {end}
           </Text>
         ))}
@@ -258,42 +262,66 @@ function AnswerField({item, value, setValue, busy}: AnswerProps) {
 }
 
 type PostProps = Pick<Props, 'answers' | 'version' | 'busy' | 'error'> & {
+  /** 0: 1번(기억에 남는 기능) 한 문항, 1: 2~5번 */
+  page: number;
   onChange: (id: string, value: string) => void;
+  onPage: (page: number) => void;
   onSubmit: () => void;
 };
 
-export function PostSurvey({version, answers, busy, error, onChange, onSubmit}: PostProps) {
-  const items = questions('post', version);
-  const count = items.filter(item => isValidAnswer(item, answers[item.id]?.trim() ?? '')).length;
+/**
+ * 사후 설문 화면입니다. 위 제목 줄과 아래 버튼은 그대로 있고, 가운데 문항 목록만 넘어갑니다.
+ * 목록은 overscroll-behavior: contain이라 끝에 닿아도 뒤 화면이 함께 움직이지 않습니다.
+ */
+export function PostSurvey({version, answers, busy, error, page, onChange, onPage, onSubmit}: PostProps) {
+  const pages = postPages(version);
+  const current = Math.min(Math.max(0, page), pages.length - 1);
+  const shown = pages[current];
+  const ids = shown.map(item => item.id).join(',');
+  const start = pages.slice(0, current).reduce((sum, list) => sum + list.length, 0);
+  const ready = shown.every(item => isValidAnswer(item, answers[item.id]?.trim() ?? ''));
+  const last = current === pages.length - 1;
   const heading = useRef<HTMLElement>(null);
+  const list = useRef<HTMLElement>(null);
   useEffect(() => {
+    list.current?.scrollTo({top: 0});
     heading.current?.focus({preventScroll: true});
-    logScreen('survey:post');
-    for (const item of questions('post', version)) logEvent('seq_shown', {item: item.id});
-  }, [version]);
+    logScreen('survey:post:' + (current + 1));
+    for (const id of ids.split(',')) logEvent('seq_shown', {item: id});
+  }, [current, ids]);
   return (
-    <VStack role="dialog" aria-modal aria-label="사후 설문" paddingInline={5}
-      style={{position: 'absolute', inset: 0, zIndex: 20, background: 'var(--color-background-body)',
-        paddingBlockStart: 'max(var(--spacing-4), env(safe-area-inset-top))', paddingBlockEnd: 'max(var(--spacing-2), env(safe-area-inset-bottom))'}}>
-      <HStack ref={heading} tabIndex={-1} hAlign="between" vAlign="center" paddingBlockEnd={3} style={{outline: 'none'}}>
+    <VStack role="dialog" aria-modal aria-label="사후 설문"
+      style={{position: 'absolute', inset: 0, zIndex: 20, background: 'var(--color-background-body)', overscrollBehavior: 'none',
+        paddingBlockStart: 'env(safe-area-inset-top)'}}>
+      <HStack ref={heading} tabIndex={-1} hAlign="between" vAlign="center" paddingInline={4} paddingBlockStart={4} paddingBlockEnd={3}
+        style={{flexShrink: 0, outline: 'none', borderBlockEnd: 'thin solid var(--color-border)'}}>
         <Text as="h1" size="xl" weight="bold">사후 설문</Text>
-        <Text color="accent" weight="bold" aria-live="polite">{count}/{items.length} 응답</Text>
+        <Text size="lg" color="accent" weight="bold">{current + 1}/{pages.length}</Text>
       </HStack>
-      <VStack inert={busy} style={{flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain'}}>
-        {items.map((item, index) => (
-          <VStack key={item.id} gap={3} paddingBlock={4} paddingInline={0.5}
-            style={{flexShrink: 0, borderBlockStart: 'thin solid var(--color-border)'}}>
-            <Text as="h2" size="lg" weight="bold" style={{wordBreak: 'keep-all', lineHeight: 1.5, textWrap: 'pretty'}}>
-              {index + 1}. {item.ko}
+      <VStack ref={list} inert={busy} paddingInline={4}
+        style={{flex: '1 1 0', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain'}}>
+        {shown.map((item, index) => (
+          <VStack key={item.id} gap={3} paddingBlockStart={index ? 5 : 4} paddingBlockEnd={5} paddingInline={0.5}
+            style={{flexShrink: 0, borderBlockStart: index ? 'thin solid var(--color-border)' : undefined}}>
+            <Text as="h2" size="lg" weight="bold" textWrap="pretty" style={question}>
+              {start + index + 1}. {item.ko}
             </Text>
             <AnswerField item={item} value={answers[item.id] ?? ''} busy={busy} setValue={value => onChange(item.id, value)} />
           </VStack>
         ))}
       </VStack>
-      <VStack gap={2} paddingBlockStart={3} style={{flexShrink: 0}}>
-        {error && <Text role="alert">답변을 저장하지 못했어요. 연결을 확인하고 다시 제출해 주세요.</Text>}
-        <Button variant="primary" size="lg" width="100%" label={error ? '다시 제출하기' : '설문 제출하기'}
-          isLoading={busy} isDisabled={busy || count !== items.length} onClick={onSubmit} />
+      <VStack gap={2} paddingInline={4} paddingBlockStart={3}
+        style={{flexShrink: 0, paddingBlockEnd: 'var(--pa-cta-bottom)', background: 'var(--color-background-body)'}}>
+        {error && <Text role="alert" color="secondary">답변을 저장하지 못했어요. 연결을 확인하고 다시 제출해 주세요.</Text>}
+        {last ? (
+          <HStack gap={2}>
+            {current > 0 && <Button variant="secondary" size="lg" label="이전" isDisabled={busy} style={footer} onClick={() => onPage(current - 1)} />}
+            <Button variant="primary" size="lg" label={error ? '다시 제출하기' : '설문 제출하기'} style={{...footer, flex: '2 1 0'}}
+              isLoading={busy} isDisabled={busy || !ready} onClick={onSubmit} />
+          </HStack>
+        ) : (
+          <Button variant="primary" size="lg" width="100%" label="다음" isDisabled={busy || !ready} onClick={() => onPage(current + 1)} />
+        )}
       </VStack>
     </VStack>
   );

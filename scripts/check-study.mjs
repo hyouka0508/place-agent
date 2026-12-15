@@ -188,6 +188,100 @@ try {
   const csv = await logs.exportLog(backend, store, {kind: 'responses', password: auth.password}, auth);
   for (const attempt of attempts) assert.ok(csv.body.includes(attempt.attemptId));
   console.log('✓ 관리자 권한, 개별·전체 초기화, 이전 응답 보존, 미리보기 및 통합 CSV 검사 통과');
+
+  // 실제 저장소 코드(createRedisLogStore)를 Upstash REST 흉내 위에서 돌립니다.
+  // automaticDeserialization: false인 클라이언트는 HGETALL을 [필드, 값, …] 배열로 돌려주므로, 이를 객체로 읽는지 봅니다(진행자 '제출 완료' 버그).
+  const realFetch = globalThis.fetch;
+  const hashes = new Map();
+  const run = ([command, key, ...rest]) => {
+    switch (String(command).toLowerCase()) {
+      case 'hset': {
+        const hash = hashes.get(key) ?? new Map();
+        for (let i = 0; i < rest.length; i += 2) hash.set(String(rest[i]), String(rest[i + 1]));
+        hashes.set(key, hash);
+        return rest.length / 2;
+      }
+      case 'hgetall':
+        return [...(hashes.get(key) ?? new Map())].flat();
+      case 'expire':
+        return 1;
+      default:
+        throw new Error('흉내 내지 않은 명령: ' + command);
+    }
+  };
+  const encode = (value) => (Array.isArray(value) ? value.map(encode) : typeof value === 'string' ? Buffer.from(value).toString('base64') : value);
+  globalThis.fetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    const base64 = new Headers(init.headers).get('upstash-encoding') === 'base64';
+    const wrap = (result) => ({result: base64 ? encode(result) : result});
+    const batch = /\/(pipeline|multi-exec)$/.test(String(url));
+    return new Response(JSON.stringify(batch ? body.map((command) => wrap(run(command))) : wrap(run(body))), {status: 200, headers: {'content-type': 'application/json'}});
+  };
+  const env = {url: process.env.KV_REST_API_URL, token: process.env.KV_REST_API_TOKEN, upUrl: process.env.UPSTASH_REDIS_REST_URL, upToken: process.env.UPSTASH_REDIS_REST_TOKEN};
+  process.env.KV_REST_API_URL = 'https://redis.invalid';
+  process.env.KV_REST_API_TOKEN = 'check-study';
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  try {
+    const redisStore = logs.createRedisLogStore();
+    await redisStore.saveAnswers('redis-check', 1, {...answers, _progress: '{"phase":"done"}', _completed_at: '2026-12-15T14:00:00.000Z'});
+    const read = await redisStore.readAnswers('redis-check', 1);
+    assert.ok(!Array.isArray(read), 'HGETALL 배열을 객체로 바꿔야 해요');
+    assert.equal(read._completed_at, '2026-12-15T14:00:00.000Z');
+    assert.equal(read.V4_POST_1, '조건 취합;출발 알림');
+    assert.equal(read.V4_CONNECT_1, '5');
+    assert.equal(typeof read.V4_CONNECT_1, 'string');
+    assert.deepEqual(await redisStore.readAnswers('redis-check', 2), {});
+    assert.ok(logs.isCompleted(read));
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const [name, value] of [['KV_REST_API_URL', env.url], ['KV_REST_API_TOKEN', env.token], ['UPSTASH_REDIS_REST_URL', env.upUrl], ['UPSTASH_REDIS_REST_TOKEN', env.upToken]]) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+  assert.deepEqual(logs.hashFields(['a', '1', 'b', '{"x":1}']), {a: '1', b: '{"x":1}'});
+  assert.deepEqual(logs.hashFields({a: 1, b: 'x'}), {a: '1', b: 'x'});
+  assert.deepEqual(logs.hashFields(null), {});
+
+  // 완료 표시가 없는 기록도 저장된 값으로 완료를 판단합니다.
+  const unflagged = {...answers};
+  assert.ok(logs.isCompleted(unflagged), '20문항이 모두 있으면 완료');
+  assert.ok(logs.isCompleted({S3: '동의해요', _progress: JSON.stringify({version: 4, phase: 'done', page: 0})}), 'phase done이면 완료');
+  const partial = {...answers};
+  delete partial.V4_POST_5;
+  assert.equal(logs.isCompleted({...partial, _progress: JSON.stringify({phase: 'post', page: 1})}), false);
+  assert.equal(logs.isCompleted({...partial, _progress: '깨진 값'}), false);
+  // 완료 표시 없이 20문항만 있는 예전 모양의 기록이 진행자 현황에 '제출 완료'로 보이는지 봅니다.
+  const legacy = await service.createSession(backend, {}, auth, '127.0.0.1', () => time + 500);
+  await store.saveAnswers(legacy.body.sid, 1, {...unflagged, _progress: JSON.stringify({version: 4, phase: 'post', page: 0})});
+  const legacyRow = JSON.parse((await summary(auth.password)).body).rows.find((r) => r.rid === logs.ridLabel(legacy.body.room.session.rid));
+  assert.ok(legacyRow, '예전 모양의 기록이 현황에 보여야 해요');
+  assert.equal(legacyRow.count, 20);
+  assert.equal(legacyRow.completed, true);
+  assert.equal(legacyRow.stage, '제출 완료');
+  const legacyPreview = JSON.parse((await preview(auth.password)).body).rows.find((r) => r.attemptId.startsWith(legacyRow.rid));
+  assert.equal(legacyPreview.completed, true);
+  // 사후 1번만 저장하고 쪽을 넘긴 응답자는 '사후 설문'이고 완료가 아닙니다(2쪽으로 나눈 뒤 생기는 중간 저장).
+  const midway = await service.createSession(backend, {}, auth, '127.0.0.1', () => time + 600);
+  const midAnswers = {S3: '동의해요'};
+  for (const item of studyItems.filter(({block}) => block !== 'post')) midAnswers[item.id] = '4';
+  midAnswers.V4_POST_1 = '조건 취합';
+  assert.equal((await logs.postLog(backend, store, {sid: midway.body.sid, attempt: 1, answers: midAnswers, progress: JSON.stringify({version: 4, phase: 'post', active: 'post', page: 1})}, now)).status, 200);
+  const midRow = JSON.parse((await summary(auth.password)).body).rows.find((r) => r.rid === logs.ridLabel(midway.body.room.session.rid));
+  assert.equal(midRow.count, 16);
+  assert.equal(midRow.completed, false);
+  assert.equal(midRow.stage, '사후 설문');
+  const midProgress = (await logs.getOwnProgress(backend, store, midway.body.sid)).body;
+  assert.equal(midProgress.completed, false);
+  assert.equal(JSON.parse(midProgress.progress).page, 1);
+  // 완료 요청 뒤에 늦게 도착한 중간 저장은 완료를 지우지 않습니다.
+  assert.equal((await logs.postLog(backend, store, {sid: midway.body.sid, attempt: 1, answers: {...midAnswers, ...Object.fromEntries(studyItems.filter(({block}) => block === 'post').slice(1).map(({id}) => [id, '5']))}, progress: JSON.stringify({version: 4, phase: 'done', page: 0}), complete: true}, now)).status, 200);
+  assert.equal((await logs.postLog(backend, store, {sid: midway.body.sid, attempt: 1, answers: midAnswers, progress: JSON.stringify({version: 4, phase: 'post', page: 1})}, now)).status, 200);
+  const doneRow = JSON.parse((await summary(auth.password)).body).rows.find((r) => r.rid === midRow.rid);
+  assert.equal(doneRow.stage, '제출 완료');
+  assert.equal(JSON.parse((await logs.getOwnProgress(backend, store, midway.body.sid)).body.progress).phase, 'done');
+  console.log('✓ Upstash HGETALL 배열 읽기, 완료 표시 없는 기록의 완료 판단, 사후 설문 2쪽 중간 저장 검사 통과');
   console.log('✓ 플로우 A와 채팅 조건, 예약 확정, 설문 20문항 저장 및 CSV 검사 통과');
 } finally {
   await vite.close();
