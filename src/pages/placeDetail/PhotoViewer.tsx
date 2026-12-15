@@ -7,6 +7,7 @@ import {useCallback, useState, type ReactNode} from 'react';
 import {Lightbox} from '@astryxdesign/core/Lightbox';
 import type {PlacePhotoData} from './parts';
 import {PhotoViewerContext} from './photoViewerContext';
+import {useBackClose} from '../../components/useBackClose';
 
 export function PhotoViewer({children}: {children: ReactNode}) {
   const [photos, setPhotos] = useState<PlacePhotoData[]>([]);
@@ -17,6 +18,7 @@ export function PhotoViewer({children}: {children: ReactNode}) {
     setIndex(at);
     setIsOpen(true);
   }, []);
+  useBackClose(isOpen, () => setIsOpen(false));
 
   return (
     <PhotoViewerContext.Provider value={open}>

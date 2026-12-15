@@ -48,6 +48,8 @@ type PlaceCandidateProps = {
 
 // '추천 근거' 버튼은 아이콘 수만큼 길어지므로 글자 너비 그대로 두고, '상세보기'가 남은 너비를 채웁니다.
 const NO_SHRINK: CSSProperties = {flexShrink: 0};
+// 근거 아이콘은 2개까지 그리고 나머지는 '+2'처럼 셉니다. 3개와 '외 2개'를 쓰면 320 너비에서 '상세보기'가 잘렸습니다(2026-12-16 검수).
+const MAX_ICONS = 2;
 
 const evidenceIcons = {start: MapPin, transport: TrainFront, budget: Wallet, foods: Utensils, avoid: Ban, parking: Car, hidden: LockKeyhole};
 
@@ -77,8 +79,8 @@ export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: 
           {action ?? (
             <CardButton size="sm" variant="soft" label="추천 근거" width="fit-content" style={NO_SHRINK} onClick={showReasons}>
               <HStack gap={1} vAlign="center">
-                {sources.slice(0, 3).map(key => <Icon key={key} icon={evidenceIcons[key]} size="sm" color="inherit" />)}
-                {sources.length > 3 && <Text size="sm" color="inherit">외 {sources.length - 3}개</Text>}
+                {sources.slice(0, MAX_ICONS).map(key => <Icon key={key} icon={evidenceIcons[key]} size="sm" color="inherit" />)}
+                {sources.length > MAX_ICONS && <Text size="sm" color="inherit">+{sources.length - MAX_ICONS}</Text>}
                 <Text color="inherit" weight="bold" size="base">추천 근거</Text>
               </HStack>
             </CardButton>

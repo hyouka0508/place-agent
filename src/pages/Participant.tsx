@@ -10,6 +10,7 @@ import type {UserId} from '../shared/people';
 import {hostOf, isHostChosen, type Room} from '../shared/room';
 import {ChatContext, useAgentReply, useRoomAction, useRoomQuery, type ChatContextValue} from '../state/room';
 import {markChatSeen} from '../components/useReveal';
+import {useBackClose} from '../components/useBackClose';
 import ConditionChat from '../cards/ConditionChat';
 import ChatScreen from './ChatScreen';
 import Onboarding from './Onboarding';
@@ -45,6 +46,9 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
   const [isReasonsOpen, setIsReasonsOpen] = useState(false);
   const [isReservedOpen, setIsReservedOpen] = useState(false);
   const streaming = useAgentReply(me, room);
+  // 휴대폰의 뒤로 가기는 앱을 나가지 않고 음식점 상세 화면, 예약 내역 화면을 닫습니다.
+  useBackClose(detail !== null, () => setDetail(null));
+  useBackClose(isReservedOpen, () => setIsReservedOpen(false));
 
   // 온보딩 중에는 지금까지 온 말을 본 것으로 적어 둡니다. 온보딩을 마친 뒤 오는 말은 대화 화면에서 한 글자씩 써집니다.
   const mine = room.people[me];

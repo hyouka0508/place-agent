@@ -11,6 +11,8 @@ import FeatureVote from './FeatureVote';
 import {isValidAnswer, OPEN_MAX} from './core';
 import {postPages, questions, sections, type Section} from './study';
 import {logEvent, logScreen} from './log';
+import {useBackClose} from '../components/useBackClose';
+import {useKeyboardInset} from '../components/useKeyboardInset';
 
 const Stack = motion.create(VStack);
 const panel: CSSProperties = {
@@ -53,6 +55,8 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
   const setValue = (next: string) => setDraft({id: item.id, value: next});
   const sheet = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  // 휴대폰 키보드가 뜨면 설문을 키보드 위로 올려 '다음' 버튼이 가려지지 않게 합니다.
+  const keyboard = useKeyboardInset();
   const last = page === items.length - 1;
   const canAdvance = isValidAnswer(item, value.trim());
   const label = error
@@ -63,6 +67,11 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
         ? '사후 설문 시작하기'
         : '완료';
   const title = sections[section] + ' 설문';
+  // 뒤로 가기는 앱을 나가지 않고 설문을 접습니다(접기 버튼과 같음). 접힌 설문은 아래에 남아 있습니다.
+  useBackClose(open, () => {
+    logEvent('survey_fold', {item: item.id, folded: true, via: 'back'});
+    setOpen(false);
+  });
 
   useEffect(() => {
     const prev = document.activeElement;
@@ -88,7 +97,7 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
       transition={{duration: ms * 0.7}}
       style={{
         position: 'absolute',
-        inset: 0,
+        inset: `0 0 ${keyboard}px 0`,
         zIndex: 20,
         pointerEvents: open ? 'auto' : 'none',
         paddingBlockStart: 'var(--spacing-3)',
@@ -107,7 +116,8 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
       <Stack
         ref={sheet}
         tabIndex={-1}
-        style={{...panel, paddingBlockEnd: 'var(--pa-cta-bottom)', outline: 'none', pointerEvents: 'auto'}}
+        data-pa-keyboard-scroll
+        style={{...panel, paddingBlockEnd: keyboard ? 'var(--spacing-4)' : 'var(--pa-cta-bottom)', outline: 'none', pointerEvents: 'auto'}}
         paddingInline={4}
         paddingBlock={4}
         initial={{y: reduced ? 0 : 32}}
@@ -284,6 +294,12 @@ export function PostSurvey({version, answers, busy, error, page, onChange, onPag
   const last = current === pages.length - 1;
   const heading = useRef<HTMLElement>(null);
   const list = useRef<HTMLElement>(null);
+  const keyboard = useKeyboardInset();
+  // 사후 설문은 닫을 수 없으므로 뒤로 가기는 앞 쪽으로 돌아가고, 첫 쪽에서는 아무것도 하지 않습니다(앱이 닫히지 않게).
+  useBackClose(true, () => {
+    if (current > 0 && !busy) onPage(current - 1);
+    return false;
+  });
   useEffect(() => {
     list.current?.scrollTo({top: 0});
     heading.current?.focus({preventScroll: true});
@@ -292,14 +308,14 @@ export function PostSurvey({version, answers, busy, error, page, onChange, onPag
   }, [current, ids]);
   return (
     <VStack role="dialog" aria-modal aria-label="사후 설문"
-      style={{position: 'absolute', inset: 0, zIndex: 20, background: 'var(--color-background-body)', overscrollBehavior: 'none',
+      style={{position: 'absolute', inset: `0 0 ${keyboard}px 0`, zIndex: 20, background: 'var(--color-background-body)', overscrollBehavior: 'none',
         paddingBlockStart: 'env(safe-area-inset-top)'}}>
       <HStack ref={heading} tabIndex={-1} hAlign="between" vAlign="center" paddingInline={4} paddingBlockStart={4} paddingBlockEnd={3}
         style={{flexShrink: 0, outline: 'none', borderBlockEnd: 'thin solid var(--color-border)'}}>
         <Text as="h1" size="xl" weight="bold">사후 설문</Text>
         <Text size="lg" color="accent" weight="bold">{current + 1}/{pages.length}</Text>
       </HStack>
-      <VStack ref={list} inert={busy} paddingInline={4}
+      <VStack ref={list} inert={busy} paddingInline={4} data-pa-keyboard-scroll
         style={{flex: '1 1 0', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain'}}>
         {shown.map((item, index) => (
           <VStack key={item.id} gap={3} paddingBlockStart={index ? 5 : 4} paddingBlockEnd={5} paddingInline={0.5}
@@ -312,7 +328,7 @@ export function PostSurvey({version, answers, busy, error, page, onChange, onPag
         ))}
       </VStack>
       <VStack gap={2} paddingInline={4} paddingBlockStart={3}
-        style={{flexShrink: 0, paddingBlockEnd: 'var(--pa-cta-bottom)', background: 'var(--color-background-body)'}}>
+        style={{flexShrink: 0, paddingBlockEnd: keyboard ? 'var(--spacing-3)' : 'var(--pa-cta-bottom)', background: 'var(--color-background-body)'}}>
         {error && <Text role="alert" color="secondary">답변을 저장하지 못했어요. 연결을 확인하고 다시 제출해 주세요.</Text>}
         {last ? (
           <HStack gap={2}>

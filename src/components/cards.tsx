@@ -10,7 +10,7 @@
  * - SectionLabel: 카드 안 작은 제목 (13 Bold 회색)
  * - BulletList: 점이 붙은 목록 (선택 근거, 나에게 맞는 점)
  */
-import type {CSSProperties, ReactNode} from 'react';
+import {Children, type CSSProperties, type ReactNode} from 'react';
 import {Card} from '@astryxdesign/core/Card';
 import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
@@ -89,13 +89,21 @@ export function BottomCTA({children, hint, hasDivider = false}: {children: React
 }
 
 /**
- * 버튼마다 width="100%"를 주면 줄 안에서 같은 너비로 나뉩니다. 버튼 글이 길면 말줄임으로 줄어들므로 줄을 넘기지 않습니다.
+ * 버튼마다 width="100%"를 주면 줄 안에서 같은 너비로 나뉩니다.
  * 전에는 가로로 넘기는 영역(overflowX auto)이라, 카드 안에서 버튼 줄만 옆으로 밀리는 일이 있어 뺐습니다(2026-12-16 설문 전 정리 2).
+ * 좁은 화면(320)에서 '서울역으로 정하기'처럼 긴 버튼 글이 말줄임으로 잘려서(2026-12-16 검수), 두 버튼의 글이 한 줄에 다 들어가지 않으면
+ * 버튼을 한 줄에 하나씩 놓습니다. 칸마다 글 길이(fit-content)보다 줄어들지 않고, 같은 줄에서는 같은 너비로 나뉩니다.
  */
+const ROW_ITEM: CSSProperties = {flex: '1 1 0', minWidth: 'fit-content'};
+
 export function ButtonRow({children, gap = 2}: {children: ReactNode; gap?: 2 | 3}) {
   return (
-    <HStack gap={gap} vAlign="center">
-      {children}
+    <HStack gap={gap} vAlign="center" wrap="wrap">
+      {Children.toArray(children).map((child, index) => (
+        <HStack key={index} style={ROW_ITEM}>
+          {child}
+        </HStack>
+      ))}
     </HStack>
   );
 }

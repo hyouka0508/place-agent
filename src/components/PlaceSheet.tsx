@@ -9,6 +9,7 @@
  */
 import type {CSSProperties, ReactNode} from 'react';
 import {BottomSheet} from '@astryxdesign/core/BottomSheet';
+import {useBackClose} from './useBackClose';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 
@@ -30,6 +31,8 @@ type PlaceSheetProps = {
 };
 
 export default function PlaceSheet({isOpen, onOpenChange, title, description, children, footer}: PlaceSheetProps) {
+  // 뒤로 가기는 시트 밖을 누른 것처럼 닫습니다.
+  useBackClose(isOpen, () => onOpenChange(false));
   return (
     <BottomSheet isOpen={isOpen} onOpenChange={onOpenChange} label={title} height="hug" padding={0}>
       <VStack>

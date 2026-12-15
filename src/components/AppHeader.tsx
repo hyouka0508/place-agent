@@ -16,7 +16,7 @@
  *   새 기록이 있으면 메뉴 버튼에 작은 빨간 점이 붙습니다. 서랍을 닫으면 메뉴 버튼으로 초점이 돌아옵니다.
  *   친구가 답하면 입력창 위에 4초 동안 알림이 뜨고, '보기'를 누르면 그 친구 대화가 바로 열립니다(채팅 기록에는 넣지 않음).
  *   서랍은 대화 화면(ChatContext) 안에서만 엽니다. 바깥에서 쓰거나 onMenuClick을 넘기면 예전처럼 그 함수만 부릅니다.
- * - 메뉴 버튼을 길게(0.7초) 누르면 진행자 화면(?user=admin)으로 갑니다(2026-12-07 팀 요청). 진행자 화면은 비밀번호를 묻습니다.
+ * - 메뉴 버튼을 3초 동안 길게 누르면 진행자 화면(?user=admin)으로 갑니다(2026-12-07 팀 요청, 2026-12-16 검수로 0.7초에서 늘림). 진행자 화면은 비밀번호를 묻습니다.
  *   마우스와 손가락 모두 됩니다. 누른 채로 손가락을 움직이거나(화면 넘기기) 떼면 취소합니다.
  *   길게 누른 뒤 손을 뗄 때 생기는 클릭은 버려서 서랍이 같이 열리지 않게 합니다.
  *
@@ -52,6 +52,7 @@ import {setChatCovered} from './chatCover';
 import {NewDot} from './history/parts';
 import {useHistorySeen} from './history/useHistorySeen';
 import Mascot from './Mascot';
+import {useBackClose} from './useBackClose';
 
 const HEADER: CSSProperties = {
   position: 'absolute',
@@ -90,7 +91,9 @@ const MENU_HOLD: CSSProperties = {
 // 아이콘과 겹치지 않게 둥근 버튼의 오른쪽 위 가장자리에 걸쳐 둡니다(네이버 앱 알림 점 자리).
 const MENU_DOT: CSSProperties = {position: 'absolute', insetBlockStart: 0, insetInlineEnd: 0, pointerEvents: 'none'};
 
-const HOLD_MS = 700;
+// 진행자만 쓰는 길이라 참여자가 우연히 들어가지 않도록 3초로 늘렸습니다(2026-12-16 검수, 전에는 0.7초).
+// 진행자는 ?user=admin 링크로 바로 열 수도 있습니다.
+const HOLD_MS = 3000;
 // 친구 답 알림이 떠 있는 시간입니다.
 const TOAST_MS = 4000;
 const MOVE_CANCEL_PX = 10;
@@ -234,6 +237,14 @@ function HeaderWithHistory({chat, historyUntil = Infinity, ...props}: AppHeaderP
     setIsOpen(false);
     menuRef.current?.focus();
   };
+  // 뒤로 가기: 친구 대화를 보고 있으면 목록으로, 목록이면 서랍을 닫습니다.
+  useBackClose(isOpen, () => {
+    if (thread !== null) {
+      setThread(null);
+      return false;
+    }
+    close();
+  });
   return (
     <>
       <HeaderBar {...props} onMenuClick={open} hasNew={hasNew} isMenuExpanded={isOpen} menuRef={menuRef} />

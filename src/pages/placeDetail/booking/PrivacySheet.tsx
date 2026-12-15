@@ -5,6 +5,7 @@
  */
 import type {CSSProperties} from 'react';
 import {BottomSheet} from '@astryxdesign/core/BottomSheet';
+import {useBackClose} from '../../../components/useBackClose';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
@@ -32,6 +33,7 @@ function Row({label, value}: {label: string; value: string}) {
 }
 
 export function PrivacySheet({kind, placeName, onClose}: {kind: PrivacyKind | null; placeName: string; onClose: () => void}) {
+  useBackClose(kind !== null, onClose);
   return (
     <BottomSheet isOpen={kind !== null} onOpenChange={(open) => !open && onClose()} label={kind ? TITLES[kind] : '개인정보 안내'} height="hug" padding={0}>
       <VStack gap={5} padding={5}>

@@ -21,6 +21,7 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {ChevronLeft, ImageOff} from 'lucide-react';
 import SelectionMark from '../components/SelectionMark';
 import {ChoiceChips} from '../components/chips';
+import {useKeyboardInset} from '../components/useKeyboardInset';
 import {
   MULTI_SEPARATOR,
   OPEN_MAX,
@@ -68,8 +69,10 @@ export function SurveyFrame({section, ratio, onBack, footer, children}: SurveyFr
     backgroundColor: 'var(--pa-color-selected-border)',
     transition: 'width var(--duration-fast) var(--ease-standard)',
   };
+  // 휴대폰 키보드가 뜨면 아래 버튼이 키보드 위에 오도록 틀의 아래를 그만큼 줄입니다.
+  const keyboard = useKeyboardInset();
   return (
-    <VStack height="100%">
+    <VStack height={keyboard ? `calc(100% - ${keyboard}px)` : '100%'}>
       <HStack height={52} paddingInline={4} hAlign="between" vAlign="center" style={{paddingBlockStart: 'env(safe-area-inset-top, 0px)', boxSizing: 'content-box'}}>
         {onBack ? (
           <Button variant="ghost" isIconOnly label="이전 질문" icon={<Icon icon={ChevronLeft} size="lg" />} onClick={onBack} />
@@ -92,8 +95,8 @@ export function SurveyFrame({section, ratio, onBack, footer, children}: SurveyFr
           <HStack style={fill} />
         </HStack>
       </VStack>
-      <VStack style={SCROLL}>{children}</VStack>
-      <VStack paddingInline={4} paddingBlockStart={4} paddingBlockEnd={10}>
+      <VStack style={SCROLL} data-pa-keyboard-scroll>{children}</VStack>
+      <VStack paddingInline={4} paddingBlockStart={4} paddingBlockEnd={keyboard ? 4 : 10}>
         {footer}
       </VStack>
     </VStack>
