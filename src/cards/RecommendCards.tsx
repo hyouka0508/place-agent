@@ -182,7 +182,7 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
             <StatusChip label={`가장 오래 ${first.longest}분`} kind="done" />
           </HStack>
           <Text type="supporting">
-            {`${countWord(people.length)} 분 모두 ${first.longest}분 안에 와요${first.gap > 0 ? ` · 서로 ${first.gap}분 차이` : ''}${hasTransfers ? ` · 환승 최대 ${first.transfers}번` : ''}`}
+            {`${countWord(people.length)} 분 모두 ${first.longest}분 안에 와요${first.gap > 0 ? ` · 서로 ${first.gap}분 차이` : ''}${hasTransfers ? (first.transfers > 0 ? ` · 환승 최대 ${first.transfers}번` : ' · 환승 없음') : ''}`}
           </Text>
         </VStack>
         <Collapsible

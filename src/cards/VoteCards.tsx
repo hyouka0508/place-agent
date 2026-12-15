@@ -198,12 +198,8 @@ export function VoteWaitCard({entryId, places}: {entryId: number; places: Ranked
 // 전에는 카드 너비의 큰 정사각형 사진을 한 장씩 넘겼습니다. 사진을 누르면 크게 봅니다(음식점 상세 화면의 사진 보기와 같음).
 // 넷째 사진이 조금 보이게 해서 옆으로 더 넘길 수 있다는 것을 알립니다.
 const THUMB_SIZE = 88;
-const FINAL_EMPTY: CSSProperties = {
-  width: `${THUMB_SIZE}px`,
-  aspectRatio: '1 / 1',
-  borderRadius: 'var(--pa-radius-photo)',
-  backgroundColor: 'var(--pa-color-photo-empty)',
-};
+/** 투표 결과 줄의 '정하기' 버튼이 이름 길이에 밀려 줄어들지 않게 합니다. */
+const NO_SHRINK: CSSProperties = {flexShrink: 0};
 
 type GalleryPhoto = {src: string; alt: string};
 
@@ -219,15 +215,7 @@ function PhotoGallery({place}: {place: PlaceId}) {
   const photos = galleryOf(place);
   const paging = useSnapPaging();
 
-  if (photos.length === 0) {
-    return (
-      <VStack hAlign="center" vAlign="center" style={FINAL_EMPTY}>
-        <Text size="xsm" weight="medium" color="secondary">
-          사진
-        </Text>
-      </VStack>
-    );
-  }
+  if (photos.length === 0) return null;
   return (
     <PhotoViewer>
       <Carousel gap={2} hasSnap={paging} hasEdgeFade={false} aria-label={`${PLACES[place].name} 사진`}>
@@ -361,6 +349,7 @@ export function VoteResultCard({entryId, counts, top}: {entryId: number; counts:
                   <Button
                     size="sm"
                     variant={item.place === single ? 'primary' : 'outline'}
+                    style={NO_SHRINK}
                     label="정하기"
                     isDisabled={!isOpen || isSending}
                     onClick={() => send({type: 'chooseFinal', place: item.place})}

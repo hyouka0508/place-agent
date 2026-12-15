@@ -81,23 +81,11 @@ const SMALL_PHOTO: CSSProperties = {
   objectFit: 'cover',
 };
 
-const SMALL_EMPTY: CSSProperties = {
-  flexShrink: 0,
-  borderRadius: 'var(--pa-radius-photo)',
-  backgroundColor: 'var(--pa-color-photo-empty)',
-};
 
-/** 사진 72 칸입니다. 사진이 없는 후보는 회색 칸에 '사진'이라고 씁니다. */
+/** 사진 72 칸입니다. 사진이 없는 후보는 칸을 그리지 않습니다(회색 '사진' 칸은 쓰지 않음). */
 export function SmallPhoto({place}: {place: PlaceId}) {
   const photo = placePhoto(place);
-  if (photo) return <img src={photo} alt={`${PLACES[place].name} 사진`} style={SMALL_PHOTO} />;
-  return (
-    <VStack width="var(--pa-photo-size-sm)" height="var(--pa-photo-size-sm)" hAlign="center" vAlign="center" style={SMALL_EMPTY}>
-      <Text size="xsm" weight="medium" color="secondary">
-        사진
-      </Text>
-    </VStack>
-  );
+  return photo ? <img src={photo} alt={`${PLACES[place].name} 사진`} style={SMALL_PHOTO} /> : null;
 }
 
 export function CompactCandidate({item, rank, isMine = false}: {item: Ranked; rank: number; isMine?: boolean}) {
