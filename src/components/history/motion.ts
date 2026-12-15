@@ -17,8 +17,10 @@ function seconds(value: string, fallback: number) {
 }
 
 function bezier(value: string, fallback: Ease): Ease {
-  const parts = value.match(/cubic-bezier\(([^)]+)\)/)?.[1].split(',').map(Number);
-  return parts?.length === 4 && parts.every(Number.isFinite) ? (parts as Ease) : fallback;
+  // 토큰 값은 곡선 함수 하나입니다. 괄호 안 숫자 네 개만 꺼냅니다.
+  const inside = value.slice(value.indexOf('(') + 1, value.lastIndexOf(')'));
+  const parts = inside.split(',').map(Number);
+  return parts.length === 4 && parts.every(Number.isFinite) ? (parts as Ease) : fallback;
 }
 
 export function historyMotion(): HistoryMotion {
