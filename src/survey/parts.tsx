@@ -20,6 +20,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {ChevronLeft, ImageOff} from 'lucide-react';
 import SelectionMark from '../components/SelectionMark';
+import {ChoiceChips} from '../components/chips';
 import {
   MULTI_SEPARATOR,
   OPEN_MAX,
@@ -43,6 +44,10 @@ const TRACK: CSSProperties = {
 };
 const LABEL_STYLE: CSSProperties = {color: 'var(--pa-color-text-mid)'};
 const GROW: CSSProperties = {flex: '1 1 0', minWidth: 0};
+/** 이보다 긴 질문 글은 앞 문장을 보통 글로 나눕니다. */
+const LONG_QUESTION = 90;
+/** 선택지가 모두 이 글자 수 이하면 사전설문(S01)처럼 칩으로, 길면 목록 카드로 보여 줍니다. */
+const CHIP_MAX = 14;
 
 /* ---------- 틀 ---------- */
 
@@ -118,16 +123,17 @@ type ItemViewProps = {
   number?: number;
 };
 
-/** 이 문항에 고르는 방법 안내가 필요한지(여러 개, 선택 응답) */
+/** 고르는 방법 안내입니다. 문구는 사전설문(S01)과 같습니다. */
 function hint(item: SurveyItem): string | null {
-  if (item.type === 'multi') return '해당하는 것을 모두 골라 주세요';
+  if (item.type === 'multi') return '해당하는 항목을 모두 골라 주세요';
+  if ((item.type === 'single' || item.type === 'kano') && (item.options?.length ?? 0) > 1) return '하나만 골라 주세요';
   if (item.type === 'open') return '적지 않아도 돼요. 이름이나 연락처는 적지 마세요.';
   return null;
 }
 
 /** 질문 글에서 '(선택)', '(모두 고르기)'처럼 안내로 따로 보여 줄 부분을 뺍니다. */
 function questionText(item: SurveyItem): string {
-  return item.ko.replace(/^\(선택\)\s*/, '').replace(/\s*\(모두 고르기\)\s*$/, '');
+  return item.ko.replace(/^\(선택\)\s*/, '').replace(/\s*\([^)]*모두 고르기\)\s*$/, '');
 }
 
 export function ItemView({item, order, value, onChange, number}: ItemViewProps) {
@@ -148,13 +154,18 @@ export function ItemView({item, order, value, onChange, number}: ItemViewProps) 
     );
   }
   const fl = item.id === 'FL_PREF' ? flParts(item, order) : null;
-  const title = fl ? fl.question : questionText(item);
+  const full = fl ? fl.question : questionText(item);
+  // 동의처럼 긴 글은 앞부분을 보통 글로, 마지막 문장만 질문 모양으로 씁니다.
+  const sentences = full.length > LONG_QUESTION ? full.split(/(?<=[.요다])\s+(?=\S)/) : [full];
+  const title = sentences.at(-1) ?? full;
+  const lead = sentences.slice(0, -1).join(' ');
   const help = hint(item);
   return (
-    <VStack gap={3} paddingBlock={4}>
+    <VStack gap={2} paddingBlock={4}>
+      {lead && <Text>{lead}</Text>}
       <VStack gap={1.5}>
-        <Text weight="bold" size="lg" color="inherit" style={LABEL_STYLE}>
-          {number !== undefined ? `${number}. ` : ''}
+        <Text weight="bold" color="inherit" style={LABEL_STYLE}>
+          {number !== undefined ? `Q${number}. ` : ''}
           {title}
         </Text>
         {help && (
@@ -176,7 +187,7 @@ function Answer({item, order, value, onChange, label}: ItemViewProps & {label: s
     case 'seq7':
       return <Scale7 label={label} type={item.type} value={value} onChange={onChange} />;
     case 'multi':
-      return <MultiList item={item} value={value} onChange={onChange} />;
+      return <MultiList item={item} value={value} onChange={onChange} label={label} />;
     case 'open':
       return (
         <TextArea
@@ -194,6 +205,7 @@ function Answer({item, order, value, onChange, label}: ItemViewProps & {label: s
       const shown = value ? shownValue(item, value, order) : '';
       return (
         <OptionList
+          label={label}
           options={options}
           selected={shown ? [shown] : []}
           shape="circle"
@@ -204,7 +216,7 @@ function Answer({item, order, value, onChange, label}: ItemViewProps & {label: s
   }
 }
 
-function MultiList({item, value, onChange}: {item: SurveyItem; value: string; onChange: (value: string) => void}) {
+function MultiList({item, value, onChange, label}: {item: SurveyItem; value: string; onChange: (value: string) => void; label: string}) {
   const options = item.options ?? [];
   const selected = value ? value.split(MULTI_SEPARATOR) : [];
   // '연결하지 않겠다', '잘 모르겠다'처럼 다른 것과 같이 고를 수 없는 마지막 선택지입니다.
@@ -212,6 +224,7 @@ function MultiList({item, value, onChange}: {item: SurveyItem; value: string; on
   const isExclusive = (option: string) => option === exclusive && /않|모르|없/.test(option);
   return (
     <OptionList
+      label={label}
       options={options}
       selected={selected}
       shape="check"
@@ -228,13 +241,32 @@ function MultiList({item, value, onChange}: {item: SurveyItem; value: string; on
 }
 
 type OptionListProps = {
+  /** 칩 묶음의 읽기 이름(질문 글)입니다. */
+  label: string;
   options: string[];
   selected: string[];
   shape: 'circle' | 'check';
   onToggle: (option: string) => void;
 };
 
-export function OptionList({options, selected, shape, onToggle}: OptionListProps) {
+export function OptionList({label, options, selected, shape, onToggle}: OptionListProps) {
+  if (options.every((option) => option.length <= CHIP_MAX)) {
+    const chipOptions = options.map((option) => ({value: option, label: option}));
+    return shape === 'circle' ? (
+      <ChoiceChips label={label} type="single" options={chipOptions} value={selected[0] ?? ''} onChange={(next) => next && onToggle(next)} />
+    ) : (
+      <ChoiceChips
+        label={label}
+        type="multiple"
+        options={chipOptions}
+        value={selected}
+        onChange={(next) => {
+          const changed = [...next.filter((o) => !selected.includes(o)), ...selected.filter((o) => !next.includes(o))];
+          if (changed[0]) onToggle(changed[0]);
+        }}
+      />
+    );
+  }
   return (
     <VStack gap={2}>
       {options.map((option) => {
