@@ -20,7 +20,9 @@ import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import PersonRow from '../components/PersonRow';
 import {MEETING} from '../shared/people';
 
-const TODOS = ['내 조건 고르기', '만날 지역과 식당 정하기', '예약 신청까지 해 보기'];
+/** 번호 폭을 같게 해서 할 일 글자가 한 줄로 맞게 합니다. */
+const STEP_NUMBER: CSSProperties = {fontVariantNumeric: 'tabular-nums', minWidth: 'var(--spacing-3)'};
+const START_STEPS = ['내 조건 고르기', '만날 지역과 식당 정하기', '예약 신청까지 해 보기'];
 
 const NOTICE: CSSProperties = {
   borderRadius: 'var(--pa-radius-notice)',
@@ -54,12 +56,12 @@ export function ScenarioStart({onConfirm, isSending = false}: ScenarioStartProps
             </VStack>
             <Divider />
             <VStack gap={3}>
-              {TODOS.map((todo, index) => (
-                <HStack key={todo} gap={3} vAlign="center">
-                  <Text color="secondary" weight="medium">
+              {START_STEPS.map((step, index) => (
+                <HStack key={step} gap={3} vAlign="center">
+                  <Text color="secondary" weight="medium" style={STEP_NUMBER}>
                     {index + 1}
                   </Text>
-                  <Text weight="medium">{todo}</Text>
+                  <Text weight="medium">{step}</Text>
                 </HStack>
               ))}
             </VStack>

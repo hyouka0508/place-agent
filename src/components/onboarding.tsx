@@ -104,10 +104,13 @@ export function StepBar({step, total = 3}: {step: number; total?: number}) {
   );
 }
 
+/** 한국어 제목이 낱말 가운데서 줄이 바뀌지 않게 합니다(예: '빨라/져요'). */
+const KEEP_WORDS: CSSProperties = {wordBreak: 'keep-all'};
+
 export function OnboardingTitle({title, description}: {title: string; description?: string}) {
   return (
     <VStack gap={1.5} paddingInline={4} paddingBlock={5}>
-      <Text as="h1" size="2xl" weight="bold">
+      <Text as="h1" size="2xl" weight="bold" style={KEEP_WORDS}>
         {title}
       </Text>
       {description && <Text color="secondary">{description}</Text>}
@@ -191,6 +194,9 @@ export function CiteChip({service, isOn, isOpen, onOpenChange, onAction}: CiteCh
  * 고르는 칸의 크기와 자리로 위계를 줍니다. 출발지와 이동수단은 큰 카드(52), 예산은 칩, 먹고 싶은 것·빼고 싶은 것은
  * '안 골라도 돼요' 묶음 안의 칩입니다. 꼭 골라야 하는 칸과 아닌 칸 사이는 구분선으로 나눕니다.
  */
+/** 공개 여부 토글입니다. 구역 제목보다 눈에 덜 띄게 회색 작은 글로 두고, 누르는 자리는 36으로 넉넉히 둡니다. */
+const VISIBILITY_TOGGLE: CSSProperties = {minHeight: 'var(--pa-button-sm-height)', paddingInline: 'var(--spacing-1)'};
+
 type ConditionSectionProps = {
   conditionKey: ConditionKey;
   hint: string;
@@ -211,13 +217,12 @@ function ConditionSection({conditionKey, hint, draft, services, onToggleHidden, 
           {CONDITION_LABEL[conditionKey]}
         </Text>
         {canHide && (
-          <Button
-            variant="ghost"
-            size="sm"
-            label={isHidden ? '나만 봐요' : '모두에게 보여요'}
-            icon={<Icon icon={isHidden ? EyeOff : Eye} />}
-            onClick={onToggleHidden}
-          />
+          <Pressable isRow gap={1} vAlign="center" isPressed={isHidden} onClick={onToggleHidden} style={VISIBILITY_TOGGLE}>
+            <Icon icon={isHidden ? EyeOff : Eye} size="sm" color="secondary" />
+            <Text size="sm" weight="medium" color="secondary">
+              {isHidden ? '나만 봐요' : '모두에게 보여요'}
+            </Text>
+          </Pressable>
         )}
       </HStack>
       <HStack gap={2} vAlign="center" wrap="wrap">
@@ -409,7 +414,7 @@ export function ConditionPreview({draft}: {draft: ConditionDraft}) {
   return (
     <VStack gap={4} paddingInline={4} paddingBlockEnd={2}>
       <VStack>
-        <Text size="sm" weight="bold" color="accent">
+        <Text size="sm" weight="bold" color="secondary">
           보이는 것
         </Text>
         {shown.map((key) => (

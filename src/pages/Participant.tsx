@@ -125,9 +125,8 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
         track={track}
       />
     );
-  } else if (me === host && room.reservation && !person.reservedSeen) {
-    screen = <ReservedScreen />;
-  } else if (me !== host && room.reservation && isReservedOpen) {
+  } else if (room.reservation && isReservedOpen) {
+    // 예약 내역은 주최자도 '예약 내역 보기'(openReserved)로만 엽니다. 예약 확인 단계부터 화면이 바뀌지 않게 합니다(BOOKING-SPEC §9).
     screen = <ReservedScreen onClose={() => setIsReservedOpen(false)} />;
   } else if (detail) {
     screen = (

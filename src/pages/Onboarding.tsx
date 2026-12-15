@@ -28,7 +28,7 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Text} from '@astryxdesign/core/Text';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
-import {Check, ChevronDown, ChevronUp, History, X} from 'lucide-react';
+import {Check, History, X} from 'lucide-react';
 import {mascotMedia, onboardingImages} from '../assets';
 import {MeetingRows} from '../cards/InviteCards';
 import {CardTitle} from '../components/cards';
@@ -113,7 +113,7 @@ function EntryScreen({person, send, isSending}: StepProps) {
   ];
   const greetingName = person.name?.trim();
   const start = (pendingText: string) => send({type: 'goOnboarding', step: 'intro', pendingText});
-  const input = <ChatInput onSubmit={start} isDisabled={isSending} />;
+  const input = <ChatInput onSubmit={start} isDisabled={isSending} placeholder={`${AGENT_NAME}에게 물어보세요`} />;
 
   return (
     <VStack height="100%" style={ENTRY_BODY}>
@@ -289,7 +289,6 @@ const allServices = (isOn: boolean) => Object.fromEntries(SERVICE_IDS.map((id) =
 
 const ROW_TEXT: CSSProperties = {flex: '1 1 0', minWidth: 0};
 const ROW_FLASH: CSSProperties = {backgroundColor: 'var(--color-background-muted)', transition: 'background-color var(--duration-fast) var(--ease-standard)'};
-const ICON_STACK_ITEM: CSSProperties = {marginInlineStart: 'calc(var(--spacing-1-5) * -1)', borderRadius: 'var(--radius-inner)', boxShadow: '0 0 0 2px var(--color-background-card)'};
 const EXAMPLE_BOX: CSSProperties = {borderRadius: 'var(--radius-inner)', backgroundColor: 'var(--color-background-muted)'};
 // 펼친 내용은 아이콘(24)과 간격(12) 뒤, 서비스 이름과 같은 줄에서 시작합니다.
 const DETAIL_INDENT: CSSProperties = {paddingInlineStart: 'calc(var(--spacing-6) + var(--spacing-3))'};
@@ -414,17 +413,14 @@ function ConnectScreen({send, isSending, track}: StepProps) {
                   }}
                   trigger={
                     <HStack gap={3} vAlign="center">
-                      <HStack vAlign="center" paddingInlineStart={1.5} aria-hidden>
+                      <HStack gap={1} vAlign="center" aria-hidden>
                         {SERVICE_IDS.map((id) => (
-                          <HStack key={id} style={ICON_STACK_ITEM}>
-                            <ServiceIcon id={id} size={20} isOff={!on[id]} />
-                          </HStack>
+                          <ServiceIcon key={id} id={id} size={20} isOff={!on[id]} />
                         ))}
                       </HStack>
                       <Text size="sm" weight="bold">
                         {count > 0 ? `${count}개 서비스에서 가져와요` : '연결할 서비스가 없어요'}
                       </Text>
-                      <Icon icon={isSourcesOpen ? ChevronUp : ChevronDown} size="sm" color="secondary" label={isSourcesOpen ? '접기' : '펼치기'} />
                     </HStack>
                   }>
                   <VStack paddingBlockStart={1}>
