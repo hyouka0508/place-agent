@@ -110,7 +110,8 @@ export function CompactCandidate({item, rank, isMine = false}: {item: Ranked; ra
               {place.name}
             </Text>
             <Text type="supporting">
-              {item.condition} · 이동 {place.minutes}분
+              {item.condition}
+              {place.minutes !== undefined ? ` · 이동 ${place.minutes}분` : ''}
             </Text>
           </VStack>
         </VStack>

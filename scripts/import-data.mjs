@@ -19,6 +19,34 @@ if (!root || !existsSync(root)) {
 }
 const today = new Date().toISOString().slice(0, 10);
 const HUB_ALIAS = {'seoul-station': 'seoul', jongno3ga: 'jongno3'};
+/** 앱 타입(PlaceRecord)에서 null을 받는 칸입니다. 나머지 칸의 null은 '값 없음'으로 보고 지웁니다. */
+const NULLABLE = new Set(['phone', 'naverPlaceId', 'naverPlaceUrl', 'rating', 'visitorReviewCount', 'blogReviewCount', 'parking', 'groupSeating', 'reservation', 'privateRoom', 'coord', 'price', 'open', 'close', 'lastOrder', 'breakTime', 'sameBranch', 'branchNote', 'scenarioRole', 'ratingSource', 'dish']);
+function dropNulls(value) {
+  if (Array.isArray(value)) return value.map(dropNulls);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).filter(([key, v]) => v !== null || NULLABLE.has(key)).map(([key, v]) => [key, dropNulls(v)]));
+  }
+  return value;
+}
+
+/**
+ * R1 자료를 앱이 쓰는 모양에 맞춥니다(Q1, 2026-12-15).
+ * - 예약: 시연은 실제 예약이 없어 모든 가게가 같은 방문예약 상품(2~6명, 사장님 확인 후 확정)을 씁니다(BOOKING-SPEC §7 기본값).
+ * - 예산 max가 없으면 min과 같게 둡니다. 역 거리 m만 있으면 걸음 분을 m/70으로 어림합니다.
+ */
+const DEMO_BOOKING = {
+  confirmType: 'approval',
+  products: [{id: 'visit', title: '방문예약', capacity: '2~6명', minPeople: 2, maxPeople: 6}],
+  timeSlots: ['17:00', '18:00', '19:00', '20:00', '21:00'],
+};
+function normalize(r) {
+  const out = {...r};
+  if (!out.booking?.products?.length) out.booking = {...DEMO_BOOKING, ...(out.booking ?? {}), products: DEMO_BOOKING.products};
+  out.amenities = {...out.amenities, reservation: true};
+  if (out.budget && out.budget.max === undefined) out.budget = {...out.budget, max: out.budget.min};
+  if (out.station && out.station.walkMinutes === undefined && out.station.meters) out.station = {...out.station, walkMinutes: Math.max(1, Math.round(out.station.meters / 70))};
+  return out;
+}
 
 /* ---------- 장소 ---------- */
 const placesDir = join(root, 'places');
@@ -32,7 +60,7 @@ if (existsSync(placesDir)) {
       const record = JSON.parse(readFileSync(join(dir, name), 'utf8'));
       const hub = HUB_ALIAS[record.hub] ?? record.hub;
       const slug = name.replace(/\.json$/, '');
-      records.push({...record, hub, id: `${hub}-${slug}`});
+      records.push(normalize({...dropNulls(record), hub, id: `${hub}-${slug}`}));
     }
   }
 }

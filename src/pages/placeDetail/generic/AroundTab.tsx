@@ -26,8 +26,9 @@ export default function AroundTab() {
   const {openDetail} = useChat();
   const around = Object.values(PLACES)
     .filter((place) => place.hub === record.hub && place.id !== record.id)
-    .map((place) => ({place, meters: distanceMeters(record.coord, place.record.coord)}))
-    .sort((a, b) => a.meters - b.meters);
+    // 좌표가 둘 다 있을 때만 거리를 셉니다. 없으면 자료 순서대로 두고 거리 글을 빼요.
+    .map((place) => ({place, meters: record.coord && place.record.coord ? distanceMeters(record.coord, place.record.coord) : undefined}))
+    .sort((a, b) => (a.meters ?? Infinity) - (b.meters ?? Infinity));
   return (
     <PlaceSection title="주변 음식점" count={around.length || undefined} hasBand={false}>
       {around.length === 0 ? (
@@ -52,30 +53,35 @@ export default function AroundTab() {
                       </Text>
                     </HStack>
                     <HStack vAlign="center" wrap="wrap">
-                      {place.record.rating && (
-                        <>
-                          <Icon icon={Star} size="xsm" style={STAR} />
-                          <Text size="sm" style={{...tone.text, marginInlineStart: '2px'}}>
-                            {place.record.rating}
-                          </Text>
-                          <Dot />
-                        </>
-                      )}
-                      {reviews && (
-                        <>
-                          <Text size="sm" style={tone.text}>
+                      {[
+                        place.record.rating ? (
+                          <HStack key="rating" vAlign="center">
+                            <Icon icon={Star} size="xsm" style={STAR} />
+                            <Text size="sm" style={{...tone.text, marginInlineStart: '2px'}}>
+                              {place.record.rating}
+                            </Text>
+                          </HStack>
+                        ) : null,
+                        reviews ? (
+                          <Text key="reviews" size="sm" style={tone.text}>
                             리뷰 {reviews}
                           </Text>
-                          <Dot />
-                        </>
-                      )}
-                      <Text size="sm" style={tone.text}>
-                        {distanceText(meters)}
-                      </Text>
+                        ) : null,
+                        meters !== undefined ? (
+                          <Text key="meters" size="sm" style={tone.text}>
+                            {distanceText(meters)}
+                          </Text>
+                        ) : null,
+                      ]
+                        .filter(Boolean)
+                        // 있는 값 사이에만 점을 찍어요(빈 값 뒤에 점이 남지 않게).
+                        .flatMap((node, i) => (i === 0 ? [node] : [<Dot key={`dot-${i}`} />, node]))}
                     </HStack>
-                    <Text size="sm" style={tone.sub}>
-                      1인 {place.record.budget.label}
-                    </Text>
+                    {place.record.budget && (
+                      <Text size="sm" style={tone.sub}>
+                        1인 {place.record.budget.label}
+                      </Text>
+                    )}
                   </VStack>
                 </Pressable>
               </VStack>

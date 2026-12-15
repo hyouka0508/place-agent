@@ -25,7 +25,8 @@ export type PlaceInfo = {
   /** 1판 손작업 상세 화면이 있는지입니다. 2판 공통 상세 화면(C5)이 오면 모든 가게가 상세를 엽니다. */
   hasDetail: boolean;
   /** 역에서 걷는 시간(분)입니다. */
-  minutes: number;
+  /** 역에서 걸어서 몇 분인지. R1 자료에 없는 가게가 있어 없을 수 있습니다. */
+  minutes?: number;
   tags: string;
   foods: string[];
   final: {area: string; reasons: string[]; fits: Record<UserId, string[]>; misses: string[]};
@@ -56,11 +57,11 @@ function toInfo(record: PlaceRecord): PlaceInfo | undefined {
     hasPhoto: record.photos.length > 0,
     hasDetail: false,
     minutes: record.station.walkMinutes,
-    tags: [record.categoryLabel, record.budget.label].join(' · '),
+    tags: [record.categoryLabel, record.budget?.label].filter(Boolean).join(' · '),
     foods,
     final: {
       area: `${HUBS[record.hub].name} 근처`,
-      reasons: [`${record.station.name}에서 걸어서 ${record.station.walkMinutes}분`, `1인 ${record.budget.label}`],
+      reasons: [walkText(record), ...(record.budget ? [`1인 ${record.budget.label}`] : [])],
       fits: {me: [], minji: [], seoyeon: []},
       misses: [],
     },
@@ -143,6 +144,7 @@ function avoidFit(item: string, r: PlaceRecord): Fit {
 function budgetFit(budget: string, r: PlaceRecord): Fit | undefined {
   const range = budgetRange(budget);
   if (!range) return undefined;
+  if (!r.budget) return undefined;
   if (r.budget.max <= range.max) return 'ok';
   if (r.budget.min <= range.max) return 'partial';
   return 'no';
@@ -210,7 +212,23 @@ export type RankInput = {
   excluded?: readonly PlaceId[];
 };
 
-function walkTier(minutes: number): number {
+/**
+ * 기본 후보 3곳에 넣지 않을 가게입니다(Q1, 2026-12-15). 공개 정보가 거의 없는 곳(dataQuality 'thin')과
+ * 이 지점이 아니라 다른 지점 정보만 있는 곳(sameBranch false)은 순위 맨 뒤로 보냅니다. '추가 후보 받기'로는 볼 수 있습니다.
+ */
+/** 역에서 얼마나 걸리는지 한 줄. 걸음 분을 모르면 'OO역 근처'라고만 씁니다. */
+export function walkText(record: PlaceRecord): string {
+  const {name, walkMinutes} = record.station;
+  return walkMinutes === undefined ? `${name} 근처` : `${name}에서 걸어서 ${walkMinutes}분`;
+}
+
+export function isDemoted(r: PlaceRecord): boolean {
+  return r.dataQuality === 'thin' || r.sameBranch === false;
+}
+
+function walkTier(minutes: number | undefined): number {
+  // 걸음 분을 모르는 가게는 가운데 칸(1)으로 둡니다.
+  if (minutes === undefined) return 1;
   return minutes <= 5 ? 0 : minutes <= 10 ? 1 : 2;
 }
 
@@ -247,8 +265,10 @@ export function rankAll(input: RankInput): Ranked[] {
       return ranked;
     },
   );
+  const demoted = (id: PlaceId) => (isDemoted(PLACES[id].record) ? 1 : 0);
   return rows.sort(
     (a, b) =>
+      demoted(a.place) - demoted(b.place) ||
       a.score!.walkTier - b.score!.walkTier ||
       b.score!.conditions - a.score!.conditions ||
       b.score!.rating - a.score!.rating ||

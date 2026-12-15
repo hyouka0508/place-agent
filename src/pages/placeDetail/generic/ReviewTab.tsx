@@ -17,7 +17,7 @@ function BlogNote() {
 
 export default function ReviewTab() {
   const record = useDetailRecord();
-  const total = record.keywords.reduce((sum, keyword) => sum + keyword.count, 0);
+  const total = record.keywords.reduce((sum, keyword) => sum + (keyword.count ?? 0), 0);
   const gallery = record.reviews.flatMap((review) => {
     const photo = photoOf(record, review.photo, `${record.name} 방문자 사진`);
     return photo ? [photo] : [];
@@ -28,7 +28,7 @@ export default function ReviewTab() {
         {record.keywords.length > 0 && (
           <KeywordSummary
             total={total}
-            totalLabel={`${total.toLocaleString('ko-KR')}회`}
+            totalLabel={total > 0 ? `${total.toLocaleString('ko-KR')}회` : ''}
             people={record.visitorReviewCount ? `방문자 리뷰 ${record.visitorReviewCount.toLocaleString('ko-KR')}개` : ''}
             items={record.keywords.map((keyword) => ({emoji: keywordEmoji(keyword.label), label: keyword.label, count: keyword.count}))}
             rating={record.rating ? {score: record.rating.toFixed(2).replace(/0$/, ''), detail: '방문자 별점'} : undefined}

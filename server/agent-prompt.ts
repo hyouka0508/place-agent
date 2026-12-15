@@ -117,7 +117,7 @@ function placeLine(room: Room, item: Ranked, rank: number): string {
   // evidence는 이미 친구의 숨긴 조건을 '공개하지 않은 조건'으로 바꿔 둔 것입니다(places.ts evaluate).
   const fits = (item.evidence ?? []).map((e) => `${nameOf(room, e.owner)} ${e.label} ${FIT_WORD[e.fit]}`);
   const where = isHubId(r.hub) ? HUBS[r.hub].area : r.hub;
-  return `${rank}. ${r.name} (${r.category}, ${where}, 역에서 걸어서 ${r.station.walkMinutes}분, 예산 ${r.budget.label}, 평점 ${r.rating ?? '없음'}) 추천 이유: ${item.reason}${fits.length ? ` / 조건: ${fits.join(', ')}` : ''}`;
+  return `${rank}. ${r.name} (${r.category}, ${where}, ${r.station.walkMinutes === undefined ? `${r.station.name} 근처` : `역에서 걸어서 ${r.station.walkMinutes}분`}, 예산 ${r.budget?.label ?? '정보 없음'}, 평점 ${r.rating ?? '없음'}) 추천 이유: ${item.reason}${fits.length ? ` / 조건: ${fits.join(', ')}` : ''}`;
 }
 
 function entryLine(entry: Entry): string | undefined {

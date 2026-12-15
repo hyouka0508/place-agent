@@ -29,21 +29,24 @@ export type PlaceRecord = {
   categoryLabel: string;
   foodTags: FoodTag[];
   intro?: string;
-  address: {road: string; jibun?: string};
-  coord: {lat: number; lng: number};
-  station: {name: string; line: string; exit?: string; meters?: number; walkMinutes: number};
-  hours: {weekly: HoursDay[]; holiday?: string; note?: string};
+  address: {road?: string; jibun?: string};
+  /** R1 데이터는 좌표가 없을 수 있습니다(네이버 지도를 열 수 없어서). */
+  coord: {lat: number; lng: number} | null;
+  station: {name: string; line: string; exit?: string; meters?: number; walkMinutes?: number};
+  hours: {weekly: HoursDay[]; holiday?: string; note?: string; known?: boolean};
   phone: string | null;
   naverPlaceId: string | null;
   naverPlaceUrl: string | null;
   menu: {name: string; price: number | null; priceText: string; description?: string; isSignature?: boolean; photo?: string}[];
   menuUpdatedAt?: string;
-  budget: {min: number; max: number; label: string};
+  /** R1 데이터에 예산이 없는 가게가 있습니다. */
+  budget?: {min: number; max: number; label: string};
   rating: number | null;
   visitorReviewCount: number | null;
   blogReviewCount: number | null;
-  keywords: {label: string; count: number}[];
-  reviews: {text: string; date?: string; visitCount?: number; keywords?: string[]; photo?: string}[];
+  /** count가 없으면(R1 요약) 수는 보이지 않고 순서만 씁니다. */
+  keywords: {label: string; count?: number}[];
+  reviews: {text: string; summary?: boolean; date?: string; visitCount?: number; keywords?: string[]; photo?: string}[];
   amenities: {
     parking: 'free' | 'paid' | 'none' | 'unknown' | null;
     parkingNote?: string;
@@ -54,6 +57,7 @@ export type PlaceRecord = {
   };
   payments?: string[];
   booking?: {
+    naverBooking?: boolean;
     confirmType?: 'approval' | 'instant';
     products: BookingProduct[];
     timeSlots?: string[];
@@ -61,10 +65,17 @@ export type PlaceRecord = {
   };
   news?: {title: string; body: string; date?: string; photo?: string}[];
   busyHours?: {day: string; time: string; average?: string};
-  photos: {file: string; kind: string; width?: number; height?: number; sourceUrl?: string; noFaceChecked?: boolean}[];
+  photos: {file: string; kind: string; dish?: string | null; width?: number; height?: number; sourceUrl?: string; noFaceChecked?: boolean}[];
   source: {fetchedAt: string; pages: string[]; note?: string};
   /** C1이 넣은 예시 가게입니다. R1 데이터가 오면 사라집니다. 화면은 이 값이 있으면 '예시'를 표시할 수 있습니다. */
   sample?: boolean;
+  /** R1 정보 상태입니다. thin이면 기본 후보 3곳에 넣지 않습니다(places.ts isDemoted). */
+  dataQuality?: 'good' | 'partial' | 'thin';
+  /** 찾은 정보가 이 지점의 것인지입니다. false면 다른 지점 정보뿐입니다. */
+  sameBranch?: boolean | null;
+  branchNote?: string | null;
+  scenarioRole?: string | null;
+  ratingSource?: string | null;
 };
 
 /** 토요일 저녁 7시에 열었는지 봅니다. 영업시간이 없으면 연 것으로 봅니다. */

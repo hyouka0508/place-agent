@@ -90,11 +90,13 @@ function InfoLines() {
           </HStack>
         </InfoRow>
       )}
-      <InfoRow icon={Wallet}>
-        <Text size="base" style={tone.text}>
-          1인 {record.budget.label}
-        </Text>
-      </InfoRow>
+      {record.budget && (
+        <InfoRow icon={Wallet}>
+          <Text size="base" style={tone.text}>
+            1인 {record.budget.label}
+          </Text>
+        </InfoRow>
+      )}
       {amenities && (
         <InfoRow icon={Store}>
           <Text size="base" style={tone.text}>
@@ -140,9 +142,11 @@ function ReviewPreview() {
                 <Text size="base" style={{...tone.text, flex: 1}}>
                   “{keyword.label}”
                 </Text>
-                <Text size="sm" style={tone.sub}>
-                  {keyword.count.toLocaleString('ko-KR')}
-                </Text>
+                {keyword.count !== undefined && (
+                  <Text size="sm" style={tone.sub}>
+                    {keyword.count.toLocaleString('ko-KR')}
+                  </Text>
+                )}
               </HStack>
             ))}
           </VStack>

@@ -40,7 +40,8 @@ import {tone} from '../tone';
 /* ---------- 데이터 모양 ---------- */
 
 /** '이런 점이 좋았어요' 막대 한 줄입니다. */
-export type KeywordStat = {emoji: string; label: string; count: number};
+/** count가 없으면(R1 자료는 순서만 있습니다) 막대는 순위대로 짧아지고 수는 보이지 않습니다. */
+export type KeywordStat = {emoji: string; label: string; count?: number};
 
 /** 리뷰 카드 아래의 키워드 칩 하나입니다. */
 export type ReviewKeyword = {emoji: string; label: string};
@@ -247,11 +248,12 @@ export function ReviewKindToggle({children, blog}: {children?: ReactNode; blog?:
 
 /* ---------- 이런 점이 좋았어요 ---------- */
 
-function KeywordBar({item, total, rank}: {item: KeywordStat; total: number; rank: number}) {
+function KeywordBar({item, total, rank, size}: {item: KeywordStat; total: number; rank: number; size: number}) {
   const fill = BAR_FILLS[Math.min(rank, BAR_FILLS.length - 1)];
+  const ratio = item.count !== undefined && total > 0 ? item.count / total : 0.6 * (1 - rank / Math.max(size, 1)) + 0.15;
   return (
     <VStack style={BAR_ROW}>
-      <VStack style={{...BAR_FILL, width: `${(item.count / total) * 100}%`, backgroundColor: fill}} aria-hidden />
+      <VStack style={{...BAR_FILL, width: `${ratio * 100}%`, backgroundColor: fill}} aria-hidden />
       <HStack vAlign="center" hAlign="between" paddingInline={4} gap={2} style={BAR_CONTENT}>
         <HStack gap={2} vAlign="center">
           <Text style={EMOJI} aria-hidden>
@@ -261,9 +263,11 @@ function KeywordBar({item, total, rank}: {item: KeywordStat; total: number; rank
             "{item.label}"
           </Text>
         </HStack>
-        <Text size="sm" weight="bold" style={TEAL_TEXT}>
-          {item.count}
-        </Text>
+        {item.count !== undefined && (
+          <Text size="sm" weight="bold" style={TEAL_TEXT}>
+            {item.count}
+          </Text>
+        )}
       </HStack>
     </VStack>
   );
@@ -298,19 +302,21 @@ export function KeywordSummary({
         </Text>
         <Icon icon={CircleHelp} size="sm" style={HELP_ICON} />
       </HStack>
-      <HStack gap={1} vAlign="center" paddingBlockStart={4}>
-        <Icon icon={Check} size="sm" style={TEAL_TEXT} />
-        <Text size="base" weight="bold" style={TEAL_TEXT}>
-          {totalLabel}
-        </Text>
-        <Text size="base" style={tone.sub}>
-          {people}
-        </Text>
-      </HStack>
+      {(totalLabel || people) && (
+        <HStack gap={1} vAlign="center" paddingBlockStart={4}>
+          <Icon icon={Check} size="sm" style={TEAL_TEXT} />
+          <Text size="base" weight="bold" style={TEAL_TEXT}>
+            {totalLabel}
+          </Text>
+          <Text size="base" style={tone.sub}>
+            {people}
+          </Text>
+        </HStack>
+      )}
       <VStack style={isOpen ? BAR_OPEN : BAR_CLIP}>
         <VStack style={BAR_LIST}>
           {items.map((item, index) => (
-            <KeywordBar key={item.label} item={item} total={total} rank={index} />
+            <KeywordBar key={item.label} item={item} total={total} rank={index} size={items.length} />
           ))}
         </VStack>
         {!isOpen && <VStack style={BAR_FADE} aria-hidden />}

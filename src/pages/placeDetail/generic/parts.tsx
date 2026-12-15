@@ -46,23 +46,23 @@ export function NoteBox({children}: {children: ReactNode}) {
 
 /** 지도와 주소 줄입니다(홈 탭, 정보 탭). 지도 키가 없으면 지도 칸 없이 주소만 둡니다. */
 export function PlaceMapSection({record, hasBand = true}: {record: PlaceRecord; hasBand?: boolean}) {
+  // R1 자료에는 좌표가 없는 가게가 있습니다. 그때는 지도 없이 주소만 둡니다(엉뚱한 곳에 핀을 찍지 않으려고).
+  const markers = record.coord ? [{key: 'place', position: record.coord, label: record.name, isCenter: true, hasDot: true}] : [];
+  const address = record.address.road ?? record.address.jibun ?? '';
   return (
     <VStack data-home-map="">
       <PlaceSection title="지도" hasBand={hasBand}>
         <VStack gap={4}>
-          <NaverMapView
-            label={`${record.name} 위치 지도`}
-            markers={[{key: 'place', position: record.coord, label: record.name, isCenter: true, hasDot: true}]}
-          />
+          <NaverMapView label={`${record.name} 위치 지도`} markers={markers} />
           <InfoRow icon={MapPin}>
             <Text size="base" style={tone.text}>
-              {record.address.road}{' '}
+              {address}{' '}
               <Text size="base" style={{...tone.weak, marginInline: '4px'}}>
                 ·
               </Text>
-              <CopyLink text={record.address.road} what="주소" isInline />
+              <CopyLink text={address} what="주소" isInline />
             </Text>
-            {record.address.jibun && (
+            {record.address.road && record.address.jibun && (
               <Text size="sm" style={tone.sub}>
                 지번 {record.address.jibun}
               </Text>

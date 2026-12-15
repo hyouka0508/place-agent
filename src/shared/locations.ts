@@ -10,8 +10,11 @@ import {HUBS, ORIGINS, type HubId} from './v2/travel.js';
 
 export type LatLng = {lat: number; lng: number};
 
-const byId: Record<PlaceId, LatLng & {address: string}> = Object.fromEntries(
-  Object.values(PLACES).map((p) => [p.id, {lat: p.record.coord.lat, lng: p.record.coord.lng, address: p.record.address.road}]),
+const byId: Partial<Record<PlaceId, LatLng & {address: string}>> = Object.fromEntries(
+  // 좌표가 없는 가게(R1 자료 일부)는 지도에서 뺍니다.
+  Object.values(PLACES).flatMap((p) =>
+    p.record.coord ? [[p.id, {lat: p.record.coord.lat, lng: p.record.coord.lng, address: p.record.address.road ?? p.record.address.jibun ?? ''}]] : [],
+  ),
 );
 
 /** 1판 상세 화면 키입니다. C5가 공통 상세 화면을 만들면 지웁니다. */

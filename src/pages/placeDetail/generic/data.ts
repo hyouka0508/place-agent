@@ -13,7 +13,10 @@ import type {MenuItem} from '../sections/menu';
  */
 export function photoUrl(record: PlaceRecord, file: string): string {
   if (/^(https?:)?\/\//.test(file) || file.startsWith('/')) return file;
-  return `${import.meta.env.BASE_URL}places/${record.id}/${file.replace(/^\.?\//, '')}`;
+  const clean = file.replace(/^\.?\//, '');
+  // R1 자료는 사진 경로를 지역 폴더 기준('01/photos/19.webp')으로 적습니다. data/places/<지역>/에서 그대로 내보냅니다(vite.config.ts placePhotos).
+  if (clean.startsWith(`${record.slug}/`)) return `${import.meta.env.BASE_URL}places/${record.hub}/${clean}`;
+  return `${import.meta.env.BASE_URL}places/${record.id}/${clean}`;
 }
 
 export const PHOTO_KINDS: {kind: string; label: string}[] = [
@@ -102,9 +105,11 @@ export function weeklyLines(record: PlaceRecord): {title: string; sub?: string}[
 
 export function stationLine(record: PlaceRecord): string {
   const {station} = record;
-  const exit = station.exit ? ` ${station.exit}번 출구` : '';
+  // R1 자료는 출구를 '11번 출구'처럼 적고, 예전 예시 자료는 '11'만 적었습니다.
+  const exit = station.exit ? ` ${/출구$/.test(String(station.exit)) ? station.exit : `${station.exit}번 출구`}` : '';
   const meters = station.meters ? `에서 ${station.meters.toLocaleString('ko-KR')}m` : '';
-  return `${station.name}${exit}${meters}, 걸어서 ${station.walkMinutes}분`;
+  const walk = station.walkMinutes !== undefined ? `, 걸어서 ${station.walkMinutes}분` : meters || exit ? '' : ' 근처';
+  return `${station.name}${exit}${meters}${walk}`;
 }
 
 /** 두 좌표 사이 거리(m)입니다. */

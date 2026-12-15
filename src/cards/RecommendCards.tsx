@@ -23,7 +23,7 @@ import {ChoiceChips, StatusChip} from '../components/chips';
 import PersonRow from '../components/PersonRow';
 import PlaceSheet from '../components/PlaceSheet';
 import {PEOPLE, USER_IDS, josa, type UserId} from '../shared/people';
-import {PLACES, type Evidence, type Fit, type PlaceId, type Ranked} from '../shared/places';
+import {PLACES, walkText, type Evidence, type Fit, type PlaceId, type Ranked} from '../shared/places';
 import {
   countWord,
   currentPlaces,
@@ -552,7 +552,7 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={info.name}
-      description={`${rank}순위 · ${info.category} · ${info.record.station.name}에서 걸어서 ${info.minutes}분`}
+      description={`${rank}순위 · ${info.category} · ${walkText(info.record)}`}
       footer={
         <ButtonRow>
           {canExclude && (
