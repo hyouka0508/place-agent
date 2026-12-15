@@ -46,7 +46,7 @@ python3 survey/analysis.py --data place-agent-responses.csv --codebook CODEBOOK-
 
 ## GPT 답
 
-참가자가 입력창에 직접 쓴 글 중 정해진 흐름과 상관없는 글에 GPT가 답합니다. 카드와 버튼, 후보와 순위는 GPT가 바꾸지 않습니다.
+처음 조건을 입력할 때는 지원하는 역 이름과 이동 수단, 예산, 음식 표현을 읽어 조건 초안을 채웁니다. 이후 대화는 서버가 의도를 해석하고 추천 순위는 조건에 맞춰 계산합니다.
 
 1. 글을 보내면 대화에 '답을 쓰고 있어요'가 나오고, 캐릭터가 생각 중(Thinking)으로 바뀝니다.
 2. 화면이 `/api/chat`에 답을 요청하고, 오는 글자를 차례로 보여 줍니다.
@@ -65,15 +65,11 @@ OPENAI_API_KEY=여기에 키
 OPENAI_MODEL=gpt-6.2-sol
 ```
 
-키 없이 GPT 답 흐름(글자가 차례로 오는지, 답과 후보 카드가 저장되는지)을 시험하려면 아래 명령을 실행합니다. 실제 GPT 대신 시험용 모델을 씁니다.
-
-```bash
-npm run check:chat
-```
+키 없이 대화 흐름과 투표, 예약을 검증하려면 `npm run check:v2`를 실행합니다. 플로우 A는 `npm run check:study`로 별도 검증합니다.
 
 ## 배포 (Vercel)
 
-배포 주소는 https://place-agent.vercel.app 입니다. 참가자 링크는 위 표처럼 주소 끝에 `?user=`를 붙입니다(예: https://place-agent.vercel.app/?user=p1). 예전 링크(`?user=ara`, `?user=jaeyeon`, `?user=jiwon`)도 같은 사람의 화면을 엽니다.
+[참여자용 기본 주소](https://place-agent.vercel.app/)를 한 명씩 각자의 브라우저에서 열도록 안내합니다. [진행자 화면](https://place-agent.vercel.app/?user=admin)에서 결과를 내보낼 수 있습니다. 사후 인터뷰 질문은 진행자 화면에서만 확인합니다.
 
 Vercel 프로젝트는 `hyouka0508/place-agent`입니다. 이 폴더는 이미 연결되어 있고(`.vercel/`), Vercel이 `npm run build`로 화면을 만들고 `api/` 폴더를 서버 함수로 올립니다.
 
@@ -116,7 +112,7 @@ vercel deploy --prod
 - `vercel deploy`로 직접 올릴 때 빼는 파일은 `.vercelignore`에 적어 두었습니다. `.env.local`은 올라가지 않습니다.
 - `vercel env pull`은 `.env.local`을 새로 써서 OpenAI 키가 지워질 수 있으므로 쓰지 않습니다.
 - 배포에서는 `ADMIN_PASSWORD`가 없으면 진행자 화면이 열리지 않습니다. 비밀번호를 바꾸려면 `vercel env add ADMIN_PASSWORD --force`로 넣고 다시 배포합니다.
-- Upstash 무료 요금제는 한 달에 명령 50만 번까지입니다. 화면 하나가 1초마다 방을 불러오므로, UT를 하지 않을 때는 배포 주소의 탭을 닫아 둡니다.
+- 열린 탭은 주기적으로 세션을 새로 읽습니다. 조사 후에는 탭을 닫아 주세요.
 
 ## 쓰는 라이브러리 (2026-12-05에 팀이 정함)
 
@@ -129,8 +125,8 @@ vercel deploy --prod
 | GPT 호출 | AI SDK 7 (`ai`, `@ai-sdk/openai`) | GPT가 정한 형식(답 글, 캐릭터 상태, 붙일 카드 이름)으로만 답하게 합니다. |
 | 형식 정의 | Zod 4 | GPT 답과 공유 상태의 형식을 정하고 검사합니다. |
 | 공유 상태 저장 | Upstash Redis (`@upstash/redis`) | Vercel 마켓플레이스에서 연결합니다. |
-| 공유 상태 불러오기 | TanStack Query 5 | 각 화면이 1초마다 상태를 다시 불러옵니다. |
-| 지도 | react-naver-maps 0.4 | 실제 네이버 지도를 D02 지역 카드, 추천 카드 위, 최종 확정 카드, 예약 확인 화면에 보여 줍니다. 지도 키가 없거나 인증에 실패하면 D02는 피그마 그림을 보여 주고, 나머지는 지도를 빼고 보여 줍니다. 지도를 띄울 주소는 네이버 클라우드 콘솔의 Web 서비스 URL에 등록해야 합니다. |
+| 공유 상태 불러오기 | TanStack Query 5 | 기본 간격은 4초이며 예정된 응답에 맞춰 더 일찍 갱신합니다. |
+| 지도 | react-naver-maps 0.4 | 실제 네이버 지도를 D02 지역 카드, 추천 카드 위, 최종 확정 카드, 예약 확인 화면에 보여 줍니다. 지도 키가 없거나 인증에 실패하면 지역 카드에는 출발지별 노선과 예상 이동 시간이 표시됩니다. 로컬 127.0.0.1에서도 같은 방식으로 표시됩니다. 지도를 띄울 주소는 네이버 클라우드 콘솔의 Web 서비스 URL에 등록해야 합니다. |
 | 아이콘 | Lucide (`lucide-react`) | Astryx 부품 안의 기본 아이콘도 테마에서 Lucide로 바꿨습니다. |
 | 움직임 | Motion (`motion`) | 메시지와 카드가 나타나는 움직임, 순위가 바뀔 때 카드가 자리를 옮기는 움직임에 씁니다. |
 | 글꼴 | Pretendard (`pretendard`) | 팀 글꼴입니다. |
@@ -156,13 +152,14 @@ npm run theme:build
 api/                 Vercel 서버 함수 (room.ts: 공유 상태 읽기와 바꾸기, chat.ts: GPT 답)
 server/              서버 함수와 개발 서버가 함께 쓰는 코드 (공유 상태 규칙, GPT 지시문과 답 만들기, Redis 저장소)
 docs/                인계 문서, 라이팅 원칙(writing-principles.md), 참고 자료
-scripts/             그림을 다시 내보낼 때 쓰는 스크립트, GPT 답 흐름 시험(check-chat.mjs)
+scripts/             장소 데이터 가져오기, 채팅·설문·플로우 A 회귀 검사
 src/
   main.tsx           앱 시작 파일 (Astryx 스타일, 팀 테마, TanStack Query 연결)
   App.tsx            휴대폰 화면 틀과 ?user= 주소에 따른 화면 고르기
   assets/            그림과 영상 (출처와 줄인 방법은 assets/README.md)
   components/        여러 화면에서 함께 쓰는 부품 (헤더, 캐릭터, 입력창, 말풍선, 카드, 칩, 후보 카드, 바텀 시트)
   shared/            브라우저와 서버가 함께 쓰는 규칙 (사람, 음식점, 공유 상태 모양, 행동 목록, 행동을 적용하는 reducer)
+  survey/            중간 설문과 사후 설문 문항, 화면, 저장 및 복구
   state/             공유 상태를 불러오고 행동을 보내는 코드 (TanStack Query)
   cards/             대화 안에 들어가는 카드 (초대, 조건, 추천, 투표, 예약)
   pages/             화면 (온보딩, 대화, 음식점 상세, 예약 완료, 진행자 화면, 첫 화면)
