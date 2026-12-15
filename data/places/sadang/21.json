@@ -1,0 +1,614 @@
+{
+ "schemaVersion": 1,
+ "id": "sadang-21",
+ "slug": "21",
+ "hub": "sadang",
+ "name": "훈스돈까스 방배직영점",
+ "category": "japanese",
+ "categoryLabel": "일식",
+ "foodTags": [
+  "meat",
+  "noodle"
+ ],
+ "scenarioRole": null,
+ "intro": "사당역 11번 출구 근처 1층의 돈까스 정식집이에요. 등심·안심 돈까스에 간장 닭안심을 곁들인 정식과 냉모밀이 주메뉴예요.",
+ "address": {
+  "road": "서울 서초구 방배천로 42 1층",
+  "jibun": "서울 서초구 방배동 453-29"
+ },
+ "coord": null,
+ "station": {
+  "name": "사당역",
+  "line": "2·4호선",
+  "exit": "11번 출구",
+  "meters": 277,
+  "walkMinutes": 5
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:00",
+    "close": "20:30",
+    "lastOrder": "19:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": true
+   },
+   {
+    "day": "수",
+    "open": "11:00",
+    "close": "20:30",
+    "lastOrder": "19:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:00",
+    "close": "20:30",
+    "lastOrder": "19:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:00",
+    "close": "20:30",
+    "lastOrder": "19:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:00",
+    "close": "20:30",
+    "lastOrder": "19:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:00",
+    "close": "20:30",
+    "lastOrder": "19:30",
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": "매주 화요일",
+  "note": "다이닝코드 표기. 라스트오더 19:30은 일부 요일에만 표기돼 있었음. 브레이크타임 표기 없음.",
+  "known": true
+ },
+ "phone": "0507-1322-8885",
+ "naverPlaceId": "1881941743",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1881941743",
+ "menu": [
+  {
+   "name": "등심+간장 구름닭안심",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": "시그니처 구성",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "치즈+간장 구름닭안심",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": "시그니처 구성",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "등심 안심 정식",
+   "price": 14000,
+   "priceText": "14,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "치즈 안심 정식",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "치즈 새우 정식",
+   "price": 15900,
+   "priceText": "15,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "가락우동 정식",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "21/photos/09.webp"
+  },
+  {
+   "name": "냉모밀 정식",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "땡초냉우동",
+   "price": 9500,
+   "priceText": "9,500원",
+   "description": "매콤한 냉우동",
+   "isSignature": false,
+   "photo": "21/photos/09.webp"
+  }
+ ],
+ "budget": {
+  "min": 15000,
+  "max": 20000,
+  "label": "1인 1.5~2만원"
+ },
+ "rating": 4.5,
+ "ratingSource": "diningcode",
+ "visitorReviewCount": 5,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "돈까스 정식",
+   "count": null
+  },
+  {
+   "label": "간장 닭안심이 별미",
+   "count": null
+  },
+  {
+   "label": "혼밥하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "응대가 친절해요",
+   "count": null
+  },
+  {
+   "label": "화요일 휴무",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "캐주얼하게 한 끼 먹기 좋은 돈까스집이라는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "21/photos/03.webp"
+  },
+  {
+   "text": "맛 평가는 좋은 편이고 응대가 친절하다는 이야기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "21/photos/06.webp"
+  },
+  {
+   "text": "가격은 보통이라는 의견이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "21/photos/10.webp"
+  },
+  {
+   "text": "혼밥이나 가벼운 식사 모임으로 찾는다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "21/photos/14.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "블로그마다 주차불가/공영주차장 이용으로 엇갈림",
+  "groupSeating": null,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": [
+   "셀프바",
+   "배달",
+   "혼밥 태그"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "21/photos/01.webp",
+   "kind": "food",
+   "dish": "돈까스정식",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/07.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/02.webp",
+   "kind": "food",
+   "dish": "냉소바",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/03.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/04.webp",
+   "kind": "food",
+   "dish": "치즈돈까스",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/05.webp",
+   "kind": "food",
+   "dish": "붓카케우동",
+   "width": 1080,
+   "height": 994,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/06.webp",
+   "kind": "food",
+   "dish": "붓카케우동",
+   "width": 1080,
+   "height": 1048,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/08.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/09.webp",
+   "kind": "food",
+   "dish": "우동",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/10.webp",
+   "kind": "food",
+   "dish": "카레돈까스",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/11.webp",
+   "kind": "food",
+   "dish": "냉우동",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/12.webp",
+   "kind": "food",
+   "dish": "붓카케우동",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/14.webp",
+   "kind": "food",
+   "dish": "우동",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/15.webp",
+   "kind": "food",
+   "dish": "감자튀김",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/16.webp",
+   "kind": "food",
+   "dish": "소바",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/17.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/18.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 988,
+   "height": 658,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/19.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/20.webp",
+   "kind": "food",
+   "dish": "냉우동",
+   "width": 720,
+   "height": 1552,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/21.webp",
+   "kind": "food",
+   "dish": "냉우동",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/22.webp",
+   "kind": "food",
+   "dish": "치즈돈까스",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/23.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/24.webp",
+   "kind": "food",
+   "dish": "카레",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/25.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/26.webp",
+   "kind": "food",
+   "dish": "치즈돈까스",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/27.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/28.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/29.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/30.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/31.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/32.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/33.webp",
+   "kind": "food",
+   "dish": "돈까스",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/34.webp",
+   "kind": "food",
+   "dish": "오로시소바",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/35.webp",
+   "kind": "food",
+   "dish": "돈까스정식",
+   "width": 1080,
+   "height": 1919,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/36.webp",
+   "kind": "food",
+   "dish": "냉소바",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/37.webp",
+   "kind": "food",
+   "dish": "돈까스정식",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/39.webp",
+   "kind": "food",
+   "dish": "돈까스정식",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/41.webp",
+   "kind": "food",
+   "dish": "돈까스정식",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/42.webp",
+   "kind": "food",
+   "dish": "냉우동",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/43.webp",
+   "kind": "food",
+   "dish": "맥주",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1881941743",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "방배천로 42 1층(방배동 453-29), 사당역 11번 출구 쪽.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=xVkSVEP96yUT"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 전화는 블로그에 070-4090-8883으로도 적혀 있음. 역 거리·도보 시간(277m, 5분)은 다이닝코드에 실린 블로그 후기 기준. 평가 건수가 5건으로 적음."
+ }
+}

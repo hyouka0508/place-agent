@@ -1,0 +1,672 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-22",
+ "slug": "22",
+ "hub": "gyodae",
+ "name": "미테이블 교대직영점",
+ "category": "western",
+ "categoryLabel": "양식·파스타",
+ "foodTags": [
+  "meat",
+  "noodle"
+ ],
+ "scenarioRole": null,
+ "intro": "교대역과 서초역 사이 2층에 있는 캐주얼 양식당으로, 파스타와 스테이크 세트를 주로 내요. 식전 스프와 빵을 무료로 줘요.",
+ "address": {
+  "road": "서울특별시 서초구 반포대로30길 44-5 파크뷰빌딩 2층",
+  "jibun": "서울특별시 서초구 서초동 1555-14"
+ },
+ "coord": null,
+ "station": {
+  "name": "교대역",
+  "line": "2·3호선",
+  "exit": "9번 출구",
+  "meters": 310,
+  "walkMinutes": 5
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": "20:50",
+    "breakTime": "14:50-17:00",
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": "20:50",
+    "breakTime": "14:50-17:00",
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": "20:50",
+    "breakTime": "14:50-17:00",
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": "20:50",
+    "breakTime": "14:50-17:00",
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": "20:50",
+    "breakTime": "14:50-17:00",
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:30",
+    "close": "20:30",
+    "lastOrder": "19:50",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:30",
+    "close": "20:30",
+    "lastOrder": "19:50",
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "다이닝코드 기준(2026-10 스냅샷). 주말 브레이크타임은 표시 없음. 정기휴무 명시 없음, 달력에 10/15·10/16이 휴무로 찍혀 있어 임시휴무 가능성 있음. 역 거리·도보 시간은 블로그 후기 기준.",
+  "known": true
+ },
+ "phone": "0507-1351-4112",
+ "naverPlaceId": "1977127648",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1977127648",
+ "menu": [
+  {
+   "name": "2인 바베큐립 세트",
+   "price": 59600,
+   "priceText": "59,600원",
+   "description": "바베큐 폭립, 킹쉬림프 알리오올리오, 핫윙 4조각, 에이드 2잔 구성",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "2인 스테이크 세트",
+   "price": 69600,
+   "priceText": "69,600원",
+   "description": "꽃등심 스테이크, 킹쉬림프 알리오올리오, 감자튀김, 에이드 2잔 구성",
+   "isSignature": true,
+   "photo": "22/photos/01.webp"
+  },
+  {
+   "name": "청양킹쉬림프크림파스타",
+   "price": 18900,
+   "priceText": "18,900원",
+   "description": "청양고추로 매콤함을 더한 새우 크림 파스타(블로그 가격)",
+   "isSignature": true,
+   "photo": "22/photos/22.webp"
+  },
+  {
+   "name": "스테이크 로제 리조또",
+   "price": 19900,
+   "priceText": "19,900원",
+   "description": "스테이크를 올린 로제 리조또(블로그 가격)",
+   "isSignature": false,
+   "photo": "22/photos/01.webp"
+  },
+  {
+   "name": "쉬림프 해장빼쉐",
+   "price": 17900,
+   "priceText": "17,900원",
+   "description": "새우를 넣은 얼큰한 토마토 해산물 파스타(블로그 가격)",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "랍스타·킹프라운 & 부채살 스테이크",
+   "price": 57900,
+   "priceText": "57,900원",
+   "description": "랍스터·새우와 부채살 스테이크 플래터(블로그 가격)",
+   "isSignature": false,
+   "photo": "22/photos/01.webp"
+  },
+  {
+   "name": "핫윙 4조각",
+   "price": 4500,
+   "priceText": "4,500원",
+   "description": "사이드 치킨윙(블로그 가격)",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "스프&빵",
+   "price": 0,
+   "priceText": "0원",
+   "description": "방문 고객에게 무료 제공",
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 30000,
+  "label": "1인 2~3만원"
+ },
+ "rating": 4.3,
+ "ratingSource": "diningcode (16 reviews)",
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "스프와 빵이 무료예요",
+   "count": null
+  },
+  {
+   "label": "데이트하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "단체석 있어요",
+   "count": null
+  },
+  {
+   "label": "무료 주차돼요",
+   "count": null
+  },
+  {
+   "label": "스테이크 세트 있어요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "파스타 맛과 스테이크 육즙이 좋다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/02.webp"
+  },
+  {
+   "text": "데이트나 기념일, 소모임 장소로 추천하는 리뷰가 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/05.webp"
+  },
+  {
+   "text": "분위기가 조용하고 깔끔하다는 의견이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/10.webp"
+  },
+  {
+   "text": "직원 응대가 친절하다는 평이 자주 보여요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/13.webp"
+  },
+  {
+   "text": "가성비가 좋다는 의견과 조금 비싸다는 의견이 갈려요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/17.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "free",
+  "parkingNote": "다이닝코드 '무료주차' 태그. 블로그: 건물 옆 주차, 만차 시 인근 공영주차장 1시간 지원.",
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "무료주차",
+   "예약가능",
+   "QR(캐치테이블) 주문",
+   "4인석 11개·2인석 4개, 파티션 공간(블로그)",
+   "콜키지 유료(블로그)",
+   "포장·배달 가능(블로그)",
+   "비건 메뉴(블로그)",
+   "남녀 분리 화장실(블로그)"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "22/photos/14.webp",
+   "kind": "food",
+   "dish": "랍스터 스테이크",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/38.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/01.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/02.webp",
+   "kind": "food",
+   "dish": "랍스터 파스타",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/03.webp",
+   "kind": "food",
+   "dish": "폭립",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/04.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/05.webp",
+   "kind": "food",
+   "dish": "랍스터 스테이크",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/06.webp",
+   "kind": "food",
+   "dish": "랍스터 파스타",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/08.webp",
+   "kind": "food",
+   "dish": "랍스터 스테이크",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/10.webp",
+   "kind": "food",
+   "dish": "랍스터 파스타",
+   "width": 1080,
+   "height": 1512,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/11.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/12.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/13.webp",
+   "kind": "food",
+   "dish": "랍스터 파스타",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/15.webp",
+   "kind": "food",
+   "dish": "랍스터 파스타",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/16.webp",
+   "kind": "food",
+   "dish": "랍스터 스테이크",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/17.webp",
+   "kind": "food",
+   "dish": "랍스터 스테이크",
+   "width": 1080,
+   "height": 811,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/18.webp",
+   "kind": "food",
+   "dish": "랍스터 스테이크",
+   "width": 1047,
+   "height": 1047,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/19.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/21.webp",
+   "kind": "food",
+   "dish": "랍스터",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/22.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/23.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/24.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/25.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/26.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/27.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/28.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/29.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/30.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/31.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/32.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 614,
+   "height": 333,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/33.webp",
+   "kind": "food",
+   "dish": "바게트",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/34.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/35.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 609,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/36.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/37.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/39.webp",
+   "kind": "food",
+   "dish": "바게트",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/40.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/41.webp",
+   "kind": "food",
+   "dish": "피클·수프",
+   "width": 1080,
+   "height": 732,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/43.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/44.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 609,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/45.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 609,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/46.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 609,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/47.webp",
+   "kind": "food",
+   "dish": "감자튀김",
+   "width": 1080,
+   "height": 609,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/49.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/50.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1977127648",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "반포대로30길 44-5(서초동), 교대역·서초역 사이 — 교대 허브 맞음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=zt5cETy9tgw2"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 개별 단품 가격은 다이닝코드에 인용된 블로그 후기(연도 불명) 기준이라 최신이 아닐 수 있음. 식신·테이블링 페이지는 열리지 않음. 결제수단 정보 없음."
+ }
+}

@@ -1,0 +1,633 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-16",
+ "slug": "16",
+ "hub": "gangnam",
+ "name": "퀸즈가든 강남역점",
+ "category": "shabu",
+ "categoryLabel": "샤브·전골",
+ "foodTags": [
+  "soup",
+  "meat",
+  "noodle"
+ ],
+ "scenarioRole": "국물",
+ "intro": "샤브샤브와 고기구이를 한 상에서 무한리필로 즐기는 강남역 샤브 뷔페예요. 채소와 사리, 월남쌈 재료를 셀프바에서 마음껏 가져다 먹을 수 있어요.",
+ "address": {
+  "road": "서울특별시 서초구 강남대로53길 7 강남애니타워 지하1층",
+  "jibun": "서울특별시 서초구 서초동 1330-20"
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "2호선·신분당선",
+  "exit": "5번 출구",
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "다이닝코드 표기 매일 10:00~22:00. 브레이크·라스트오더·휴무 표기 없음, 방문 전 확인 권장.",
+  "known": true
+ },
+ "phone": "0507-1361-0531",
+ "naverPlaceId": "36860188",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/36860188",
+ "menu": [
+  {
+   "name": "우삼겹구이 & 샤브 무한리필 (디너)",
+   "price": 28900,
+   "priceText": "28,900원",
+   "description": "구이와 샤브를 함께 무한리필",
+   "isSignature": true,
+   "photo": "16/photos/33.webp"
+  },
+  {
+   "name": "삼겹구이 & 샤브 무한리필 (디너)",
+   "price": 26900,
+   "priceText": "26,900원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "퀸즈가든 디너 (단품)",
+   "price": 17900,
+   "priceText": "17,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "퀸즈가든 스페셜",
+   "price": 32900,
+   "priceText": "32,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "우삼겹구이 & 샤브 무한리필 (런치)",
+   "price": 26900,
+   "priceText": "26,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "16/photos/33.webp"
+  },
+  {
+   "name": "퀸즈가든 런치 (단품)",
+   "price": 13900,
+   "priceText": "13,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "닭한마리칼국수 (디너)",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "16/photos/24.webp"
+  },
+  {
+   "name": "셀프바 채소 18종",
+   "price": 0,
+   "priceText": "0원",
+   "description": "무료 무제한",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "칼국수·물만두·월남쌈 등",
+   "price": 0,
+   "priceText": "0원",
+   "description": "무료 무제한",
+   "isSignature": false,
+   "photo": "16/photos/24.webp"
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 30000,
+  "label": "1인 2~3만원"
+ },
+ "rating": 4.0,
+ "ratingSource": "diningcode (8명 평가)",
+ "visitorReviewCount": 8,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "무한리필이에요",
+   "count": null
+  },
+  {
+   "label": "구이랑 샤브 같이",
+   "count": null
+  },
+  {
+   "label": "셀프바가 넓어요",
+   "count": null
+  },
+  {
+   "label": "가성비 좋아요",
+   "count": null
+  },
+  {
+   "label": "단체로 가기 좋아요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "고기 무한리필 구성이 만족스럽고 가성비가 좋다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "16/photos/07.webp"
+  },
+  {
+   "text": "채소와 사리를 무제한으로 먹을 수 있어 좋다는 후기가 이어져요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "16/photos/14.webp"
+  },
+  {
+   "text": "육수는 자극적이지 않고 무난하다는 의견이에요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "16/photos/18.webp"
+  },
+  {
+   "text": "바닥이 미끄러워 조심해야 한다는 지적이 있었어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "16/photos/23.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "free",
+  "parkingNote": "다이닝코드 무료주차 태그 2건, 조건 미상",
+  "groupSeating": true,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": [
+   "셀프바 무제한",
+   "학생 20% 할인(학생증)",
+   "회식·가족외식 태그",
+   "넓은 매장"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "16/photos/02.webp",
+   "kind": "food",
+   "dish": "소고기 샤브샤브 고기 모둠",
+   "width": 820,
+   "height": 863,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/01.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 644,
+   "height": 533,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/05.webp",
+   "kind": "food",
+   "dish": "생맥주",
+   "width": 818,
+   "height": 843,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/06.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 719,
+   "height": 540,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/07.webp",
+   "kind": "food",
+   "dish": "샤브샤브 고기 모둠",
+   "width": 807,
+   "height": 764,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/09.webp",
+   "kind": "food",
+   "dish": "샤브샤브와 삼겹구이",
+   "width": 500,
+   "height": 500,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/10.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 500,
+   "height": 500,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/11.webp",
+   "kind": "food",
+   "dish": "소고기 샤브샤브",
+   "width": 500,
+   "height": 500,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/13.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 817,
+   "height": 605,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/14.webp",
+   "kind": "food",
+   "dish": "샤브샤브와 우삼겹구이",
+   "width": 834,
+   "height": 782,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/15.webp",
+   "kind": "food",
+   "dish": "샤브샤브와 삼겹구이",
+   "width": 843,
+   "height": 872,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/17.webp",
+   "kind": "food",
+   "dish": "샤브샤브 고기 모둠",
+   "width": 851,
+   "height": 835,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/18.webp",
+   "kind": "food",
+   "dish": "샤브샤브 고기 모둠",
+   "width": 821,
+   "height": 839,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/19.webp",
+   "kind": "food",
+   "dish": "샐러드바",
+   "width": 812,
+   "height": 762,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/20.webp",
+   "kind": "food",
+   "dish": "소고기 샤브샤브",
+   "width": 835,
+   "height": 746,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/23.webp",
+   "kind": "food",
+   "dish": "생맥주",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/24.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/25.webp",
+   "kind": "food",
+   "dish": "닭백숙",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/26.webp",
+   "kind": "food",
+   "dish": "삼겹살 구이",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/27.webp",
+   "kind": "food",
+   "dish": "샤브샤브 육수",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/28.webp",
+   "kind": "food",
+   "dish": "샤브샤브 육수",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/30.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/31.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/32.webp",
+   "kind": "food",
+   "dish": "소고기 샤브샤브",
+   "width": 604,
+   "height": 617,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/33.webp",
+   "kind": "food",
+   "dish": "우삼겹",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/34.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/35.webp",
+   "kind": "food",
+   "dish": "샤브샤브 고기 모둠",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/36.webp",
+   "kind": "food",
+   "dish": "월남쌈",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/37.webp",
+   "kind": "food",
+   "dish": "소고기 샤브샤브",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/38.webp",
+   "kind": "food",
+   "dish": "샤브샤브와 삼겹구이",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/39.webp",
+   "kind": "food",
+   "dish": "월남쌈",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/40.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1920,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/41.webp",
+   "kind": "food",
+   "dish": "샤브샤브와 삼겹구이",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/43.webp",
+   "kind": "food",
+   "dish": "소고기 샤브샤브",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/44.webp",
+   "kind": "food",
+   "dish": "샐러드바",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/45.webp",
+   "kind": "food",
+   "dish": "샤브샤브 육수",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/46.webp",
+   "kind": "food",
+   "dish": "샤브샤브 고기 모둠",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/47.webp",
+   "kind": "food",
+   "dish": "소고기 샤브샤브",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/48.webp",
+   "kind": "food",
+   "dish": "훈제오리 구이",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/49.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/50.webp",
+   "kind": "menuBoard",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36860188",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "서초구 서초동 강남애니타워 지하, 강남역 5번 출구 쪽. 폐업 공지 없음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=DVqzGFATDqk3"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 5번 출구 도보 2~5분은 블로그 발췌라 범위만 기록(walkMinutes null). 셀프바 항목은 가격 0원(무료)로 기록. 매장 사이트와 당근 페이지는 읽지 못함."
+ }
+}

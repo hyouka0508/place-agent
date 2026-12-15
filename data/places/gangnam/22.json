@@ -1,0 +1,676 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-22",
+ "slug": "22",
+ "hub": "gangnam",
+ "name": "브리비트 강남역",
+ "category": "western",
+ "categoryLabel": "양식·파스타",
+ "foodTags": [
+  "noodle"
+ ],
+ "scenarioRole": null,
+ "intro": "신논현역과 강남역 사이 골목의 파스타·뇨끼 레스토랑이에요. 분위기가 좋아 데이트나 소개팅 장소로 많이 찾아요.",
+ "address": {
+  "road": "서울특별시 강남구 강남대로102길 31 1층",
+  "jibun": "서울특별시 강남구 역삼동 617-4"
+ },
+ "coord": null,
+ "station": {
+  "name": "신논현역",
+  "line": "9호선·신분당선",
+  "exit": "6번 출구",
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:30",
+    "close": "21:15",
+    "lastOrder": "20:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "11:30",
+    "close": "21:15",
+    "lastOrder": "20:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:30",
+    "close": "21:15",
+    "lastOrder": "20:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:30",
+    "close": "21:15",
+    "lastOrder": "20:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:30",
+    "close": "21:15",
+    "lastOrder": "20:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:30",
+    "close": "21:15",
+    "lastOrder": "20:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:30",
+    "close": "21:15",
+    "lastOrder": "20:30",
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "다이닝코드 기준 매일 11:30~21:15, 라스트오더 20:30. 한 블로그는 마감을 20:30으로 적음. 브레이크·휴무 표기 없음.",
+  "known": true
+ },
+ "phone": "0507-1351-9197",
+ "naverPlaceId": "1818558157",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1818558157",
+ "menu": [
+  {
+   "name": "연어 스테이크 파스타",
+   "price": 19900,
+   "priceText": "19,900원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "잠봉 매콤 리조또",
+   "price": 18900,
+   "priceText": "18,900원",
+   "description": null,
+   "isSignature": true,
+   "photo": "22/photos/17.webp"
+  },
+  {
+   "name": "대파크림 옥수수 뇨끼",
+   "price": 18900,
+   "priceText": "18,900원",
+   "description": null,
+   "isSignature": true,
+   "photo": "22/photos/05.webp"
+  },
+  {
+   "name": "브리비트 시그니처 스테이크",
+   "price": 37900,
+   "priceText": "37,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "매콤 봉골레 오일 파스타",
+   "price": 18900,
+   "priceText": "18,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "포르치니 새우 뇨끼",
+   "price": 17900,
+   "priceText": "17,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "22/photos/48.webp"
+  },
+  {
+   "name": "베이컨 크림 파스타",
+   "price": 18900,
+   "priceText": "18,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "겉바속촉! 매콤 가지튀김",
+   "price": 10900,
+   "priceText": "10,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "트러플 감자튀김",
+   "price": 10900,
+   "priceText": "10,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "그릭 요거트 & 토마토 샐러드",
+   "price": 11900,
+   "priceText": "11,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "시그니처 버터 하이볼",
+   "price": 6900,
+   "priceText": "6,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 30000,
+  "label": "1인 2~3만원"
+ },
+ "rating": 4.5,
+ "ratingSource": "diningcode (21명 평가)",
+ "visitorReviewCount": 21,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "데이트하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "뇨끼가 유명해요",
+   "count": null
+  },
+  {
+   "label": "여러 메뉴 나눠 먹어요",
+   "count": null
+  },
+  {
+   "label": "주말엔 웨이팅 있어요",
+   "count": null
+  },
+  {
+   "label": "직원이 친절해요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "연어 스테이크 파스타와 잠봉 리조또를 추천하는 후기가 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/04.webp"
+  },
+  {
+   "text": "가지튀김이 바삭하고 소스와 잘 어울린다는 평이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/07.webp"
+  },
+  {
+   "text": "분위기가 좋아 데이트나 기념일에 어울린다는 의견이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/11.webp"
+  },
+  {
+   "text": "주말엔 기다려야 해서 예약을 권하는 후기가 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/15.webp"
+  },
+  {
+   "text": "연어 메뉴가 다소 느끼하다는 의견도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/20.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "none",
+  "parkingNote": "주차 불가, 근처 공영주차장 이용 권장 후기",
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "네이버·캐치테이블 예약",
+   "테라스형 야외 좌석",
+   "현장 웨이팅",
+   "와이파이",
+   "콜키지·반려동물 불가"
+  ]
+ },
+ "payments": [
+  "간편결제"
+ ],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "22/photos/16.webp",
+   "kind": "food",
+   "dish": "카프레제 샐러드",
+   "width": 609,
+   "height": 609,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/18.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/01.webp",
+   "kind": "food",
+   "dish": "유럽식 한상",
+   "width": 872,
+   "height": 872,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/03.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/04.webp",
+   "kind": "food",
+   "dish": "토마토 파스타",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/05.webp",
+   "kind": "food",
+   "dish": "옥수수 뇨끼",
+   "width": 1080,
+   "height": 1082,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/06.webp",
+   "kind": "food",
+   "dish": "스테이크 플레이트",
+   "width": 873,
+   "height": 873,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/07.webp",
+   "kind": "food",
+   "dish": "치즈 치킨 파스타",
+   "width": 811,
+   "height": 811,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/08.webp",
+   "kind": "food",
+   "dish": "토마토 리가토니",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/09.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/10.webp",
+   "kind": "food",
+   "dish": "옥수수 뇨끼",
+   "width": 932,
+   "height": 932,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/11.webp",
+   "kind": "food",
+   "dish": "새우 크림 뇨끼",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/12.webp",
+   "kind": "food",
+   "dish": "치즈 치킨 파스타",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/13.webp",
+   "kind": "food",
+   "dish": "치즈 치킨 파스타",
+   "width": 895,
+   "height": 895,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/14.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/15.webp",
+   "kind": "food",
+   "dish": "스테이크 플레이트",
+   "width": 844,
+   "height": 844,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/17.webp",
+   "kind": "food",
+   "dish": "리조또",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/19.webp",
+   "kind": "food",
+   "dish": "치즈 치킨 파스타",
+   "width": 833,
+   "height": 833,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/20.webp",
+   "kind": "food",
+   "dish": "토마토 리가토니",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/22.webp",
+   "kind": "food",
+   "dish": "치즈 치킨 파스타",
+   "width": 995,
+   "height": 663,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/27.webp",
+   "kind": "food",
+   "dish": "치즈 치킨 파스타",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/28.webp",
+   "kind": "food",
+   "dish": "크림 수프",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/30.webp",
+   "kind": "food",
+   "dish": "치즈 치킨 파스타와 봉골레",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/31.webp",
+   "kind": "food",
+   "dish": "에이드",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/32.webp",
+   "kind": "food",
+   "dish": "에이드",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/33.webp",
+   "kind": "food",
+   "dish": "에이드",
+   "width": 1080,
+   "height": 1353,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/34.webp",
+   "kind": "food",
+   "dish": "옥수수 뇨끼",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/35.webp",
+   "kind": "food",
+   "dish": "토마토 리가토니",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/36.webp",
+   "kind": "food",
+   "dish": "파스타와 에이드",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/37.webp",
+   "kind": "food",
+   "dish": "카프레제 샐러드",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/38.webp",
+   "kind": "food",
+   "dish": "카프레제 샐러드",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/39.webp",
+   "kind": "food",
+   "dish": "카프레제 샐러드",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/40.webp",
+   "kind": "food",
+   "dish": "에이드",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/41.webp",
+   "kind": "food",
+   "dish": "스테이크와 치즈 파스타",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/42.webp",
+   "kind": "food",
+   "dish": "뇨끼와 리가토니",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/43.webp",
+   "kind": "food",
+   "dish": "토마토 리가토니",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/44.webp",
+   "kind": "food",
+   "dish": "토마토 리가토니",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/45.webp",
+   "kind": "food",
+   "dish": "봉골레 파스타",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/46.webp",
+   "kind": "food",
+   "dish": "카프레제 샐러드",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/47.webp",
+   "kind": "food",
+   "dish": "리조또",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/48.webp",
+   "kind": "food",
+   "dish": "뇨끼",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/49.webp",
+   "kind": "food",
+   "dish": "치즈 치킨 파스타",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/50.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1818558157",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "다이닝코드 상호 '브리비트 강남역점', 역삼동 강남대로102길로 신논현역에 더 가까움(강남 허브 범위 안). 폐업 공지 없음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=EBHjco44Zr8v"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 신논현역 6번 출구 거리는 블로그마다 약 200m·333m로 달라 비워 둠. 강남역에서는 도보 약 10분이라는 블로그 언급. 결제·단체석·예약은 다이닝코드에 실린 블로그 발췌 기준."
+ }
+}

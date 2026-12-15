@@ -1,0 +1,587 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-07",
+ "slug": "07",
+ "hub": "gyodae",
+ "name": "서라벌한정식 서초 본점",
+ "category": "korean",
+ "categoryLabel": "한식",
+ "foodTags": [
+  "meat",
+  "seafood",
+  "rawOptional",
+  "soup"
+ ],
+ "scenarioRole": null,
+ "intro": "서초역 법조타운 지하에 있는 큰 규모의 한정식집으로, 계절 죽부터 회·구이·찌개까지 차례로 나오는 코스 상차림을 냅니다. 단독룸이 있어 상견례나 가족 모임 장소로 알려져 있습니다.",
+ "address": {
+  "road": "서울 서초구 법원로3길 6-9 법조빌딩 지하1층",
+  "jibun": "서울 서초구 서초동 1706-3"
+ },
+ "coord": null,
+ "station": {
+  "name": "서초역",
+  "line": "2호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": true
+   },
+   {
+    "day": "화",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:30",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": "매주 월요일",
+  "note": "공식 사이트(seorabol.kr) 표기. 브레이크타임·라스트오더는 찾은 출처에 없음. 월요일 휴무는 공식 사이트 한 곳만 확인돼 확인 필요.",
+  "known": true
+ },
+ "phone": "02-599-5288",
+ "naverPlaceId": "37765648",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/37765648",
+ "menu": [
+  {
+   "name": "평일점심특선",
+   "price": 29000,
+   "priceText": "29,000원",
+   "description": "평일 점심용 한정식 상차림",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "진(眞)정식",
+   "price": 45000,
+   "priceText": "45,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "서라벌(徐羅伐)정식",
+   "price": 49000,
+   "priceText": "49,000원",
+   "description": "회·잡채·숯불구이·전복구이 등이 차례로 나오는 기본 코스",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "일품(一品)정식",
+   "price": 59000,
+   "priceText": "59,000원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "명품(名品)정식",
+   "price": 85000,
+   "priceText": "85,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "수라상(水剌床)정식",
+   "price": 150000,
+   "priceText": "150,000원",
+   "description": "가장 높은 단계의 상차림",
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 45000,
+  "max": 59000,
+  "label": "1인 4.5~6만원"
+ },
+ "rating": 3.1,
+ "ratingSource": "polle",
+ "visitorReviewCount": 1,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "코스로 차려 나와요",
+   "count": null
+  },
+  {
+   "label": "단독룸 있어요",
+   "count": null
+  },
+  {
+   "label": "상견례하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "발렛 주차돼요",
+   "count": null
+  },
+  {
+   "label": "가족 모임에 좋아요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "가족 모임이나 상견례처럼 격식 있는 자리로 찾는다는 후기가 많습니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "07/photos/22.webp"
+  },
+  {
+   "text": "차를 가져가면 진입과 주차가 번거로워 발렛을 쓰는 편이 낫다고 합니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "07/photos/29.webp"
+  },
+  {
+   "text": "서초역에서 가까워 대중교통으로 가기를 권하는 의견이 있습니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "07/photos/20.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "발렛파킹 가능(뽈레 태그). 자가 주차는 어렵다는 후기",
+  "groupSeating": null,
+  "reservation": true,
+  "privateRoom": true,
+  "raw": [
+   "발렛파킹",
+   "예약 가능(전화)",
+   "유아의자",
+   "단독룸(공식 사이트)",
+   "매장 430평"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "07/photos/20.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 719,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/01.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 719,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/02.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/03.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 719,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/04.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/05.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/06.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/07.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/09.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/10.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 719,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/11.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/12.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 719,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/13.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/14.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 719,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/15.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 719,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/16.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/17.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 719,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/18.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 719,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/19.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 719,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/21.webp",
+   "kind": "food",
+   "dish": "공기밥과 찌개",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/22.webp",
+   "kind": "food",
+   "dish": "한정식 코스",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/23.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/24.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/25.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/26.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/27.webp",
+   "kind": "food",
+   "dish": "갈비 전복 철판구이",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/28.webp",
+   "kind": "food",
+   "dish": "회와 잡채",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/29.webp",
+   "kind": "food",
+   "dish": "송이버섯 구이",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/30.webp",
+   "kind": "food",
+   "dish": "갈비 전복 구이",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/32.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/33.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/34.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/35.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/36.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/37.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/38.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/39.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/40.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/41.webp",
+   "kind": "food",
+   "dish": "갈비 전복 철판구이",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37765648",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "공식 사이트·뽈레 주소(법원로3길 6-9, 서초동 1706-3)가 서초역 법조타운 쪽으로 허브와 일치.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://seorabol.kr/39",
+   "https://seorabol.kr/37",
+   "https://polle.com/place/3NvGZY/%EC%84%9C%EB%9D%BC%EB%B2%8C%20%ED%95%9C%EC%A0%95%EC%8B%9D"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 다이닝코드·테이블링·메뉴판·식신 페이지는 열리지 않음. 리뷰 근거가 뽈레 1건뿐이라 reviewSummaries는 3개만 둠(대표성 낮음). 1인 예산은 저녁에 서라벌~일품정식 기준."
+ }
+}

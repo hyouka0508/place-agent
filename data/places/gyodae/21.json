@@ -1,0 +1,704 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-21",
+ "slug": "21",
+ "hub": "gyodae",
+ "name": "가츠오 교대본점",
+ "category": "japanese",
+ "categoryLabel": "일식",
+ "foodTags": [
+  "meat"
+ ],
+ "scenarioRole": null,
+ "intro": "교대역 근처에서 제주 흑돼지로 돈카츠를 튀겨 내는 본점이에요. 검은깨 튀김옷을 입힌 안심 흑카츠가 대표 메뉴예요.",
+ "address": {
+  "road": "서울특별시 서초구 서초중앙로20길 21 1층",
+  "jibun": "서울특별시 서초구 서초동 1658-17"
+ },
+ "coord": null,
+ "station": {
+  "name": "교대역",
+  "line": "2·3호선",
+  "exit": "13번 출구",
+  "meters": 132,
+  "walkMinutes": 2
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:30",
+    "close": "20:30",
+    "lastOrder": "20:00",
+    "breakTime": "14:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "11:30",
+    "close": "20:30",
+    "lastOrder": "20:00",
+    "breakTime": "14:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:30",
+    "close": "20:30",
+    "lastOrder": "20:00",
+    "breakTime": "14:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:30",
+    "close": "20:30",
+    "lastOrder": "20:00",
+    "breakTime": "14:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:30",
+    "close": "20:30",
+    "lastOrder": "20:00",
+    "breakTime": "14:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:30",
+    "close": "20:30",
+    "lastOrder": "20:00",
+    "breakTime": "14:30-17:00",
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "다이닝코드에 목~화(10/1~10/6 주간) 매일 11:30~20:30, 브레이크 14:30~17:00, 라스트오더 20:00으로 표시. 수요일은 표에 없어 null. 한 블로그는 주말 브레이크를 15:00~17:00로 적었으나 미확인.",
+  "known": true
+ },
+ "phone": "0507-1312-5154",
+ "naverPlaceId": "1652220988",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1652220988",
+ "menu": [
+  {
+   "name": "쿠로고마 안심흑가츠",
+   "price": 17000,
+   "priceText": "17,000원",
+   "description": "검은깨 튀김옷을 입힌 흑돼지 안심",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "제주흑돼지 안심가츠",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": "제주 흑돼지 안심 돈카츠",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "제주흑돼지 등심가츠",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": "제주 흑돼지 등심 돈카츠",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "제주흑돼지 안심가츠카레",
+   "price": 18000,
+   "priceText": "18,000원",
+   "description": "안심카츠를 올린 카레",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "제주흑돼지 등심가츠카레",
+   "price": 17000,
+   "priceText": "17,000원",
+   "description": "등심카츠를 올린 카레",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "제주흑돼지안심가츠/새우가츠 세트",
+   "price": 18000,
+   "priceText": "18,000원",
+   "description": "안심카츠와 새우튀김 세트",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "(1인세트) 우동+쿠로고마안심흑카츠",
+   "price": 19000,
+   "priceText": "19,000원",
+   "description": "우동과 흑카츠 1인 세트",
+   "isSignature": false,
+   "photo": "21/photos/09.webp"
+  },
+  {
+   "name": "니꾸고보텐우동",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": "고기와 우엉튀김을 올린 따뜻한 우동",
+   "isSignature": false,
+   "photo": "21/photos/09.webp"
+  },
+  {
+   "name": "고보텐냉우동",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": "우엉튀김 냉우동",
+   "isSignature": false,
+   "photo": "21/photos/09.webp"
+  },
+  {
+   "name": "얼큰가츠나베우동(겨울한정)",
+   "price": 17000,
+   "priceText": "17,000원",
+   "description": "겨울 한정 얼큰한 카츠나베 우동",
+   "isSignature": false,
+   "photo": "21/photos/09.webp"
+  }
+ ],
+ "budget": {
+  "min": 15000,
+  "max": 20000,
+  "label": "1인 1.5~2만원"
+ },
+ "rating": 4.3,
+ "ratingSource": "diningcode (25 reviews); polle 3.8 (42 reviews)",
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "흑돼지 안심이 부드러워요",
+   "count": null
+  },
+  {
+   "label": "튀김옷이 바삭해요",
+   "count": null
+  },
+  {
+   "label": "점심엔 웨이팅 있어요",
+   "count": null
+  },
+  {
+   "label": "우동 세트 있어요",
+   "count": null
+  },
+  {
+   "label": "교대역 가까워요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "고기가 촉촉하고 부드럽다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "21/photos/02.webp"
+  },
+  {
+   "text": "검은깨 안심 흑카츠를 가장 많이 추천해요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "21/photos/05.webp"
+  },
+  {
+   "text": "점심시간엔 줄을 서야 해서 이른 저녁 방문을 권하는 리뷰가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "21/photos/08.webp"
+  },
+  {
+   "text": "가격은 보통 수준이라는 의견이 많고, 특별함은 덜하다는 평도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "21/photos/11.webp"
+  },
+  {
+   "text": "튀김옷이 두껍거나 밑면이 눅눅했다는 아쉬운 후기도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "21/photos/15.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "뽈레·다이닝코드 모두 주차 가능 표시, 한 블로그는 매장 옆 약 3대라고 함. 유무료는 미확인.",
+  "groupSeating": null,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "주차 가능(약 3대, 블로그)",
+   "예약 가능(뽈레 표시)",
+   "포장·배달 가능(뽈레)",
+   "태블릿/키오스크 주문(블로그)",
+   "1인1메뉴 시 밥·반찬 리필(블로그)",
+   "4인석 위주라는 리뷰 있음"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "21/photos/20.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 766,
+   "height": 785,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/01.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 597,
+   "height": 616,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/02.webp",
+   "kind": "food",
+   "dish": "새우튀김",
+   "width": 579,
+   "height": 607,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/03.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 740,
+   "height": 780,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/04.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/05.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 749,
+   "height": 783,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/06.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 627,
+   "height": 750,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/07.webp",
+   "kind": "food",
+   "dish": "돈카츠·새우튀김",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/08.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 720,
+   "height": 960,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/09.webp",
+   "kind": "food",
+   "dish": "우동",
+   "width": 650,
+   "height": 487,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/10.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 899,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/11.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 950,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/12.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/13.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 666,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/15.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 669,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/16.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 990,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/17.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 899,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/18.webp",
+   "kind": "food",
+   "dish": "우동",
+   "width": 1080,
+   "height": 1107,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/19.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 695,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/21.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/22.webp",
+   "kind": "food",
+   "dish": "돈카츠·새우튀김",
+   "width": 949,
+   "height": 632,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/23.webp",
+   "kind": "food",
+   "dish": "돈카츠·새우튀김",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/24.webp",
+   "kind": "food",
+   "dish": "우동",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/25.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/26.webp",
+   "kind": "food",
+   "dish": "우동",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/27.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/28.webp",
+   "kind": "food",
+   "dish": "우동",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/29.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/30.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/31.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/32.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/33.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/34.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/35.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/36.webp",
+   "kind": "food",
+   "dish": "냉우동",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/37.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/38.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/39.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/40.webp",
+   "kind": "food",
+   "dish": "김치나베우동",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/41.webp",
+   "kind": "food",
+   "dish": "김치나베우동",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/42.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/43.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/45.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/46.webp",
+   "kind": "food",
+   "dish": "김치나베우동",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/47.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/48.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  },
+  {
+   "file": "21/photos/50.webp",
+   "kind": "food",
+   "dish": "돈카츠",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1652220988",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "서초중앙로20길 21, 교대역 13번 출구 인근 — 교대 허브 맞음(본점).",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=OzMd6G7nk3O2",
+   "https://polle.com/place/5D5kyp/%EA%B0%80%EC%B8%A0%EC%98%A4"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 다이닝코드 스냅샷 2026-09-30, 뽈레 2026-10-31 기준. 두 곳 메뉴·가격 동일. 수요일 영업시간 미표시."
+ }
+}

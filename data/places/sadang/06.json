@@ -1,0 +1,495 @@
+{
+ "schemaVersion": 1,
+ "id": "sadang-06",
+ "slug": "06",
+ "hub": "sadang",
+ "name": "영일만",
+ "category": "soup",
+ "categoryLabel": "국물·탕·찌개",
+ "foodTags": [
+  "rawOptional",
+  "seafood",
+  "soup",
+  "spicy",
+  "drinks"
+ ],
+ "scenarioRole": "★ 둘 다 맞음 후보: 생선 매운탕",
+ "intro": "포항식 막회와 물회가 대표인 사당역 근처 횟집이에요. 가자미·조기 매운탕과 오징어볶음처럼 익힌 메뉴도 있어요.",
+ "address": {
+  "road": "서울 동작구 남부순환로271길 27 1층",
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "사당역",
+  "line": "2·4호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "영업시간을 밝힌 출처를 찾지 못함",
+  "known": false
+ },
+ "phone": "02-522-4080",
+ "naverPlaceId": "20601342",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/20601342",
+ "menu": [
+  {
+   "name": "막회(중, 2~3인)",
+   "price": 39000,
+   "priceText": "39,000원",
+   "description": "여러 생선을 썰어 채소와 내는 막회",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "막회(대, 3~4인)",
+   "price": 47000,
+   "priceText": "47,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "막회(소, 2인)",
+   "price": 29000,
+   "priceText": "29,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "가자미매운탕(중)",
+   "price": 26000,
+   "priceText": "26,000원",
+   "description": "가자미로 끓인 얼큰한 매운탕",
+   "isSignature": true,
+   "photo": "06/photos/24.webp"
+  },
+  {
+   "name": "가자미매운탕(대)",
+   "price": 32000,
+   "priceText": "32,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "06/photos/24.webp"
+  },
+  {
+   "name": "조기매운탕(중)",
+   "price": 24000,
+   "priceText": "24,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "06/photos/24.webp"
+  },
+  {
+   "name": "참돔 물회",
+   "price": 18000,
+   "priceText": "18,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "06/photos/03.webp"
+  },
+  {
+   "name": "가자미 물회",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "06/photos/03.webp"
+  },
+  {
+   "name": "과메기",
+   "price": 27000,
+   "priceText": "27,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "06/photos/19.webp"
+  },
+  {
+   "name": "오징어볶음",
+   "price": 24000,
+   "priceText": "24,000원",
+   "description": "면사리가 함께 나오는 볶음",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "(순살)청양가자미",
+   "price": 25000,
+   "priceText": "25,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "오징어숙회",
+   "price": 21000,
+   "priceText": "21,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "회국수",
+   "price": 11000,
+   "priceText": "11,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 30000,
+  "label": "1인 2~3만원"
+ },
+ "rating": 4.0,
+ "ratingSource": "polle",
+ "visitorReviewCount": 31,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "막회가 대표",
+   "count": null
+  },
+  {
+   "label": "물회가 시원해요",
+   "count": null
+  },
+  {
+   "label": "가자미 매운탕",
+   "count": null
+  },
+  {
+   "label": "양이 푸짐해요",
+   "count": null
+  },
+  {
+   "label": "평일 저녁 붐벼요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "막회가 가장 칭찬을 많이 받고 물회와 오징어볶음도 맛있다는 평이에요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "06/photos/11.webp"
+  },
+  {
+   "text": "가격에 비해 양이 넉넉하다는 의견이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "06/photos/15.webp"
+  },
+  {
+   "text": "평일 저녁에도 자리가 금방 차서 늦으면 앉기 어렵다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "06/photos/18.webp"
+  },
+  {
+   "text": "1인당 소주 주문 수량에 제한이 있다는 언급이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "06/photos/21.webp"
+  },
+  {
+   "text": "큰 막회나 회덮밥의 회 양이 생각보다 적었다는 의견도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "06/photos/24.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "none",
+  "parkingNote": "polle에 주차불가로 표시",
+  "groupSeating": null,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "주차불가",
+   "예약가능",
+   "포장",
+   "배달"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "06/photos/03.webp",
+   "kind": "food",
+   "dish": "물회",
+   "width": 1080,
+   "height": 828,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/08.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 750,
+   "height": 563,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/09.webp",
+   "kind": "food",
+   "dish": "오징어회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/11.webp",
+   "kind": "food",
+   "dish": "물회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/12.webp",
+   "kind": "food",
+   "dish": "물회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/13.webp",
+   "kind": "food",
+   "dish": "물회",
+   "width": 720,
+   "height": 900,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/15.webp",
+   "kind": "food",
+   "dish": "물회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/16.webp",
+   "kind": "food",
+   "dish": "물회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/17.webp",
+   "kind": "food",
+   "dish": "물회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/18.webp",
+   "kind": "food",
+   "dish": "물회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/19.webp",
+   "kind": "food",
+   "dish": "과메기",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/20.webp",
+   "kind": "food",
+   "dish": "회덮밥",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/21.webp",
+   "kind": "food",
+   "dish": "과메기",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/22.webp",
+   "kind": "food",
+   "dish": "과메기",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/23.webp",
+   "kind": "food",
+   "dish": "과메기",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/24.webp",
+   "kind": "food",
+   "dish": "매운탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/25.webp",
+   "kind": "food",
+   "dish": "과메기",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/26.webp",
+   "kind": "food",
+   "dish": "과메기",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/27.webp",
+   "kind": "food",
+   "dish": "매운탕",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/28.webp",
+   "kind": "food",
+   "dish": "과메기",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/30.webp",
+   "kind": "food",
+   "dish": "과메기",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20601342",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "polle에 사당동 횟집으로 분류, 후기에 사당역 근처로 언급",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://polle.com/place/3gJpNf/%EC%98%81%EC%9D%BC%EB%A7%8C"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 회(막회·물회)가 중심이지만 매운탕·조림·볶음 같은 익힌 메뉴가 있어 rawOptional로 분류. 다이닝코드 페이지는 내용이 비어 사용 못 함. 지번주소·영업시간·결제수단 미확인. 한 리뷰의 회덮밥 10,000원은 메뉴판 회밥 11,000원과 차이."
+ }
+}

@@ -1,0 +1,624 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-01",
+ "slug": "01",
+ "hub": "gangnam",
+ "name": "해담 아구찜&해물찜",
+ "category": "seafood",
+ "categoryLabel": "해산물·회",
+ "foodTags": [
+  "seafood",
+  "soup",
+  "spicy"
+ ],
+ "scenarioRole": "★ 둘 다 맞음: 익힌 해산물 + 국물 (민지 국물, 서연 해산물)",
+ "intro": "강남역 11번 출구 근처 2층에서 아귀찜·해물찜과 해물탕 같은 탕 요리를 내는 곳이에요. 맵기를 단계별로 고를 수 있어요.",
+ "address": {
+  "road": "서울특별시 강남구 강남대로96길 11 2층",
+  "jibun": "서울특별시 강남구 역삼동 817-12"
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "2호선·신분당선",
+  "exit": "11번 출구",
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:00",
+    "close": "22:40",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "17:00",
+    "close": "21:40",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:00",
+    "close": "22:40",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:00",
+    "close": "22:40",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:00",
+    "close": "22:40",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "12:00",
+    "close": "22:40",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "12:00",
+    "close": "22:40",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "다이닝코드 주간표(12/16~12/21) 기준. 화요일만 17:00~21:40으로 표시돼 일시적일 수 있음. 브레이크타임 표시 없음. 라스트오더는 블로그마다 '마감 20분 전' 또는 22:20으로 달라 비움. 블로그의 옛 전화번호 02-556-5989는 쓰지 않음.",
+  "known": true
+ },
+ "phone": "0507-1337-5990",
+ "naverPlaceId": "1256984199",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1256984199",
+ "menu": [
+  {
+   "name": "아구찜(소)",
+   "price": 39000,
+   "priceText": "39,000원",
+   "description": "매운 양념에 쪄낸 아귀찜, 중 52,000·대 65,000",
+   "isSignature": true,
+   "photo": "01/photos/27.webp"
+  },
+  {
+   "name": "순살아구찜(소)",
+   "price": 42000,
+   "priceText": "42,000원",
+   "description": "뼈 없이 먹기 편한 아귀찜, 중 57,000·대 72,000",
+   "isSignature": false,
+   "photo": "01/photos/27.webp"
+  },
+  {
+   "name": "해물찜(소)",
+   "price": 47000,
+   "priceText": "47,000원",
+   "description": "여러 해산물을 넣은 찜, 중 64,000·대 79,000",
+   "isSignature": true,
+   "photo": "01/photos/01.webp"
+  },
+  {
+   "name": "알곤이찜(소)",
+   "price": 45000,
+   "priceText": "45,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "낙지찜(소)",
+   "price": 45000,
+   "priceText": "45,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "해물탕(소)",
+   "price": 42000,
+   "priceText": "42,000원",
+   "description": "국물 요리, 대 79,000",
+   "isSignature": true,
+   "photo": "01/photos/03.webp"
+  },
+  {
+   "name": "아구지리탕(소)",
+   "price": 42000,
+   "priceText": "42,000원",
+   "description": "맑은 아귀탕, 대 79,000",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "꽃게탕(소)",
+   "price": 42000,
+   "priceText": "42,000원",
+   "description": "대 79,000",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "점심아구찜정식",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": "점심 1인 메뉴",
+   "isSignature": false,
+   "photo": "01/photos/27.webp"
+  },
+  {
+   "name": "해물부추전",
+   "price": 18000,
+   "priceText": "18,000원",
+   "description": "블로그 가격",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "돌솥볶음밥",
+   "price": 4000,
+   "priceText": "4,000원",
+   "description": "찜 양념에 볶는 밥(블로그 가격)",
+   "isSignature": false,
+   "photo": "01/photos/05.webp"
+  }
+ ],
+ "budget": {
+  "min": 25000,
+  "max": 35000,
+  "label": "1인 2.5~3.5만원"
+ },
+ "rating": 3.4,
+ "ratingSource": "diningcode (3 reviews)",
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "맵기 조절돼요",
+   "count": null
+  },
+  {
+   "label": "양이 푸짐해요",
+   "count": null
+  },
+  {
+   "label": "해물탕도 있어요",
+   "count": null
+  },
+  {
+   "label": "단체석·룸 있어요",
+   "count": null
+  },
+  {
+   "label": "볶음밥이 인기예요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "양념이 맵고 감칠맛 있다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "01/photos/02.webp"
+  },
+  {
+   "text": "양이 넉넉하고 순살 메뉴가 먹기 편하다는 의견이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "01/photos/05.webp"
+  },
+  {
+   "text": "마지막에 돌솥볶음밥을 꼭 추가하라는 추천이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "01/photos/12.webp"
+  },
+  {
+   "text": "자리가 넓어 회식 장소로 괜찮다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "01/photos/15.webp"
+  },
+  {
+   "text": "응대가 불친절했다는 아쉬운 리뷰도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "01/photos/18.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "none",
+  "parkingNote": "블로그 1곳에 주차 불가로 표시(페이지엔 정보 없음).",
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": true,
+  "raw": [
+   "예약 가능",
+   "창가 좌식석·단체 테이블(블로그)",
+   "룸 사전예약(블로그)",
+   "대관 가능(블로그)",
+   "콜키지 병당 20,000원(블로그)",
+   "포장·배달 가능",
+   "맵기 5단계 선택"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "01/photos/27.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/09.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 800,
+   "height": 600,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/01.webp",
+   "kind": "food",
+   "dish": "해물찜",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/02.webp",
+   "kind": "food",
+   "dish": "해물찜",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/03.webp",
+   "kind": "food",
+   "dish": "해물탕",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/04.webp",
+   "kind": "food",
+   "dish": "해물파전",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/05.webp",
+   "kind": "food",
+   "dish": "볶음밥",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/06.webp",
+   "kind": "food",
+   "dish": "해물찜",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/07.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/08.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/11.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/12.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/13.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/14.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/15.webp",
+   "kind": "food",
+   "dish": "계란찜",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/16.webp",
+   "kind": "food",
+   "dish": "아구지리·아구찜",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/17.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/18.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/19.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/20.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1919,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/21.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/22.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/23.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/24.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/25.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/26.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/28.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/29.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/30.webp",
+   "kind": "food",
+   "dish": "해물파전",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/31.webp",
+   "kind": "food",
+   "dish": "아구찜 상차림",
+   "width": 1080,
+   "height": 609,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/32.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/33.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/34.webp",
+   "kind": "food",
+   "dish": "주먹밥",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/35.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/36.webp",
+   "kind": "food",
+   "dish": "아구찜",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/37.webp",
+   "kind": "food",
+   "dish": "기본 반찬",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/38.webp",
+   "kind": "food",
+   "dish": "해물찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1256984199",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "강남대로96길 11 2층(역삼동), 강남역 11번 출구 인근 — 강남 허브 맞음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=4HHoGyaviVsz"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 다이닝코드 리뷰 3건뿐이라 상세 정보 상당수가 페이지에 인용된 블로그 후기 기준. 라스트오더·마감시간이 출처마다 다름. 위생 평점 낮음(1건 기준)."
+ }
+}

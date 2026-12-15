@@ -1,0 +1,693 @@
+{
+ "schemaVersion": 1,
+ "id": "sadang-02",
+ "slug": "02",
+ "hub": "sadang",
+ "name": "사당광안리 사당본점",
+ "category": "seafood",
+ "categoryLabel": "해산물·회",
+ "foodTags": [
+  "raw",
+  "seafood",
+  "meat",
+  "drinks"
+ ],
+ "scenarioRole": "★ 서연만 맞음: 회 위주 (민지 날것 X)",
+ "intro": "연어회와 육사시미를 반반으로 즐기는 사당역 근처 횟집 겸 술집이에요. 막회와 생새우회, 멸치찌개 같은 안주도 있어요.",
+ "address": {
+  "road": "서울 동작구 동작대로7길 5",
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "사당역",
+  "line": "2·4호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "영업시간을 밝힌 출처를 찾지 못함",
+  "known": false
+ },
+ "phone": "010-7588-4824",
+ "naverPlaceId": "38337348",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/38337348",
+ "menu": [
+  {
+   "name": "육반연반(중)",
+   "price": 50000,
+   "priceText": "50,000원",
+   "description": "육사시미와 연어회 반반",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "육반연반(대)",
+   "price": 58000,
+   "priceText": "58,000원",
+   "description": "육사시미와 연어회 반반 큰 사이즈",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "광안리 산더미 막회",
+   "price": 27000,
+   "priceText": "27,000원",
+   "description": "채소와 함께 수북이 담은 막회",
+   "isSignature": true,
+   "photo": "02/photos/32.webp"
+  },
+  {
+   "name": "광안리 한치 회",
+   "price": 35000,
+   "priceText": "35,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "생새우 회",
+   "price": 39000,
+   "priceText": "39,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "연반 생새",
+   "price": 60000,
+   "priceText": "60,000원",
+   "description": "연어회와 생새우 반반",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "광안리 생새우 무침",
+   "price": 36000,
+   "priceText": "36,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "초코 오징어 통찜",
+   "price": 35000,
+   "priceText": "35,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "광안리 소라 초 무침",
+   "price": 20000,
+   "priceText": "20,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "멸치찌개",
+   "price": 11000,
+   "priceText": "11,000원",
+   "description": "멸치로 끓인 찌개",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "산더미 홍합탕",
+   "price": 11000,
+   "priceText": "11,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "해장 바지락 라면",
+   "price": 11000,
+   "priceText": "11,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 30000,
+  "label": "1인 2~3만원"
+ },
+ "rating": 3.5,
+ "ratingSource": "polle",
+ "visitorReviewCount": 24,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "연어가 두툼해요",
+   "count": null
+  },
+  {
+   "label": "육사시미 인기",
+   "count": null
+  },
+  {
+   "label": "멸치찌개가 별미",
+   "count": null
+  },
+  {
+   "label": "북적이는 분위기",
+   "count": null
+  },
+  {
+   "label": "노키즈존",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "연어회가 두툼하고 육사시미가 맛있다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "02/photos/07.webp"
+  },
+  {
+   "text": "멸치찌개를 특히 맛있게 먹었다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "02/photos/11.webp"
+  },
+  {
+   "text": "시끌벅적해서 술자리로는 좋지만 옆 테이블 대화가 잘 들린다는 의견이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "02/photos/15.webp"
+  },
+  {
+   "text": "붐비는 시간엔 대기가 길고 좌석이 불편하다는 후기도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "02/photos/18.webp"
+  },
+  {
+   "text": "가격 대비 양과 질이 괜찮다는 평이 많지만 양이 적다는 의견도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "02/photos/21.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "none",
+  "parkingNote": "polle에 주차불가로 표시",
+  "groupSeating": null,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "주차불가",
+   "예약가능",
+   "포장",
+   "노키즈존"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "02/photos/01.webp",
+   "kind": "food",
+   "dish": "방어회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/02.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 721,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/07.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 722,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/09.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/10.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 722,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/11.webp",
+   "kind": "food",
+   "dish": "매운탕",
+   "width": 949,
+   "height": 1024,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/12.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1024,
+   "height": 1024,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/13.webp",
+   "kind": "food",
+   "dish": "가리비",
+   "width": 1080,
+   "height": 721,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/14.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 665,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/15.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/16.webp",
+   "kind": "food",
+   "dish": "새우회",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/17.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1305,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/18.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1197,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/19.webp",
+   "kind": "food",
+   "dish": "방어회",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/20.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1017,
+   "height": 858,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/21.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 988,
+   "height": 658,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/22.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/24.webp",
+   "kind": "food",
+   "dish": "방어회",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/25.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/26.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/27.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/28.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/29.webp",
+   "kind": "food",
+   "dish": "바지락칼국수",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/30.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 960,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/31.webp",
+   "kind": "food",
+   "dish": "오징어통찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/32.webp",
+   "kind": "food",
+   "dish": "막회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/33.webp",
+   "kind": "food",
+   "dish": "방어회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/34.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/35.webp",
+   "kind": "food",
+   "dish": "연어회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/36.webp",
+   "kind": "food",
+   "dish": "오징어통찜",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/37.webp",
+   "kind": "food",
+   "dish": "막회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/38.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/39.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/40.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/41.webp",
+   "kind": "food",
+   "dish": "방어회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/42.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/43.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/44.webp",
+   "kind": "food",
+   "dish": "방어회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/45.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/46.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/47.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/48.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/49.webp",
+   "kind": "food",
+   "dish": "방어회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  },
+  {
+   "file": "02/photos/50.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38337348",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "polle 표기명은 '사당 광안리'(지점명 없음), 주소 동작대로7길 5로 사당역 생활권",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://polle.com/place/4paiFp/%EC%82%AC%EB%8B%B9%20%EA%B4%91%EC%95%88%EB%A6%AC"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 다이닝코드·식신·망고플레이트 페이지는 내용이 비었거나 열리지 않아 polle 한 곳만 사용. 지번주소·영업시간·결제수단 미확인. 휴대전화 번호가 대표번호로 표시됨."
+ }
+}

@@ -1,0 +1,711 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-05",
+ "slug": "05",
+ "hub": "gyodae",
+ "name": "유성옥 돼지국밥 서초본점",
+ "category": "soup",
+ "categoryLabel": "국물·탕·찌개",
+ "foodTags": [
+  "soup",
+  "meat",
+  "noodle"
+ ],
+ "scenarioRole": null,
+ "intro": "교대역 6번 출구 가까이 건물 1층의 돼지국밥집이에요. 살코기 위주의 맑은 국밥이 대표이고, 저녁엔 수육이나 쟁반 메뉴로 모임도 해요.",
+ "address": {
+  "road": "서울 서초구 서초대로51길 14 104호",
+  "jibun": "서울 서초구 서초동 1695-5"
+ },
+ "coord": null,
+ "station": {
+  "name": "교대역",
+  "line": "2·3호선",
+  "exit": "6번 출구",
+  "meters": 137,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:25",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:25",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:25",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:25",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:25",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:25",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": true
+   }
+  ],
+  "holiday": "매주 일요일",
+  "note": "다이닝코드 표기 월~토 11:00~22:00, 라스트오더 21:25, 일요일 휴무. 브레이크타임 15:00~17:00은 블로그 기준.",
+  "known": true
+ },
+ "phone": "0507-1373-8325",
+ "naverPlaceId": "1257140055",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1257140055",
+ "menu": [
+  {
+   "name": "돼지국밥",
+   "price": 11000,
+   "priceText": "11,000원",
+   "description": "살코기를 쓴 맑은 국밥",
+   "isSignature": true,
+   "photo": "05/photos/02.webp"
+  },
+  {
+   "name": "항정국밥",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": "항정살을 올린 국밥",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "내장국밥",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "수육 반접시",
+   "price": 17000,
+   "priceText": "17,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "05/photos/04.webp"
+  },
+  {
+   "name": "수육 한접시",
+   "price": 30000,
+   "priceText": "30,000원",
+   "description": null,
+   "isSignature": true,
+   "photo": "05/photos/04.webp"
+  },
+  {
+   "name": "돈복쟁반",
+   "price": 50000,
+   "priceText": "50,000원",
+   "description": "여럿이 나눠 먹는 쟁반 메뉴",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "돼지불고기와 참나물무침",
+   "price": 23000,
+   "priceText": "23,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "05/photos/35.webp"
+  },
+  {
+   "name": "평양냉면",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "05/photos/37.webp"
+  },
+  {
+   "name": "비빔냉면",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "05/photos/37.webp"
+  },
+  {
+   "name": "도토리묵 무침",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "일품명란젓",
+   "price": 4000,
+   "priceText": "4,000원",
+   "description": "국밥에 곁들이는 명란",
+   "isSignature": false,
+   "photo": "05/photos/05.webp"
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 30000,
+  "label": "1인 2~3만원"
+ },
+ "rating": 5.0,
+ "ratingSource": "diningcode",
+ "visitorReviewCount": 4,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "국물이 맑고 깔끔해요",
+   "count": null
+  },
+  {
+   "label": "살코기 국밥",
+   "count": null
+  },
+  {
+   "label": "수육이 맛있어요",
+   "count": null
+  },
+  {
+   "label": "점심엔 대기 있어요",
+   "count": null
+  },
+  {
+   "label": "무료 주차",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "국물이 맑고 담백해 부담 없다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "05/photos/02.webp"
+  },
+  {
+   "text": "기름진 수육 대신 살코기를 써서 깔끔하다는 이야기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "05/photos/05.webp"
+  },
+  {
+   "text": "간이 세지 않아 취향대로 맞춰 먹기 좋다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "05/photos/08.webp"
+  },
+  {
+   "text": "명란젓을 곁들이면 잘 어울린다는 의견이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "05/photos/13.webp"
+  },
+  {
+   "text": "진하고 묵직한 국밥을 기대하면 가볍게 느낄 수 있다는 평도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "05/photos/16.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "free",
+  "parkingNote": "건물 내 무료(블로그 기준 2시간)",
+  "groupSeating": null,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": [
+   "무료주차",
+   "회식·단체모임 태그",
+   "배달"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "05/photos/11.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/32.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/01.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/02.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/03.webp",
+   "kind": "food",
+   "dish": "수육 한상",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/04.webp",
+   "kind": "food",
+   "dish": "수육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/05.webp",
+   "kind": "food",
+   "dish": "명란",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/06.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/07.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1023,
+   "height": 1023,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/08.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/09.webp",
+   "kind": "food",
+   "dish": "소주",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/12.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/13.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/14.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/15.webp",
+   "kind": "food",
+   "dish": "수육 한상",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/16.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/17.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/18.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/19.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/20.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/22.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/23.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/24.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 720,
+   "height": 960,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/25.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/26.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/27.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/28.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/29.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/30.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/31.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/33.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/34.webp",
+   "kind": "food",
+   "dish": "수육",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/35.webp",
+   "kind": "food",
+   "dish": "불고기",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/36.webp",
+   "kind": "food",
+   "dish": "수육전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/37.webp",
+   "kind": "food",
+   "dish": "냉면",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/38.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/39.webp",
+   "kind": "food",
+   "dish": "수육",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/40.webp",
+   "kind": "food",
+   "dish": "반찬",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/41.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/42.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/43.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/44.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/45.webp",
+   "kind": "food",
+   "dish": "공기밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/46.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/47.webp",
+   "kind": "food",
+   "dish": "수육국밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/49.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/50.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1257140055",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "서초대로51길 14 104호(서초동 1695-5), 교대역 6번 출구 쪽.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=qht6Q9fqPxjU",
+   "https://1noon.kr/entry/%EC%84%9C%EC%9A%B8-%EA%B5%90%EB%8C%80%EB%A7%9B%EC%A7%91-%EC%9C%A0%EC%84%B1%EC%98%A5-%EB%8F%BC%EC%A7%80%EA%B5%AD%EB%B0%A5-%EC%A7%80%ED%95%98%EC%B2%A0-6%EB%B2%88%EC%B6%9C%EA%B5%AC-%EC%A0%90%EC%8B%AC%EB%A9%94%EB%89%B4"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 가격은 다이닝코드(2026-09 저장본) 기준; 블로그(2024-11)는 돼지국밥 10,000원 등 옛 가격. 역 출구는 다이닝코드 인용 블로그마다 6/7번으로 다르며 1noon은 6번 출구 137m. 평가 4건뿐이라 5.0점은 표본이 작음. 예산은 수육·쟁반 + 국밥 기준 3인 추정."
+ }
+}

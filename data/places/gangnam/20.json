@@ -1,0 +1,595 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-20",
+ "slug": "20",
+ "hub": "gangnam",
+ "name": "대진 도원참치 강남역점",
+ "category": "japanese",
+ "categoryLabel": "일식",
+ "foodTags": [
+  "raw",
+  "seafood"
+ ],
+ "scenarioRole": "날것",
+ "intro": "참다랑어 정식과 무한리필 코스, 초밥과 회덮밥을 파는 강남역 참치 전문점이에요. 룸이 있고 콜키지가 무료라 모임 자리로도 써요.",
+ "address": {
+  "road": "서울특별시 강남구 테헤란로 113 목화밀라트 지하1층",
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "2호선·신분당선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "영업시간을 확인한 출처 없음. 일부 메뉴는 점심 한정.",
+  "known": false
+ },
+ "phone": "02-556-4588",
+ "naverPlaceId": "1008611365",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1008611365",
+ "menu": [
+  {
+   "name": "참치무한리필 대진 (1인)",
+   "price": 52000,
+   "priceText": "52,000원",
+   "description": "참치 무한리필",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "참치무한리필 일품 (1인)",
+   "price": 61000,
+   "priceText": "61,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "갓가성비 최상급 혼마정식 (1인)",
+   "price": 41900,
+   "priceText": "41,900원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "참꽃정식 (1인)",
+   "price": 27900,
+   "priceText": "27,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "최상급 참치일품초밥",
+   "price": 28900,
+   "priceText": "28,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "최상급 참치혼도로초밥",
+   "price": 34900,
+   "priceText": "34,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "폭탄회덮밥",
+   "price": 15900,
+   "priceText": "15,900원",
+   "description": "회를 두 배로 올린 덮밥",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "참치물회",
+   "price": 17900,
+   "priceText": "17,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "복지리탕",
+   "price": 17900,
+   "priceText": "17,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "알이 가득 폭탄 알탕",
+   "price": 15900,
+   "priceText": "15,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "홍게라면",
+   "price": 12900,
+   "priceText": "12,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "도원A (2인세트)",
+   "price": 89900,
+   "priceText": "89,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 40000,
+  "max": 60000,
+  "label": "1인 4~6만원"
+ },
+ "rating": 3.6,
+ "ratingSource": "polle",
+ "visitorReviewCount": 5,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "참치 무한리필",
+   "count": null
+  },
+  {
+   "label": "룸이 있어요",
+   "count": null
+  },
+  {
+   "label": "콜키지 무료",
+   "count": null
+  },
+  {
+   "label": "회덮밥이 푸짐해요",
+   "count": null
+  },
+  {
+   "label": "점심 메뉴 있어요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "룸에서 조용히 먹을 수 있고 와인을 가져갈 수 있어 모임에 좋다는 평이에요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/05.webp"
+  },
+  {
+   "text": "회덮밥에 회가 넉넉하게 올라간다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/09.webp"
+  },
+  {
+   "text": "코스에 참다랑어 비중이 높아 만족했다는 의견이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/12.webp"
+  },
+  {
+   "text": "부위가 최상급까지는 아니었다는 아쉬운 평도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/17.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "폴레 '주차 가능' 표기, 유무료 미상",
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": true,
+  "raw": [
+   "룸 있음",
+   "다찌석·오픈 주방",
+   "콜키지 프리",
+   "유아의자",
+   "반려견 동반 가능 표기",
+   "포장·배달"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "20/photos/35.webp",
+   "kind": "food",
+   "dish": "참치 모둠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/07.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1050,
+   "height": 1400,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/04.webp",
+   "kind": "food",
+   "dish": "대게와 생선조림",
+   "width": 865,
+   "height": 790,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/05.webp",
+   "kind": "food",
+   "dish": "참치 모둠 코스",
+   "width": 833,
+   "height": 580,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/06.webp",
+   "kind": "food",
+   "dish": "참치 김말이",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/08.webp",
+   "kind": "food",
+   "dish": "참치 모둠 코스",
+   "width": 1080,
+   "height": 689,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/09.webp",
+   "kind": "food",
+   "dish": "참치 모둠",
+   "width": 530,
+   "height": 530,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/10.webp",
+   "kind": "food",
+   "dish": "참치 초밥",
+   "width": 1080,
+   "height": 1235,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/11.webp",
+   "kind": "food",
+   "dish": "초밥과 회덮밥",
+   "width": 1080,
+   "height": 1090,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/12.webp",
+   "kind": "food",
+   "dish": "모둠 초밥",
+   "width": 1080,
+   "height": 727,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/13.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/15.webp",
+   "kind": "food",
+   "dish": "참치 모둠",
+   "width": 851,
+   "height": 797,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/16.webp",
+   "kind": "food",
+   "dish": "참치 모둠",
+   "width": 1080,
+   "height": 1079,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/17.webp",
+   "kind": "food",
+   "dish": "참치 코스",
+   "width": 1080,
+   "height": 1087,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/18.webp",
+   "kind": "food",
+   "dish": "참치 코스와 사케",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/21.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/22.webp",
+   "kind": "food",
+   "dish": "참치 모둠",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/24.webp",
+   "kind": "food",
+   "dish": "참치 모둠",
+   "width": 720,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/25.webp",
+   "kind": "food",
+   "dish": "참치 모둠",
+   "width": 720,
+   "height": 1272,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/26.webp",
+   "kind": "food",
+   "dish": "참치 모둠",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/27.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/28.webp",
+   "kind": "food",
+   "dish": "매운탕",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/29.webp",
+   "kind": "food",
+   "dish": "참치 모둠 코스",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/30.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/31.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/32.webp",
+   "kind": "food",
+   "dish": "참치 모둠",
+   "width": 900,
+   "height": 1200,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/33.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 900,
+   "height": 675,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/34.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 900,
+   "height": 1200,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/36.webp",
+   "kind": "food",
+   "dish": "참치 초밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/37.webp",
+   "kind": "food",
+   "dish": "전복 버터구이",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/38.webp",
+   "kind": "food",
+   "dish": "전복 버터구이",
+   "width": 900,
+   "height": 1200,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/39.webp",
+   "kind": "food",
+   "dish": "참치 모둠",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/40.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 900,
+   "height": 675,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/41.webp",
+   "kind": "food",
+   "dish": "콘치즈와 밑반찬",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1008611365",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "강남구 테헤란로 113 목화밀라트 지하, 강남역~역삼 사이. 폐업 공지 없음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://polle.com/place/5rgVu6/%EB%8C%80%EC%A7%84%20%EB%8F%84%EC%9B%90%EC%B0%B8%EC%B9%98"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 식신·망고플레이트는 읽지 못함. 지번·출구·영업시간 미확인. 폴레 리뷰 5건뿐."
+ }
+}

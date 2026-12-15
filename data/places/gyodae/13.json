@@ -1,0 +1,466 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-13",
+ "slug": "13",
+ "hub": "gyodae",
+ "name": "쇼쿠",
+ "category": "pub",
+ "categoryLabel": "술집·이자카야",
+ "foodTags": [
+  "drinks"
+ ],
+ "scenarioRole": "회가 섞인 이자카야면 더 좋음",
+ "intro": null,
+ "address": {
+  "road": null,
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "교대역",
+  "line": "2·3호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "출처 없음",
+  "known": false
+ },
+ "phone": null,
+ "naverPlaceId": "2076334608",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/2076334608",
+ "menu": [],
+ "budget": null,
+ "rating": null,
+ "ratingSource": null,
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [],
+ "reviews": [],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": null,
+  "groupSeating": null,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": []
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "13/photos/05.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1140,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/10.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/01.webp",
+   "kind": "food",
+   "dish": "아스파라거스 파스타",
+   "width": 1040,
+   "height": 1275,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/02.webp",
+   "kind": "food",
+   "dish": "새우 파스타",
+   "width": 1046,
+   "height": 1266,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/03.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/04.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/06.webp",
+   "kind": "food",
+   "dish": "수란 샐러드",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/07.webp",
+   "kind": "food",
+   "dish": "치킨 난반",
+   "width": 657,
+   "height": 989,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/08.webp",
+   "kind": "food",
+   "dish": "롤",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/09.webp",
+   "kind": "food",
+   "dish": "오코노미야키",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/11.webp",
+   "kind": "food",
+   "dish": "생맥주",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/12.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/13.webp",
+   "kind": "food",
+   "dish": "카츠",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/14.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/15.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/16.webp",
+   "kind": "food",
+   "dish": "방어회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/17.webp",
+   "kind": "food",
+   "dish": "어묵 나베",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/18.webp",
+   "kind": "food",
+   "dish": "계란말이와 회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/19.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/20.webp",
+   "kind": "food",
+   "dish": "방어회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/21.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/22.webp",
+   "kind": "food",
+   "dish": "고등어 봉초밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/23.webp",
+   "kind": "food",
+   "dish": "참치 후토마키",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/24.webp",
+   "kind": "food",
+   "dish": "고등어 봉초밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/25.webp",
+   "kind": "food",
+   "dish": "참치 롤",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/26.webp",
+   "kind": "food",
+   "dish": "바질 파스타",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/27.webp",
+   "kind": "food",
+   "dish": "고등어 봉초밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/28.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/29.webp",
+   "kind": "food",
+   "dish": "크림 파스타",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/30.webp",
+   "kind": "food",
+   "dish": "조개 나베",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/31.webp",
+   "kind": "food",
+   "dish": "파스타와 고등어 초밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/32.webp",
+   "kind": "food",
+   "dish": "해물 나베",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/33.webp",
+   "kind": "food",
+   "dish": "계란말이",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/34.webp",
+   "kind": "food",
+   "dish": "방어회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/35.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/36.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/39.webp",
+   "kind": "food",
+   "dish": "고등어 봉초밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  },
+  {
+   "file": "13/photos/40.webp",
+   "kind": "food",
+   "dish": "고등어 봉초밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2076334608",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": null,
+ "branchNote": "네이버 밖 출처(다이닝코드·뽈레·식신·블로그 목록 등)에서 교대역 일대의 '쇼쿠'를 찾지 못해 지점·위치를 확인하지 못함. 마곡의 '쇼쿠', 양재의 '쇼쿠지'는 다른 가게로 봄.",
+ "dataQuality": "thin",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 플레이스 ID가 최근 번호대라 새로 연 가게일 가능성이 있음. 회가 섞인 이자카야인지도 확인하지 못함. 다른 후보로 바꾸거나 네이버 화면에서 직접 옮겨 적는 것을 권함. [2차 조사 2026-12-15] 다이닝코드 '서초동 이자카야'·'교대역 이자카야' 목록 모두 내용이 비어 읽지 못함. 교대 '쇼쿠'는 여전히 확인 불가."
+ }
+}

@@ -1,0 +1,521 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-20",
+ "slug": "20",
+ "hub": "gyodae",
+ "name": "나나마구로",
+ "category": "japanese",
+ "categoryLabel": "일식",
+ "foodTags": [
+  "raw",
+  "seafood",
+  "soup"
+ ],
+ "scenarioRole": "날것",
+ "intro": "교대역 근처의 참치회 전문점으로, 저녁에는 등급별 참치 코스를, 점심에는 회덮밥·초밥·알밥 같은 식사를 냅니다.",
+ "address": {
+  "road": "서울 서초구 반포대로28길 65-4 1층",
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "교대역",
+  "line": "2·3호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "영업시간 출처 없음(뽈레에 없음, 다이닝코드·식신·테이블링은 열리지 않음). 저녁에는 식사 메뉴를 안 한다는 후기가 있음.",
+  "known": false
+ },
+ "phone": "02-582-5674",
+ "naverPlaceId": "18364999",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/18364999",
+ "menu": [
+  {
+   "name": "나나기본",
+   "price": 45000,
+   "priceText": "45,000원",
+   "description": "참치회 기본 코스(1인)",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "나나특선",
+   "price": 60000,
+   "priceText": "60,000원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "주방장특선",
+   "price": 80000,
+   "priceText": "80,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "오도로 특선",
+   "price": 100000,
+   "priceText": "100,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "가마도로 특선",
+   "price": 120000,
+   "priceText": "120,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "혼마구로정식",
+   "price": 58000,
+   "priceText": "58,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "특정식",
+   "price": 40000,
+   "priceText": "40,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "정식",
+   "price": 30000,
+   "priceText": "30,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "초밥",
+   "price": 17000,
+   "priceText": "17,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "20/photos/10.webp"
+  },
+  {
+   "name": "특초밥",
+   "price": 27000,
+   "priceText": "27,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "회덮밥",
+   "price": 12000,
+   "priceText": "12,000원",
+   "description": "점심에 많이 찾는 덮밥",
+   "isSignature": true,
+   "photo": "20/photos/09.webp"
+  },
+  {
+   "name": "생대구탕",
+   "price": 20000,
+   "priceText": "20,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 45000,
+  "max": 60000,
+  "label": "1인 4.5~6만원"
+ },
+ "rating": 4.1,
+ "ratingSource": "polle",
+ "visitorReviewCount": 13,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "참치가 두툼해요",
+   "count": null
+  },
+  {
+   "label": "점심 덮밥이 푸짐해요",
+   "count": null
+  },
+  {
+   "label": "밑반찬이 맛있어요",
+   "count": null
+  },
+  {
+   "label": "점심엔 예약 추천",
+   "count": null
+  },
+  {
+   "label": "코스 단계가 다양해요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "점심 덮밥 양이 넉넉해 가격 대비 만족스럽다는 평이 많습니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/03.webp"
+  },
+  {
+   "text": "참치와 회가 두껍게 나오고 품질도 괜찮다는 의견입니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/11.webp"
+  },
+  {
+   "text": "곁들여 나오는 밑반찬이 맛있다는 이야기가 있습니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/14.webp"
+  },
+  {
+   "text": "점심에는 예약 없이 가면 자리를 잡기 어렵다고 합니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/17.webp"
+  },
+  {
+   "text": "저녁엔 단체 손님이 많아 혼자 가기엔 부담스럽다는 반응도 있습니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/22.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "뽈레 발렛파킹 태그, 요금 정보 없음",
+  "groupSeating": null,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "발렛파킹",
+   "예약 가능",
+   "포장",
+   "배달"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "20/photos/20.webp",
+   "kind": "food",
+   "dish": "참치 모둠회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/06.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/01.webp",
+   "kind": "food",
+   "dish": "참치 모둠회",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/03.webp",
+   "kind": "food",
+   "dish": "참치 모둠회",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/04.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 710,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/05.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/07.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/09.webp",
+   "kind": "food",
+   "dish": "참치회덮밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/10.webp",
+   "kind": "food",
+   "dish": "참치 초밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/11.webp",
+   "kind": "food",
+   "dish": "알밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/12.webp",
+   "kind": "food",
+   "dish": "새우튀김",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/13.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/14.webp",
+   "kind": "food",
+   "dish": "참치 모둠회",
+   "width": 720,
+   "height": 1272,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/15.webp",
+   "kind": "food",
+   "dish": "참치 붉은살",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/16.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/17.webp",
+   "kind": "food",
+   "dish": "참치회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/18.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/19.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/21.webp",
+   "kind": "food",
+   "dish": "참치 대뱃살",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/22.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/23.webp",
+   "kind": "food",
+   "dish": "참치 가마살",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/24.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/25.webp",
+   "kind": "food",
+   "dish": "참치 뱃살",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/26.webp",
+   "kind": "food",
+   "dish": "기본 반찬",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/27.webp",
+   "kind": "food",
+   "dish": "참치 붉은살",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/18364999",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "뽈레 주소(반포대로28길 65-4)가 교대역 인근 서초동으로 허브와 일치.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://polle.com/place/4z2WA6/%EB%82%98%EB%82%98%20%EB%A7%88%EA%B5%AC%EB%A1%9C"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 영업시간·휴무·지번 주소 미확인. 뽈레 후기 한 건에 코스 음식 뒤 식중독을 겪었다는 주장이 있으나 한 건뿐이라 요약에 넣지 않음. 결제수단 정보 없음."
+ }
+}
