@@ -24,6 +24,9 @@ function push(entry: Entry) {
 }
 
 if (typeof window !== 'undefined') {
+  // 화면이 열린 채 새로고침하면 지금 칸에 예전 번호(paBack)가 남아, 다시 연 화면의 첫 뒤로 가기가 무시됐습니다.
+  // 처음 불러올 때 지금 칸을 0으로 돌려 둡니다(2026-12-16 검수).
+  if (depthOf(window.history.state) > 0) window.history.replaceState({...window.history.state, paBack: 0}, '');
   window.addEventListener('popstate', (event) => {
     const depth = depthOf(event.state);
     while (stack.length > depth) {
