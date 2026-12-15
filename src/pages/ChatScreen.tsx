@@ -232,6 +232,23 @@ function scrollToEnd(element: HTMLElement | null, behavior: ScrollBehavior) {
   node?.scrollTo({top: node.scrollHeight, behavior});
 }
 
+/**
+ * 새로 온 말을 보여 줍니다. 화면보다 긴 카드(조건 카드, 후보 목록)는 맨 아래로 내리면 첫 질문과 제목이
+ * 그린이 머리 아래에 가려지므로, 카드 위끝을 머리 바로 아래에 맞춰 멈춥니다(2026-12-15 V2 흐름 검수 4).
+ */
+function scrollToNew(endElement: HTMLElement | null, behavior: ScrollBehavior) {
+  let node = endElement?.parentElement ?? null;
+  while (node && !['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) node = node.parentElement;
+  const target = endElement?.previousElementSibling;
+  if (!node || !target) return scrollToEnd(endElement, behavior);
+  const box = node.getBoundingClientRect();
+  const header = document.querySelector('header');
+  const overlap = header ? Math.max(0, header.getBoundingClientRect().bottom - box.top) : 0;
+  const rect = target.getBoundingClientRect();
+  if (rect.height <= node.clientHeight - overlap - 24) return scrollToEnd(endElement, behavior);
+  node.scrollTo({top: node.scrollTop + rect.top - box.top - overlap - 12, behavior});
+}
+
 /** 아직 대화가 없을 때 보여 주는 안내입니다. */
 function EmptyHint() {
   const {me, host} = useChat();
@@ -272,7 +289,11 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
     if (lastId === lastSeenRef.current) return;
     const isFirst = lastSeenRef.current === 0;
     lastSeenRef.current = lastId;
-    scrollToEnd(endRef.current, isFirst ? 'instant' : 'smooth');
+    if (isFirst) return scrollToEnd(endRef.current, 'instant');
+    scrollToEnd(endRef.current, 'smooth');
+    // 카드가 다 그려진 뒤 높이를 재서, 긴 카드면 위끝으로 다시 맞춥니다.
+    const timer = window.setTimeout(() => scrollToNew(endRef.current, 'smooth'), 450);
+    return () => window.clearTimeout(timer);
   }, [lastId]);
   useEffect(() => {
     if (isTyping) scrollToEnd(endRef.current, 'smooth');

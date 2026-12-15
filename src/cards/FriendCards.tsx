@@ -72,7 +72,7 @@ export function FriendRequestCard({entryId, from, text, variant}: {entryId: numb
           />
           <Button
             variant="primary"
-            label={variant === 'region' ? '다른 지역 보기' : '후보 더 받기'}
+            label={variant === 'region' ? '다른 지역 보기' : '추가 후보 받기'}
             width="100%"
             isDisabled={!isOpen || isSending}
             onClick={() => send({type: 'answerRequest', accept: true})}

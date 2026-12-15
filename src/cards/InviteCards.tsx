@@ -30,7 +30,7 @@ export function MeetingRows({withHost = false}: {withHost?: boolean}) {
     <VStack gap={3}>
       {withHost && <InfoRow label="주최자" value={fullNameOf(room, host)} weight="semibold" />}
       <InfoRow label="날짜" value={MEETING.dateTime} weight="semibold" />
-      <InfoRow label="지역" value="초대 후 확정" weight="semibold" />
+      <InfoRow label="지역" value="조건 모은 뒤 확정" weight="semibold" />
       <InfoRow label="인원" value={`${MEETING.size}명`} weight="semibold" />
     </VStack>
   );

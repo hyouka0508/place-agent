@@ -183,14 +183,17 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
             <StatusChip label={`가장 오래 ${first.longest}분`} kind="done" />
           </HStack>
           <Text type="supporting">
-            {`${countWord(people.length)} 분 모두 ${first.longest}분 안에 와요${first.gap > 0 ? ` · 서로 ${first.gap}분 차이` : ''}${hasTransfers ? (first.transfers > 0 ? ` · 환승 최대 ${first.transfers}번` : ' · 환승 없음') : ''}`}
+            {`${countWord(people.length)} 분 모두 ${first.longest}분 안에 와요${first.gap > 0 ? ` · 서로 ${first.gap}분 차이` : ''}${hasTransfers ? (first.transfers > 0 ? ` · 환승 최대 ${first.transfers}번` : ' · 환승 없이') : ''}`}
           </Text>
         </VStack>
         <Collapsible
           trigger={
-            <Text weight="medium" color="secondary">
-              사람별 이동 보기
-            </Text>
+            // 누를 곳 높이를 44 이상으로 둡니다(V2 흐름 검수 8).
+            <HStack vAlign="center" style={TAP_ROW}>
+              <Text weight="medium" color="secondary">
+                사람별 이동 보기
+              </Text>
+            </HStack>
           }
           defaultIsOpen={false}
           onOpenChange={(isOpen) => isOpen && logEvent('travel_detail_opened', {hub: first.hub})}>
@@ -288,6 +291,13 @@ export function RecommendCard({entryId, card}: {entryId: number; card: Recommend
   // '새 후보'는 추가로 받거나 다시 찾아 들어온 곳에만 붙입니다. 첫 추천이나 모두 새로 나온 목록에서는 정보가 없어 뺍니다.
   const isFirstList = person.feed.find((entry) => entry.from === 'agent' && entry.card?.kind === 'recommend')?.id === entryId || places.every((item) => item.change === 'new');
 
+  // '추가 후보 받기'로 뒤에 붙은 목록이면 앞 후보를 다시 그리지 않고 새로 붙은 곳만 보여 줍니다(V2 흐름 검수 5).
+  const firstNew = places.findIndex((item) => item.change === 'new');
+  const appendedFrom =
+    !isFirstList && firstNew > 0 && places.slice(0, firstNew).every((item) => !item.change) && places.slice(firstNew).every((item) => item.change === 'new')
+      ? firstNew
+      : 0;
+
   return (
     <VStack gap={3}>
       <CandidateMap places={places} />
@@ -297,9 +307,17 @@ export function RecommendCard({entryId, card}: {entryId: number; card: Recommend
           {`${places.filter((item) => item.change === 'down').map((item) => PLACES[item.place].name).join(', ')} 순위가 내려갔어요.`}
         </Text>
       )}
-      {places.map((item, index) => (
-        <PlaceCandidate key={item.place} item={item} rank={index + 1} hasChange={!(isFirstList && item.change === 'new')} />
-      ))}
+      {appendedFrom > 0 && (
+        <Text size="sm" color="secondary">
+          {`앞의 ${appendedFrom}곳은 그대로예요. 새로 찾은 곳만 보여 드릴게요.`}
+        </Text>
+      )}
+      {places.map(
+        (item, index) =>
+          index >= appendedFrom && (
+            <PlaceCandidate key={item.place} item={item} rank={index + 1} hasChange={!(isFirstList && item.change === 'new')} />
+          ),
+      )}
       {/* 기본 3곳, 더 원하면 2곳씩 더 받습니다(2026-12-15 사용자 요청). */}
       {showMore && (
         <Button
@@ -510,6 +528,7 @@ function PersonHead({id}: {id: UserId}) {
 }
 
 /** 근거 표 줄 사이 선입니다. 네이버 비교표처럼 1px 회색 선(머리 줄 아래만 기본 구분선). */
+const TAP_ROW: CSSProperties = {minHeight: '44px', width: '100%'};
 const HAIRLINE: CSSProperties = {height: '1px', backgroundColor: 'var(--color-border)'};
 
 export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (isOpen: boolean) => void}) {
