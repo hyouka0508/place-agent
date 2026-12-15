@@ -117,7 +117,7 @@ async function post(sid: string, user: UserId | 'admin', action: Action, passwor
 async function getRoom(sid: string, password?: string): Promise<Room> {
   const response = await fetch(`${ROOM_URL}?sid=${encodeURIComponent(sid)}`, {
     cache: 'no-store',
-    headers: password ? {'x-admin-password': password} : {},
+    headers: password ? {'x-admin-password': password} : {'x-touch': navigator.maxTouchPoints > 1 ? '1' : '0'},
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw await readError(response);

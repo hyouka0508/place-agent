@@ -195,6 +195,10 @@ function apply(c: Ctx, action: Action): boolean {
     case 'goOnboarding': {
       if (me.onboarding === 'done') return false;
       me.onboarding = action.step;
+      if (action.step === 'connect' && c.room.session?.awaitingRestart) {
+        delete c.room.session.awaitingRestart;
+        c.room.session.startedAt = c.now;
+      }
       if (action.pendingText !== undefined) me.pendingText = action.pendingText.trim() || undefined;
       log(c, 'onboarding_step', {step: action.step});
       return true;

@@ -16,7 +16,10 @@ function respond({status, body}: ServiceResponse): Response {
 
 export async function GET(request: Request): Promise<Response> {
   const sid = new URL(request.url).searchParams.get('sid');
-  return respond(await getRoom(createRedisBackend(), {sid, password: request.headers.get('x-admin-password')}, AUTH));
+  return respond(await getRoom(createRedisBackend(), {
+    sid, password: request.headers.get('x-admin-password'),
+    userAgent: request.headers.get('user-agent') ?? undefined, touch: request.headers.get('x-touch') === '1',
+  }, AUTH));
 }
 
 export async function POST(request: Request): Promise<Response> {

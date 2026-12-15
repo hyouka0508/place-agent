@@ -57,7 +57,10 @@ function devApi(env: Record<string, string>): Plugin {
       res,
       req.method === 'POST'
         ? await service.postAction(backend, await readBody(req), auth)
-        : await service.getRoom(backend, {sid, password: header(req, 'x-admin-password')}, auth),
+        : await service.getRoom(backend, {
+            sid, password: header(req, 'x-admin-password'),
+            userAgent: header(req, 'user-agent') ?? undefined, touch: header(req, 'x-touch') === '1',
+          }, auth),
     );
   }
 

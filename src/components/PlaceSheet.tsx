@@ -4,7 +4,7 @@
  * 손잡이 막대(40×4)는 Astryx 기본값을 씁니다. 색은 #E5E7EB로, 피그마(#D1D5DB)보다 조금 연합니다.
  *
  * - 제목 20 Bold와 설명 13이 위에 있고(좌우 16, 위아래 16, 제목과 설명 사이 8), 그 아래에 내용이 옵니다.
- * - footer에는 높이 52 버튼을 넣습니다(위 12, 좌우 16, 아래 16에 휴대폰 아래 안전 영역을 더함).
+ * - footer에는 높이 52 버튼을 넣습니다(위 12, 좌우 16, 아래는 휴대폰 안전 영역 확보).
  * - 여백은 2026-12-07 간격 QA에서 SEED Bottom Sheet에 맞췄습니다(피그마는 좌우 20, 아래 버튼 영역 위 16 · 아래 40).
  */
 import type {CSSProperties, ReactNode} from 'react';
@@ -12,8 +12,11 @@ import {BottomSheet} from '@astryxdesign/core/BottomSheet';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 
-// 아래 여백 16에 휴대폰 아래쪽 안전 영역(홈 막대 자리)을 더합니다. Stack의 간격 속성으로는 더할 수 없어서 인라인 스타일로 넣었습니다.
-const FOOTER: CSSProperties = {paddingBlockEnd: 'calc(var(--spacing-4) + env(safe-area-inset-bottom))'};
+const FOOTER: CSSProperties = {
+  position: 'sticky', bottom: 0, zIndex: 1, flexShrink: 0,
+  background: 'var(--color-background-body)',
+  paddingBlockEnd: 'max(var(--spacing-2), env(safe-area-inset-bottom))',
+};
 
 type PlaceSheetProps = {
   isOpen: boolean;

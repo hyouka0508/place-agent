@@ -194,10 +194,22 @@ function parseSid(sid: unknown): string | null {
   return parsed.success ? parsed.data : null;
 }
 
+// 원본 사용자 에이전트나 기기 식별자는 저장하지 않는다.
+export function deviceLabel(ua = '', touch = false) {
+  if (/iPad/i.test(ua) || (touch && /Macintosh/i.test(ua))) return 'iPad · iPadOS';
+  if (/iPhone|iPod/i.test(ua)) return 'iPhone · iOS';
+  if (/Android/i.test(ua)) return /Mobile/i.test(ua) ? '스마트폰 · Android' : '태블릿 · Android';
+  if (/Windows/i.test(ua)) return 'PC · Windows';
+  if (/Macintosh/i.test(ua)) return 'Mac · macOS';
+  if (/CrOS/i.test(ua)) return 'PC · ChromeOS';
+  if (/Linux/i.test(ua)) return 'PC · Linux';
+  return undefined;
+}
+
 /** GET /api/room?sid=… 응답자 방을 돌려줍니다. 진행자는 password를 함께 주면 원본 전체(log 포함)를 봅니다. */
 export async function getRoom(
   backend: SessionBackend,
-  input: {sid?: string | null; password?: string | null},
+  input: {sid?: string | null; password?: string | null; userAgent?: string; touch?: boolean},
   auth: AdminAuth,
   now: () => number = Date.now,
 ): Promise<ServiceResponse> {
@@ -209,7 +221,12 @@ export async function getRoom(
     if (denied) return denied;
   }
   try {
-    const result = await update(backend.room(sid), (room) => settle(room, now()));
+    const device = admin ? undefined : deviceLabel(input.userAgent, input.touch);
+    const result = await update(backend.room(sid), (room) => {
+      const next = settle(room, now());
+      if (!device || !next.session || next.session.device === device) return next;
+      return {...next, session: {...next.session, device}};
+    });
     if (!result) return NOT_FOUND;
     return {status: 200, body: viewFor(result.room, admin ? 'admin' : 'me', now())};
   } catch (error) {

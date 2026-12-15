@@ -435,7 +435,9 @@ export async function resetParticipants(
       if (!raw) return;
       const room = JSON.parse(raw) as Room;
       if (!room.session || (target.scope === 'one' && room.session.attempt !== target.attempt)) return;
+      if (target.scope === 'all' && room.session.awaitingRestart) return;
       const next = applyAction(room, {sid, user: 'admin', action: {type: 'reset'}});
+      if (target.scope === 'all' && next.session) next.session.awaitingRestart = true;
       await store.saveSnapshot(sid, room.session.attempt, JSON.stringify(room.log ?? []));
       return sessionStore.writeIfUnchanged(raw, JSON.stringify(next));
     }));
@@ -541,21 +543,21 @@ export async function exportLog(
   if (denied) return {status: denied.status, body: JSON.stringify(denied.body), contentType: 'application/json; charset=utf-8'};
   if (query.kind === 'summary') {
     // 최근 참여자의 현재 시도만 집계한다. 세션 주소와 원본 답변은 전달하지 않는다.
-    const metas = await backend.listMeta(100);
+    const metas = await backend.listMeta();
     const rows = [];
-    for (let i = 0; i < metas.length; i += 10) {
+    for (let i = 0; i < metas.length && rows.length < 100; i += 10) {
       const batch = await Promise.all(metas.slice(i, i + 10).map(async meta => {
         const room = await readRoom(backend, meta.sid);
-        if (!room?.session) return null;
+        if (!room?.session || room.session.awaitingRestart) return null;
         const {attempt} = room.session;
         const answers = await store.readAnswers(meta.sid, attempt);
         const count = [...studyItems, ...legacyItems].filter(item => answers[item.id]).length;
         const stage = answers._completed_at ? '제출 완료' : count > 15 ? '사후 설문' :
           room.reservation?.status === 'confirmed' ? '예약 완료' : room.finalPlace ? '장소 확정' :
           room.voting !== 'none' ? '투표' : room.meeting ? '조건·장소 조율' : '시작 안내';
-        return {rid: ridLabel(meta.rid), attempt, startedAt: room.session.startedAt, count, stage, completed: Boolean(answers._completed_at)};
+        return {rid: ridLabel(meta.rid), attempt, device: room.session.device, startedAt: room.session.startedAt, count, stage, completed: Boolean(answers._completed_at)};
       }));
-      rows.push(...batch.filter(Boolean));
+      rows.push(...batch.filter(Boolean).slice(0, 100 - rows.length));
     }
     return {status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({rows})};
   }

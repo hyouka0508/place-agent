@@ -380,7 +380,7 @@ function ConnectScreen({person, send, isSending}: StepProps) {
             {!saved && count > 0 && <Button variant="ghost" label="나중에 할게요" width="100%" isDisabled={isSending || loading !== null} onClick={() => skip('later')} />}
           </VStack>
         }>
-        <OnboardingTitle title="내 네이버를 연결하면 약속 준비가 빨라져요" description={`${AGENT_NAME}가 아래 서비스에서 이번 약속에 필요한 기록만 찾아봐요.`} />
+        <OnboardingTitle title="내 네이버를 연결하면 약속 준비가 빨라져요" description="체험용 가상 연결이에요. 실제 네이버 기록은 가져오지 않아요." />
         <VStack gap={4} paddingInline={4} paddingBlockEnd={2}>
           <Card width="100%" padding={0}>
             <VStack>

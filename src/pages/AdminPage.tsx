@@ -283,6 +283,7 @@ function useParticipantReset(password: string, refresh: () => void) {
         <VStack gap={4}>
           <Heading level={2}>{target?.scope === 'one' ? `${target.rid} · ${target.attempt}차를 초기화할까요?` : '모든 참여자를 초기화할까요?'}</Heading>
           <Text>{target?.scope === 'one' ? '이 참여자의 화면만' : '필터와 목록 표시 범위에 관계없이 제출을 마친 분을 포함한 모든 참여자의 화면이'} 시작 화면으로 돌아가요. 저장된 응답은 이전 시도로 남아요.</Text>
+          {target?.scope === 'all' && <Text weight="medium">참여 현황 목록은 비워지고, 다시 시작한 참여자만 표시돼요.</Text>}
           <HStack gap={2} hAlign="end">
             <Button label="취소" variant="outline" isDisabled={action.isPending} onClick={() => setTarget(undefined)} />
             <Button label="초기화하기" variant="primary" isLoading={action.isPending} isDisabled={action.isPending}
@@ -467,6 +468,7 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
               })} />
             </HStack>
             {reset.feedback}
+            <Text color="secondary">{room.session.device ?? '기기 정보 없음'}</Text>
             <Text>참여자 {room.session.rid} · {room.session.attempt}번째 진행</Text>
             <Text color="secondary">
               {room.reservation?.status === 'confirmed' ? '예약 확정 이후 설문 제출 여부는 응답 파일의 completed_at 열에서 확인하세요.' :
@@ -639,7 +641,7 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
   );
 }
 
-type SummaryRow = {rid: string; attempt: number; startedAt: number; count: number; stage: string; completed: boolean};
+type SummaryRow = {device?: string; rid: string; attempt: number; startedAt: number; count: number; stage: string; completed: boolean};
 
 function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
   const [filter, setFilter] = useState('전체');
@@ -678,7 +680,7 @@ function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
         <VStack gap={4}>
           <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
             <Text color="secondary" size="sm">최근 참여자 최대 100명 · 현재 시도 기준</Text>
-            <Button label="전체 초기화" variant="outline" size="sm" isDisabled={!summary.isSuccess}
+            <Button label="전체 초기화" variant="outline" size="sm" isDisabled={!summary.isSuccess || !rows.length}
               onClick={() => reset.open({scope: 'all'})} />
           </HStack>
           {reset.feedback}
@@ -701,6 +703,7 @@ function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
                 style={{borderBlockStart: 'thin solid var(--color-border)'}}>
                 <VStack gap={1}>
                   <Text weight="bold">{row.rid} · {row.attempt}차</Text>
+                  <Text size="sm">{row.device ?? '기기 정보 없음'}</Text>
                   <Text size="sm" color="secondary">{new Date(row.startedAt).toLocaleString('ko-KR', {dateStyle: 'short', timeStyle: 'short'})}</Text>
                 </VStack>
                 <HStack gap={2} vAlign="center">

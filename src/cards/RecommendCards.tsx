@@ -85,18 +85,17 @@ export function AggregateCard({entryId}: {entryId: number}) {
             />
           ))}
         </VStack>
-        <ButtonRow>
+        <HStack gap={2} wrap="wrap">
           {missing.length > 0 && (
-            <ActionChip variant="secondary" label="기다리기" width="100%" isDisabled={!isActive || isSending} onClick={() => send({type: 'wait'})} />
+            <Button style={{flex: '1 0 auto'}} variant="secondary" label="기다리기" isDisabled={!isActive || isSending} onClick={() => send({type: 'wait'})} />
           )}
-          <ActionChip
+          <Button style={{flex: '1 0 auto'}}
             variant="primary"
             label={room.regionFirst ? '식당 추천받기' : missing.length > 0 ? '먼저 추천받기' : '추천받기'}
-            width="100%"
             isDisabled={!isActive || isSending || done.length < 2 || !done.includes(host)}
             onClick={() => send({type: 'requestRecommend'})}
           />
-        </ButtonRow>
+        </HStack>
       </VStack>
     </Card>
   );
@@ -184,22 +183,20 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
             )}
           </VStack>
         </Collapsible>
-        <ButtonRow>
-          <ActionChip
+        <HStack gap={2} wrap="wrap">
+          <Button style={{flex: '1 0 auto'}}
             variant="outline"
             label="다른 지역 보기"
-            width="100%"
             isDisabled={!isActive || isSending || hubs.length < 2}
             onClick={() => send({type: 'chooseRegion', region: 'other'})}
           />
-          <ActionChip
+          <Button style={{flex: '1 0 auto'}}
             variant="primary"
             label={`${josa(first.area, '으로', '로')} 정하기`}
-            width="100%"
             isDisabled={!isActive || isSending}
             onClick={() => send({type: 'chooseRegion', region: first.hub})}
           />
-        </ButtonRow>
+        </HStack>
       </VStack>
     </Card>
   );

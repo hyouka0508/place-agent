@@ -131,10 +131,15 @@ try {
   assert.deepEqual(progress.answers, answers);
   const summary = password => logs.exportLog(backend, store, {kind: 'summary', password}, auth);
   assert.equal((await summary('wrong')).status, 401);
+  assert.equal(service.deviceLabel('Macintosh', true), 'iPad · iPadOS');
+  assert.equal(service.deviceLabel('Android Mobile'), '스마트폰 · Android');
+  await service.getRoom(backend, {sid, userAgent: 'iPhone'}, auth, now);
+  await service.getRoom(backend, {sid, password: auth.password, userAgent: 'Windows'}, auth, now);
   const report = await summary(auth.password);
   assert.equal(report.status, 200);
   assert.ok(!report.body.includes(sid));
   const [row] = JSON.parse(report.body).rows;
+  assert.equal(row.device, 'iPhone · iOS');
   assert.equal(row.count, 20);
   assert.equal(row.completed, true);
   assert.equal(row.stage, '제출 완료');
@@ -170,6 +175,11 @@ try {
   assert.deepEqual((await reset({scope: 'all'})).body, {reset: 102, failed: 0});
   assert.equal((await current(sid)).session.attempt, 3);
   assert.equal((await current(second.body.sid)).session.attempt, 2);
+  assert.deepEqual(JSON.parse((await summary(auth.password)).body).rows, []);
+  assert.deepEqual((await reset({scope: 'all'})).body, {reset: 0, failed: 0});
+  await service.postAction(backend, {sid, user: 'me', action: {type: 'goOnboarding', step: 'connect'}}, auth, now);
+  const restarted = JSON.parse((await summary(auth.password)).body).rows;
+  assert.deepEqual(restarted.map(r => r.rid), [row.rid]);
   const result = await preview(auth.password);
   assert.ok(!result.body.includes(sid));
   const attempts = JSON.parse(result.body).rows;

@@ -178,7 +178,7 @@ export type Queued = {id: number; dueAt: number; action: QueuedAction};
 export type LogEvent = {ts: number; type: string; payload?: Record<string, unknown>};
 
 /** 응답자 세션 정보입니다. sid는 화면에 다시 보내지 않습니다(화면은 이미 압니다). */
-export type SessionInfo = {rid: number; attempt: number; cell: Cell; startedAt: number};
+export type SessionInfo = {device?: string; awaitingRestart?: boolean; rid: number; attempt: number; cell: Cell; startedAt: number};
 
 export type Room = {
   /** 2판 방이면 2입니다. */

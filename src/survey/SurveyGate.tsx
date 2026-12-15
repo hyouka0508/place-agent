@@ -17,7 +17,7 @@ import {flushLog, logEvent, logScreen, setLogAttempt} from './log';
 import {START, fetchServerProgress, loadLocal, saveLocal, sendAnswers, type Progress} from './progress';
 import {answered, questions, sequence, type Section} from './study';
 import {StudyContext} from './studyContext';
-import StudyPanel from './StudyPanel';
+import StudyPanel, {PostSurvey} from './StudyPanel';
 
 export default function SurveyGate({children}: {children: ReactNode}) {
   const {data: room} = useRoomQuery('me');
@@ -154,25 +154,32 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
   const items = active ? questions(active, progress.version) : [];
   const page = Math.min(Math.max(0, progress.active ? progress.page : 0), Math.max(0, items.length - 1));
   const item = items[page];
-  const advance = async (value: string) => {
+  const submitPost = async () => {
+    if (busy || active !== 'post') return;
+    const answers = {...progress.answers};
+    for (const question of items) {
+      const value = answers[question.id]?.trim();
+      if (!value) return;
+      answers[question.id] = value;
+      logEvent('seq_answered', {item: question.id, ...(question.type === 'open' || question.type === 'multi' ? {} : {value: Number(value)})});
+    }
+    setBusy(true);
+    saveLocal(sid, attempt, {...progress, answers});
+    setError(false);
+    const done: Progress = {...progress, answers, phase: 'done', active: undefined, page: 0};
+    if (await persist(done, true)) {
+      saveLocal(sid, attempt, done);
+      setProgress(done);
+      logEvent('session_end');
+      void flushLog();
+    } else setError(true);
+    setBusy(false);
+  };
+  const advance = (value: string) => {
     if (!item || busy) return;
     const answers = {...progress.answers, [item.id]: value};
     logEvent('seq_answered', {item: item.id, ...(item.type === 'open' || item.type === 'multi' ? {} : {value: Number(value)})});
     if (page + 1 < items.length) return update({answers, active, page: page + 1});
-    if (active === 'post') {
-      setBusy(true);
-      saveLocal(sid, attempt, {...progress, answers});
-      setError(false);
-      const done: Progress = {...progress, answers, phase: 'done', active: undefined, page: 0};
-      if (await persist(done, true)) {
-        saveLocal(sid, attempt, done);
-        setProgress(done);
-        logEvent('session_end');
-        void flushLog();
-      } else setError(true);
-      setBusy(false);
-      return;
-    }
     if (progress.phase === 'post' || active === 'remind') {
       const next = sequence.find((section) => !answered(section, answers, progress.version)) ?? 'post';
       if (next === 'post') logEvent('demo_end');
@@ -202,11 +209,19 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
             }}
           />
         )}
-        {active && item && (
+        {active === 'post' ? (
+          <PostSurvey key="post" version={progress.version} answers={progress.answers} busy={busy} error={error}
+            onChange={(id, value) => {
+              const next = {...progress, page: 0, answers: {...progress.answers, [id]: value}};
+              setProgress(next);
+              saveLocal(sid, attempt, next);
+            }}
+            onSubmit={submitPost} />
+        ) : active && item && (
           <StudyPanel
             key={active}
             version={progress.version}
-            open={active === 'post' || !folded}
+            open={!folded}
             setOpen={open => setFolded(!open)}
             {...{page, busy, error}}
             section={active}

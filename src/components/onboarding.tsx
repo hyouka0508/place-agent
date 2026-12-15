@@ -82,7 +82,7 @@ export function OnboardingFrame({onBack, step, total = 3, section, children, foo
       </HStack>
       {step !== undefined && <StepBar step={step} total={total} />}
       <VStack style={SCROLL}>{children}</VStack>
-      <VStack paddingInline={4} paddingBlockStart={4} paddingBlockEnd={10}>
+      <VStack paddingInline={4} paddingBlockStart={3} style={{flexShrink: 0, paddingBlockEnd: 'max(var(--spacing-2), env(safe-area-inset-bottom))'}}>
         {footer}
       </VStack>
     </VStack>
@@ -114,7 +114,7 @@ export function OnboardingTitle({title, description}: {title: string; descriptio
       <Text as="h1" size="2xl" weight="bold" style={KEEP_WORDS}>
         {title}
       </Text>
-      {description && <Text color="secondary">{description}</Text>}
+      {description && <Text color="secondary" style={KEEP_WORDS}>{description}</Text>}
     </VStack>
   );
 }
