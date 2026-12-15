@@ -140,5 +140,8 @@ export function candidateReason(room: Room, item: Ranked): string {
   }
   const best = [...groups.values()].sort((a, b) => b.owners.length - a.owners.length).slice(0, 2);
   if (best.length === 0) return fillNames(room, item.reason);
-  return `${best.map((g) => `${ownerText(room, g.owners, total)} ${g.label}`).join(', ')}에 맞아요.`;
+  const owners = best.map((g) => ownerText(room, g.owners, total));
+  // 두 조건이 같은 사람 것이면 사람은 한 번만 씁니다. 예: 내 회·해산물, 1인 3~5만 원에 맞아요.
+  if (owners.every((o) => o === owners[0])) return `${owners[0]} ${best.map((g) => g.label).join(', ')}에 맞아요.`;
+  return `${best.map((g, i) => `${owners[i]} ${g.label}`).join(', ')}에 맞아요.`;
 }
