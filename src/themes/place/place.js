@@ -282,6 +282,9 @@ export const placeTheme = {
     "--pa-color-person-orange-bg": "#FFF0E0",
     "--pa-color-person-orange-text": "#E07B00",
     "--pa-radius-photo": "12px",
+    "--pa-cite-bg": "#F0F1F3",
+    "--pa-cite-text": "#5C6068",
+    "--pa-service-tile-bg": "#F5F6F8",
     "--pa-button-sm-height": "36px",
     "--pa-button-sm-padding": "14px",
     "--pa-radius-button-sm": "8px",
@@ -400,6 +403,9 @@ export const placeTheme = {
     "--pa-color-person-orange-bg": "place",
     "--pa-color-person-orange-text": "place",
     "--pa-radius-photo": "place",
+    "--pa-cite-bg": "place",
+    "--pa-cite-text": "place",
+    "--pa-service-tile-bg": "place",
     "--pa-button-sm-height": "place",
     "--pa-button-sm-padding": "place",
     "--pa-radius-button-sm": "place",
@@ -955,6 +961,21 @@ export const placeTheme = {
       "size:sm+color:pref": {
         "height": "22px",
         "paddingInline": "10px"
+      },
+      "color:source": {
+        "backgroundColor": "var(--pa-cite-bg)",
+        "color": "var(--pa-cite-text)",
+        "fontWeight": "var(--font-weight-medium)",
+        "paddingInline": "var(--spacing-2)"
+      },
+      "color:sourceOff": {
+        "backgroundColor": "transparent",
+        "borderColor": "var(--color-border-emphasized)",
+        "borderWidth": "var(--border-width)",
+        "borderStyle": "dashed",
+        "color": "var(--pa-cite-text)",
+        "fontWeight": "var(--font-weight-medium)",
+        "paddingInline": "var(--spacing-2)"
       },
       "size:md+color:outline": {
         "height": "22px"

@@ -280,7 +280,7 @@ const ROW_TEXT: CSSProperties = {flex: '1 1 0', minWidth: 0};
 const ROW_FLASH: CSSProperties = {backgroundColor: 'var(--color-background-muted)', transition: 'background-color var(--duration-fast) var(--ease-standard)'};
 const EXAMPLE_BOX: CSSProperties = {borderRadius: 'var(--radius-inner)', backgroundColor: 'var(--color-background-muted)'};
 // 펼친 내용은 아이콘(24)과 간격(12) 뒤, 서비스 이름과 같은 줄에서 시작합니다.
-const DETAIL_INDENT: CSSProperties = {paddingInlineStart: 'calc(var(--spacing-6) + var(--spacing-3))'};
+const DETAIL_INDENT: CSSProperties = {paddingInlineStart: 'calc(var(--spacing-8) + var(--spacing-3))'};
 const STRIKE: CSSProperties = {textDecoration: 'line-through'};
 const LIT: CSSProperties = {backgroundColor: 'var(--color-background-yellow)', borderRadius: 'var(--radius-inner)'};
 const MASCOT: CSSProperties = {width: '32px', height: '32px', borderRadius: 'var(--pa-radius-full)', objectFit: 'cover', flexShrink: 0};
@@ -404,7 +404,7 @@ function ConnectScreen({send, isSending}: StepProps) {
                     <HStack gap={3} vAlign="center">
                       <HStack gap={1} vAlign="center" aria-hidden>
                         {SERVICE_IDS.map((id) => (
-                          <ServiceIcon key={id} id={id} size={20} isOff={!on[id]} />
+                          <ServiceIcon key={id} id={id} size={24} isOff={!on[id]} />
                         ))}
                       </HStack>
                       <Text size="sm" weight="bold">
@@ -502,7 +502,7 @@ function ConnectScreen({send, isSending}: StepProps) {
         <VStack gap={3} paddingInline={4} paddingBlockEnd={4}>
           {loading?.ids.map((id, index) => (
             <HStack key={id} gap={3} vAlign="center">
-              <ServiceIcon id={id} size={24} />
+              <ServiceIcon id={id} size={32} />
               <VStack gap={0.5} style={ROW_TEXT}>
                 <Text size="sm" weight="bold">
                   {SERVICE_BY_ID[id].name}

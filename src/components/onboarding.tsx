@@ -22,6 +22,7 @@ import {Popover} from '@astryxdesign/core/Popover';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
+import {Token} from '@astryxdesign/core/Token';
 import {Car, ChevronLeft, Eye, EyeOff, MapPin, TrainFront} from 'lucide-react';
 import {naverServiceIcons} from '../assets';
 import {
@@ -118,30 +119,28 @@ export function OnboardingTitle({title, description}: {title: string; descriptio
   );
 }
 
-/** 서비스 아이콘입니다. 꺼진 서비스는 흐리게 보여 줍니다. */
-export function ServiceIcon({id, size = 24, isOff = false}: {id: ServiceId; size?: number; isOff?: boolean}) {
-  const style: CSSProperties = {flexShrink: 0, borderRadius: 'var(--radius-inner)', opacity: isOff ? 0.4 : 1};
-  return <img src={naverServiceIcons[id]} alt="" width={size} height={size} style={style} />;
+/**
+ * 서비스 아이콘입니다. 그림마다 모양이 달라서(타일형·글자형) 모두 같은 크기의 회색 둥근 사각 받침에 담고,
+ * 그림은 받침의 5/8 크기로 가운데에 둡니다. tile을 끄면 받침 없이 그림만(근거 칩 안 14) 그립니다.
+ */
+export function ServiceIcon({id, size = 32, isOff = false, tile = true}: {id: ServiceId; size?: number; isOff?: boolean; tile?: boolean}) {
+  const inner = tile ? Math.round((size * 5) / 8) : size;
+  const img = <img src={naverServiceIcons[id]} alt="" width={inner} height={inner} style={ICON_IMAGE} />;
+  if (!tile) return <HStack style={{...ICON_PLAIN, opacity: isOff ? 0.4 : 1}}>{img}</HStack>;
+  return (
+    <HStack hAlign="center" vAlign="center" style={{...ICON_TILE, width: size, height: size, opacity: isOff ? 0.4 : 1}}>
+      {img}
+    </HStack>
+  );
 }
+const ICON_IMAGE: CSSProperties = {display: 'block', objectFit: 'contain'};
+const ICON_PLAIN: CSSProperties = {flexShrink: 0};
+const ICON_TILE: CSSProperties = {flexShrink: 0, borderRadius: 'var(--radius-inner)', backgroundColor: 'var(--pa-service-tile-bg)'};
 
-// 근거 칩입니다(높이 22로 상태 칩과 같음, 글자 12·500, 좌우 8, 둥근 끝. TOKEN-CHECK §5·§7).
-// 근거 칩 전용 테마 토큰은 아직 없어서 기본 회색 바탕과 보조 글색을 씁니다. 테마에 생기면 여기만 바꾸면 됩니다.
 /** 근거 칩과 출처 칩이 여는 작은 창의 너비입니다. 두 곳이 같이 바뀌도록 하나로 둡니다. */
 const POPOVER_WIDTH = 260;
-
-const CITE: CSSProperties = {
-  height: '22px',
-  paddingInline: 'var(--spacing-2)',
-  borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--color-background-muted)',
-  color: 'var(--color-text-secondary)',
-  flexShrink: 0,
-};
-const CITE_OFF: CSSProperties = {
-  ...CITE,
-  backgroundColor: 'transparent',
-  border: '1px dashed var(--color-border-emphasized)',
-};
+/** 근거 칩은 테마 Token(color:source, 높이 22, 12 Medium)으로 그리고, 누르는 자리만 Pressable이 맡습니다. */
+const CITE_PRESS: CSSProperties = {borderRadius: 'var(--pa-radius-full)', flexShrink: 0};
 
 type CiteChipProps = {
   service: ServiceId;
@@ -159,7 +158,7 @@ export function CiteChip({service, isOn, isOpen, onOpenChange, onAction}: CiteCh
   const content = (
     <VStack gap={2}>
       <HStack gap={2} vAlign="center">
-        <ServiceIcon id={service} size={20} />
+        <ServiceIcon id={service} size={24} />
         <Text size="sm" weight="bold">
           {info.name}
         </Text>
@@ -177,11 +176,8 @@ export function CiteChip({service, isOn, isOpen, onOpenChange, onAction}: CiteCh
   );
   return (
     <Popover isOpen={isOpen} onOpenChange={onOpenChange} content={content} width={POPOVER_WIDTH} label={`${info.name} 기록`} hasAutoFocus={false}>
-      <Pressable label={`${info.name} 근거 보기`} isRow gap={1} vAlign="center" style={isOn ? CITE : CITE_OFF}>
-        <ServiceIcon id={service} size={14} isOff={!isOn} />
-        <Text size="sm" weight="medium" color="inherit">
-          {info.short}
-        </Text>
+      <Pressable label={`${info.name} 근거 보기`} style={CITE_PRESS}>
+        <Token label={info.short} size="md" color={isOn ? 'source' : 'sourceOff'} icon={<ServiceIcon id={service} size={14} tile={false} isOff={!isOn} />} />
       </Pressable>
     </Popover>
   );
@@ -254,7 +250,7 @@ function SourceTag({conditionKey, draft, services, onOpen}: {conditionKey: Condi
       </Text>
       {sources.map((id) => (
         <HStack key={id} gap={2} vAlign="start">
-          <ServiceIcon id={id} size={20} />
+          <ServiceIcon id={id} size={24} />
           <VStack gap={0.5}>
             <Text size="sm" weight="bold">
               {SERVICE_BY_ID[id].example.title}
@@ -272,13 +268,19 @@ function SourceTag({conditionKey, draft, services, onOpen}: {conditionKey: Condi
   );
   return (
     <Popover content={content} width={POPOVER_WIDTH} label={`${CONDITION_LABEL[conditionKey]} 출처`} hasAutoFocus={false} onOpenChange={(open) => open && onOpen?.(conditionKey)}>
-      <Pressable label={`${CONDITION_LABEL[conditionKey]}을 채운 기록 보기`} isRow gap={1} vAlign="center" style={CITE}>
-        {sources.map((id) => (
-          <ServiceIcon key={id} id={id} size={14} />
-        ))}
-        <Text size="sm" weight="medium" color="inherit">
-          {CONDITION_SOURCES[conditionKey].chip}
-        </Text>
+      <Pressable label={`${CONDITION_LABEL[conditionKey]}을 채운 기록 보기`} style={CITE_PRESS}>
+        <Token
+          label={CONDITION_SOURCES[conditionKey].chip}
+          size="md"
+          color="source"
+          icon={
+            <HStack gap={0.5} vAlign="center">
+              {sources.map((id) => (
+                <ServiceIcon key={id} id={id} size={14} tile={false} />
+              ))}
+            </HStack>
+          }
+        />
       </Pressable>
     </Popover>
   );
