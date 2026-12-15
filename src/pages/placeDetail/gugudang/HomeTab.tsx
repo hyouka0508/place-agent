@@ -4,6 +4,7 @@
  * 광고(카모아, 네이버지도 예약 띠)는 옮기지 않았습니다. 구역 모양은 sections/home.tsx에 있습니다.
  * 클립 두 번째 사진은 사람 얼굴이 보여서 회색 칸으로 두었습니다.
  */
+import {chipDates} from '../generic/data';
 import {VStack} from '@astryxdesign/core/Stack';
 import {homePhotos as p} from '../../../assets/places/gugudang/photos/home';
 import {BLOG_TOTAL, BLOGS} from './blogs';
@@ -49,7 +50,8 @@ const HEADER: HomeHeaderData = {
   ],
 };
 
-const DATES = ['12. 5. (오늘)', '12. 6. (일)', '12. 7. (월)', '12. 8. (화)', '12. 9. (수)'];
+// 날짜 칩은 오늘부터 모임 날짜(12월 19일)까지 이어 보여 주고 모임 날짜를 골라 둡니다(2026-12-15 C5).
+const {labels: DATES, meetingIndex: MEETING_INDEX} = chipDates();
 const SUBWAY: SubwayData = {line: '9', text: '신논현역 6번 출구에서 279m'};
 const DIRECTIONS = '강남역/신논현역에서 도보로 10분이내 강남역 11번 출구에서 강남 CGV 건물 골목사이로 우측하여 약 260m 이동';
 
@@ -278,7 +280,7 @@ export default function HomeTab() {
           {photo: p.booking1, title: '구구당 점심 예약', meta: '2~22명 · 리뷰 95'},
           {photo: p.booking2, title: '구구당 저녁 예약', meta: '2~22명 · 리뷰 17'},
         ]}
-        dates={DATES}
+        dates={DATES} selectedDate={MEETING_INDEX}
       />
       <InfoRows data={INFO} />
       <StatsSection data={STATS} />

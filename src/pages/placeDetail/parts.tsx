@@ -170,6 +170,7 @@ export function PlacePhoto({
   gallery,
   galleryIndex = 0,
   isStatic = false,
+  aspectRatio,
 }: {
   photo: PlacePhotoData;
   width: number | string;
@@ -183,6 +184,8 @@ export function PlacePhoto({
   gallery?: PlacePhotoData[];
   galleryIndex?: number;
   isStatic?: boolean;
+  /** 가로세로 비율입니다(예: '1 / 1'). 격자 칸처럼 너비만 정해진 사진에 씁니다. */
+  aspectRatio?: string;
 }) {
   const openPhotos = usePhotoViewer();
   const content = (
@@ -215,7 +218,7 @@ export function PlacePhoto({
       )}
     </>
   );
-  const frame: CSSProperties = {...PHOTO_WRAP, width, height, borderRadius: radius};
+  const frame: CSSProperties = {...PHOTO_WRAP, width, height, borderRadius: radius, aspectRatio};
   if (openPhotos && !isStatic) {
     return (
       <Pressable
