@@ -39,13 +39,14 @@ npm run dev          # http://localhost:5173 , 개발 서버가 /api/* 를 메�
 
 ```bash
 npm run check:v2       # 2판 흐름 전체 (180개)
-npm run check:survey   # 가짜 응답자 3명 → CSV → analysis.py (110개)
+npm run check:survey   # 가짜 응답자 3명 → CSV → survey/analysis.py (112개)
 npm run build          # tsc -b + vite build
 npm run lint           # oxlint
 npx tsc -p tsconfig.server.json --noEmit
 ```
 
-- `check:survey`는 저장소 밖의 `analysis.py`(팀 공유 폴더 `survey/analysis.py`)를 실행한다. 기본 경로는 `/mnt/project-files/place-agent/survey/analysis.py`이고, 다른 컴퓨터에서는 `SURVEY_ANALYSIS=<경로> npm run check:survey`로 위치를 준다. 파일이 없으면 'analysis.py 있음' 1개만 실패하고 나머지 109개는 그대로 검사한다. 파이썬 `pandas numpy scipy statsmodels matplotlib`이 있어야 한다.
+- `check:survey`는 저장소의 `survey/analysis.py`를 실행한다(공유 폴더의 분석 스크립트를 옮겨 둔 것). 먼저 `python3 -m pip install -r survey/requirements.txt`로 패키지를 설치한다. 공유 폴더의 다른 판을 시험할 때만 `SURVEY_ANALYSIS=<경로>`를 준다.
+- `analysis.py`는 짧은 판에서 빠진 문항을 빈 열로 채우려고 옆 폴더의 `v2/items.json`(공유 폴더 `survey/v2/items.json`)을 찾는다. 저장소에는 이 파일이 없으므로, 대신 스크립트가 직접 쓰는 문항 목록(`FALLBACK_ITEM_COLS`)으로 채운다. 문항을 더하거나 이름을 바꾸면 이 목록도 함께 고친다.
 - 가게 자료를 고친 뒤에는 `python3 -I data/places/tools/check.py data/places --quiet`로 검사한다(오류 0곳이어야 한다).
 - `npm run doctor`(Astryx 점검)도 배포 전에 통과해야 한다.
 - 장소·이동 시간 자료를 바꿨으면 `node scripts/import-data.mjs <자료 폴더>`로 앱 표(`src/shared/v2/data/`)를 다시 만든다.
@@ -57,7 +58,7 @@ npx tsc -p tsconfig.server.json --noEmit
 1. 응답자에게 `https://place-agent.vercel.app/` 하나만 보낸다. 사람마다 세션이 따로 생기고, 새로고침해도 이어진다.
 2. 응답자는 시나리오 한 화면 → 사전 문항 → 비교 화면 → 시연 → 사후 문항 순서로 간다. 시연이 끝나면(예약 신청 2.5초 뒤) "설문 이어 가기" 시트가 뜬다.
 3. 진행자는 `/?user=admin`에서 비밀번호를 넣고 '앱 안 설문 결과' 카드의 버튼으로 `responses`, `events`, `stages`, `codebook`, `key`를 내려받는다.
-4. 분석: `python3 analysis.py --data place-agent-responses.csv --events place-agent-events.csv --key key.json --codebook CODEBOOK-V2.csv --out out`
+4. 분석: `python3 survey/analysis.py --data place-agent-responses.csv --events place-agent-events.csv --key key.json --codebook CODEBOOK-V2.csv --out out`
 5. 시험해 본 응답은 진행자 화면에서 지운 뒤 실제 응답을 받는다. Vercel 미리보기 배포도 같은 Upstash 저장소를 쓰므로, 미리보기에서 시험한 응답도 진행자 CSV에 섞인다.
 6. 설문 없이 앱만 보여 줄 때는 `https://place-agent.vercel.app/?survey=off`를 쓴다. 이때도 화면 기록은 남는다.
 
@@ -75,13 +76,13 @@ npx tsc -p tsconfig.server.json --noEmit
 ## 5. 확인한 것과 남은 일
 
 ### 2026-12-15 main 병합 전에 확인한 것
-- 검사: `npx tsc -b`, 서버 tsc, `npm run lint`, `npm run check:v2`(180개), `check.py`(75곳, 오류 0), `npm run build`, `npm run doctor` 통과. `check:survey`는 `analysis.py`가 이 컴퓨터에 없어 그 1개만 실패하고 109개 통과.
+- 검사: `npx tsc -b`, 서버 tsc, `npm run lint`, `npm run check:v2`(180개), `check.py`(75곳, 오류 0), `npm run build`, `npm run doctor` 통과. `npm run check:survey`(112개) 통과.
 - 로컬 실행(402px, 360px): 시작 전 설문 → 첫 화면 → 네이버 연동 → 조건 입력 → 지역 → 후보 3곳과 추가 후보 → 서연 요청 → 투표(2:1, 동점 없음) → 최종 확정 → 상세 8개 탭 → 예약 → 예약 내역 → 사후 설문(21문항) → 진행자 CSV. '(예시)', 회색 사진 칸, 'undefined', '모의 결제', '실험용 예약이에요', '시연용 화면이에요', '나 님'은 나오지 않았고 가로로 넘치는 요소도 없었다.
 - 이때 고친 것: 예산이 '1인 1인 2~3만원'으로 나오던 것(`budgetLabel`), '교대이에요' → '교대예요', 설문 비교 그림 ev-a·ev-b의 '사당 해물탕(예시)'를 '해물한소반 사당직영점'으로.
 - Vercel 미리보기 배포(사진 포함 약 415MB) 성공.
 
 ### 남은 일
-1. `analysis.py`를 저장소 밖 공유 폴더에서 받아 `SURVEY_ANALYSIS`로 `check:survey`를 끝까지 돌린다.
+1. 실제 응답을 분석할 때 공유 폴더의 `survey/v2/items.json`을 `survey/v2/`에 두면 전체 판 문항 목록을 그대로 쓴다(없어도 짧은 판 분석은 된다). 분석 결과 폴더는 응답이 들어 있으므로 커밋하지 않는다(`survey/out*/`는 `.gitignore`에 있다).
 2. R1 자료에 좌표가 비어 있어 가게 지도 핀이 나오지 않는다(지도 칸은 숨겨진다). 좌표를 채우면 `node scripts/import-data.mjs`로 다시 만든다.
 3. 시나리오용(★) 가게 중 사당24시감자탕(sadang-04)과 우아한감 강남점(gangnam-04)은 정보가 거의 없어 순위 뒤로 빠진다. '민지만 맞음: 국물' 장면이 필요하면 입력표로 두 곳의 정보를 채운다.
 4. 정보가 거의 없는 15곳: 사당 04·05·08·10·12·13·14·15·25, 교대 13·14·16, 강남 04·13·21(`data/places/INDEX.md`). 입력표로 채우면 기본 후보에 다시 나올 수 있다.

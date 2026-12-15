@@ -15,10 +15,12 @@
 import {execFileSync} from 'node:child_process';
 import {existsSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {createServer} from 'vite';
 
-const ANALYSIS = process.env.SURVEY_ANALYSIS ?? '/mnt/project-files/place-agent/survey/analysis.py';
+// 기본은 저장소의 survey/analysis.py입니다. 공유 폴더의 다른 판을 시험할 때만 SURVEY_ANALYSIS로 바꿉니다.
+const ANALYSIS = process.env.SURVEY_ANALYSIS ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'survey', 'analysis.py');
 const vite = await createServer({configFile: false, server: {middlewareMode: true}, appType: 'custom', logLevel: 'error'});
 let failed = 0;
 let passed = 0;
