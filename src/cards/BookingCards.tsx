@@ -2,7 +2,7 @@
  * 채팅 안의 예약 카드입니다(BOOKING-SPEC §4, 네이버 'AI 플레이스 에이전트' 예약과 같은 구성).
  * 모양은 우리 카드, 구성과 문구는 네이버 것을 따릅니다. 결제는 없습니다(결정 6 = B).
  *
- * - BookingConfirmCard (B2): 요약 카드, '예약 시 확인해 주세요!' 안내, 개인정보 동의 글, '예약 변경' / '네, 동의합니다'.
+ * - BookingConfirmCard (B2): 요약 카드, '예약 전에 확인해 주세요' 안내, 개인정보 동의 글, '예약 변경' / '네, 동의합니다'.
  * - BookingPickerCard (B3): 날짜·시간·인원·예약 상품을 고르고 요청 사항을 적습니다. '선택 완료'를 누르면 새 B2가 붙습니다.
  * - BookingStatusCard (B4, B5): 확정 대기 / 예약 확정. 확정되면 '예약 내역 보기'로 예약 내역 화면(B6)을 엽니다.
  *
@@ -126,7 +126,7 @@ export function BookingConfirmCard({entryId}: {entryId: number}) {
             <HStack gap={1.5} vAlign="center">
               <Icon icon={ClipboardCheck} size="sm" color="accent" />
               <Text size="sm" weight="bold">
-                예약 시 확인해 주세요!
+                예약 전에 확인해 주세요
               </Text>
             </HStack>
             <Text size="sm" color="secondary">

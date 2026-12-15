@@ -48,7 +48,6 @@ import {ORIGINS, isOriginId} from '../shared/v2/travel';
 import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, RankRow} from './common';
 import {useIsLatest} from './cardHelpers';
 import {VotingCandidates} from './VoteCards';
-import {ProgressSummary} from './progress';
 import {logEvent} from '../survey/log';
 import {useScreenLog} from '../survey/useScreenLog';
 import {conditionLine, findRanked, legText, legsFor, originName, useReasonsPlace} from './v2helpers';
@@ -76,7 +75,7 @@ export function AggregateCard({entryId}: {entryId: number}) {
           <Text as="h3" size="xl" weight="bold">
             모인 조건
           </Text>
-          <ProgressSummary label="조건을 보낸 사람" text={`현재 ${done.length}명이 조건을 보냈어요.`} value={done.length} max={people.length} />
+          <Text color="secondary">{`${people.length}명 중 ${done.length}명이 조건을 보냈어요.`}</Text>
         </VStack>
         <VStack gap={3}>
           {people.map((id) => (
@@ -244,11 +243,18 @@ function VoteStartButton({count}: {count: number}) {
   const person = room.people[me];
   const isWaitingWiden = room.rejected !== undefined && room.widened === undefined;
   const isWaitingRequest = room.request?.state === 'shown';
-  const isDisabled = person.voteStarted || room.voting === 'revote' || room.voting === 'done' || isWaitingWiden || isSending;
+  // 서연 조건을 기다리는 동안에는 버튼을 끄고 안내 한 줄만 둡니다. 눌러서 같은 안내 말이 두 번 쌓이지 않게 합니다(V1 검토 8).
+  const isWaitingLast = room.recommend === 'provisional' && room.voting === 'none';
+  const isDisabled = person.voteStarted || room.voting === 'revote' || room.voting === 'done' || isWaitingWiden || isWaitingLast || isSending;
   return (
     <VStack gap={2}>
       {room.voting === 'open' && !person.voteStarted && (
         <StatusBand title="투표가 시작됐어요" description="원하는 곳을 고른 뒤 투표를 완료해 주세요." />
+      )}
+      {isWaitingLast && !person.voteStarted && (
+        <Text type="supporting" color="secondary">
+          서연 님 조건이 오면 투표를 열 수 있어요.
+        </Text>
       )}
       {isWaitingRequest && !person.voteStarted && (
         <Text type="supporting" color="secondary">
@@ -285,6 +291,12 @@ export function RecommendCard({entryId, card}: {entryId: number; card: Recommend
   return (
     <VStack gap={3}>
       <CandidateMap places={places} />
+      {/* 2026-12-15 V1 검토: 칩은 2개까지만. '순위 내려감'은 카드 칩 대신 목록 위 안내 한 줄로 알려 줍니다. */}
+      {!isFirstList && places.some((item) => item.change === 'down') && (
+        <Text size="sm" color="secondary">
+          {`${places.filter((item) => item.change === 'down').map((item) => PLACES[item.place].name).join(', ')} 순위가 내려갔어요.`}
+        </Text>
+      )}
       {places.map((item, index) => (
         <PlaceCandidate key={item.place} item={item} rank={index + 1} hasChange={!(isFirstList && item.change === 'new')} />
       ))}
@@ -537,7 +549,7 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
               }}
             />
           )}
-          <Button size="lg" variant="primary" label="닫기" width="100%" onClick={() => onOpenChange(false)} />
+          <Button size="lg" variant="secondary" label="닫기" width="100%" onClick={() => onOpenChange(false)} />
         </ButtonRow>
       }>
       <VStack gap={4} paddingInline={4}>

@@ -21,10 +21,9 @@ import SelectionMark from '../components/SelectionMark';
 import {PLACE_LOCATIONS} from '../shared/locations';
 import type {PlaceDetailKey} from '../pages/placeDetail';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
-import {fillNames} from '../shared/room';
 import {useChat} from '../state/room';
 import {logEvent} from '../survey/log';
-import {setReasonsPlace} from './v2helpers';
+import {candidateReason, setReasonsPlace} from './v2helpers';
 
 /** 상세보기 버튼입니다. 모든 후보 가게의 상세 화면을 엽니다. */
 export function DetailButton({place}: {place: PlaceId}) {
@@ -58,11 +57,11 @@ export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: 
     <CandidateCard
       name={place.name}
       category={place.category}
-      reason={fillNames(room, item.reason)}
+      reason={candidateReason(room, item)}
       conditionText={item.condition}
       photo={placePhoto(item.place)}
       rank={rank}
-      change={hasChange ? item.change : undefined}
+      change={hasChange && item.change !== 'down' ? item.change : undefined}
       isVoted={isVoted}
       actions={
         <>

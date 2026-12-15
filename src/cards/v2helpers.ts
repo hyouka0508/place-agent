@@ -10,7 +10,7 @@
 import {useSyncExternalStore} from 'react';
 import {CONDITION_KEYS, PEOPLE, TRANSPORT_LABEL, budgetText, type ConditionKey, type Conditions, type UserId} from '../shared/people';
 import type {PlaceId, Ranked} from '../shared/places';
-import {currentPlaces, type HubView, type Person, type Room} from '../shared/room';
+import {currentPlaces, fillNames, nameOf, type HubView, type Person, type Room} from '../shared/room';
 import {ORIGINS, isOriginId, type HubId} from '../shared/v2/travel';
 
 /** 출발지 이름입니다. 끝의 '역'은 그대로 둡니다. 예: 잠실역 */
@@ -105,4 +105,40 @@ export function useReasonsPlace(): PlaceId | null {
     () => reasonsPlace,
     () => null,
   );
+}
+
+/* ---------- 후보 카드 추천 이유(2026-12-15 V1 검토) ---------- */
+
+/** 받침이 있으면 true입니다. 한글이 아니면 받침 없음으로 봅니다. */
+function hasBatchim(word: string): boolean {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return code >= 0 && code <= 11171 && code % 28 !== 0;
+}
+
+function ownerText(room: Room, owners: UserId[], total: number): string {
+  if (owners.length >= total && total > 1) return '모두의';
+  const names = owners.map((id) => (id === 'me' ? '나' : `${nameOf(room, id)} 님`));
+  if (names.length === 1) return names[0] === '나' ? '내' : `${names[0]}의`;
+  const head = names.slice(0, -1).join(', ');
+  return `${head}${hasBatchim(head) ? '과' : '와'} ${names[names.length - 1]}의`;
+}
+
+/**
+ * 후보 카드의 한 줄 이유입니다. 맞는 조건 1~2개를 사실로 씁니다. 예: 모두의 1인 3만원 이하, 서연 님의 일식에 맞아요.
+ * 안 맞는 조건은 근거 시트와 마지막 카드에서 보여 줍니다. 맞는 조건이 없으면 저장된 이유를 그대로 씁니다.
+ */
+export function candidateReason(room: Room, item: Ranked): string {
+  const evidence = (item.evidence ?? []).filter((e) => !e.hidden);
+  const total = new Set((item.evidence ?? []).map((e) => e.owner)).size;
+  const groups = new Map<string, {label: string; owners: UserId[]}>();
+  for (const e of evidence) {
+    if (e.fit !== 'ok') continue;
+    const label = e.key === 'parking' ? '주차 가능' : e.label;
+    const group = groups.get(label) ?? {label, owners: []};
+    if (!group.owners.includes(e.owner)) group.owners.push(e.owner);
+    groups.set(label, group);
+  }
+  const best = [...groups.values()].sort((a, b) => b.owners.length - a.owners.length).slice(0, 2);
+  if (best.length === 0) return fillNames(room, item.reason);
+  return `${best.map((g) => `${ownerText(room, g.owners, total)} ${g.label}`).join(', ')}에 맞아요.`;
 }
