@@ -3,6 +3,7 @@
  * 글은 캡처에 있는 그대로 적었고, 말줄임표로 잘린 글은 잘린 그대로 두었습니다.
  * 광고(카모아, 네이버지도 예약 띠)는 옮기지 않았습니다. 구역 모양은 sections/home.tsx에 있습니다.
  */
+import {chipDates} from '../generic/data';
 import {VStack} from '@astryxdesign/core/Stack';
 import {homePhotos as p} from '../../../assets/places/jamaesusan/photos/home';
 import {BLOG_TOTAL, BLOGS} from './blogs';
@@ -49,7 +50,8 @@ const HEADER: HomeHeaderData = {
   ],
 };
 
-const DATES = ['12. 5. (오늘)', '12. 6. (일)', '12. 7. (월)', '12. 8. (화)', '12. 9. (수)'];
+// 날짜 칩은 오늘부터 모임 날짜(12월 19일)까지 이어 보여 주고 모임 날짜를 골라 둡니다(2026-12-15 C5).
+const {labels: DATES, meetingIndex: MEETING_INDEX} = chipDates();
 const SUBWAY: SubwayData = {line: '2', text: '강남역 11번 출구에서 322m'};
 const DIRECTIONS =
   '[지하철] 2호선, 신분당선 강남역 11번 출구에서 걸어서 5분입 니다. 11번 출구로 나온 방향 그대로, 신논현역 쪽으로 직진하세 요. 8seconds 매장을 끼고 오른쪽 언덕길로 200미터...';
@@ -267,7 +269,7 @@ export default function HomeTab() {
         coupon={{photo: p.coupon, title: '[청첩장모임] 대박 서비스 쿠폰 외 1개'}}
         notice={{photo: p.notice, date: '2026.11.09.', title: '강남역 청모·회식, 몇 분이 함께 앉으시나요?'}}
       />
-      <BookingSection items={[{photo: p.booking, title: '4~7인 예약 (3인 이하는 예약없이 방문)', meta: '4~7명 · 리뷰 2'}]} dates={DATES} />
+      <BookingSection items={[{photo: p.booking, title: '4~7인 예약 (3인 이하는 예약없이 방문)', meta: '4~7명 · 리뷰 2'}]} dates={DATES} selectedDate={MEETING_INDEX} />
       <InfoRows data={INFO} />
       <StatsSection data={STATS} />
       <MenuSection

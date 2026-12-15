@@ -1,0 +1,693 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-18",
+ "slug": "18",
+ "hub": "gangnam",
+ "name": "아방궁",
+ "category": "chinese",
+ "categoryLabel": "중식",
+ "foodTags": [
+  "seafood",
+  "noodle",
+  "spicy"
+ ],
+ "scenarioRole": null,
+ "intro": "강남역 4번 출구 근처에서 거의 24시간 문을 여는 룸 위주의 중식당이에요. 짜장·짬뽕 같은 식사부터 요리와 점심 코스까지 갖췄어요.",
+ "address": {
+  "road": "서울특별시 강남구 역삼로1길 18",
+  "jibun": "서울특별시 강남구 역삼동 831-32"
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "2호선·신분당선",
+  "exit": "4번 출구",
+  "meters": 250,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "00:00",
+    "close": "24:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "00:00",
+    "close": "24:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "00:00",
+    "close": "24:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "00:00",
+    "close": "24:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "00:00",
+    "close": "24:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "00:00",
+    "close": "24:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "00:00",
+    "close": "21:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "월~토 24시간, 일 00:00~21:00 (다이닝코드 상단 표기와 블로그 발췌 기준). 다이닝코드 주간표에는 일부 날짜가 휴무로 보여 정렬이 불확실함. 라스트오더·브레이크 표기 없음.",
+  "known": true
+ },
+ "phone": "0507-1402-0794",
+ "naverPlaceId": "35553533",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/35553533",
+ "menu": [
+  {
+   "name": "간짜장",
+   "price": 10000,
+   "priceText": "10,000원",
+   "description": null,
+   "isSignature": true,
+   "photo": "18/photos/18.webp"
+  },
+  {
+   "name": "삼선볶음밥",
+   "price": 11000,
+   "priceText": "11,000원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "차돌짬뽕",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "18/photos/05.webp"
+  },
+  {
+   "name": "강남짜장",
+   "price": 9000,
+   "priceText": "9,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "사천탕수육 (소)",
+   "price": 35000,
+   "priceText": "35,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "18/photos/30.webp"
+  },
+  {
+   "name": "깐풍관자 (소)",
+   "price": 65000,
+   "priceText": "65,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "유린기",
+   "price": 45000,
+   "priceText": "45,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "18/photos/03.webp"
+  },
+  {
+   "name": "양장피",
+   "price": 50000,
+   "priceText": "50,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "크림새우 (소)",
+   "price": 45000,
+   "priceText": "45,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "멘보샤",
+   "price": 35000,
+   "priceText": "35,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "18/photos/11.webp"
+  },
+  {
+   "name": "아방궁 A코스 (3인 이상, 1인)",
+   "price": 20000,
+   "priceText": "20,000원",
+   "description": "월~토 11:00~15:00",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "아방궁 B코스 (3인 이상, 1인)",
+   "price": 25000,
+   "priceText": "25,000원",
+   "description": "월~토 11:00~15:00",
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 35000,
+  "max": 50000,
+  "label": "1인 3.5~5만원"
+ },
+ "rating": 4.1,
+ "ratingSource": "diningcode (12명 평가)",
+ "visitorReviewCount": 12,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "24시간 열어요",
+   "count": null
+  },
+  {
+   "label": "룸이 많아요",
+   "count": null
+  },
+  {
+   "label": "간짜장이 맛있어요",
+   "count": null
+  },
+  {
+   "label": "점심 코스 있어요",
+   "count": null
+  },
+  {
+   "label": "회식하기 좋아요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "간짜장과 삼선볶음밥이 맛있다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "18/photos/04.webp"
+  },
+  {
+   "text": "룸 위주라 회식이나 모임 장소로 쓰기 좋다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "18/photos/07.webp"
+  },
+  {
+   "text": "강남역치고 요리 가격이 다소 높다는 의견이 있어 코스를 추천하는 사람도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "18/photos/10.webp"
+  },
+  {
+   "text": "홀 좌석은 좁고 시끄럽다는 지적이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "18/photos/14.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "free",
+  "parkingNote": "무료주차 태그, 가게 앞 2대 정도라는 리뷰. 주차 불가라는 블로그도 있음",
+  "groupSeating": true,
+  "reservation": null,
+  "privateRoom": true,
+  "raw": [
+   "개별룸 태그 7건",
+   "대형룸 태그 2건",
+   "룸 대부분 오픈형이라는 리뷰",
+   "24시간 영업"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "18/photos/02.webp",
+   "kind": "food",
+   "dish": "동파육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/03.webp",
+   "kind": "food",
+   "dish": "유린기",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/04.webp",
+   "kind": "food",
+   "dish": "중식 한상",
+   "width": 1080,
+   "height": 811,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/05.webp",
+   "kind": "food",
+   "dish": "짬뽕",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/06.webp",
+   "kind": "food",
+   "dish": "동파육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/07.webp",
+   "kind": "food",
+   "dish": "동파육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/08.webp",
+   "kind": "food",
+   "dish": "해삼 요리",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/09.webp",
+   "kind": "food",
+   "dish": "짜장면",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/10.webp",
+   "kind": "food",
+   "dish": "고추잡채",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/11.webp",
+   "kind": "food",
+   "dish": "멘보샤",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/12.webp",
+   "kind": "food",
+   "dish": "해물누룽지탕",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/14.webp",
+   "kind": "food",
+   "dish": "가지튀김",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/15.webp",
+   "kind": "food",
+   "dish": "고추잡채와 꽃빵",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/16.webp",
+   "kind": "food",
+   "dish": "동파육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/17.webp",
+   "kind": "food",
+   "dish": "동파육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/18.webp",
+   "kind": "food",
+   "dish": "간짜장",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/19.webp",
+   "kind": "food",
+   "dish": "멘보샤",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/20.webp",
+   "kind": "food",
+   "dish": "찹쌀탕수육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/21.webp",
+   "kind": "food",
+   "dish": "짜장면",
+   "width": 960,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/22.webp",
+   "kind": "food",
+   "dish": "팔보채",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/24.webp",
+   "kind": "food",
+   "dish": "짜장면",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/26.webp",
+   "kind": "food",
+   "dish": "맥주",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/27.webp",
+   "kind": "food",
+   "dish": "간짜장",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/28.webp",
+   "kind": "food",
+   "dish": "짬뽕",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/29.webp",
+   "kind": "food",
+   "dish": "중국냉면",
+   "width": 720,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/30.webp",
+   "kind": "food",
+   "dish": "탕수육",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/31.webp",
+   "kind": "food",
+   "dish": "짜장면",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/32.webp",
+   "kind": "food",
+   "dish": "간짜장",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/33.webp",
+   "kind": "food",
+   "dish": "간짜장",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/34.webp",
+   "kind": "food",
+   "dish": "짜장면",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/35.webp",
+   "kind": "food",
+   "dish": "군만두",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/36.webp",
+   "kind": "food",
+   "dish": "팔보채",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/37.webp",
+   "kind": "food",
+   "dish": "팔보채",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/38.webp",
+   "kind": "food",
+   "dish": "중식 요리 모둠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/39.webp",
+   "kind": "food",
+   "dish": "탕수육",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/40.webp",
+   "kind": "food",
+   "dish": "간짜장",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/41.webp",
+   "kind": "food",
+   "dish": "군만두와 짬뽕",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/42.webp",
+   "kind": "food",
+   "dish": "군만두",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/43.webp",
+   "kind": "food",
+   "dish": "군만두",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/44.webp",
+   "kind": "food",
+   "dish": "짬뽕",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/45.webp",
+   "kind": "food",
+   "dish": "짬뽕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/47.webp",
+   "kind": "food",
+   "dish": "짬뽕",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/48.webp",
+   "kind": "food",
+   "dish": "간짜장",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/49.webp",
+   "kind": "food",
+   "dish": "단무지와 양파",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  },
+  {
+   "file": "18/photos/50.webp",
+   "kind": "food",
+   "dish": "간짜장과 군만두",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/35553533",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "강남구 역삼동 역삼로1길, 강남역 4번 출구 인근. 폐업 공지 없음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=cZkRLGgFXDNH"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 4번 출구 약 250m는 다이닝코드에 실린 블로그 발췌 기준. 코스 가격은 1인 기준으로 표기된 것으로 보임. 메뉴판·망고플레이트는 읽지 못함."
+ }
+}

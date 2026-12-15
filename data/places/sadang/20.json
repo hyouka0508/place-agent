@@ -1,0 +1,578 @@
+{
+ "schemaVersion": 1,
+ "id": "sadang-20",
+ "slug": "20",
+ "hub": "sadang",
+ "name": "김재운 초밥사랑 이수점",
+ "category": "japanese",
+ "categoryLabel": "일식",
+ "foodTags": [
+  "raw",
+  "seafood"
+ ],
+ "scenarioRole": "날것",
+ "intro": "이수역과 사당역 사이 대로변 1층에 있는 초밥·회 전문점이에요. 초밥 세트부터 사시미, 덮밥, 우동·돈까스까지 고를 수 있어요.",
+ "address": {
+  "road": "서울 동작구 동작대로 69 1층",
+  "jibun": "서울 동작구 사당동 1008-16"
+ },
+ "coord": null,
+ "station": {
+  "name": "사당역",
+  "line": "2·4호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:20",
+    "close": "21:55",
+    "lastOrder": "21:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "11:20",
+    "close": "21:55",
+    "lastOrder": "21:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:20",
+    "close": "21:55",
+    "lastOrder": "21:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:20",
+    "close": "21:55",
+    "lastOrder": "21:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:20",
+    "close": "21:55",
+    "lastOrder": "21:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:20",
+    "close": "21:55",
+    "lastOrder": "21:30",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:20",
+    "close": "21:55",
+    "lastOrder": "21:30",
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": "연중무휴",
+  "note": "다이닝코드 표기(매일 동일). 브레이크타임 표기 없음. 연중무휴는 뽈레 태그와 블로그 기준.",
+  "known": true
+ },
+ "phone": "0507-1479-8898",
+ "naverPlaceId": "1696439981",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1696439981",
+ "menu": [
+  {
+   "name": "사랑초밥(10p)",
+   "price": 14000,
+   "priceText": "14,000원",
+   "description": "기본 모둠 초밥",
+   "isSignature": true,
+   "photo": "20/photos/23.webp"
+  },
+  {
+   "name": "스페셜초밥(10p)",
+   "price": 20000,
+   "priceText": "20,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "20/photos/23.webp"
+  },
+  {
+   "name": "VIP초밥(14p)",
+   "price": 29000,
+   "priceText": "29,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "20/photos/23.webp"
+  },
+  {
+   "name": "활광어 사시미(2~3인)",
+   "price": 55000,
+   "priceText": "55,000원",
+   "description": "광어회",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "모둠사시미",
+   "price": 52000,
+   "priceText": "52,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "3인 가족세트",
+   "price": 90000,
+   "priceText": "90,000원",
+   "description": "초밥·회 등을 묶은 3인 세트",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "짝꿍세트(2인)",
+   "price": 45000,
+   "priceText": "45,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "생연어회덮밥",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "20/photos/06.webp"
+  },
+  {
+   "name": "싱싱회덮밥",
+   "price": 11000,
+   "priceText": "11,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "20/photos/06.webp"
+  },
+  {
+   "name": "히레카츠(수제안심돈까스)",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": "익힌 메뉴",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "우동",
+   "price": 10000,
+   "priceText": "10,000원",
+   "description": "익힌 메뉴",
+   "isSignature": false,
+   "photo": "20/photos/15.webp"
+  },
+  {
+   "name": "캘리포니아롤",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 30000,
+  "max": 40000,
+  "label": "1인 3~4만원"
+ },
+ "rating": 3.3,
+ "ratingSource": "diningcode",
+ "visitorReviewCount": 12,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "초밥 세트가 다양해요",
+   "count": null
+  },
+  {
+   "label": "점심특선 가성비",
+   "count": null
+  },
+  {
+   "label": "룸이 있어요",
+   "count": null
+  },
+  {
+   "label": "가족 외식에 무난",
+   "count": null
+  },
+  {
+   "label": "연중무휴",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "점심 특선은 가격 대비 괜찮다는 평이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/03.webp"
+  },
+  {
+   "text": "맛은 무난하고 평범하다는 의견이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/06.webp"
+  },
+  {
+   "text": "단품보다 세트로 여러 가지를 맛보기 좋다는 이야기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/10.webp"
+  },
+  {
+   "text": "양은 넉넉한 편이라는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "20/photos/13.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "뽈레는 주차 가능, 다이닝코드 태그는 주차불가, 블로그는 유료주차장 이용으로 엇갈림",
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": true,
+  "raw": [
+   "개별룸",
+   "대형룸",
+   "칸막이",
+   "전화예약(뽈레)",
+   "포장",
+   "배달"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "20/photos/19.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/30.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/01.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/02.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/03.webp",
+   "kind": "food",
+   "dish": "참치초밥",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/04.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 960,
+   "height": 721,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/05.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/06.webp",
+   "kind": "food",
+   "dish": "회덮밥",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/08.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/09.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/10.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/11.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 720,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/12.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/13.webp",
+   "kind": "food",
+   "dish": "규동",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/14.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/15.webp",
+   "kind": "food",
+   "dish": "우동",
+   "width": 960,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/16.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/17.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/18.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/20.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/21.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/22.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/23.webp",
+   "kind": "food",
+   "dish": "초밥",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/24.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/25.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/26.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/27.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/28.webp",
+   "kind": "food",
+   "dish": "광어초밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/29.webp",
+   "kind": "food",
+   "dish": "해물짬뽕우동",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/31.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/33.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  },
+  {
+   "file": "20/photos/35.webp",
+   "kind": "food",
+   "dish": "모둠초밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1696439981",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "동작구 동작대로 69 1층(사당동 1008-16), 이수역과 사당역 사이. 공덕·영등포 등 다른 지점과 구분됨.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=q1crDml0tuNN",
+   "https://polle.com/place/38bu3f/%EA%B9%80%EC%9E%AC%EC%9A%B4%20%EC%B4%88%EB%B0%A5%EC%82%AC%EB%9E%91"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 뽈레 전화 02-598-8887, 다이닝코드 0507-1479-8898(더 최근 저장본) 사용. 뽈레 평점도 3.3(리뷰 3). 가격은 뽈레(구버전)와 다이닝코드가 일부 달라 다이닝코드 기준. 회·초밥 위주라 raw로 표시(돈까스·우동 등 익힌 메뉴도 일부 있음). 가장 가까운 역은 출처에 명시가 없어 비움."
+ }
+}

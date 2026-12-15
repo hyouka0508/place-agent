@@ -1,17 +1,15 @@
 import {VStack} from '@astryxdesign/core/Stack';
-import {userFromLink} from './shared/people';
 import {lazy, Suspense} from 'react';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import Participant from './pages/Participant';
-import StartPage from './pages/StartPage';
+import SurveyGate from './survey/SurveyGate';
 
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 /**
- * 주소의 ?user= 값으로 화면을 고릅니다. 참가자는 p1, p2, p3이고, 예전 링크(ara, jaeyeon, jiwon)도 읽습니다.
- * - ara, jaeyeon, jiwon: 참가자 화면 (휴대폰 틀)
- * - admin: 진행자 화면 (넓은 화면)
- * - 없음: 링크를 모은 첫 화면
+ * 화면을 고릅니다(2판).
+ * - ?user=admin: 진행자 화면 (넓은 화면). ?s=세션 으로 응답자 한 명의 기록을 봅니다.
+ * - 그 밖: 응답자 화면(주최자 한 명). 공개 링크 하나로 들어오면 서버가 응답자 세션을 만듭니다(src/state/room.tsx).
  *
  * 화면 틀입니다(2026-12-05 팀 요청으로 브라우저에 꽉 차게 바꿈).
  * 높이는 브라우저 높이를 채우고, 너비는 창에 따라 늘어나되 글을 읽기 좋게 최대 600px(--pa-frame-width)까지만 늘립니다.
@@ -23,7 +21,6 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
  */
 export default function App() {
   const user = new URLSearchParams(window.location.search).get('user');
-  const me = userFromLink(user);
   if (user === 'admin') {
     return (
       <VStack hAlign="center" minHeight="100dvh" style={{backgroundColor: 'var(--color-background-muted)'}}>
@@ -48,7 +45,10 @@ export default function App() {
           backgroundColor: 'var(--color-background-body)',
           overflow: 'hidden',
         }}>
-        {me ? <Participant key={me} me={me} /> : <StartPage />}
+        {/* 앱 안 설문(C6)이 응답자 화면을 감쌉니다. ?survey=off면 앱만 보입니다. */}
+        <SurveyGate>
+          <Participant me="me" />
+        </SurveyGate>
       </VStack>
     </VStack>
   );

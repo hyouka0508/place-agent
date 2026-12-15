@@ -51,7 +51,7 @@ type ChatInputProps = {
 
 export default function ChatInput({
   onSubmit,
-  placeholder = 'AI Agent에게 물어보세요',
+  placeholder = '그린이에게 물어보세요',
   isDisabled = false,
 }: ChatInputProps) {
   const [value, setValue] = useState('');

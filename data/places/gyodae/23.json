@@ -1,0 +1,649 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-23",
+ "slug": "23",
+ "hub": "gyodae",
+ "name": "라포레 트라토리아",
+ "category": "western",
+ "categoryLabel": "양식·파스타",
+ "foodTags": [
+  "seafood",
+  "noodle",
+  "drinks"
+ ],
+ "scenarioRole": null,
+ "intro": "아크로비스타 상가 안에 자리한 이탈리안 트라토리아로, 해산물 파스타와 한우 스테이크를 내요. 콜키지프리로 와인을 가져가기 좋아요.",
+ "address": {
+  "road": "서울특별시 서초구 서초중앙로 188 아크로비스타 아케이드 A동 로비층 111호",
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "교대역",
+  "line": "2·3호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "공개된 영업시간 정보를 찾지 못함. 2026-09 채용공고에 직원 근무시간 10:00~21:00, 휴게 15:00~17:00으로 나오지만 매장 영업시간이 아니어서 쓰지 않음.",
+  "known": false
+ },
+ "phone": "02-591-0999",
+ "naverPlaceId": "20625488",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/20625488",
+ "menu": [
+  {
+   "name": "광어 파스타",
+   "price": 35000,
+   "priceText": "35,000원",
+   "description": "광어살을 풀어 면과 함께 먹는 파스타",
+   "isSignature": true,
+   "photo": "23/photos/15.webp"
+  },
+  {
+   "name": "뻬쉐",
+   "price": 32000,
+   "priceText": "32,000원",
+   "description": "해산물을 듬뿍 넣은 토마토 파스타",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "부라따 카프레제",
+   "price": 28000,
+   "priceText": "28,000원",
+   "description": "부라타 치즈와 토마토 샐러드",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "까르보나라",
+   "price": 27000,
+   "priceText": "27,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "링귀니 봉골레",
+   "price": 27000,
+   "priceText": "27,000원",
+   "description": "조개를 넣은 오일 파스타",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "오징어 먹물 파스타",
+   "price": 33000,
+   "priceText": "33,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "23/photos/15.webp"
+  },
+  {
+   "name": "전복 리조또",
+   "price": 33000,
+   "priceText": "33,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "마르게리따 피자",
+   "price": 26000,
+   "priceText": "26,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "23/photos/35.webp"
+  },
+  {
+   "name": "고르곤졸라 피자",
+   "price": 26000,
+   "priceText": "26,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "23/photos/35.webp"
+  },
+  {
+   "name": "한우 채끝 등심 스테이크",
+   "price": 72000,
+   "priceText": "72,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "23/photos/31.webp"
+  },
+  {
+   "name": "한우 안심 스테이크",
+   "price": 89000,
+   "priceText": "89,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "23/photos/31.webp"
+  },
+  {
+   "name": "티라미수",
+   "price": 17000,
+   "priceText": "17,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 35000,
+  "max": 50000,
+  "label": "1인 3.5~5만원"
+ },
+ "rating": 3.7,
+ "ratingSource": "polle",
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "광어 파스타가 유명해요",
+   "count": null
+  },
+  {
+   "label": "콜키지프리예요",
+   "count": null
+  },
+  {
+   "label": "모임하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "조명이 분위기 있어요",
+   "count": null
+  },
+  {
+   "label": "입구 찾기 어려워요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "광어 파스타가 촉촉하고 부드러워 가장 많이 추천돼요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "23/photos/15.webp"
+  },
+  {
+   "text": "파스타는 대체로 호평이지만 피자는 아쉽다는 평이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "23/photos/19.webp"
+  },
+  {
+   "text": "서비스와 식기, 조명이 좋다는 의견이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "23/photos/31.webp"
+  },
+  {
+   "text": "가격이 높다는 평과 값어치를 한다는 평이 엇갈려요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "23/photos/36.webp"
+  },
+  {
+   "text": "건물 안쪽에 있어 처음엔 찾기 어렵다는 리뷰가 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "23/photos/41.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "뽈레에 '주차가능' 표시, 유무료는 미확인.",
+  "groupSeating": null,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "주차가능",
+   "예약가능(캐치테이블 등)",
+   "포장",
+   "유아의자",
+   "콜키지프리"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "23/photos/24.webp",
+   "kind": "food",
+   "dish": "프로슈토 피자",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/28.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/02.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/03.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1050,
+   "height": 1400,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/04.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1024,
+   "height": 1536,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/05.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 960,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/06.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1024,
+   "height": 1536,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/07.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1024,
+   "height": 1536,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/08.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1024,
+   "height": 1536,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/09.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1050,
+   "height": 1400,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/10.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1024,
+   "height": 1536,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/11.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1024,
+   "height": 1536,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/12.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1024,
+   "height": 1536,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/13.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/14.webp",
+   "kind": "food",
+   "dish": "홍차",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/15.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 956,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/16.webp",
+   "kind": "food",
+   "dish": "채소 타르타르",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/18.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/19.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/21.webp",
+   "kind": "food",
+   "dish": "먹물 리조또·해산물 파스타",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/22.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/23.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/25.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/26.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/27.webp",
+   "kind": "food",
+   "dish": "채소 타르타르",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/29.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/30.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/31.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/32.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/33.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/34.webp",
+   "kind": "food",
+   "dish": "새우 샐러드",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/35.webp",
+   "kind": "food",
+   "dish": "피자",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/36.webp",
+   "kind": "food",
+   "dish": "해산물 파스타",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/37.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/39.webp",
+   "kind": "food",
+   "dish": "피자",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/40.webp",
+   "kind": "food",
+   "dish": "피자",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/41.webp",
+   "kind": "food",
+   "dish": "파스타",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/42.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/43.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/20625488",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "서초중앙로 188 아크로비스타 상가 — 교대·서초 허브 맞음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://polle.com/place/2vT1WM/%EB%9D%BC%ED%8F%AC%EB%A0%88%20%ED%8A%B8%EB%9D%BC%ED%86%A0%EB%A6%AC%EC%95%84",
+   "https://www.jobkorea.co.kr/Recruit/GI_Read/50023077"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 뽈레 리뷰 4건뿐이라 평점·리뷰 요약의 근거가 얇음. 캐치테이블 페이지는 열리지 않음. 영업시간·역 정보 없음."
+ }
+}

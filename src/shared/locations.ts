@@ -1,27 +1,46 @@
 /**
  * 지도에 쓰는 좌표입니다(위도, 경도).
  *
- * - 음식점 주소는 네이버 플레이스 캡처(src/assets/places)에 나온 주소입니다. 할머니의 부뚜막은 캡처가 없어서 카카오맵의 주소를 썼습니다.
- * - 좌표는 2026-12-05에 OpenStreetMap에서 주소로 찾은 값입니다. 신촌과 강남은 2호선 역 자리입니다.
- * - '새 후보(이름 미정)'는 주소가 없어서 지도에 나오지 않습니다.
+ * - 가게 좌표는 장소 데이터(src/shared/v2/data/places.ts)의 coord입니다. 예시 가게(sample)의 좌표는 역 근처로 어림한 값입니다.
+ * - 1판 화면이 쓰던 키(jamaesusan, gugudang, halmeoni)도 같은 가게를 가리키게 남겨 둡니다.
  */
-import type {UserId} from './people.js';
-import type {PlaceId} from './places.js';
+import {PEOPLE, USER_IDS, type UserId} from './people.js';
+import {PLACES, type PlaceId} from './places.js';
+import {HUBS, ORIGINS, type HubId} from './v2/travel.js';
 
 export type LatLng = {lat: number; lng: number};
 
+const byId: Partial<Record<PlaceId, LatLng & {address: string}>> = Object.fromEntries(
+  // 좌표가 없는 가게(R1 자료 일부)는 지도에서 뺍니다.
+  Object.values(PLACES).flatMap((p) =>
+    p.record.coord ? [[p.id, {lat: p.record.coord.lat, lng: p.record.coord.lng, address: p.record.address.road ?? p.record.address.jibun ?? ''}]] : [],
+  ),
+);
+
+/** 1판 상세 화면 키입니다. C5가 공통 상세 화면을 만들면 지웁니다. */
+const LEGACY: Record<string, PlaceId> = {
+  jamaesusan: 'gangnam-jamaesusan',
+  gugudang: 'gangnam-gugudang',
+  halmeoni: 'gangnam-halmeoni',
+};
+
 export const PLACE_LOCATIONS: Partial<Record<PlaceId, LatLng & {address: string}>> = {
-  jamaesusan: {lat: 37.5008535, lng: 127.0277005, address: '서울 강남구 봉은사로18길 90'},
-  gugudang: {lat: 37.5032822, lng: 127.027881, address: '서울 강남구 강남대로102길 35'},
-  halmeoni: {lat: 37.4947815, lng: 127.0285871, address: '서울 서초구 강남대로 359'},
+  ...byId,
+  ...Object.fromEntries(Object.entries(LEGACY).flatMap(([key, id]) => (byId[id] ? [[key, byId[id]]] : []))),
 };
 
-/** 참가자의 출발 장소(PEOPLE의 start)입니다. */
-export const START_LOCATIONS: Record<UserId, LatLng> = {
-  ara: {lat: 37.3985874, lng: 127.2520406}, // 경기광주역
-  jaeyeon: {lat: 37.6031689, lng: 127.0135211}, // 정릉역
-  jiwon: {lat: 37.555134, lng: 126.936893}, // 신촌역(2호선)
-};
+/** 참가자의 출발 장소입니다. 응답자(me)는 고른 출발지가 있으면 그 좌표를 씁니다(startOf). */
+export const START_LOCATIONS: Record<UserId, LatLng> = Object.fromEntries(
+  USER_IDS.map((id) => {
+    const origin = PEOPLE[id].conditions?.start ?? 'jamsil';
+    return [id, {lat: ORIGINS[origin].lat, lng: ORIGINS[origin].lng}];
+  }),
+) as Record<UserId, LatLng>;
 
-/** 만남 지역(D02)의 가운데입니다. */
-export const GANGNAM: LatLng = {lat: 37.497952, lng: 127.027619};
+/** 만날 지역(허브)의 가운데입니다. */
+export const HUB_LOCATIONS: Record<HubId, LatLng> = Object.fromEntries(
+  Object.entries(HUBS).map(([id, hub]) => [id, {lat: hub.lat, lng: hub.lng}]),
+) as Record<HubId, LatLng>;
+
+/** 1판 화면이 쓰던 강남역 좌표입니다. */
+export const GANGNAM: LatLng = HUB_LOCATIONS.gangnam;

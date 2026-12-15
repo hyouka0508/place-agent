@@ -1,0 +1,673 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-09",
+ "slug": "09",
+ "hub": "gangnam",
+ "name": "무월식탁",
+ "category": "korean",
+ "categoryLabel": "한식",
+ "foodTags": [
+  "meat",
+  "seafood",
+  "drinks"
+ ],
+ "scenarioRole": null,
+ "intro": "강남역 근처에서 1인 반상으로 한 끼를 정갈하게 차려 주는 한식당이에요. 한방 보쌈과 간장새우 덮밥이 대표 메뉴예요.",
+ "address": {
+  "road": "서울특별시 강남구 강남대로102길 23",
+  "jibun": "서울특별시 강남구 역삼동 812-15"
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "2호선·신분당선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:00",
+    "close": "22:00",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "다이닝코드 기준 11:00~22:00, 라스트오더 21:00(10/16~21 동일). 10/15(목)이 휴무로 표시돼 있으나 정기휴무 여부는 불명. 브레이크 표시 없음.",
+  "known": true
+ },
+ "phone": "0507-1405-9280",
+ "naverPlaceId": "38261837",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/38261837",
+ "menu": [
+  {
+   "name": "한방 보쌈 BBQ 반상",
+   "price": 14800,
+   "priceText": "14,800원",
+   "description": "한방 보쌈을 구워 낸 1인 반상",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "숙성 간장새우 덮밥",
+   "price": 16500,
+   "priceText": "16,500원",
+   "description": "간장에 숙성한 새우를 올린 덮밥",
+   "isSignature": true,
+   "photo": "09/photos/22.webp"
+  },
+  {
+   "name": "옛날 소불고기 쌈밥",
+   "price": 16500,
+   "priceText": "16,500원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "직화 제육 쌈밥",
+   "price": 14500,
+   "priceText": "14,500원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "쭈꾸미 삼겹 날치알쌈 덮밥",
+   "price": 15500,
+   "priceText": "15,500원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "미나리 벌교 꼬막 비빔밥",
+   "price": 14500,
+   "priceText": "14,500원",
+   "description": null,
+   "isSignature": false,
+   "photo": "09/photos/33.webp"
+  },
+  {
+   "name": "손두부 강된장 비빔밥",
+   "price": 15500,
+   "priceText": "15,500원",
+   "description": null,
+   "isSignature": false,
+   "photo": "09/photos/33.webp"
+  },
+  {
+   "name": "3인 세트",
+   "price": 69000,
+   "priceText": "69,000원",
+   "description": "반상 3개와 한우 육회, 계란말이, 음료 2잔 구성",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "한방 보쌈 BBQ(단품)",
+   "price": 11500,
+   "priceText": "11,500원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "한우 육회(단품)",
+   "price": 12000,
+   "priceText": "12,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "09/photos/16.webp"
+  },
+  {
+   "name": "계란말이",
+   "price": 7500,
+   "priceText": "7,500원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "리코타 치즈 막걸리",
+   "price": 11000,
+   "priceText": "11,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 30000,
+  "label": "1인 2~3만원"
+ },
+ "rating": 3.7,
+ "ratingSource": "diningcode (64 reviews)",
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "반상이 정갈해요",
+   "count": null
+  },
+  {
+   "label": "보쌈 반상 있어요",
+   "count": null
+  },
+  {
+   "label": "간장새우가 인기예요",
+   "count": null
+  },
+  {
+   "label": "점심 모임하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "막걸리 종류 많아요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "한 상 차림이라 제대로 된 집밥 같다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "09/photos/03.webp"
+  },
+  {
+   "text": "간장새우 덮밥과 한방 보쌈을 자주 추천해요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "09/photos/13.webp"
+  },
+  {
+   "text": "가격에 비해 반찬은 평범하다는 의견이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "09/photos/16.webp"
+  },
+  {
+   "text": "음식이 빨리 나온다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "09/photos/19.webp"
+  },
+  {
+   "text": "서비스는 대체로 무난하지만 아쉬웠다는 리뷰도 일부 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "09/photos/22.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "사용자 태그에 주차불가·발렛·무료주차가 섞여 있어 판단 불가.",
+  "groupSeating": null,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": [
+   "2인석·바 좌석(리뷰)",
+   "1인 1반상 주문(블로그)",
+   "보리차 무료 제공(블로그)"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "09/photos/07.webp",
+   "kind": "food",
+   "dish": "간장새우 비빔밥 정식",
+   "width": 1000,
+   "height": 690,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/43.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/01.webp",
+   "kind": "food",
+   "dish": "한상 차림",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/03.webp",
+   "kind": "food",
+   "dish": "보쌈 정식",
+   "width": 805,
+   "height": 811,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/04.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/05.webp",
+   "kind": "food",
+   "dish": "한상 차림",
+   "width": 1080,
+   "height": 851,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/12.webp",
+   "kind": "food",
+   "dish": "한상 차림",
+   "width": 1080,
+   "height": 1621,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/13.webp",
+   "kind": "food",
+   "dish": "한상 차림",
+   "width": 1080,
+   "height": 805,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/14.webp",
+   "kind": "food",
+   "dish": "한상 차림",
+   "width": 1080,
+   "height": 1621,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/15.webp",
+   "kind": "food",
+   "dish": "제육볶음 정식",
+   "width": 1080,
+   "height": 1620,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/16.webp",
+   "kind": "food",
+   "dish": "육회",
+   "width": 800,
+   "height": 1144,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/17.webp",
+   "kind": "food",
+   "dish": "오징어볶음",
+   "width": 1080,
+   "height": 1546,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/18.webp",
+   "kind": "food",
+   "dish": "간장새우 비빔밥 정식",
+   "width": 1080,
+   "height": 1920,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/19.webp",
+   "kind": "food",
+   "dish": "오징어볶음",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/20.webp",
+   "kind": "food",
+   "dish": "도시락",
+   "width": 1080,
+   "height": 660,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/21.webp",
+   "kind": "food",
+   "dish": "제육볶음 정식",
+   "width": 995,
+   "height": 663,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/22.webp",
+   "kind": "food",
+   "dish": "간장새우",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/23.webp",
+   "kind": "food",
+   "dish": "두부덮밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/24.webp",
+   "kind": "food",
+   "dish": "간장새우",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/25.webp",
+   "kind": "food",
+   "dish": "두부덮밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/26.webp",
+   "kind": "food",
+   "dish": "두부덮밥",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/28.webp",
+   "kind": "food",
+   "dish": "계란후라이 밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/29.webp",
+   "kind": "food",
+   "dish": "보쌈 정식",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/30.webp",
+   "kind": "food",
+   "dish": "반찬",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/31.webp",
+   "kind": "food",
+   "dish": "막걸리·보쌈",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/32.webp",
+   "kind": "food",
+   "dish": "제육볶음 정식",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/33.webp",
+   "kind": "food",
+   "dish": "비빔밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/34.webp",
+   "kind": "food",
+   "dish": "두부덮밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/35.webp",
+   "kind": "food",
+   "dish": "불고기 정식",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/36.webp",
+   "kind": "food",
+   "dish": "제육덮밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/37.webp",
+   "kind": "food",
+   "dish": "간장새우",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/38.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/39.webp",
+   "kind": "food",
+   "dish": "스팸·제육볶음",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/40.webp",
+   "kind": "food",
+   "dish": "제육덮밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/41.webp",
+   "kind": "food",
+   "dish": "보쌈 정식",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/42.webp",
+   "kind": "food",
+   "dish": "제육볶음 정식",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/44.webp",
+   "kind": "food",
+   "dish": "제육볶음 정식",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/45.webp",
+   "kind": "food",
+   "dish": "반찬",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/46.webp",
+   "kind": "food",
+   "dish": "제육볶음 정식",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/47.webp",
+   "kind": "food",
+   "dish": "불고기·보쌈 정식",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/49.webp",
+   "kind": "food",
+   "dish": "두부덮밥",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  },
+  {
+   "file": "09/photos/50.webp",
+   "kind": "food",
+   "dish": "제육볶음 정식",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38261837",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "강남대로102길 23(역삼동), 강남역 인근 — 강남 허브 맞음. 코엑스 파르나스점과는 다른 매장.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=DePmGSlC6ull"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 다이닝코드 2026-10 스냅샷. 메뉴 일부만 표시(메뉴 더보기). 간장새우는 날것에 가까운 숙성 새우지만 메뉴 중심은 익힌 음식이라 raw 태그 안 붙임. 꼬막 요리 관련 위생 불만 리뷰 1건 있음."
+ }
+}

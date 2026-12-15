@@ -1,0 +1,561 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-15",
+ "slug": "15",
+ "hub": "gyodae",
+ "name": "잠수부네 해산물실내포차 교대직영점",
+ "category": "pub",
+ "categoryLabel": "술집·이자카야",
+ "foodTags": [
+  "seafood",
+  "rawOptional",
+  "soup",
+  "spicy",
+  "drinks"
+ ],
+ "scenarioRole": "해물 포차면 더 좋음",
+ "intro": "교대역 근처 지하에 있는 해산물 실내포차로, 조개전골과 해물모듬, 회 세트를 중심으로 술안주를 냅니다. 평일엔 새벽 2시까지 열어 2차 자리로도 찾기 좋습니다.",
+ "address": {
+  "road": "서울 서초구 서초대로53길 7 효성빌딩 지하1층",
+  "jibun": "서울 서초구 서초동 1695-7"
+ },
+ "coord": null,
+ "station": {
+  "name": "교대역",
+  "line": "2·3호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "17:00",
+    "close": "02:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "17:00",
+    "close": "02:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "17:00",
+    "close": "02:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "17:00",
+    "close": "02:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "17:00",
+    "close": "02:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "17:00",
+    "close": "01:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "penhoo 술집 순위 글 기준. 일요일 영업 여부는 출처에 없어 비워 둠(휴무로 단정하지 않음). 라스트오더 정보 없음.",
+  "known": true
+ },
+ "phone": "02-537-6836",
+ "naverPlaceId": "38462558",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/38462558",
+ "menu": [
+  {
+   "name": "조개전골(중)",
+   "price": 55000,
+   "priceText": "55,000원",
+   "description": "대 60,000원. 여러 조개를 끓이는 전골",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "회 셋트",
+   "price": 95000,
+   "priceText": "95,000원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "해물모듬(중)",
+   "price": 55000,
+   "priceText": "55,000원",
+   "description": "대 65,000원",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "해물 홍게떡볶이",
+   "price": 40000,
+   "priceText": "40,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "통우럭매운탕",
+   "price": 50000,
+   "priceText": "50,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "물회",
+   "price": 45000,
+   "priceText": "45,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "돌문어숙회",
+   "price": 38000,
+   "priceText": "38,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "15/photos/07.webp"
+  },
+  {
+   "name": "멍게 셋트",
+   "price": 27000,
+   "priceText": "27,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "바지락술찜",
+   "price": 28000,
+   "priceText": "28,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "소라골뱅이소면무침",
+   "price": 28000,
+   "priceText": "28,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "해물계란탕",
+   "price": 21000,
+   "priceText": "21,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "홍게해물라면",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 35000,
+  "max": 50000,
+  "label": "1인 3.5~5만원"
+ },
+ "rating": null,
+ "ratingSource": null,
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "조개전골이 대표",
+   "count": null
+  },
+  {
+   "label": "해산물 안주가 많아요",
+   "count": null
+  },
+  {
+   "label": "회도 먹을 수 있어요",
+   "count": null
+  },
+  {
+   "label": "늦게까지 열어요",
+   "count": null
+  },
+  {
+   "label": "예약하면 덜 기다려요",
+   "count": null
+  }
+ ],
+ "reviews": [],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": null,
+  "groupSeating": null,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "예약하면 기다리지 않고 입장 가능(가게 홍보 문구)",
+   "방송 출연(가게 홍보 문구)"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "15/photos/01.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 1080,
+   "height": 730,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/18.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/02.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 722,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/03.webp",
+   "kind": "food",
+   "dish": "모둠 해산물",
+   "width": 1080,
+   "height": 921,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/04.webp",
+   "kind": "food",
+   "dish": "해물 한상",
+   "width": 1080,
+   "height": 721,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/05.webp",
+   "kind": "food",
+   "dish": "대게 해물찜",
+   "width": 1080,
+   "height": 798,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/06.webp",
+   "kind": "food",
+   "dish": "전복 버터구이",
+   "width": 1080,
+   "height": 860,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/07.webp",
+   "kind": "food",
+   "dish": "문어숙회",
+   "width": 1080,
+   "height": 840,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/08.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 1080,
+   "height": 721,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/09.webp",
+   "kind": "food",
+   "dish": "모둠 해산물",
+   "width": 1080,
+   "height": 921,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/10.webp",
+   "kind": "food",
+   "dish": "해물 한상",
+   "width": 1080,
+   "height": 721,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/11.webp",
+   "kind": "food",
+   "dish": "조개술찜",
+   "width": 1080,
+   "height": 864,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/12.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 1080,
+   "height": 783,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/13.webp",
+   "kind": "food",
+   "dish": "해물탕",
+   "width": 1080,
+   "height": 915,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/14.webp",
+   "kind": "food",
+   "dish": "대게 해물찜",
+   "width": 1080,
+   "height": 792,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/17.webp",
+   "kind": "food",
+   "dish": "해물찜",
+   "width": 714,
+   "height": 802,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/24.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/25.webp",
+   "kind": "food",
+   "dish": "가리비 구이",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/26.webp",
+   "kind": "food",
+   "dish": "가리비",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/27.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/28.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/29.webp",
+   "kind": "food",
+   "dish": "대게 해물탕",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/30.webp",
+   "kind": "food",
+   "dish": "버터계란밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/31.webp",
+   "kind": "food",
+   "dish": "대게 해물탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/32.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/33.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/34.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/35.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/36.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/37.webp",
+   "kind": "food",
+   "dish": "가리비 양념구이",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/38.webp",
+   "kind": "food",
+   "dish": "해물모둠",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/39.webp",
+   "kind": "food",
+   "dish": "양념 해물찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/40.webp",
+   "kind": "food",
+   "dish": "뿔소라 숙회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/41.webp",
+   "kind": "food",
+   "dish": "대게 해물찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/38462558",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "술집 순위 글 주소(서초대로53길 7 효성빌딩 지하1층, 서초동 1695-7)가 교대역 인근으로 허브와 일치. 출처에는 '교대역점'으로 표기되며, 양재점과 같은 사장이 운영한다고 함.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://penhoo.com/2094"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 식신·망고플레이트·온라인메뉴 페이지는 열리지 않음. 다이닝코드 목록도 이번에 비어 있음. 다른 블로그 목록 글은 리뷰 요약을 네이버 블로그에서 옮겨 와 쓰지 않았고, 그래서 평점·리뷰 수·reviewSummaries는 비움. 메뉴 가격의 기준 시점은 글에 없음."
+ }
+}

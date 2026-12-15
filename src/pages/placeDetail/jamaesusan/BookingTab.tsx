@@ -2,11 +2,15 @@
  * 자매수산 예약 탭입니다. 네이버 플레이스 예약 탭 캡처를 옮겼습니다.
  * 위에서부터 쿠폰 상자, 검색칸, '방문예약 1' 제목, 예약 상품 카드 한 개입니다.
  */
+import {chipDates} from '../generic/data';
 import {VStack} from '@astryxdesign/core/Stack';
 import {bookingPhotos} from '../../../assets/places/jamaesusan/photos/booking';
 import {couponPhotos} from '../../../assets/places/jamaesusan/photos/coupon';
 import {BookingProductList, BookingSearch, BookingTitle, CouponBox, TabBody} from '../sections/news';
 import type {BookingProductData, CouponData} from '../sections/news';
+
+// 날짜 칩은 오늘부터 모임 날짜(12월 19일)까지입니다. 모임 날짜를 골라 둡니다(2026-12-15 C5).
+const {labels: dates, meetingIndex: selectedDate} = chipDates();
 
 const coupons: CouponData[] = [
   {photo: couponPhotos.wedding, title: '[청첩장모임] 대박 서비스 쿠폰'},
@@ -23,7 +27,8 @@ const products: BookingProductData[] = [
     rating: '1.5',
     reviews: 2,
     description: '예약은 전체 좌석의 25%만 받습니다. 8인 이상은 전화문의',
-    dates: ['12. 5. (오늘)', '12. 6. (일)', '12. 7. (월)', '12. 8. (화)'],
+    dates,
+    selectedDate,
   },
 ];
 

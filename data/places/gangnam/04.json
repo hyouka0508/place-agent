@@ -1,0 +1,422 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-04",
+ "slug": "04",
+ "hub": "gangnam",
+ "name": "우아한감 강남점",
+ "category": "soup",
+ "categoryLabel": "국물·탕·찌개",
+ "foodTags": [
+  "soup",
+  "meat"
+ ],
+ "scenarioRole": "★ 민지만 맞음: 국물",
+ "intro": null,
+ "address": {
+  "road": null,
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "2호선·신분당선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "출처 없음.",
+  "known": false
+ },
+ "phone": null,
+ "naverPlaceId": "1226300580",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1226300580",
+ "menu": [],
+ "budget": null,
+ "rating": null,
+ "ratingSource": null,
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [],
+ "reviews": [],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": null,
+  "groupSeating": null,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": []
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "04/photos/31.webp",
+   "kind": "food",
+   "dish": "로제뼈찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/05.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/03.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/04.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1000,
+   "height": 1500,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/06.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/12.webp",
+   "kind": "food",
+   "dish": "기본 반찬",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/13.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/14.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/15.webp",
+   "kind": "food",
+   "dish": "매콤뼈찜",
+   "width": 960,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/16.webp",
+   "kind": "food",
+   "dish": "매콤뼈찜",
+   "width": 960,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/17.webp",
+   "kind": "food",
+   "dish": "뼈찜",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/18.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/19.webp",
+   "kind": "food",
+   "dish": "매콤뼈찜",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/20.webp",
+   "kind": "food",
+   "dish": "볶음밥",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/21.webp",
+   "kind": "food",
+   "dish": "로제뼈찜",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/22.webp",
+   "kind": "food",
+   "dish": "로제뼈찜",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/23.webp",
+   "kind": "food",
+   "dish": "로제뼈찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/24.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/25.webp",
+   "kind": "food",
+   "dish": "로제뼈찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/26.webp",
+   "kind": "food",
+   "dish": "매콤뼈찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/27.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/28.webp",
+   "kind": "food",
+   "dish": "로제뼈찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/29.webp",
+   "kind": "food",
+   "dish": "매콤뼈찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/32.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/33.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/34.webp",
+   "kind": "food",
+   "dish": "로제뼈찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/35.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/36.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/37.webp",
+   "kind": "food",
+   "dish": "기본 반찬",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/38.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/39.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/40.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/41.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1226300580",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": null,
+ "branchNote": "네이버 이외 공개 출처(다이닝코드·뽈레·식신·블로그·뉴스)에서 이 상호를 찾지 못해 위치·지점 확인 불가.",
+ "dataQuality": "thin",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 검색어 '우아한감', '우아한 감 감자탕', '우아한감 강남점' 등으로 여러 번 찾았으나 일치하는 페이지 없음(신규 개점이거나 상호 표기가 다를 가능성). foodTags는 입력 카테고리(감자탕)에서만 추정. 네이버 플레이스 페이지를 직접 확인하거나 상호 철자 확인 필요. [2차 조사 2026-12-15] '강남역 감자탕 우아한감' 검색 결과·블라인드 추천글에도 없음. '우아한 감자탕' 표기 검색은 검색 한도 소진으로 못 함."
+ }
+}

@@ -1,0 +1,639 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-06",
+ "slug": "06",
+ "hub": "gyodae",
+ "name": "일식대서양 서초교대점",
+ "category": "soup",
+ "categoryLabel": "국물·탕·찌개",
+ "foodTags": [
+  "raw",
+  "seafood",
+  "soup"
+ ],
+ "scenarioRole": "★ 둘 다 맞음 후보: 생선 매운탕",
+ "intro": "교대역과 서초역 사이에 있는 룸 위주의 일식당으로, 점심 정식부터 저녁 코스까지 회와 일식 요리를 냅니다. 조용한 개별룸이 많아 접대나 가족 모임 자리로 자주 찾습니다.",
+ "address": {
+  "road": "서울 서초구 법원로1길 7 1층, 2층",
+  "jibun": "서울 서초구 서초동 1717-1"
+ },
+ "coord": null,
+ "station": {
+  "name": "서초역",
+  "line": "2호선",
+  "exit": "8번 출구",
+  "meters": 238,
+  "walkMinutes": 5
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": "15:00-17:20",
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": "15:00-17:20",
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": "20:00",
+    "breakTime": "15:00-17:20",
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": "20:00",
+    "breakTime": "15:00-17:20",
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": "20:00",
+    "breakTime": "15:00-17:20",
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:30",
+    "close": "21:00",
+    "lastOrder": null,
+    "breakTime": "15:00-17:20",
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:30",
+    "close": "21:00",
+    "lastOrder": "19:00",
+    "breakTime": "15:00-17:20",
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "다이닝코드 날짜별 표기 기준(평일 11:30-22:00, 주말 11:30-21:00). 한 주에 월요일이 21:00으로 표기된 날이 있었는데 공휴일 영향으로 보여 평일 시간으로 둠. 라스트오더 20:00은 다이닝코드 표기 그대로이며 마감과 차이가 커 확인 필요. 소개 글 한 곳은 주말 11:00 오픈으로 적어 서로 다름.",
+  "known": true
+ },
+ "phone": "02-533-4123",
+ "naverPlaceId": "1502328947",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1502328947",
+ "menu": [
+  {
+   "name": "사모님 정식",
+   "price": 29000,
+   "priceText": "29,000원",
+   "description": "점심 정식. 회·초밥·튀김·구이에 식사(서더리탕 등)가 함께 나옴",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "모듬회 정식",
+   "price": 39000,
+   "priceText": "39,000원",
+   "description": "점심 정식",
+   "isSignature": false,
+   "photo": "06/photos/21.webp"
+  },
+  {
+   "name": "특 정식",
+   "price": 59000,
+   "priceText": "59,000원",
+   "description": "점심 정식",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "회 정식 코스",
+   "price": 69000,
+   "priceText": "69,000원",
+   "description": "점심·저녁 같은 가격",
+   "isSignature": false,
+   "photo": "06/photos/21.webp"
+  },
+  {
+   "name": "인도양 코스",
+   "price": 100000,
+   "priceText": "100,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "대서양 코스",
+   "price": 130000,
+   "priceText": "130,000원",
+   "description": "가게 이름을 건 대표 코스",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "셰프 VIP 코스",
+   "price": 170000,
+   "priceText": "170,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "모듬사시미",
+   "price": 100000,
+   "priceText": "100,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "참치사시미",
+   "price": 130000,
+   "priceText": "130,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "모듬 튀김",
+   "price": 35000,
+   "priceText": "35,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "회무침",
+   "price": 35000,
+   "priceText": "35,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "06/photos/21.webp"
+  },
+  {
+   "name": "전복죽",
+   "price": 30000,
+   "priceText": "30,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 69000,
+  "max": 130000,
+  "label": "1인 7~13만원"
+ },
+ "rating": 4.0,
+ "ratingSource": "diningcode(방문자 리뷰 평균, 3건)",
+ "visitorReviewCount": 3,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "룸이 프라이빗해요",
+   "count": null
+  },
+  {
+   "label": "회가 신선해요",
+   "count": null
+  },
+  {
+   "label": "점심 정식 가성비",
+   "count": null
+  },
+  {
+   "label": "주차가 편해요",
+   "count": null
+  },
+  {
+   "label": "접대하기 좋아요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "점심 정식이 구성에 비해 가격이 괜찮다는 평이 많습니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "06/photos/02.webp"
+  },
+  {
+   "text": "두 명이 가도 룸을 쓸 수 있어 조용히 대화하기 좋다고 합니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "06/photos/06.webp"
+  },
+  {
+   "text": "회가 깔끔하고 튀김류, 특히 생선 튀김 반응이 좋습니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "06/photos/10.webp"
+  },
+  {
+   "text": "직원 응대가 친절하다는 이야기가 이어집니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "06/photos/13.webp"
+  },
+  {
+   "text": "상견례나 접대처럼 격식 있는 자리에 맞는 분위기라는 평입니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "06/photos/21.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "free",
+  "parkingNote": "다이닝코드 '무료주차'·발렛 태그, 소개 글에 전용 주차장 언급",
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": true,
+  "raw": [
+   "개별룸(2~8인, 10인 이상 대형룸 언급)",
+   "예약 필수 태그",
+   "무료주차",
+   "발렛파킹"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "06/photos/34.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 766,
+   "height": 766,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/18.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 512,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/01.webp",
+   "kind": "food",
+   "dish": "모둠회 상차림",
+   "width": 1080,
+   "height": 820,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/02.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 717,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/04.webp",
+   "kind": "food",
+   "dish": "해산물 모둠",
+   "width": 1080,
+   "height": 822,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/05.webp",
+   "kind": "food",
+   "dish": "생선조림",
+   "width": 1080,
+   "height": 1073,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/06.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/07.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/09.webp",
+   "kind": "food",
+   "dish": "초밥",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/10.webp",
+   "kind": "food",
+   "dish": "생선구이",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/11.webp",
+   "kind": "food",
+   "dish": "기본 상차림",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/12.webp",
+   "kind": "food",
+   "dish": "반찬",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/13.webp",
+   "kind": "food",
+   "dish": "간장새우",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/14.webp",
+   "kind": "food",
+   "dish": "알밥",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/15.webp",
+   "kind": "food",
+   "dish": "지리국",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/17.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 512,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/19.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 512,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/20.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 512,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/21.webp",
+   "kind": "food",
+   "dish": "회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/22.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/23.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/24.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/25.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/26.webp",
+   "kind": "food",
+   "dish": "모둠회 상차림",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/27.webp",
+   "kind": "food",
+   "dish": "생선구이",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/28.webp",
+   "kind": "food",
+   "dish": "생선구이",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/29.webp",
+   "kind": "food",
+   "dish": "회",
+   "width": 720,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/30.webp",
+   "kind": "food",
+   "dish": "생선조림",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/31.webp",
+   "kind": "food",
+   "dish": "회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/32.webp",
+   "kind": "food",
+   "dish": "참치회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/33.webp",
+   "kind": "food",
+   "dish": "초밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/35.webp",
+   "kind": "food",
+   "dish": "회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/36.webp",
+   "kind": "food",
+   "dish": "해산물 모둠",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/37.webp",
+   "kind": "food",
+   "dish": "회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/38.webp",
+   "kind": "food",
+   "dish": "연어회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/39.webp",
+   "kind": "food",
+   "dish": "회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/40.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  },
+  {
+   "file": "06/photos/41.webp",
+   "kind": "food",
+   "dish": "모둠회",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1502328947",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "다이닝코드 주소(법원로1길 7, 서초동 1717-1)가 교대역~서초역 사이로 허브와 일치. 지점명 '서초교대점'은 후기 글 기준.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=wXIHO738Fhtb",
+   "https://www.ricedamso.co.kr/%EA%B5%90%EB%8C%80%EC%97%AD-%EC%9D%BC%EC%8B%9D%EB%8B%B9-%EC%B6%94%EC%B2%9C-%EC%9D%BC%EC%8B%9D%EB%8C%80%EC%84%9C%EC%96%91/"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 찾은 메뉴판에 단품 '매운탕'은 없음. 정식에 서더리탕이 식사로 따라 나오는 정도라 soup 태그는 약함. 매운탕을 핵심으로 쓰려면 매장 확인 필요. 다이닝코드 페이지는 2026-10 저장본. 결제수단 정보 없음."
+ }
+}

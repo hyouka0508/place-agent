@@ -1,0 +1,630 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-14",
+ "slug": "14",
+ "hub": "gangnam",
+ "name": "문익점",
+ "category": "pub",
+ "categoryLabel": "술집·이자카야",
+ "foodTags": [
+  "drinks",
+  "seafood"
+ ],
+ "scenarioRole": null,
+ "intro": "메뉴 이름을 재치 있게 붙인 퓨전 한식 안주와 전통주를 내는 강남역 요리주점이에요. 넓고 깔끔한 공간이라 모임 장소로 찾는 사람이 많아요.",
+ "address": {
+  "road": "서울특별시 강남구 강남대로98길 20 2층",
+  "jibun": "서울특별시 강남구 역삼동 817-36"
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "2호선·신분당선",
+  "exit": "11번 출구",
+  "meters": null,
+  "walkMinutes": 6
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "16:00",
+    "close": "23:40",
+    "lastOrder": "22:40",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "16:00",
+    "close": "23:40",
+    "lastOrder": "22:40",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "16:00",
+    "close": "23:40",
+    "lastOrder": "22:40",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "16:00",
+    "close": "23:40",
+    "lastOrder": "22:40",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "15:00",
+    "close": "00:40",
+    "lastOrder": "23:40",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "15:00",
+    "close": "23:40",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": true
+   }
+  ],
+  "holiday": "매주 일요일",
+  "note": "다이닝코드 기준. 토요일 라스트오더 표기 없음, 브레이크타임 표기 없음.",
+  "known": true
+ },
+ "phone": "0507-1490-1521",
+ "naverPlaceId": "1033857501",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1033857501",
+ "menu": [
+  {
+   "name": "맞아요, 두부김치",
+   "price": 23000,
+   "priceText": "23,000원",
+   "description": "두부김치",
+   "isSignature": true,
+   "photo": "14/photos/07.webp"
+  },
+  {
+   "name": "크크크 새우",
+   "price": 25000,
+   "priceText": "25,000원",
+   "description": "큰 새우 요리",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "사심있는 육회",
+   "price": 30000,
+   "priceText": "30,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "14/photos/28.webp"
+  },
+  {
+   "name": "골뱅이야, 들리니?",
+   "price": 28000,
+   "priceText": "28,000원",
+   "description": "골뱅이 요리",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "홍게 어묵탕",
+   "price": 26000,
+   "priceText": "26,000원",
+   "description": "국물 안주",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "해물 파전",
+   "price": 19000,
+   "priceText": "19,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "치즈 김치전",
+   "price": 19000,
+   "priceText": "19,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "계탄날",
+   "price": 25000,
+   "priceText": "25,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "유쾌한 면",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "먹태와 김부각",
+   "price": 9000,
+   "priceText": "9,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "미미소소 스파클링 탁주",
+   "price": 25000,
+   "priceText": "25,000원",
+   "description": "전통주",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "이제 배 스파클링 과실주",
+   "price": 12000,
+   "priceText": "12,000원",
+   "description": "전통주",
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 30000,
+  "max": 40000,
+  "label": "1인 3~4만원"
+ },
+ "rating": 4.3,
+ "ratingSource": "diningcode (3명 평가)",
+ "visitorReviewCount": 3,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "전통주가 많아요",
+   "count": null
+  },
+  {
+   "label": "메뉴 이름이 재밌어요",
+   "count": null
+  },
+  {
+   "label": "매장이 넓어요",
+   "count": null
+  },
+  {
+   "label": "모임하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "분위기가 깔끔해요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "매장이 넓고 깔끔해서 모임이나 데이트에 어울린다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "14/photos/02.webp"
+  },
+  {
+   "text": "두부김치와 새우 요리를 맛있게 먹었다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "14/photos/07.webp"
+  },
+  {
+   "text": "안주 양이 조금 적다는 의견이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "14/photos/10.webp"
+  },
+  {
+   "text": "전통주 선택지가 많아 술 고르는 재미가 있다는 반응이에요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "14/photos/13.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": null,
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "예약가능 태그",
+   "대관 태그",
+   "QR 주문",
+   "전통주·하이볼·칵테일 다양",
+   "계단·엘리베이터"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "14/photos/06.webp",
+   "kind": "food",
+   "dish": "퓨전 한식 한상",
+   "width": 1080,
+   "height": 744,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/03.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/01.webp",
+   "kind": "food",
+   "dish": "한식 퓨전 요리 한상",
+   "width": 1025,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/02.webp",
+   "kind": "food",
+   "dish": "퓨전 한식 안주",
+   "width": 853,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/04.webp",
+   "kind": "food",
+   "dish": "전통주",
+   "width": 853,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/05.webp",
+   "kind": "food",
+   "dish": "퓨전 한식 안주",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/07.webp",
+   "kind": "food",
+   "dish": "두부김치",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/08.webp",
+   "kind": "food",
+   "dish": "퓨전 한식 한상",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/09.webp",
+   "kind": "food",
+   "dish": "조개탕",
+   "width": 1080,
+   "height": 675,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/10.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/11.webp",
+   "kind": "food",
+   "dish": "빙수",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/12.webp",
+   "kind": "food",
+   "dish": "퓨전 한식 코스",
+   "width": 853,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/13.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/14.webp",
+   "kind": "food",
+   "dish": "유린기",
+   "width": 853,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/15.webp",
+   "kind": "food",
+   "dish": "퓨전 한식 안주",
+   "width": 853,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/16.webp",
+   "kind": "food",
+   "dish": "퓨전 한식 한상",
+   "width": 853,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/17.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/18.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/19.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/20.webp",
+   "kind": "food",
+   "dish": "두부김치",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/21.webp",
+   "kind": "food",
+   "dish": "가지구이",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/22.webp",
+   "kind": "food",
+   "dish": "김 카나페",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/23.webp",
+   "kind": "food",
+   "dish": "관자 샐러드",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/24.webp",
+   "kind": "food",
+   "dish": "돈가스",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/26.webp",
+   "kind": "food",
+   "dish": "관자구이",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/27.webp",
+   "kind": "food",
+   "dish": "조개탕",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/28.webp",
+   "kind": "food",
+   "dish": "육회",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/29.webp",
+   "kind": "food",
+   "dish": "해물파전",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/31.webp",
+   "kind": "food",
+   "dish": "김 카나페",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/32.webp",
+   "kind": "food",
+   "dish": "사케",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/33.webp",
+   "kind": "food",
+   "dish": "새우 요리",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/34.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/35.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/36.webp",
+   "kind": "food",
+   "dish": "시저 샐러드",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/37.webp",
+   "kind": "food",
+   "dish": "새우 요리",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/38.webp",
+   "kind": "food",
+   "dish": "꽃게 나베",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/40.webp",
+   "kind": "food",
+   "dish": "육회",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  },
+  {
+   "file": "14/photos/42.webp",
+   "kind": "food",
+   "dish": "떡볶이",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1033857501",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "강남역 11번 출구 뒤편 역삼동 매장. 폐업 공지 없음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=FI3WsK2nlMl0"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 도보 5~6분은 다이닝코드에 실린 블로그 발췌 기준이라 6분으로 기록. 다이닝코드 평가 3건뿐. 메뉴 목록은 일부일 수 있음."
+ }
+}

@@ -5,7 +5,7 @@
  * - 왼쪽에 사진 120×120(모서리 12), 오른쪽에 순위 칩과 분류, 이름 16 Bold, 이유 12, 조건 충족 칩이 있습니다.
  * - 아래에 버튼 줄(높이 36 작은 버튼 두 개)이 있습니다. 화면마다 버튼이 달라서 actions로 받습니다.
  * - 투표한 카드는 연한 파랑 바탕에 파란 선으로 바뀝니다(isVoted).
- * - 사진이 없는 후보(재탐색 새 후보)는 피그마처럼 회색 칸에 '사진'이라고 씁니다.
+ * - 사진이 없는 후보는 사진 칸을 빼고 글만 보여 줍니다(2026-12-15 품질 기준: 회색 '사진' 칸은 쓰지 않음).
  *
  * 사진의 모서리와 자르는 방식은 인라인 스타일로 넣었습니다. Astryx에는 사진만 보여 주는 부품이 없습니다.
  */
@@ -24,11 +24,6 @@ const PHOTO: CSSProperties = {
   objectFit: 'cover',
 };
 
-const EMPTY_PHOTO: CSSProperties = {
-  flexShrink: 0,
-  borderRadius: 'var(--pa-radius-photo)',
-  backgroundColor: 'var(--pa-color-photo-empty)',
-};
 
 const CHANGE_CHIPS = {
   up: {label: '순위 올라감', kind: 'rankSoft'},
@@ -44,7 +39,7 @@ type CandidateCardProps = {
   reason: string;
   /** 조건 충족 칩의 글입니다. 예: 조건 4개 중 4개 충족 */
   conditionText: string;
-  /** 사진 주소입니다. 없으면 회색 칸을 보여 줍니다. */
+  /** 사진 주소입니다. 없으면 사진 칸 없이 글만 보여 줍니다. */
   photo?: string;
   /** 순위입니다. 1순위는 파란 칩, 나머지는 연한 파란 칩입니다. */
   rank?: number;
@@ -73,20 +68,7 @@ export default function CandidateCard({
     <Card variant={isVoted ? 'voted' : 'candidate'} width="100%">
       <VStack gap={4}>
         <HStack gap={3} vAlign="start">
-          {photo ? (
-            <img src={photo} alt={`${name} 사진`} style={PHOTO} />
-          ) : (
-            <VStack
-              width="var(--pa-photo-size)"
-              height="var(--pa-photo-size)"
-              hAlign="center"
-              vAlign="center"
-              style={EMPTY_PHOTO}>
-              <Text size="sm" color="secondary">
-                사진
-              </Text>
-            </VStack>
-          )}
+          {photo && <img src={photo} alt={`${name} 사진`} style={PHOTO} />}
           <VStack gap={2} width="100%">
             <HStack gap={1.5} vAlign="center" hAlign="between">
               <HStack gap={1.5} vAlign="center">

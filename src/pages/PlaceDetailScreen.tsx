@@ -9,6 +9,9 @@
  * - 시계와 배터리 줄, 광고는 그리지 않습니다.
  * - 인터랙션(2026-12-07): ☆를 누르면 저장 상태가 바뀝니다. 탭을 바꾸면 밑줄이 새 탭으로 미끄러지고,
  *   내용이 서서히 나타나며 화면 맨 위로 돌아갑니다. 사진을 누르면 크게 봅니다(placeDetail/PhotoViewer).
+ * - 2026-12-15(C5): 모든 가게가 상세를 엽니다. 손작업 세 곳은 예전 화면, 나머지는 데이터로 그리는 공통 화면입니다
+ *   (placeDetail/index.ts의 getPlaceDetail). 탭 내용은 DetailFrameContext로 가게 데이터, 탭 바꾸기, 닫기를 받습니다.
+ *   다른 가게로 넘어가면(주변 탭) 첫 탭부터 새로 엽니다.
  */
 import {useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {Button} from '@astryxdesign/core/Button';
@@ -18,7 +21,8 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Text} from '@astryxdesign/core/Text';
 import {ChevronLeft, Star, X} from 'lucide-react';
-import {placeDetails, type PlaceDetailKey} from './placeDetail';
+import {getPlaceDetail, type PlaceDetail, type PlaceDetailKey} from './placeDetail';
+import {DetailFrameContext, type DetailFrame} from './placeDetail/detailContext';
 import {PlaceFooter} from './placeDetail/parts';
 import {PhotoViewer} from './placeDetail/PhotoViewer';
 
@@ -52,7 +56,27 @@ function TabContent({children}: {children: ReactNode}) {
 }
 
 export default function PlaceDetailScreen({place, onClose}: {place: PlaceDetailKey; onClose: () => void}) {
-  const detail = placeDetails[place];
+  const detail = getPlaceDetail(place);
+  if (!detail) return <MissingPlace onClose={onClose} />;
+  return <DetailBody key={place} place={place} detail={detail} onClose={onClose} />;
+}
+
+/** 장소 데이터에 없는 가게 id가 들어왔을 때입니다(데이터를 바꾼 직후 예전 대화의 버튼 등). */
+function MissingPlace({onClose}: {onClose: () => void}) {
+  return (
+    <VStack height="100%">
+      <HStack vAlign="center" gap={1} paddingInline={1} style={TOP_BAR}>
+        <Button variant="ghost" isIconOnly label="뒤로 가기" icon={<Icon icon={ChevronLeft} />} onClick={onClose} />
+      </HStack>
+      <VStack hAlign="center" vAlign="center" gap={2} style={SCROLL}>
+        <Text weight="bold">가게 정보를 찾지 못했어요</Text>
+        <Text color="secondary">대화로 돌아가 다른 가게를 골라 주세요.</Text>
+      </VStack>
+    </VStack>
+  );
+}
+
+function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: PlaceDetail; onClose: () => void}) {
   const [tabKey, setTabKey] = useState(detail.tabs[0].key);
   const tab = detail.tabs.find((item) => item.key === tabKey) ?? detail.tabs[0];
   const isHome = tab.key === 'home';
@@ -85,38 +109,49 @@ export default function PlaceDetailScreen({place, onClose}: {place: PlaceDetailK
     );
   }, [tab.key]);
 
+  const frame: DetailFrame = {
+    placeId: place,
+    record: detail.record,
+    goTab: (key) => {
+      if (tabs.some((item) => item.key === key) && key !== tab.key) changeTab(key);
+    },
+    close: onClose,
+  };
+
   return (
-    <PhotoViewer>
-      <VStack height="100%">
-        <HStack vAlign="center" gap={1} paddingInline={1} style={TOP_BAR}>
-          <Button variant="ghost" isIconOnly label="뒤로 가기" icon={<Icon icon={ChevronLeft} />} onClick={onClose} />
-          <Text size="lg" weight="bold" style={TITLE}>
-            {isHome ? '' : detail.name}
-          </Text>
-          <Button
-            variant="ghost"
-            isIconOnly
-            label={isSaved ? '저장 취소' : '저장'}
-            icon={<Icon icon={Star} style={isSaved ? STAR_ON : undefined} />}
-            onClick={() => setIsSaved((value) => !value)}
-          />
-          <Button variant="ghost" isIconOnly label="닫기" icon={<Icon icon={X} />} onClick={onClose} />
-        </HStack>
-        <VStack ref={scrollRef} style={SCROLL}>
-          {isHome && <Header />}
-          <VStack ref={tabBarRef} style={TAB_BAR} data-place-tabbar="">
-            <TabList value={tab.key} onChange={changeTab} size="sm" overflow="scroll">
-              {tabs.map((item) => (
-                <Tab key={item.key} value={item.key} label={item.label} />
-              ))}
-            </TabList>
+    <DetailFrameContext value={frame}>
+      <PhotoViewer>
+        <VStack height="100%">
+          <HStack vAlign="center" gap={1} paddingInline={1} style={TOP_BAR}>
+            <Button variant="ghost" isIconOnly label="뒤로 가기" icon={<Icon icon={ChevronLeft} />} onClick={onClose} />
+            <Text size="lg" weight="bold" style={TITLE}>
+              {isHome ? '' : detail.name}
+            </Text>
+            <Button
+              variant="ghost"
+              isIconOnly
+              label={isSaved ? '저장 취소' : '저장'}
+              icon={<Icon icon={Star} style={isSaved ? STAR_ON : undefined} />}
+              onClick={() => setIsSaved((value) => !value)}
+            />
+            <Button variant="ghost" isIconOnly label="닫기" icon={<Icon icon={X} />} onClick={onClose} />
+          </HStack>
+          <VStack ref={scrollRef} style={SCROLL}>
+            {isHome && <Header />}
+            <VStack ref={tabBarRef} style={TAB_BAR} data-place-tabbar="">
+              <TabList value={tab.key} onChange={changeTab} size="sm" overflow="scroll">
+                {tabs.map((item) => (
+                  <Tab key={item.key} value={item.key} label={item.label} />
+                ))}
+              </TabList>
+            </VStack>
+            <TabContent key={tab.key}>
+              <Content />
+            </TabContent>
+            <PlaceFooter />
           </VStack>
-          <TabContent key={tab.key}>
-            <Content />
-          </TabContent>
-          <PlaceFooter />
         </VStack>
-      </VStack>
-    </PhotoViewer>
+      </PhotoViewer>
+    </DetailFrameContext>
   );
 }

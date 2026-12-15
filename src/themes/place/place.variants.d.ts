@@ -54,6 +54,8 @@ declare module '@astryxdesign/core/Token' {
     'tag': true;
     'outline': true;
     'pref': true;
+    'source': true;
+    'sourceOff': true;
     'map': true;
     'mapCenter': true;
     'mapFirst': true;

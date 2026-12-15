@@ -1,0 +1,734 @@
+{
+ "schemaVersion": 1,
+ "id": "sadang-22",
+ "slug": "22",
+ "hub": "sadang",
+ "name": "리에또",
+ "category": "western",
+ "categoryLabel": "양식·파스타",
+ "foodTags": [
+  "noodle",
+  "meat",
+  "seafood",
+  "vegetarianOk",
+  "drinks"
+ ],
+ "scenarioRole": null,
+ "intro": "사당역 11번 출구 근처 2층의 캐주얼한 파스타·피자집이에요. 점심 단품이 1만원 안팎이라 가성비로 많이 찾고, 콜키지가 무료예요.",
+ "address": {
+  "road": "서울 서초구 방배천로4안길 20 2층",
+  "jibun": "서울 서초구 방배동 451-36"
+ },
+ "coord": null,
+ "station": {
+  "name": "사당역",
+  "line": "2·4호선",
+  "exit": "11번 출구",
+  "meters": 227,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:30",
+    "close": "21:00",
+    "lastOrder": "20:10",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "11:30",
+    "close": "21:00",
+    "lastOrder": "20:10",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:30",
+    "close": "21:00",
+    "lastOrder": "20:10",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:30",
+    "close": "21:00",
+    "lastOrder": "20:10",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:30",
+    "close": "21:00",
+    "lastOrder": "20:10",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:30",
+    "close": "21:00",
+    "lastOrder": "20:10",
+    "breakTime": "15:00-17:00",
+    "closed": false
+   }
+  ],
+  "holiday": "연중무휴(키워드 기준)",
+  "note": "다이닝코드에 일~금 동일하게 표기, 토요일은 보이지 않아 비움. 연중무휴는 리뷰 키워드라 확인 필요.",
+  "known": true
+ },
+ "phone": "0507-1400-5291",
+ "naverPlaceId": "37221619",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/37221619",
+ "menu": [
+  {
+   "name": "우보파스타(토마토)",
+   "price": 14900,
+   "priceText": "14,900원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "치즈냄비파스타(토마토)",
+   "price": 10900,
+   "priceText": "10,900원",
+   "description": "냄비째 나오는 치즈 토마토 파스타",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "바질마레 파스타",
+   "price": 12500,
+   "priceText": "12,500원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "만조 리조또",
+   "price": 14900,
+   "priceText": "14,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "만조 스테이크",
+   "price": 19900,
+   "priceText": "19,900원",
+   "description": null,
+   "isSignature": true,
+   "photo": "22/photos/09.webp"
+  },
+  {
+   "name": "마르게리따 피자",
+   "price": 14900,
+   "priceText": "14,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "22/photos/04.webp"
+  },
+  {
+   "name": "리코타피자",
+   "price": 15500,
+   "priceText": "15,500원",
+   "description": null,
+   "isSignature": false,
+   "photo": "22/photos/04.webp"
+  },
+  {
+   "name": "갈릭피자",
+   "price": 14900,
+   "priceText": "14,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "22/photos/04.webp"
+  },
+  {
+   "name": "카프레제 샐러드",
+   "price": 12900,
+   "priceText": "12,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "22/photos/14.webp"
+  },
+  {
+   "name": "까르보나라 파스타(Lunch)",
+   "price": 9900,
+   "priceText": "9,900원",
+   "description": "점심 가격",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "하우스 와인(Red) 1병",
+   "price": 32000,
+   "priceText": "32,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "하우스 와인(Red) 1잔",
+   "price": 5900,
+   "priceText": "5,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 25000,
+  "label": "1인 2~2.5만원"
+ },
+ "rating": 4.4,
+ "ratingSource": "diningcode",
+ "visitorReviewCount": 34,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "가성비 좋아요",
+   "count": null
+  },
+  {
+   "label": "파스타 종류가 많아요",
+   "count": null
+  },
+  {
+   "label": "콜키지 무료",
+   "count": null
+  },
+  {
+   "label": "룸이 있어요",
+   "count": null
+  },
+  {
+   "label": "데이트하기 좋아요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "가격에 비해 구성이 알차다는 평이 가장 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/02.webp"
+  },
+  {
+   "text": "식전빵과 샐러드, 디저트까지 챙겨줘 만족스럽다는 이야기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/05.webp"
+  },
+  {
+   "text": "사장님과 직원이 친절하다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/08.webp"
+  },
+  {
+   "text": "인테리어가 오래되고 캐주얼해 분위기는 아쉽다는 의견도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/11.webp"
+  },
+  {
+   "text": "메뉴에 따라 소스가 묽거나 메인이 아쉬웠다는 평도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "22/photos/16.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "none",
+  "parkingNote": "주차 불가, 주변 공영주차장 이용(리뷰)",
+  "groupSeating": null,
+  "reservation": true,
+  "privateRoom": true,
+  "raw": [
+   "콜키지 무료",
+   "개별룸",
+   "칸막이",
+   "유아의자",
+   "포장",
+   "배달",
+   "식전빵 무료"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "22/photos/15.webp",
+   "kind": "food",
+   "dish": "봉골레 파스타",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/01.webp",
+   "kind": "food",
+   "dish": "에그토마토파스타",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/02.webp",
+   "kind": "food",
+   "dish": "로제파스타",
+   "width": 960,
+   "height": 640,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/03.webp",
+   "kind": "food",
+   "dish": "토마토리조또",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/04.webp",
+   "kind": "food",
+   "dish": "피자",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/05.webp",
+   "kind": "food",
+   "dish": "마늘빵",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/06.webp",
+   "kind": "food",
+   "dish": "마르게리타 피자",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/07.webp",
+   "kind": "food",
+   "dish": "스테이크 리조또",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/08.webp",
+   "kind": "food",
+   "dish": "고르곤졸라 피자",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/09.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/10.webp",
+   "kind": "food",
+   "dish": "바질페스토 파스타",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/11.webp",
+   "kind": "food",
+   "dish": "마늘빵",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/12.webp",
+   "kind": "food",
+   "dish": "토마토리조또",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/14.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/16.webp",
+   "kind": "food",
+   "dish": "고르곤졸라 피자",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/17.webp",
+   "kind": "food",
+   "dish": "마르게리타 피자",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/18.webp",
+   "kind": "food",
+   "dish": "에그토마토파스타",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/19.webp",
+   "kind": "food",
+   "dish": "카프레제 샐러드",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/20.webp",
+   "kind": "food",
+   "dish": "로제파스타",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/21.webp",
+   "kind": "food",
+   "dish": "버섯피자",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/22.webp",
+   "kind": "food",
+   "dish": "크림파스타",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/23.webp",
+   "kind": "food",
+   "dish": "봉골레 파스타",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/24.webp",
+   "kind": "food",
+   "dish": "토마토파스타",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/25.webp",
+   "kind": "food",
+   "dish": "피자",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/26.webp",
+   "kind": "food",
+   "dish": "마르게리타 피자",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/27.webp",
+   "kind": "food",
+   "dish": "스테이크 토마토파스타",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/28.webp",
+   "kind": "food",
+   "dish": "피자·파스타",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/29.webp",
+   "kind": "food",
+   "dish": "페퍼로니 피자",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/30.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/31.webp",
+   "kind": "food",
+   "dish": "콘피자",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/32.webp",
+   "kind": "food",
+   "dish": "마늘빵",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/33.webp",
+   "kind": "food",
+   "dish": "토마토피자",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/34.webp",
+   "kind": "food",
+   "dish": "콘피자",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/35.webp",
+   "kind": "food",
+   "dish": "토마토파스타",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/36.webp",
+   "kind": "food",
+   "dish": "오일파스타",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/37.webp",
+   "kind": "food",
+   "dish": "콘피자",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/38.webp",
+   "kind": "food",
+   "dish": "마늘빵",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/39.webp",
+   "kind": "food",
+   "dish": "마늘빵",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/40.webp",
+   "kind": "food",
+   "dish": "페퍼로니 피자",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/41.webp",
+   "kind": "food",
+   "dish": "크림리조또",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/43.webp",
+   "kind": "food",
+   "dish": "토마토리조또",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/44.webp",
+   "kind": "food",
+   "dish": "크림파스타",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/45.webp",
+   "kind": "food",
+   "dish": "로제파스타",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/46.webp",
+   "kind": "food",
+   "dish": "샐러드",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/47.webp",
+   "kind": "food",
+   "dish": "그라탕",
+   "width": 1050,
+   "height": 1400,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/48.webp",
+   "kind": "food",
+   "dish": "오일파스타",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/49.webp",
+   "kind": "food",
+   "dish": "크림파스타",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  },
+  {
+   "file": "22/photos/50.webp",
+   "kind": "food",
+   "dish": "크림파스타",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/37221619",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "방배천로4안길 20 2층(방배동 451-36), 사당역 11번 출구 쪽. 석촌·부산의 같은 이름 가게와는 다른 곳.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=SavB4wCqbvv4",
+   "https://polle.com/place/2v7ba1/%EB%A6%AC%EC%97%90%EB%98%90"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 뽈레 전화 02-581-5291, 평점 3.4(리뷰 14). 다이닝코드 전화(0507) 사용. 디너 단품 11,000~14,000원대. vegetarianOk는 마르게리따·리코타 피자, 샐러드 등 고기 없는 메뉴가 있어서 표시. 역 거리 227m는 블로그 기준."
+ }
+}
