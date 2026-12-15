@@ -7,18 +7,19 @@
  * - 목록: 모임 방(지금 대화), 친구(민지, 서연), 에이전트끼리 나눈 대화. 새 기록이 있으면 줄 끝에 빨간 점이 붙습니다.
  * - 대화를 누르면 화면 전체에 그 대화가 오른쪽에서 밀려 나옵니다(ThreadView). '대화 목록'으로 돌아옵니다.
  * - 대화 화면(채팅)에는 최종 결정만 나오고, 에이전트끼리 주고받은 말은 여기에서만 봅니다.
- * - 열고 닫기, 대화 열기는 내부 기록(track)으로 남깁니다: history_open, history_thread_open, history_close(열려 있던 시간 ms).
+ * - 서랍을 왼쪽으로 밀어도 닫힙니다. 서랍과 대화 화면 안에서만 Tab 초점이 돕니다(뒤 채팅으로 새지 않음).
+ * - 열고 닫기, 대화 열기는 내부 기록(track)으로 남깁니다: history_open, history_thread_open(from), history_close(열려 있던 시간 ms, how).
  *
  * 진행자 화면으로 가는 길(메뉴 버튼 0.7초 길게 누르기)은 AppHeader가 그대로 맡습니다.
  */
-import {useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref} from 'react';
+import {useEffect, useRef, type CSSProperties, type KeyboardEvent, type Ref} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {PanelLeftClose} from 'lucide-react';
-import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
+import {AnimatePresence, motion, useReducedMotion, type PanInfo} from 'motion/react';
 import {Pressable} from '../Pressable';
 import {MEETING} from '../../shared/people';
 import type {Room} from '../../shared/room';
@@ -49,6 +50,9 @@ const SCROLL: CSSProperties = {overflowY: 'auto', flex: 1, minHeight: 0};
 const CURRENT_ROW: CSSProperties = {backgroundColor: 'var(--color-background-body)', borderRadius: 'var(--pa-radius-notice)'};
 const ROW: CSSProperties = {borderRadius: 'var(--pa-radius-notice)'};
 const SHRINK_0: CSSProperties = {flexShrink: 0};
+// 밀어서 닫기: 오른쪽으로는 움직이지 않고, 왼쪽으로만 손을 따라옵니다.
+const DRAG_LIMIT = {left: 0, right: 0};
+const DRAG_ELASTIC = {left: 0.9, right: 0};
 const MIN_0: CSSProperties = {minWidth: 0};
 // 에이전트 대화 줄의 겹친 아바타 세 개(그린이, 민지, 서연)
 const STACKED: CSSProperties = {marginInlineStart: 'calc(var(--spacing-3) * -1)'};
@@ -58,21 +62,29 @@ type Seen = ReturnType<typeof useHistorySeen>;
 type HistoryDrawerProps = {
   isOpen: boolean;
   onClose: () => void;
+  /** 지금 열려 있는 대화입니다. null이면 목록입니다. 헤더의 알림에서 바로 대화를 열 수 있게 바깥에서 정합니다. */
+  thread: HistoryThreadId | null;
+  onThreadChange: (thread: HistoryThreadId | null) => void;
   room: Room;
   seen: Seen;
   /** 내부 기록(track)을 남깁니다. */
   onTrack: (event: string, data?: Record<string, string | number | boolean | null>) => void;
 };
 
-export default function HistoryDrawer({isOpen, onClose, room, seen, onTrack}: HistoryDrawerProps) {
+// 서랍을 왼쪽으로 이만큼 밀거나 빠르게 밀면 닫습니다.
+const DRAG_CLOSE_PX = 80;
+const DRAG_CLOSE_SPEED = 500;
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export default function HistoryDrawer({isOpen, onClose, thread, onThreadChange, room, seen, onTrack}: HistoryDrawerProps) {
   const reduce = useReducedMotion();
-  const [thread, setThread] = useState<HistoryThreadId | null>(null);
   const openedAt = useRef(0);
+  const rootRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const {markSeen} = seen;
   const latest = latestHistoryId(room);
 
-  // 열 때: 메뉴 버튼의 점을 지우고, 닫기 버튼에 초점을 둡니다. 닫을 때 대화 화면을 접어 두므로 다시 열면 목록부터 보입니다.
+  // 열 때: 메뉴 버튼의 점을 지우고, 닫기 버튼(대화가 바로 열리면 그 대화의 뒤로 버튼)에 초점을 둡니다.
   useEffect(() => {
     if (!isOpen) return;
     openedAt.current = Date.now();
@@ -83,31 +95,50 @@ export default function HistoryDrawer({isOpen, onClose, room, seen, onTrack}: Hi
     if (isOpen) markSeen('drawer', latest);
   }, [isOpen, latest, markSeen]);
 
-  const close = () => {
-    onTrack('history_close', {ms: Date.now() - openedAt.current, thread: thread ?? 'list'});
-    setThread(null);
+  const close = (how: string) => {
+    onTrack('history_close', {ms: Date.now() - openedAt.current, thread: thread ?? 'list', how});
+    onThreadChange(null);
     onClose();
   };
   const openThread = (id: HistoryThreadId) => {
-    onTrack('history_thread_open', {thread: id});
-    setThread(id);
+    onTrack('history_thread_open', {thread: id, from: 'list'});
+    onThreadChange(id);
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape') return;
-    event.stopPropagation();
-    if (thread) setThread(null);
-    else close();
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      if (thread) onThreadChange(null);
+      else close('esc');
+      return;
+    }
+    // 초점 가두기: 서랍(또는 위에 열린 대화) 안에서만 Tab이 돕니다. 뒤의 채팅으로 새지 않게 합니다.
+    if (event.key !== 'Tab' || !rootRef.current) return;
+    const items = [...rootRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((item) => !item.closest('[inert]'));
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !rootRef.current.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !rootRef.current.contains(active))) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+  const onDragEnd = (_: unknown, info: PanInfo) => {
+    if (info.offset.x < -DRAG_CLOSE_PX || info.velocity.x < -DRAG_CLOSE_SPEED) close('swipe');
   };
 
   const duration = reduce ? 0 : 0.28;
   return (
     <AnimatePresence>
       {isOpen && (
-        <VStack key="history" style={ROOT} onKeyDown={onKeyDown}>
+        <VStack key="history" ref={rootRef} style={ROOT} onKeyDown={onKeyDown}>
           <MotionStack
             style={SCRIM}
             aria-hidden
-            onClick={close}
+            onClick={() => close('scrim')}
             initial={{opacity: 0}}
             animate={{opacity: 1}}
             exit={{opacity: 0}}
@@ -117,12 +148,24 @@ export default function HistoryDrawer({isOpen, onClose, room, seen, onTrack}: Hi
             role="dialog"
             aria-modal="true"
             aria-label="대화 기록"
+            inert={thread !== null}
             style={PANEL}
+            drag="x"
+            dragConstraints={DRAG_LIMIT}
+            dragElastic={DRAG_ELASTIC}
+            dragMomentum={false}
+            onDragEnd={onDragEnd}
             initial={{x: '-100%'}}
             animate={{x: 0}}
             exit={{x: '-100%'}}
             transition={{duration, ease: EASE_OUT}}>
-            <ThreadList room={room} seen={seen.seen} onOpenThread={openThread} onClose={close} closeRef={closeRef} />
+            <ThreadList
+              room={room}
+              seen={seen.seen}
+              onOpenThread={openThread}
+              onClose={() => close('button')}
+              closeRef={thread === null ? closeRef : undefined}
+            />
           </MotionStack>
           <AnimatePresence>
             {thread && (
@@ -130,8 +173,9 @@ export default function HistoryDrawer({isOpen, onClose, room, seen, onTrack}: Hi
                 key={thread}
                 room={room}
                 thread={thread}
-                onBack={() => setThread(null)}
-                onClose={close}
+                seenBefore={seen.seen[thread] ?? 0}
+                onBack={() => onThreadChange(null)}
+                onClose={() => close('button')}
                 onSeen={(id) => markSeen(thread, id)}
                 duration={duration}
               />
@@ -148,7 +192,7 @@ type ThreadListProps = {
   seen: Seen['seen'];
   onOpenThread: (thread: HistoryThreadId) => void;
   onClose: () => void;
-  closeRef: Ref<HTMLButtonElement>;
+  closeRef?: Ref<HTMLButtonElement>;
 };
 
 function ThreadList({room, seen, onOpenThread, onClose, closeRef}: ThreadListProps) {

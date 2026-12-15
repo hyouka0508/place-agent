@@ -105,7 +105,15 @@ const DOT: CSSProperties = {
   flexShrink: 0,
 };
 
+// 메뉴 버튼 위에 얹는 점: 조금 크게, 흰 테두리를 둘러 유리 버튼 위에서도 보이게 합니다(네이버 앱 알림 점과 같은 방식).
+const DOT_ON_BUTTON: CSSProperties = {
+  ...DOT,
+  width: 'var(--spacing-2)',
+  height: 'var(--spacing-2)',
+  boxShadow: '0 0 0 var(--spacing-0-5) var(--color-background-body)',
+};
+
 /** 새 기록이 있다는 작은 빨간 점입니다. 화면 읽기 프로그램에는 label을 읽어 줍니다. */
-export function NewDot({label = '새 기록'}: {label?: string}) {
-  return <HStack role="img" aria-label={label} style={DOT} />;
+export function NewDot({label = '새 기록', isOnButton = false}: {label?: string; isOnButton?: boolean}) {
+  return <HStack role="img" aria-label={label} style={isOnButton ? DOT_ON_BUTTON : DOT} />;
 }

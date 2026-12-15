@@ -129,6 +129,21 @@ export function agentGroups(room: Room): HistoryGroup[] {
   return groups;
 }
 
+/**
+ * 친구가 직접 보낸 가장 새 말입니다(답장 등). 채팅 아래 잠깐 뜨는 알림에 씁니다.
+ * 서연 요청은 채팅에 카드로 따로 오므로 빼고 셉니다.
+ */
+export function latestFriendReply(room: Room): {thread: FriendId; message: HistoryMessage} | null {
+  let latest: {thread: FriendId; message: HistoryMessage} | null = null;
+  for (const thread of FRIEND_THREADS) {
+    for (const message of friendMessages(room, thread)) {
+      if (message.side !== 'start' || message.kind === 'request') continue;
+      if (!latest || message.id > latest.message.id) latest = {thread, message};
+    }
+  }
+  return latest;
+}
+
 export function agentMessages(room: Room): HistoryMessage[] {
   return agentGroups(room).flatMap((group) => group.messages);
 }

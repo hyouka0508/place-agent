@@ -14,6 +14,7 @@
  * - 메뉴 버튼을 짧게 누르면 왼쪽에서 대화 기록 서랍이 열립니다(2026-12-15 사용자 요청, C3, src/components/history/).
  *   친구(민지, 서연)와 나눈 말과 그린이가 친구 에이전트와 주고받은 말을 봅니다. 대화 화면에는 최종 결정만 나옵니다.
  *   새 기록이 있으면 메뉴 버튼에 작은 빨간 점이 붙습니다. 서랍을 닫으면 메뉴 버튼으로 초점이 돌아옵니다.
+ *   친구가 답하면 입력창 위에 4초 동안 알림이 뜨고, '보기'를 누르면 그 친구 대화가 바로 열립니다(채팅 기록에는 넣지 않음).
  *   서랍은 대화 화면(ChatContext) 안에서만 엽니다. 바깥에서 쓰거나 onMenuClick을 넘기면 예전처럼 그 함수만 부릅니다.
  * - 메뉴 버튼을 길게(0.7초) 누르면 진행자 화면(?user=admin)으로 갑니다(2026-12-07 팀 요청). 진행자 화면은 비밀번호를 묻습니다.
  *   마우스와 손가락 모두 됩니다. 누른 채로 손가락을 움직이거나(화면 넘기기) 떼면 취소합니다.
@@ -42,8 +43,10 @@ import {Token} from '@astryxdesign/core/Token';
 import {Menu} from 'lucide-react';
 import type {MascotState} from '../assets';
 import {ChatContext, type ChatContextValue} from '../state/room';
+import type {FriendId} from '../shared/people';
+import FriendReplyToast from './history/FriendReplyToast';
 import HistoryDrawer from './history/HistoryDrawer';
-import {latestHistoryId} from './history/model';
+import {latestFriendReply, latestHistoryId, type HistoryThreadId} from './history/model';
 import {NewDot} from './history/parts';
 import {useHistorySeen} from './history/useHistorySeen';
 import Mascot from './Mascot';
@@ -82,9 +85,12 @@ const MENU_HOLD: CSSProperties = {
   userSelect: 'none',
 };
 // 메뉴 버튼 오른쪽 위의 '새 기록' 점 자리입니다.
-const MENU_DOT: CSSProperties = {position: 'absolute', insetBlockStart: 'var(--spacing-1)', insetInlineEnd: 'var(--spacing-1)', pointerEvents: 'none'};
+// 아이콘과 겹치지 않게 둥근 버튼의 오른쪽 위 가장자리에 걸쳐 둡니다(네이버 앱 알림 점 자리).
+const MENU_DOT: CSSProperties = {position: 'absolute', insetBlockStart: 0, insetInlineEnd: 0, pointerEvents: 'none'};
 
 const HOLD_MS = 700;
+// 친구 답 알림이 떠 있는 시간입니다.
+const TOAST_MS = 4000;
 const MOVE_CANCEL_PX = 10;
 const openAdmin = () => window.location.assign('?user=admin');
 
@@ -152,10 +158,11 @@ export default function AppHeader(props: AppHeaderProps) {
   return <HeaderBar {...props} />;
 }
 
-/** 대화 화면 안의 헤더입니다. 메뉴 버튼을 짧게 누르면 대화 기록 서랍을 엽니다. */
+/** 대화 화면 안의 헤더입니다. 메뉴 버튼을 짧게 누르면 대화 기록 서랍을 엽니다. 친구가 답하면 잠깐 알림을 띄웁니다. */
 function HeaderWithHistory({chat, ...props}: AppHeaderProps & {chat: ChatContextValue}) {
   const {room, send} = chat;
   const [isOpen, setIsOpen] = useState(false);
+  const [thread, setThread] = useState<HistoryThreadId | null>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const seen = useHistorySeen(room);
   const hasNew = latestHistoryId(room) > (seen.seen.drawer ?? 0);
@@ -163,8 +170,31 @@ function HeaderWithHistory({chat, ...props}: AppHeaderProps & {chat: ChatContext
     (event: string, data?: Record<string, string | number | boolean | null>) => send({type: 'track', event, data}),
     [send],
   );
+
+  // 친구 답 알림: 화면을 열 때 이미 있던 답은 띄우지 않고, 새로 온 답만 4초 동안 띄웁니다.
+  const reply = latestFriendReply(room);
+  const replyId = reply?.message.id ?? 0;
+  const [dismissedId, setDismissedId] = useState(replyId);
+  const toast =
+    !isOpen && reply && replyId > dismissedId && replyId > (seen.seen[reply.thread] ?? 0) ? reply : null;
+  const toastThread = toast?.thread;
+  useEffect(() => {
+    if (!toastThread) return;
+    track('history_toast_shown', {thread: toastThread});
+    const timer = window.setTimeout(() => setDismissedId(replyId), TOAST_MS);
+    return () => window.clearTimeout(timer);
+  }, [toastThread, replyId, track]);
+
   const open = () => {
     track('history_open', {unread: hasNew});
+    setDismissedId(replyId);
+    setIsOpen(true);
+  };
+  const openFromToast = (friend: FriendId) => {
+    track('history_toast_open', {thread: friend});
+    track('history_thread_open', {thread: friend, from: 'toast'});
+    setDismissedId(replyId);
+    setThread(friend);
     setIsOpen(true);
   };
   const close = () => {
@@ -174,7 +204,16 @@ function HeaderWithHistory({chat, ...props}: AppHeaderProps & {chat: ChatContext
   return (
     <>
       <HeaderBar {...props} onMenuClick={open} hasNew={hasNew} isMenuExpanded={isOpen} menuRef={menuRef} />
-      <HistoryDrawer isOpen={isOpen} onClose={close} room={room} seen={seen} onTrack={track} />
+      <FriendReplyToast reply={toast} onOpen={openFromToast} />
+      <HistoryDrawer
+        isOpen={isOpen}
+        onClose={close}
+        thread={thread}
+        onThreadChange={setThread}
+        room={room}
+        seen={seen}
+        onTrack={track}
+      />
     </>
   );
 }
@@ -219,7 +258,7 @@ function HeaderBar({
           )}
           {hasMenuButton && hasNew && (
             <HStack style={MENU_DOT} aria-hidden>
-              <NewDot />
+              <NewDot isOnButton />
             </HStack>
           )}
         </HStack>
