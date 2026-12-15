@@ -9,7 +9,7 @@
  * Participant가 온보딩 첫 단계(entry)에서 아직 확인하지 않았으면 이 화면을 먼저 보여 줍니다.
  * 확인했는지는 Participant가 이 방 기준으로 브라우저에 적어 둡니다. 설문 흐름(C6)의 시나리오 단계도 ScenarioStart를 그대로 쓸 수 있습니다.
  */
-import type {CSSProperties} from 'react';
+import {useEffect, useRef, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {Divider} from '@astryxdesign/core/Divider';
@@ -19,6 +19,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import PersonRow from '../components/PersonRow';
 import {MEETING} from '../shared/people';
+import {logEvent} from '../survey/log';
 
 /** 번호 폭을 같게 해서 할 일 글자가 한 줄로 맞게 합니다. */
 const STEP_NUMBER: CSSProperties = {fontVariantNumeric: 'tabular-nums', minWidth: 'var(--spacing-3)'};
@@ -35,10 +36,20 @@ type ScenarioStartProps = {
 };
 
 export function ScenarioStart({onConfirm, isSending = false}: ScenarioStartProps) {
+  // 단계 화면 이름(onboarding:entry)은 SurveyGate가 남깁니다. 여기서는 시작 화면을 본 시간만 따로 남깁니다(LOG-SPEC §2).
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+    logEvent('scenario_start_shown');
+  }, []);
+  const confirm = () => {
+    logEvent('scenario_confirmed', {ms: Date.now() - shownAt.current});
+    onConfirm();
+  };
   return (
     <OnboardingFrame
       section="플레이스 에이전트"
-      footer={<Button variant="primary" size="lg" label="확인했어요" width="100%" isDisabled={isSending} onClick={onConfirm} />}>
+      footer={<Button variant="primary" size="lg" label="확인했어요" width="100%" isDisabled={isSending} onClick={confirm} />}>
       <OnboardingTitle title="토요일 모임 시작" description={`${MEETING.date} ${MEETING.time}, 세 명이 만날 곳을 정해요.`} />
       <VStack gap={4} paddingInline={4} paddingBlockEnd={4}>
         <Card width="100%">

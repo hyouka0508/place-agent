@@ -11,7 +11,7 @@ import {hostOf, isHostChosen, type Room} from '../shared/room';
 import {ChatContext, currentSid, useAgentReply, useRoomAction, useRoomQuery, type ChatContextValue} from '../state/room';
 import {markChatSeen} from '../components/useReveal';
 import ChatScreen from './ChatScreen';
-import Onboarding, {type TrackData} from './Onboarding';
+import Onboarding from './Onboarding';
 import type {PlaceDetailKey} from './placeDetail';
 import ReservedScreen from './ReservedScreen';
 import {ScenarioStart} from './StartPage';
@@ -59,9 +59,6 @@ export default function Participant({me}: {me: UserId}) {
 // 방을 초기화하면 이전 화면의 입력값, 상세 페이지, 열려 있던 시트도 함께 비웁니다.
 function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected: boolean}) {
   const action = useRoomAction(me, room.createdAt);
-  // 화면 로그(track)는 따로 보냅니다. 같은 것을 쓰면 로그를 보내는 동안 버튼이 잠기고, 로그 실패가 '보내지 못했어요'로 뜹니다.
-  const tracker = useRoomAction(me, room.createdAt);
-  const track = (event: string, data?: TrackData) => tracker.mutate({type: 'track', event, data});
   // 2판 시작 화면을 이 방에서 확인했는지입니다. 방을 초기화하면(createdAt이 바뀌면) Session이 새로 만들어져 다시 보입니다.
   const [scenarioSeen, setScenarioSeen] = useState(() => isScenarioConfirmed(currentSid(), room.createdAt));
   const [detail, setDetail] = useState<PlaceDetailKey | null>(null);
@@ -110,7 +107,6 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
         onConfirm={() => {
           markScenarioConfirmed(currentSid(), room.createdAt);
           setScenarioSeen(true);
-          track('scenario_confirmed');
         }}
       />
     );
@@ -122,7 +118,6 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
         send={value.send}
         sendAsync={(next) => action.mutateAsync(next)}
         isSending={value.isSending}
-        track={track}
       />
     );
   } else if (room.reservation && isReservedOpen) {

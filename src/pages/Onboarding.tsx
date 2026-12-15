@@ -14,7 +14,9 @@
  *   연결한 서비스로 채운 칸에는 출처 칩이 붙고, 바꾸면 '직접 고름'이 됩니다. 예산·먹고 싶은 것·빼고 싶은 것은 숨길 수 있습니다.
  *   '확인하기'를 누르면 보이는 것과 숨긴 것을 나눈 확인 시트가 뜨고, '이대로 보내기'로 setConditions와 finishOnboarding을 차례로 보냅니다.
  *
- * 화면 로그(screen_enter, service_toggle 등 CONNECT-SPEC §6)는 track 액션으로 남깁니다. 버튼이 잠기지 않도록 따로 보냅니다.
+ * 화면 기록은 C6의 logEvent·useScreenLog로 남깁니다(LOG-SPEC §2). 단계 화면 전환(onboarding:{단계})은 SurveyGate가 남기고,
+ * 여기서는 그 위에 뜨는 시트와 누른 것만 남깁니다. 저장한 결과(services_saved, conditions_set)는 서버 reducer가 남기므로
+ * 같은 이름을 화면에서 다시 쓰지 않습니다.
  */
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
@@ -34,6 +36,8 @@ import {MeetingRows} from '../cards/InviteCards';
 import {CardTitle} from '../components/cards';
 import ChatInput from '../components/ChatInput';
 import PlaceSheet from '../components/PlaceSheet';
+import {logEvent} from '../survey/log';
+import {useScreenLog} from '../survey/useScreenLog';
 import {Pressable} from '../components/Pressable';
 import {ChoiceChips} from '../components/chips';
 import {CardReveal, MotionEntry, MotionPart, TypedText} from '../components/chatMotion';
@@ -57,8 +61,6 @@ import {useChat} from '../state/room';
 
 type SetConditions = Extract<Action, {type: 'setConditions'}>;
 
-/** 로그에 남기는 값입니다(track 액션: 글 200자, 숫자, 참거짓, 빈 값). */
-export type TrackData = Record<string, string | number | boolean | null>;
 
 type StepProps = {
   me: UserId;
@@ -68,7 +70,6 @@ type StepProps = {
   sendAsync: (action: Action) => Promise<unknown>;
   isSending: boolean;
   /** 화면 로그입니다. 보내는 동안에도 버튼을 잠그지 않습니다. */
-  track: (event: string, data?: TrackData) => void;
 };
 
 export default function Onboarding(props: StepProps) {
@@ -264,18 +265,6 @@ function IntroScreen({send, isSending}: StepProps) {
 
 /* ---------- 화면 로그 ---------- */
 
-/** 화면에 들어오고 나갈 때 로그를 남깁니다(screen_enter, screen_leave와 머문 시간 ms). */
-function useScreenLog(track: StepProps['track'], screen: string) {
-  const trackRef = useRef(track);
-  useEffect(() => {
-    trackRef.current = track;
-  });
-  useEffect(() => {
-    const enteredAt = Date.now();
-    trackRef.current('screen_enter', {screen});
-    return () => trackRef.current('screen_leave', {screen, ms: Date.now() - enteredAt});
-  }, [screen]);
-}
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -298,7 +287,7 @@ const MASCOT: CSSProperties = {width: '32px', height: '32px', borderRadius: 'var
 
 type LoadingState = {ids: ServiceId[]; done: number; isFinished: boolean};
 
-function ConnectScreen({send, isSending, track}: StepProps) {
+function ConnectScreen({send, isSending}: StepProps) {
   const [on, setOn] = useState<Record<ServiceId, boolean>>(() => allServices(DEFAULT_ON));
   const [openRow, setOpenRow] = useState<ServiceId | null>(null);
   const [isSourcesOpen, setIsSourcesOpen] = useState(true);
@@ -307,11 +296,11 @@ function ConnectScreen({send, isSending, track}: StepProps) {
   const [openCite, setOpenCite] = useState<number | null>(null);
   const [loading, setLoading] = useState<LoadingState | null>(null);
   const timers = useRef<number[]>([]);
-  useScreenLog(track, 'connect');
+  // 연결 시트가 뜨면 시트로, 닫히면 연결 화면으로 돌아간 것으로 남깁니다. 단계 화면 이름은 SurveyGate와 같게 씁니다.
+  useScreenLog(loading ? 'connect_done_sheet' : 'onboarding:connect');
 
-  const trackRef = useRef(track);
   useEffect(() => {
-    trackRef.current('connect_benefit_view', {benefit: 'proactive', via: 'default'});
+    logEvent('connect_benefit_view', {benefit: 'proactive', via: 'default'});
     const pending = timers.current;
     return () => pending.forEach((id) => window.clearTimeout(id));
   }, []);
@@ -322,16 +311,16 @@ function ConnectScreen({send, isSending, track}: StepProps) {
 
   const toggle = (id: ServiceId, isOn: boolean, via: 'row' | 'preview_link') => {
     setOn((prev) => ({...prev, [id]: isOn}));
-    track('service_toggle', {service: id, on: isOn, via});
+    logEvent('connect_switch', {service: id, on: isOn, via});
   };
   const toggleAll = (isOn: boolean) => {
     setOn(allServices(isOn));
-    track('service_toggle', {service: 'all', on: isOn, via: 'master'});
+    logEvent('connect_switch', {service: 'all', on: isOn, via: 'master'});
   };
   const toggleRow = (id: ServiceId) => {
     const next = openRow === id ? null : id;
     setOpenRow(next);
-    if (next) track('service_info_opened', {service: next, via: 'row'});
+    if (next) logEvent('service_info_opened', {service: next, via: 'row'});
   };
   const showRow = (id: ServiceId) => {
     setOpenCite(null);
@@ -342,21 +331,21 @@ function ConnectScreen({send, isSending, track}: StepProps) {
     timers.current.push(
       window.setTimeout(() => document.getElementById(`connect-row-${id}`)?.scrollIntoView({behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center'}), 50),
     );
-    track('service_info_opened', {service: id, via: 'preview_link'});
+    logEvent('service_info_opened', {service: id, via: 'preview_link'});
   };
   const pickBenefit = (id: BenefitId) => {
     setBenefitId(id);
     setOpenCite(null);
-    track('connect_benefit_view', {benefit: id, via: 'chip'});
+    logEvent('connect_benefit_view', {benefit: id, via: 'chip'});
   };
   const openCiteAt = (index: number, service: ServiceId, isOpen: boolean) => {
     setOpenCite(isOpen ? index : null);
-    if (isOpen) track('connect_cite_tap', {benefit: benefitId, service});
+    if (isOpen) logEvent('connect_cite_tap', {benefit: benefitId, service});
   };
 
   const connect = () => {
     const ids = onIds;
-    track('services_connected', {services: ids.join(','), count: ids.length, skipped: false});
+    logEvent('connect_submit', {services: ids, count: ids.length});
     // 가져오는 모습을 보여 줍니다. 0.25초 간격, 모두 1.5초 안에 끝나고 0.4초 뒤에 결과를 보여 줍니다. '동작 줄이기'면 바로 끝냅니다.
     if (prefersReducedMotion()) {
       setLoading({ids, done: ids.length, isFinished: true});
@@ -370,7 +359,7 @@ function ConnectScreen({send, isSending, track}: StepProps) {
     timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, isFinished: true}), 300 + step * ids.length + 400));
   };
   const skip = (via: 'later' | 'none') => {
-    track('services_connected', {services: '', count: 0, skipped: true, via});
+    logEvent('connect_skip', {via});
     send({type: 'saveServices', services: []});
   };
 
@@ -409,7 +398,7 @@ function ConnectScreen({send, isSending, track}: StepProps) {
                   isOpen={isSourcesOpen}
                   onOpenChange={(isOpen) => {
                     setIsSourcesOpen(isOpen);
-                    track('connect_sources_toggle', {open: isOpen});
+                    logEvent('connect_sources_toggle', {open: isOpen});
                   }}
                   trigger={
                     <HStack gap={3} vAlign="center">
@@ -593,24 +582,24 @@ function DetailLine({label, value, isStruck = false}: {label: string; value: str
 
 /* ---------- 조건 입력(2 / 2)과 확인 시트 ---------- */
 
-function ConditionsScreen({person, send, sendAsync, isSending, track}: StepProps) {
+function ConditionsScreen({person, send, sendAsync, isSending}: StepProps) {
   const [draft, setDraft] = useState<ConditionDraft>(() => draftFromServices(person.services));
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  useScreenLog(track, 'conditions');
+  useScreenLog(isSheetOpen ? 'conditions_review_sheet' : 'onboarding:conditions');
 
   const missing = missingConditions(draft);
   const onChange = (next: ConditionDraft, key: ConditionKey) => {
     setDraft(next);
-    track('condition_change', {item: key, value: conditionText(key, next), from_record: draft.from.includes(key) && !draft.edited.includes(key)});
+    logEvent('condition_pick', {item: key, value: conditionText(key, next), from_record: draft.from.includes(key) && !draft.edited.includes(key)});
   };
   const onToggleHidden = (next: ConditionDraft, key: ConditionKey) => {
     setDraft(next);
-    track('condition_visibility', {item: key, visible: !next.hidden.includes(key)});
+    logEvent('condition_visibility_toggle', {item: key, visible: !next.hidden.includes(key)});
   };
   const openSheet = () => {
     setIsSheetOpen(true);
-    track('conditions_review_open', {hidden: draft.hidden.join(','), from_record: draft.from.filter((key) => !draft.edited.includes(key)).join(',')});
+    logEvent('conditions_review_open', {hidden: draft.hidden, from_record: draft.from.filter((key) => !draft.edited.includes(key))});
   };
   const submit = async () => {
     const conditions = draftToConditions(draft);
@@ -652,7 +641,7 @@ function ConditionsScreen({person, send, sendAsync, isSending, track}: StepProps
           services={person.services}
           onChange={onChange}
           onToggleHidden={onToggleHidden}
-          onSourceOpen={(key) => track('condition_source_tap', {item: key})}
+          onSourceOpen={(key) => logEvent('condition_source_tap', {item: key})}
         />
       </OnboardingFrame>
       <PlaceSheet
@@ -670,7 +659,7 @@ function ConditionsScreen({person, send, sendAsync, isSending, track}: StepProps
               isDisabled={isSubmitting}
               onClick={() => {
                 setIsSheetOpen(false);
-                track('conditions_review_edit');
+                logEvent('conditions_review_edit');
               }}
             />
             <Button variant="primary" size="lg" label="이대로 보내기" width="100%" isLoading={isSubmitting} onClick={submit} />
