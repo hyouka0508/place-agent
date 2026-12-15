@@ -178,12 +178,17 @@ function HeaderWithHistory({chat, ...props}: AppHeaderProps & {chat: ChatContext
   const toast =
     !isOpen && reply && replyId > dismissedId && replyId > (seen.seen[reply.thread] ?? 0) ? reply : null;
   const toastThread = toast?.thread;
+  // track은 방이 바뀔 때마다 새로 만들어지므로 효과의 의존값에 넣지 않습니다(넣으면 기록 → 방 갱신 → 다시 기록으로 끝없이 돕니다).
+  const trackRef = useRef(track);
+  useEffect(() => {
+    trackRef.current = track;
+  });
   useEffect(() => {
     if (!toastThread) return;
-    track('history_toast_shown', {thread: toastThread});
+    trackRef.current('history_toast_shown', {thread: toastThread});
     const timer = window.setTimeout(() => setDismissedId(replyId), TOAST_MS);
     return () => window.clearTimeout(timer);
-  }, [toastThread, replyId, track]);
+  }, [toastThread, replyId]);
 
   const open = () => {
     track('history_open', {unread: hasNew});

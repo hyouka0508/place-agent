@@ -32,12 +32,29 @@ export function SpeakerAvatar({from, size = 32}: {from: TalkFrom; size?: AvatarS
     '--pa-avatar-bg': `var(--pa-color-person-${color}-bg)`,
     '--pa-avatar-text': `var(--pa-color-person-${color}-text)`,
   } as CSSProperties;
+  const isAgent = from === 'minjiAgent' || from === 'seoyeonAgent';
   return (
-    <HStack style={colors}>
+    <HStack style={isAgent ? {...colors, ...AGENT_AVATAR} : colors}>
       <Avatar name={name} size={size} tooltip={false} />
+      {isAgent && (
+        <HStack style={AGENT_MARK} aria-hidden>
+          <Avatar src={mascotMedia.Default.image} name="그린이" size={16} tooltip={false} />
+        </HStack>
+      )}
     </HStack>
   );
 }
+
+// 친구 에이전트는 친구 아바타 오른쪽 아래에 작은 그린이 표식(16)을 붙여 사람과 구분합니다.
+const AGENT_AVATAR: CSSProperties = {position: 'relative', flexShrink: 0};
+const AGENT_MARK: CSSProperties = {
+  position: 'absolute',
+  insetBlockEnd: 'calc(var(--spacing-0-5) * -1)',
+  insetInlineEnd: 'calc(var(--spacing-0-5) * -1)',
+  borderRadius: 'var(--pa-radius-full)',
+  backgroundColor: 'var(--color-accent-muted)',
+  border: 'var(--spacing-0-5) solid var(--color-background-body)',
+};
 
 const GREENI_AVATAR: CSSProperties = {borderRadius: 'var(--pa-radius-full)', backgroundColor: 'var(--color-accent-muted)'};
 
@@ -101,7 +118,7 @@ const DOT: CSSProperties = {
   width: 'var(--spacing-1-5)',
   height: 'var(--spacing-1-5)',
   borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--pa-place-new)',
+  backgroundColor: 'var(--pa-place-red)',
   flexShrink: 0,
 };
 
@@ -110,7 +127,8 @@ const DOT_ON_BUTTON: CSSProperties = {
   ...DOT,
   width: 'var(--spacing-2)',
   height: 'var(--spacing-2)',
-  boxShadow: '0 0 0 var(--spacing-0-5) var(--color-background-body)',
+  border: 'var(--spacing-0-5) solid var(--color-background-body)',
+  boxSizing: 'content-box',
 };
 
 /** 새 기록이 있다는 작은 빨간 점입니다. 화면 읽기 프로그램에는 label을 읽어 줍니다. */

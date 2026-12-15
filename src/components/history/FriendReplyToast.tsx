@@ -14,10 +14,10 @@ import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {PEOPLE, type FriendId} from '../../shared/people';
 import {Pressable} from '../Pressable';
 import type {HistoryMessage} from './model';
+import {HISTORY_EASE, TOAST_DURATION} from './motion';
 import {SpeakerAvatar} from './parts';
 
 const MotionStack = motion.create(VStack);
-const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 // 입력창 바로 위에 띄웁니다. 서랍(zIndex 20)보다는 아래, 헤더와 채팅보다는 위입니다.
 const WRAP: CSSProperties = {
@@ -29,7 +29,6 @@ const WRAP: CSSProperties = {
 const BAR: CSSProperties = {
   backgroundColor: 'color-mix(in srgb, var(--color-text-primary) 88%, transparent)',
   borderRadius: 'var(--pa-radius-notice)',
-  boxShadow: 'var(--pa-composer-shadow)',
 };
 const ON_DARK: CSSProperties = {color: 'var(--color-background-body)'};
 const ACTION: CSSProperties = {color: 'var(--color-accent-muted)', flexShrink: 0};
@@ -51,7 +50,7 @@ export default function FriendReplyToast({reply, onOpen}: FriendReplyToastProps)
             initial={{opacity: 0, y: reduce ? 0 : 12}}
             animate={{opacity: 1, y: 0}}
             exit={{opacity: 0, y: reduce ? 0 : 12}}
-            transition={{duration: reduce ? 0 : 0.24, ease: EASE_OUT}}>
+            transition={{duration: reduce ? 0 : TOAST_DURATION, ease: HISTORY_EASE}}>
             <Pressable
               label={`${PEOPLE[reply.thread].name} 님이 답했어요. 대화 보기`}
               onClick={() => onOpen(reply.thread)}
