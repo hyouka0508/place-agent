@@ -8,7 +8,7 @@
  * - 이름표는 지역 카드의 이름표와 같은 StatusChip입니다. 점이 없으면 좌표의 가운데에, 점이 있으면 점 바로 위에 둡니다.
  * - 지역 카드에는 출발 장소에서 만남 지역까지 점선을 그립니다. 실제 이동 경로가 아니라 곧은 선입니다(피그마 지역 지도와 같음).
  */
-import {createContext, useContext, useCallback, useState, type CSSProperties, type ReactNode} from 'react';
+import {Component, createContext, useContext, useCallback, useState, type CSSProperties, type ReactNode} from 'react';
 import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Container, CustomOverlay, NaverMap, NavermapsProvider, Polyline} from 'react-naver-maps';
@@ -29,6 +29,23 @@ export function MapProvider({children}: {children: ReactNode}) {
       <MapAvailable.Provider value={!isFailed}>{children}</MapAvailable.Provider>
     </NavermapsProvider>
   );
+}
+
+/**
+ * 지도 스크립트를 불러오지 못하면(네트워크, 차단) react-naver-maps가 오류를 던집니다.
+ * 잡지 않으면 앱 전체가 하얗게 비므로(2026-12-16 검수에서 재현), 지도 자리에서만 fallback으로 바꿉니다.
+ */
+class MapBoundary extends Component<{fallback: ReactNode; children: ReactNode}, {isBroken: boolean}> {
+  state = {isBroken: false};
+  static getDerivedStateFromError() {
+    return {isBroken: true};
+  }
+  componentDidCatch() {
+    console.warn('[map] 네이버 지도를 그리지 못해 대신 목록을 보여 줍니다.');
+  }
+  render() {
+    return this.state.isBroken ? this.props.fallback : this.props.children;
+  }
 }
 
 export type MapMarker = {
@@ -120,6 +137,7 @@ export default function NaverMapView({markers, routes = [], label, fallback = nu
   const isSingle = markers.length === 1;
 
   return (
+    <MapBoundary fallback={fallback}>
     <Container ref={route.ref} role="img" aria-label={label} style={FRAME} fallback={fallback}>
       <NaverMap
         {...(isSingle ? {defaultCenter: markers[0].position, defaultZoom: 16} : {defaultBounds: boundsOf(markers.map((marker) => marker.position))})}
@@ -160,5 +178,6 @@ export default function NaverMapView({markers, routes = [], label, fallback = nu
         ))}
       </NaverMap>
     </Container>
+    </MapBoundary>
   );
 }

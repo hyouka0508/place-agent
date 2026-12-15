@@ -203,11 +203,56 @@ async function decide(
   } catch {
     // 설정 값이 잘못돼 모델을 만들지 못했습니다(예: 위치 이름 형식). 값은 출력하지 않습니다.
     console.error('[chat] 모델 설정을 읽지 못했습니다.');
-    return fallback('llm_error', [{type: 'llm_error', payload: {ms: 0, stage: 'setup'}}]);
+    const backup = backupSetup(env);
+    if (!backup) return fallback('llm_error', [{type: 'llm_error', payload: {ms: 0, stage: 'setup'}}]);
+    const second = await callModel(room, entryId, backup, push, sent);
+    if ('intent' in second) return {...second, logs: [{type: 'llm_error', payload: {ms: 0, stage: 'setup'}}, ...second.logs]};
+    return fallback(second.failure.type, [{type: 'llm_error', payload: {ms: 0, stage: 'setup'}}, second.failure]);
   }
   if (!setup) return fallback('no_key');
-  const model = describeChoice(setup.choice);
 
+  const first = await callModel(room, entryId, setup, push, sent);
+  if ('intent' in first) return first;
+  // 질문 답을 이미 일부 보냈으면 그 글을 그대로 씁니다.
+  if (sent()) return {intent: {kind: 'ask'}, source: 'llm', answer: sent(), logs: [first.failure]};
+
+  // Vertex가 실패하면(모델 이름, 권한, 할당량, 시간 초과) OpenAI 키가 있을 때 한 번 더 부릅니다(2026-12-16 설문 당일 답이 끊긴 일).
+  const backup = setup.choice.provider === 'vertex' ? backupSetup(env) : undefined;
+  if (backup) {
+    const second = await callModel(room, entryId, backup, push, sent);
+    if ('intent' in second) return {...second, logs: [first.failure, ...second.logs]};
+    if (sent()) return {intent: {kind: 'ask'}, source: 'llm', answer: sent(), logs: [first.failure, second.failure]};
+    return fallback(second.failure.type, [first.failure, second.failure]);
+  }
+  return fallback(first.failure.type, [first.failure]);
+}
+
+/** Vertex가 실패했을 때 대신 부를 OpenAI 설정입니다. OpenAI 키가 없거나 시험용 모델이면 없습니다. */
+function backupSetup(env: ChatEnv): ModelSetup | undefined {
+  if (env.testModel) return undefined;
+  try {
+    const vars: ModelEnv = {...(env.vars ?? process.env), AI_PROVIDER: 'openai'};
+    if (env.apiKey) vars.OPENAI_API_KEY = env.apiKey;
+    if (env.model) vars.OPENAI_MODEL = env.model;
+    const backup = createModel(vars, env.fetch ? {fetch: env.fetch} : {});
+    return backup?.choice.provider === 'openai' ? backup : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+type Failure = {failure: {type: string; payload: Record<string, unknown>}};
+
+/** 모델을 한 번 부릅니다. 성공하면 Outcome, 실패하면 기록할 실패 내용을 돌려줍니다. */
+async function callModel(
+  room: Room,
+  entryId: number,
+  setup: ModelSetup,
+  push: (text: string) => void,
+  sent: () => string,
+): Promise<Outcome | Failure> {
+  const userText = lastUserText(room, entryId);
+  const model = describeChoice(setup.choice);
   const started = Date.now();
   const controller = new AbortController();
   let intentKnown = false;
@@ -263,9 +308,7 @@ async function decide(
     // Vercel 로그에서 원인(모델 이름 404, 권한 403 등)을 보도록 상태 코드와 메시지 앞부분을 남깁니다. 키는 요청 머리글에만 있어 메시지에 들어가지 않습니다.
     const message = cause instanceof Error ? cause.message.slice(0, 200) : '';
     console.error(`[chat] 모델 답을 받지 못했습니다(${failure.type}, ${String(model.provider)} ${String(model.model)}${status ? `, ${status}` : ''}) ${message}`);
-    // 질문 답을 이미 일부 보냈으면 그 글을 그대로 씁니다.
-    if (sent()) return {intent: {kind: 'ask'}, source: 'llm', answer: sent(), logs: [failure]};
-    return fallback(failure.type, [failure]);
+    return {failure};
   } finally {
     clearTimeout(intentTimer);
     clearTimeout(answerTimer);

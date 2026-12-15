@@ -58,6 +58,20 @@ function mockModel(json) {
   });
 }
 
+/** OpenAI Responses API(흘려 받기) 모양의 가짜 응답입니다. */
+function openaiSse(json) {
+  const text = JSON.stringify(json);
+  const events = [
+    {type: 'response.created', response: {id: 'resp_1', created_at: 1, model: 'gpt-6.2-sol'}},
+    {type: 'response.output_item.added', output_index: 0, item: {type: 'message', id: 'msg_1', status: 'in_progress', role: 'assistant', content: []}},
+    {type: 'response.output_text.delta', item_id: 'msg_1', output_index: 0, content_index: 0, delta: text},
+    {type: 'response.output_item.done', output_index: 0, item: {type: 'message', id: 'msg_1', status: 'completed', role: 'assistant', content: [{type: 'output_text', text, annotations: []}]}},
+    {type: 'response.completed', response: {usage: {input_tokens: 10, output_tokens: 20}}},
+  ];
+  const body = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join('') + 'data: [DONE]\n\n';
+  return new Response(body, {status: 200, headers: {'Content-Type': 'text/event-stream'}});
+}
+
 /** Gemini streamGenerateContent(alt=sse) 모양의 가짜 응답입니다. JSON 글을 몇 조각으로 나눠 보냅니다. */
 function geminiSse(json) {
   const text = JSON.stringify(json);
@@ -260,6 +274,32 @@ try {
     check('404면 규칙 답(질문)', text === '답을 만들지 못했어요. 잠시 뒤에 다시 써 주세요.', text);
     check('404면 llm_error + fallback_used', failure?.payload.provider === 'vertex' && failure.payload.status === 404 && (saved.log ?? []).some((e) => e.type === 'fallback_used' && e.payload.reason === 'llm_error'), failure);
     check('서버 로그에 상태 코드, 키 없음', logged.some((line) => line.includes('404')) && !logged.join('\n').includes('test-key'), logged);
+  }
+
+  /* ---------- Vertex 오류 → OpenAI로 한 번 더 ---------- */
+  {
+    await post(sid, {type: 'say', text: '여기 몇 시까지 해?'});
+    const pending = roomLib.pendingReply((await get(sid)).people.me);
+    const reply = '토요일은 밤 10시까지 열어요.';
+    const urls = [];
+    const mixedFetch = async (url) => {
+      urls.push(String(url));
+      if (String(url).includes('aiplatform.googleapis.com')) {
+        return new Response(JSON.stringify({error: {code: 404, message: 'Publisher Model was not found', status: 'NOT_FOUND'}}), {status: 404, headers: {'Content-Type': 'application/json'}});
+      }
+      return openaiSse({intent: 'ask', ...EMPTY_REPLY, text: reply, mascot: 'Talking'});
+    };
+    const errorLog = console.error;
+    console.error = () => {};
+    const response = await chat.streamReply(backend, {sid, entryId: pending.id}, {now, vars: {GOOGLE_VERTEX_API_KEY: 'test-key', OPENAI_API_KEY: 'openai-key'}, fetch: mixedFetch});
+    const text = await response.text();
+    console.error = errorLog;
+    const saved = await raw(sid);
+    const log = saved.log ?? [];
+    check('Vertex가 실패하면 OpenAI 답', text === reply, {text, urls});
+    check('Vertex 다음 OpenAI 순서로 부름', urls.length === 2 && urls[0].includes('aiplatform') && urls[1].includes('openai'), urls);
+    check('기록: vertex llm_error 뒤 openai llm_ok', log.some((e) => e.type === 'llm_error' && e.payload.provider === 'vertex') && log.filter((e) => e.type === 'llm_ok').at(-1)?.payload.provider === 'openai', log.slice(-3));
+    check('OpenAI로 답하면 규칙 답 아님', !log.slice(-2).some((e) => e.type === 'fallback_used'), log.slice(-2));
   }
 
   /* ---------- 키 없음 ---------- */
