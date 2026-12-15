@@ -26,7 +26,7 @@ import {MEETING} from '../../shared/people';
 import type {Room} from '../../shared/room';
 import {clockText, FRIEND_THREADS, latestHistoryId, threadSummary, type HistoryThreadId, type ThreadSummary} from './model';
 import {NewDot, SpeakerAvatar} from './parts';
-import {HISTORY_DURATION, HISTORY_EASE} from './motion';
+import {historyMotion} from './motion';
 import ThreadView from './ThreadView';
 import type {useHistorySeen} from './useHistorySeen';
 
@@ -146,7 +146,8 @@ export default function HistoryDrawer({isOpen, onClose, thread, onThreadChange, 
     if (info.offset.x < -DRAG_CLOSE_PX || info.velocity.x < -DRAG_CLOSE_SPEED) close('swipe');
   };
 
-  const duration = reduce ? 0 : HISTORY_DURATION;
+  const motionToken = historyMotion();
+  const duration = reduce ? 0 : motionToken.duration;
   return (
     <AnimatePresence>
       {isOpen && (
@@ -174,7 +175,7 @@ export default function HistoryDrawer({isOpen, onClose, thread, onThreadChange, 
             initial={{x: '-100%'}}
             animate={{x: 0}}
             exit={{x: '-100%'}}
-            transition={{duration, ease: HISTORY_EASE}}>
+            transition={{duration, ease: motionToken.ease}}>
             <ThreadList
               room={room}
               seen={seen.seen}

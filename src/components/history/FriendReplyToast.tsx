@@ -14,7 +14,7 @@ import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {PEOPLE, type FriendId} from '../../shared/people';
 import {Pressable} from '../Pressable';
 import type {HistoryMessage} from './model';
-import {HISTORY_EASE, TOAST_DURATION} from './motion';
+import {historyMotion} from './motion';
 import {SpeakerAvatar} from './parts';
 
 const MotionStack = motion.create(VStack);
@@ -50,7 +50,7 @@ export default function FriendReplyToast({reply, onOpen}: FriendReplyToastProps)
             initial={{opacity: 0, y: reduce ? 0 : 12}}
             animate={{opacity: 1, y: 0}}
             exit={{opacity: 0, y: reduce ? 0 : 12}}
-            transition={{duration: reduce ? 0 : TOAST_DURATION, ease: HISTORY_EASE}}>
+            transition={{duration: reduce ? 0 : historyMotion().toastDuration, ease: historyMotion().ease}}>
             <Pressable
               label={`${PEOPLE[reply.thread].name} 님이 답했어요. 대화 보기`}
               onClick={() => onOpen(reply.thread)}

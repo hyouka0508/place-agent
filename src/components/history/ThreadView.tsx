@@ -22,7 +22,7 @@ import {motion} from 'motion/react';
 import {PEOPLE} from '../../shared/people';
 import type {Room} from '../../shared/room';
 import {agentGroups, clockText, friendMessages, type HistoryMessage, type HistoryThreadId} from './model';
-import {HISTORY_EASE} from './motion';
+import {historyMotion} from './motion';
 import {HistoryLine} from './parts';
 
 const MotionStack = motion.create(VStack);
@@ -108,7 +108,7 @@ export default function ThreadView({room, thread, onBack, onClose, onSeen, seenB
       initial={{x: '100%'}}
       animate={{x: 0}}
       exit={{x: '100%'}}
-      transition={{duration, ease: HISTORY_EASE}}>
+      transition={{duration, ease: historyMotion().ease}}>
       <HStack height="var(--pa-header-button-size)" paddingInline={2} gap={1} vAlign="center" style={SHRINK_0}>
         <Button ref={backRef} variant="ghost" isIconOnly label="대화 목록" icon={<Icon icon={ChevronLeft} size="lg" />} onClick={onBack} />
         <VStack gap={0} width="100%" hAlign="center">
