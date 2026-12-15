@@ -144,6 +144,40 @@ try {
     assert.ok(studyItems.every(({id, ko}) => file.body.includes(id) && (kind === 'responses' || file.body.includes(ko))));
     if (process.env.STUDY_TEST_OUT) writeFileSync(join(process.env.STUDY_TEST_OUT, kind + '.csv'), file.body);
   }
+  const reset = (target, password = auth.password) => logs.resetParticipants(backend, store, target, password, auth);
+  const preview = password => logs.exportLog(backend, store, {kind: 'preview', password}, auth);
+  assert.equal((await preview('wrong')).status, 401);
+  const second = await service.createSession(backend, {}, auth, '127.0.0.1', now);
+  await logs.postLog(backend, store, {sid: second.body.sid, attempt: 1, answers: {S3: '동의해요'}}, now);
+  const one = {scope: 'one', rid: row.rid, attempt: 1};
+  assert.equal((await reset({scope: 'all'}, 'wrong')).status, 401);
+  assert.equal((await reset({scope: 'all', rid: row.rid})).status, 400);
+  assert.deepEqual((await reset(one)).body, {reset: 1, failed: 0});
+  assert.equal((await reset(one)).status, 409);
+  assert.equal((await save(answers)).status, 409);
+  const current = async id => JSON.parse(await backend.room(id).read());
+  assert.equal((await current(sid)).session.attempt, 2);
+  assert.ok(!(await current(sid)).meeting);
+  assert.equal((await current(second.body.sid)).session.attempt, 1);
+  assert.equal((await logs.postLog(backend, store, {sid, attempt: 2, answers: {V4_CONNECT_1: '3'}}, now)).status, 200);
+  // 현황판에 표시되지 않는 예전 참여자도 전체 초기화와 내보내기 대상이다.
+  for (let i = 0; i < 100; i++) {
+    await service.createSession(backend, {cb: 0, password: auth.password}, auth, '127.0.0.1', () => time + i + 1);
+  }
+  const recent = JSON.parse((await summary(auth.password)).body).rows;
+  assert.equal(recent.length, 100);
+  assert.ok(!recent.some(r => r.rid === row.rid));
+  assert.deepEqual((await reset({scope: 'all'})).body, {reset: 102, failed: 0});
+  assert.equal((await current(sid)).session.attempt, 3);
+  assert.equal((await current(second.body.sid)).session.attempt, 2);
+  const result = await preview(auth.password);
+  assert.ok(!result.body.includes(sid));
+  const attempts = JSON.parse(result.body).rows;
+  assert.equal(attempts.length, 2);
+  assert.deepEqual(attempts.find(r => r.completed).answers, answers);
+  const csv = await logs.exportLog(backend, store, {kind: 'responses', password: auth.password}, auth);
+  for (const attempt of attempts) assert.ok(csv.body.includes(attempt.attemptId));
+  console.log('✓ 관리자 권한, 개별·전체 초기화, 이전 응답 보존, 미리보기 및 통합 CSV 검사 통과');
   console.log('✓ 플로우 A와 채팅 조건, 예약 확정, 설문 20문항 저장 및 CSV 검사 통과');
 } finally {
   await vite.close();

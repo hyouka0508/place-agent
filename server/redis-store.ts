@@ -42,10 +42,13 @@ export function createRedisBackend(): SessionBackend {
       await redis.zadd(KEYS.index, {score: meta.startedAt, member: meta.sid});
     },
     async listMeta(limit) {
-      const sids = ((await redis.zrange(KEYS.index, 0, limit - 1, {rev: true})) as string[]) ?? [];
-      if (sids.length === 0) return [];
-      const raws = (await redis.mget(...sids.map((sid) => KEYS.meta(sid)))) as (string | null)[];
-      return raws.filter((raw): raw is string => typeof raw === 'string').map((raw) => JSON.parse(raw) as SessionMeta);
+      const sids = ((await redis.zrange(KEYS.index, 0, limit === undefined ? -1 : limit - 1, {rev: true})) as string[]) ?? [];
+      const metas: SessionMeta[] = [];
+      for (let i = 0; i < sids.length; i += 200) {
+        const raws = await redis.mget(...sids.slice(i, i + 200).map(KEYS.meta));
+        for (const raw of raws) if (typeof raw === 'string') metas.push(JSON.parse(raw) as SessionMeta);
+      }
+      return metas;
     },
     async hit(bucket, limit) {
       const key = KEYS.rateLimit(bucket, Math.floor(Date.now() / 60_000));

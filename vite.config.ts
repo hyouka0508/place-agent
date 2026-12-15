@@ -102,6 +102,7 @@ function devApi(env: Record<string, string>): Plugin {
     const log = (await server.ssrLoadModule('/server/log-service.ts')) as LogService;
     logStore ??= log.createMemoryLogStore();
     const url = new URL(req.url ?? '/', 'http://localhost');
+    if (req.method === 'PATCH') return sendJson(res, await log.resetParticipants(backend, logStore, await readBody(req), header(req, 'x-admin-password'), auth));
     if (req.method === 'POST') return sendJson(res, await log.postLog(backend, logStore, await readBody(req)));
     const kind = url.searchParams.get('export');
     if (kind === null) return sendJson(res, await log.getOwnProgress(backend, logStore, url.searchParams.get('sid')));

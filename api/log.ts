@@ -5,7 +5,7 @@
  * - GET ?export=responses|events|stages|codebook|key (x-admin-password 머리글): 진행자 CSV 내려받기. &sid= 로 한 명만.
  */
 import {createRedisBackend} from '../server/redis-store.js';
-import {createRedisLogStore, exportLog, getOwnProgress, postLog} from '../server/log-service.js';
+import {createRedisLogStore, exportLog, getOwnProgress, postLog, resetParticipants} from '../server/log-service.js';
 import type {ServiceResponse} from '../server/room-service.js';
 
 const AUTH = {password: process.env.ADMIN_PASSWORD, isRequired: true};
@@ -22,6 +22,11 @@ export async function GET(request: Request): Promise<Response> {
   const headers: Record<string, string> = {'Content-Type': result.contentType, 'Cache-Control': 'no-store'};
   if (result.filename) headers['Content-Disposition'] = `attachment; filename="${result.filename}"`;
   return new Response(result.body, {status: result.status, headers});
+}
+
+export async function PATCH(request: Request): Promise<Response> {
+  const input = await request.json().catch(() => null);
+  return respond(await resetParticipants(createRedisBackend(), createRedisLogStore(), input, request.headers.get('x-admin-password'), AUTH));
 }
 
 export async function POST(request: Request): Promise<Response> {

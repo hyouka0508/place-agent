@@ -17,6 +17,7 @@
 import {Redis} from '@upstash/redis';
 import {z} from 'zod';
 import {legacyItems, studyItems} from '../src/survey/study.js';
+import {applyAction} from '../src/shared/reducer.js';
 import {sidSchema} from '../src/shared/actions.js';
 import type {LogEvent, Room} from '../src/shared/room.js';
 import {
@@ -411,6 +412,42 @@ function csv(rows: unknown[][], guardColumns: ReadonlySet<number> = new Set()): 
 
 export const ridLabel = (rid: number) => `R${String(rid).padStart(3, '0')}`;
 
+const resetSchema = z.union([
+  z.object({scope: z.literal('one'), rid: z.string().regex(/^R[0-9]{3,}$/), attempt: z.number().int().positive()}).strict(),
+  z.object({scope: z.literal('all')}).strict(),
+]);
+
+export async function resetParticipants(
+  backend: SessionBackend, store: LogStore, input: unknown, password: string | null | undefined, auth: AdminAuth,
+): Promise<ServiceResponse> {
+  const denied = checkAdmin(auth, password);
+  if (denied) return denied;
+  const parsed = resetSchema.safeParse(input);
+  if (!parsed.success) return {status: 400, body: {error: '초기화 대상을 확인해 주세요.'}};
+  const target = parsed.data;
+  const metas = (await backend.listMeta()).filter(meta => target.scope === 'all' || ridLabel(meta.rid) === target.rid);
+  let reset = 0;
+  let failed = 0;
+  for (let i = 0; i < metas.length; i += 10) {
+    const results = await Promise.allSettled(metas.slice(i, i + 10).map(async ({sid}) => {
+      const sessionStore = backend.room(sid);
+      const raw = await sessionStore.read();
+      if (!raw) return;
+      const room = JSON.parse(raw) as Room;
+      if (!room.session || (target.scope === 'one' && room.session.attempt !== target.attempt)) return;
+      const next = applyAction(room, {sid, user: 'admin', action: {type: 'reset'}});
+      await store.saveSnapshot(sid, room.session.attempt, JSON.stringify(room.log ?? []));
+      return sessionStore.writeIfUnchanged(raw, JSON.stringify(next));
+    }));
+    for (const result of results) {
+      if (result.status === 'rejected' || result.value === false) failed++;
+      else if (result.value) reset++;
+    }
+  }
+  if (target.scope === 'one' && !reset) return {status: 409, body: {error: '진행 상태가 바뀌었거나 초기화하지 못했어요. 현황을 다시 확인해 주세요.'}};
+  return {status: 200, body: {reset, failed}};
+}
+
 type Attempt = {meta: SessionMeta; room: Room; attempt: number; answers: Record<string, string>; events: MergedEvent[]; rid: string; attemptId: string};
 
 async function collect(backend: SessionBackend, store: LogStore, only?: string): Promise<Attempt[]> {
@@ -435,13 +472,33 @@ async function collect(backend: SessionBackend, store: LogStore, only?: string):
   return out;
 }
 
-export function responsesCsv(attempts: Attempt[]): string {
+type ResponseRow = Pick<Attempt, 'rid' | 'attemptId' | 'answers'> & {override: boolean};
+
+// 응답 미리보기와 CSV는 같은 범위를 사용하고 행동 로그는 읽지 않는다.
+async function responseRows(backend: SessionBackend, store: LogStore, only?: string) {
+  const metas = (await backend.listMeta()).filter(meta => !only || meta.sid === only).sort((a, b) => b.rid - a.rid);
+  const rows: ResponseRow[] = [];
+  for (let i = 0; i < metas.length; i += 10) {
+    const batch = await Promise.all(metas.slice(i, i + 10).map(async meta => {
+      const room = await readRoom(backend, meta.sid);
+      const rid = ridLabel(meta.rid);
+      const attempts: ResponseRow[] = [];
+      for (let n = room?.session?.attempt ?? 0; n > 0; n--) {
+        const answers = await store.readAnswers(meta.sid, n);
+        if (ANSWER_COLUMNS.some(id => id !== 'S3' && answers[id])) attempts.push({rid, attemptId: `${rid}-${n}`, answers, override: !!meta.override});
+      }
+      return attempts;
+    }));
+    rows.push(...batch.flat());
+  }
+  return rows;
+}
+
+export function responsesCsv(attempts: ResponseRow[]): string {
   const extra = ['override', 'progress'];
   const header = ['rid', 'attempt_id', 'completed_at', ...ANSWER_COLUMNS, ...extra];
   const openColumns = new Set(ANSWER_COLUMNS.map((id, i) => (ITEM_BY_ID.get(id)?.type === 'open' ? i + 3 : -1)).filter((i) => i >= 0));
-  const rows = attempts
-    .filter((a) => Object.keys(a.answers).some((key) => !key.startsWith('_')))
-    .map((a) => [a.rid, a.attemptId, a.answers._completed_at ?? '', ...ANSWER_COLUMNS.map((id) => a.answers[id] ?? ''), a.meta.override ? 1 : 0, a.answers._progress ?? '']);
+  const rows = attempts.map((a) => [a.rid, a.attemptId, a.answers._completed_at ?? '', ...ANSWER_COLUMNS.map((id) => a.answers[id] ?? ''), a.override ? 1 : 0, a.answers._progress ?? '']);
   return csv([header, ...rows], openColumns);
 }
 
@@ -496,18 +553,27 @@ export async function exportLog(
         const stage = answers._completed_at ? '제출 완료' : count > 15 ? '사후 설문' :
           room.reservation?.status === 'confirmed' ? '예약 완료' : room.finalPlace ? '장소 확정' :
           room.voting !== 'none' ? '투표' : room.meeting ? '조건·장소 조율' : '시작 안내';
-        return {rid: ridLabel(meta.rid), attempt, startedAt: meta.startedAt, count, stage, completed: Boolean(answers._completed_at)};
+        return {rid: ridLabel(meta.rid), attempt, startedAt: room.session.startedAt, count, stage, completed: Boolean(answers._completed_at)};
       }));
       rows.push(...batch.filter(Boolean));
     }
+    return {status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({rows})};
+  }
+  const only = query.sid && sidSchema.safeParse(query.sid).success ? query.sid : undefined;
+  if (query.kind === 'preview' || query.kind === 'responses') {
+    const attempts = await responseRows(backend, store, only);
+    if (query.kind === 'responses') return {status: 200, body: responsesCsv(attempts), contentType: 'text/csv; charset=utf-8', filename: 'place-agent-responses.csv'};
+    const rows = attempts.map(({attemptId, answers}) => ({
+      attemptId, completed: !!answers._completed_at,
+      answers: Object.fromEntries(ANSWER_COLUMNS.filter(id => answers[id]).map(id => [id, answers[id]])),
+    }));
     return {status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({rows})};
   }
   const kind = query.kind as ExportKind;
   if (!EXPORT_KINDS.includes(kind)) return {status: 400, body: JSON.stringify({error: '내보낼 종류를 고르세요.', kinds: EXPORT_KINDS}), contentType: 'application/json; charset=utf-8'};
   if (kind === 'codebook') return {status: 200, body: codebookCsv(), contentType: 'text/csv; charset=utf-8', filename: 'CODEBOOK-V2.csv'};
   if (kind === 'key') return {status: 200, body: JSON.stringify({N1: ANSWER_KEYS.N1, N4: ANSWER_KEYS.N4}, null, 2), contentType: 'application/json; charset=utf-8', filename: 'key.json'};
-  const only = query.sid && sidSchema.safeParse(query.sid).success ? query.sid : undefined;
   const attempts = await collect(backend, store, only);
-  const body = kind === 'responses' ? responsesCsv(attempts) : kind === 'events' ? eventsCsv(attempts) : stagesCsv(attempts);
+  const body = kind === 'events' ? eventsCsv(attempts) : stagesCsv(attempts);
   return {status: 200, body, contentType: 'text/csv; charset=utf-8', filename: `place-agent-${kind}.csv`};
 }

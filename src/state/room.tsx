@@ -19,7 +19,7 @@ const SESSION_URL = '/api/session';
 const SID_STORAGE = 'pa:v2:sid';
 const SID_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 /** 다음 일 시각을 모를 때 다시 불러오는 간격입니다. */
-const FALLBACK_REFETCH_MS = 4000;
+const FALLBACK_REFETCH_MS = 1000;
 
 function roomKey(sid: string | null) {
   return ['room', sid] as const;

@@ -47,7 +47,7 @@ export type SessionBackend = {
   nextSeq(): Promise<number>;
   saveMeta(meta: SessionMeta): Promise<void>;
   /** 최근 응답자부터 돌려줍니다. */
-  listMeta(limit: number): Promise<SessionMeta[]>;
+  listMeta(limit?: number): Promise<SessionMeta[]>;
   /** 이번 분에 bucket이 limit 번 넘게 불렀으면 false입니다. */
   hit(bucket: string, limit: number): Promise<boolean>;
 };

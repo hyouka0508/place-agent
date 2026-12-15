@@ -9,7 +9,8 @@ import {useState} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
-import {Collapsible} from '@astryxdesign/core/Collapsible';
+import {Dialog} from '@astryxdesign/core/Dialog';
+import {Selector} from '@astryxdesign/core/Selector';
 import {Heading} from '@astryxdesign/core/Heading';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Link} from '@astryxdesign/core/Link';
@@ -25,7 +26,7 @@ import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {ChoiceChips, StatusChip} from '../components/chips';
 import {SURVEY_EXPORTS, downloadResults, downloadSurveyExport, feedbackState, type SurveyExportKind} from './utResults';
 import {COMMENT, RATINGS, ratingText} from '../shared/feedback';
-import {INTERVIEW} from '../shared/interview';
+import {ITEMS, MULTI_SEPARATOR} from '../survey/core';
 import {useRoomAction, useRoomQuery} from '../state/room';
 
 const ONBOARDING = {
@@ -249,48 +250,110 @@ function DetailTable({room}: {room: Room}) {
   );
 }
 
-/** 사후설문 이후 진행자만 참고하는 인터뷰 질문입니다. 답은 저장하지 않습니다. */
-function InterviewGuide() {
-  return (
-    <Card width="100%">
-      <Collapsible
-        trigger={
-          <HStack gap={2} vAlign="center" wrap="wrap">
-            <Heading level={2}>사후 인터뷰 질문</Heading>
-            <StatusChip kind="done" label={`진행자 전용 · ${INTERVIEW.length}문항`} />
-          </HStack>
-        }
-      >
+type ResetTarget = {scope: 'one'; rid: string; attempt: number} | {scope: 'all'};
+
+function useParticipantReset(password: string, refresh: () => void) {
+  const [target, setTarget] = useState<ResetTarget>();
+  const client = useQueryClient();
+  const action = useMutation({
+    mutationFn: async (selection: ResetTarget): Promise<{reset: number; failed: number}> => {
+      const response = await fetch('/api/log', {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json', 'x-admin-password': password},
+        body: JSON.stringify(selection),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? '초기화하지 못했어요.');
+      return data;
+    },
+    onSettled: () => {
+      setTarget(undefined);
+      refresh();
+      void client.invalidateQueries({queryKey: ['survey-preview']});
+    },
+  });
+  const feedback = (
+    <>
+      {action.isError && <Banner status="error" title="초기화 실패" description={action.error.message} />}
+      {action.data && <Text role="status" color="secondary">
+        {action.data.reset}명의 화면을 처음으로 되돌렸어요.
+        {action.data.failed > 0 && ` ${action.data.failed}명은 변경되지 않았어요. 현황을 확인해 주세요.`}
+      </Text>}
+      <Dialog aria-label="참여자 초기화 확인" isOpen={!!target} onOpenChange={open => {if (!open && !action.isPending) setTarget(undefined);}} padding={5}>
         <VStack gap={4}>
-          <Text color="secondary">
-            사후 설문 제출을 확인한 뒤 진행하세요. 경험하지 않은 단계는 건너뛰고, 필요할 때만 이어서 물어보세요.
-          </Text>
-          <Table
-            idKey="topic"
-            verticalAlign="top"
-            columns={[
-              {
-                key: 'topic',
-                header: '주제',
-                width: pixel(150),
-                renderCell: (row) => (
-                  <Text weight="bold" color="accent">
-                    {row.topic}
-                  </Text>
-                ),
-              },
-              {key: 'first', header: '먼저 물어볼 질문'},
-              {key: 'followUp', header: '이어 물어볼 질문 · 선택'},
-            ]}
-            data={INTERVIEW.map((q, index) => ({...q, topic: `${index + 1}. ${q.topic}`}))}
-          />
+          <Heading level={2}>{target?.scope === 'one' ? `${target.rid} · ${target.attempt}차를 초기화할까요?` : '모든 참여자를 초기화할까요?'}</Heading>
+          <Text>{target?.scope === 'one' ? '이 참여자의 화면만' : '필터와 목록 표시 범위에 관계없이 제출을 마친 분을 포함한 모든 참여자의 화면이'} 시작 화면으로 돌아가요. 저장된 응답은 이전 시도로 남아요.</Text>
+          <HStack gap={2} hAlign="end">
+            <Button label="취소" variant="outline" isDisabled={action.isPending} onClick={() => setTarget(undefined)} />
+            <Button label="초기화하기" variant="primary" isLoading={action.isPending} isDisabled={action.isPending}
+              onClick={() => target && action.mutate(target)} />
+          </HStack>
         </VStack>
-      </Collapsible>
-    </Card>
+      </Dialog>
+    </>
+  );
+  return {open: setTarget, feedback};
+}
+
+type PreviewRow = {attemptId: string; completed: boolean; answers: Record<string, string>};
+
+function SurveyPreview({password}: {password: string}) {
+  const [selection, setSelection] = useState<string | null>('all');
+  const preview = useQuery({
+    queryKey: ['survey-preview'],
+    queryFn: async ({signal}): Promise<PreviewRow[]> => {
+      const response = await fetch('/api/log?export=preview', {headers: {'x-admin-password': password}, cache: 'no-store', signal});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? '설문 응답을 불러올 수 없어요.');
+      return data.rows;
+    },
+    retry: false,
+  });
+  const rows = preview.data ?? [];
+  const selected = rows.find(row => row.attemptId === selection);
+  const shown = selected ? [selected] : rows;
+  const questions = ITEMS.flatMap(item => {
+    const values = shown.map(row => row.answers[item.id]).filter(Boolean);
+    if (!values.length) return [];
+    const counts = new Map<string, number>();
+    for (const value of values) {
+      for (const option of item.type === 'multi' ? value.split(MULTI_SEPARATOR) : [value]) {
+        counts.set(option, (counts.get(option) ?? 0) + 1);
+      }
+    }
+    const result = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b, 'ko')).map(([value, count]) => {
+      const label = item.type.startsWith('likert') ? value + '점' : value;
+      return selected ? label : `${label} (${count}건)`;
+    }).join(' · ');
+    return [{...item, result, count: values.length}];
+  });
+  return (
+    <VStack gap={3}>
+      <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
+        <Text weight="bold">응답 {rows.length}건 · 제출 완료 {rows.filter(row => row.completed).length}건</Text>
+        <Button label="결과 새로고침" variant="ghost" size="sm" isLoading={preview.isFetching} onClick={() => void preview.refetch()} />
+      </HStack>
+      {preview.isError && <Banner status="error" title="미리보기 실패" description={preview.error.message} />}
+      {preview.isSuccess && !rows.length && <Text color="secondary">아직 저장된 응답이 없어요.</Text>}
+      {!!rows.length && <>
+        <Selector label="참여자 및 시도" hasSearch searchPlaceholder="참여자 검색" value={selected?.attemptId ?? 'all'} onChange={setSelection}
+          options={[{value: 'all', label: '전체 문항별 응답 분포'}, ...rows.map(row => ({
+            value: row.attemptId, label: row.attemptId + (row.completed ? ' · 제출 완료' : ' · 미제출'),
+          }))]} />
+        <VStack key={selection} style={{maxHeight: '50dvh', overflowY: 'auto', overflowWrap: 'anywhere'}}>
+          {questions.map(item => (
+            <VStack key={item.id} paddingBlock={3} gap={1} style={{borderBlockStart: 'thin solid var(--color-border)'}}>
+              <Text size="sm" color="secondary">{item.short ?? item.block} · {item.id} · {item.count}건</Text>
+              <Text>{item.ko}</Text>
+              <Text weight="bold" color="accent">{item.result}</Text>
+            </VStack>
+          ))}
+        </VStack>
+      </>}
+    </VStack>
   );
 }
 
-/** 2판 앱 안 설문 결과를 모든 응답자 기준으로 내려받습니다(C6). 파일은 survey/analysis.py에 그대로 넣습니다. */
 function SurveyExportCard({password}: {password: string}) {
   const [busy, setBusy] = useState<SurveyExportKind>();
   const [message, setMessage] = useState<{isError: boolean; text: string}>();
@@ -310,16 +373,18 @@ function SurveyExportCard({password}: {password: string}) {
     <Card width="100%">
       <VStack gap={3}>
         <VStack gap={1}>
-          <Heading level={2}>앱 안 설문 결과</Heading>
-          <Text color="secondary">
-            플로우 A의 중간 설문 15문항과 사후 설문 5문항은 응답 파일의 V4_ 열에 있어요. 이전 7점 응답은 V3_ 열에 보존돼요. 코드북에서 문항과 척도를 확인할 수 있어요.
-          </Text>
+          <Heading level={2}>전체 설문 결과</Heading>
+          <Text color="secondary">중간·사후 설문을 시도별로 모았어요. 미제출 응답과 초기화 전 기록도 포함하며, 참여 동의만 한 경우는 제외해요.</Text>
         </VStack>
+        <Button variant="primary" label="전체 설문 CSV 내려받기" isLoading={busy === 'responses'} isDisabled={!!busy}
+          onClick={() => void save('responses', '전체 설문 CSV')} />
+        <SurveyPreview password={password} />
+        <Text size="sm" color="secondary">추가 분석 파일</Text>
         <HStack gap={2} wrap="wrap">
-          {SURVEY_EXPORTS.map(({kind, label, description}) => (
+          {SURVEY_EXPORTS.filter(file => file.kind !== 'responses').map(({kind, label, description}) => (
             <Button
               key={kind}
-              variant={kind === 'responses' ? 'primary' : 'secondary'}
+              variant="secondary" size="sm"
               label={label}
               tooltip={description}
               isLoading={busy === kind}
@@ -341,6 +406,7 @@ function SurveyExportCard({password}: {password: string}) {
 function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
   const query = useRoomQuery({password});
   const room = query.data;
+  const reset = useParticipantReset(password, () => void query.refetch());
   const action = useRoomAction('admin', room?.createdAt);
   const [confirm, setConfirm] = useState<{type: 'reset' | 'openFeedback'; version: number}>();
   const [phrase, setPhrase] = useState('');
@@ -355,7 +421,6 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
   const pre = USER_IDS.filter((id) => room?.people[id].survey).length;
   const post = USER_IDS.filter((id) => room?.people[id].feedback).length;
   const unread = room ? USER_IDS.filter((id) => room.people[id].invite === 'accepted' && !room.people[id].reservedSeen) : [];
-  const interview = !!room?.feedbackOpen && post === USER_IDS.length;
   const resetting = confirm?.type === 'reset';
   const changed = confirm && confirm.version !== room?.version;
 
@@ -395,7 +460,13 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
       {room?.session && !disconnected && (
         <Card width="100%">
           <VStack gap={2}>
-            <Heading level={2}>현재 참여자</Heading>
+            <HStack hAlign="between" vAlign="center" gap={2}>
+              <Heading level={2}>현재 참여자</Heading>
+              <Button label="개별 초기화" variant="outline" onClick={() => room.session && reset.open({
+                scope: 'one', rid: 'R' + String(room.session.rid).padStart(3, '0'), attempt: room.session.attempt,
+              })} />
+            </HStack>
+            {reset.feedback}
             <Text>참여자 {room.session.rid} · {room.session.attempt}번째 진행</Text>
             <Text color="secondary">
               {room.reservation?.status === 'confirmed' ? '예약 확정 이후 설문 제출 여부는 응답 파일의 completed_at 열에서 확인하세요.' :
@@ -404,7 +475,6 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
           </VStack>
         </Card>
       )}
-      {(!room || room.session) && <InterviewGuide />}
       {room && !room.session && !disconnected && (
         <>
           <Card width="100%">
@@ -509,13 +579,10 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
                 })}
               />
               <Text size="sm" color="secondary">
-                {interview
-                  ? '아래에 사후 인터뷰 질문이 열렸어요. 인터뷰 답은 CSV에 저장되지 않으니 따로 기록해 주세요.'
-                  : '진행 단계는 저장된 행동 기준이에요. 접속 여부는 각 기기에서 확인해 주세요. 링크는 한 사람에게 하나씩만 보내 주세요.'}
+                진행 단계는 저장된 행동 기준이에요. 접속 여부는 각 기기에서 확인해 주세요. 링크는 한 사람에게 하나씩만 보내 주세요.
               </Text>
             </VStack>
           </Card>
-          {interview && <InterviewGuide />}
           <DetailTable key={room.createdAt} room={room} />
         </>
       )}
@@ -587,6 +654,10 @@ function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
     retry: false,
     staleTime: 30000,
   });
+  const reset = useParticipantReset(password, () => {
+    setFilter('전체');
+    void summary.refetch();
+  });
   const rows = summary.data ?? [];
   const submitted = rows.filter(row => row.completed).length;
   const filtered = rows.filter(row => filter === '전체' || row.completed === (filter === '제출 완료'));
@@ -605,7 +676,12 @@ function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
       {summary.isError && <Banner status="error" title="현황을 불러올 수 없어요" description={summary.error.message} />}
       <Card width="100%">
         <VStack gap={4}>
-          <Text color="secondary" size="sm">최근 참여자 최대 100명 · 현재 시도 기준</Text>
+          <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
+            <Text color="secondary" size="sm">최근 참여자 최대 100명 · 현재 시도 기준</Text>
+            <Button label="전체 초기화" variant="outline" size="sm" isDisabled={!summary.isSuccess}
+              onClick={() => reset.open({scope: 'all'})} />
+          </HStack>
+          {reset.feedback}
           <HStack hAlign="between" gap={2}>
             {['전체', '진행 중', '제출 완료'].map((label, i) => (
               <VStack key={label} gap={1} style={{flex: 1}}>
@@ -630,6 +706,7 @@ function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
                 <HStack gap={2} vAlign="center">
                   <Text size="sm">{row.count}/20</Text>
                   <StatusChip kind={row.completed ? 'done' : 'waiting'} label={row.stage} />
+                  <Button label="초기화" variant="outline" size="sm" onClick={() => reset.open({scope: 'one', rid: row.rid, attempt: row.attempt})} />
                 </HStack>
               </HStack>
             ))}
@@ -637,7 +714,6 @@ function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
         </VStack>
       </Card>
       <SurveyExportCard password={password} />
-      <InterviewGuide />
     </VStack>
   );
 }
