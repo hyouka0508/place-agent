@@ -278,7 +278,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
   const {fits, misses} = finalPoints(room, me, place);
   const canBook = info.record.amenities.reservation !== false && (info.record.booking?.products.length ?? 0) > 0;
   const reasons = [
-    ...(travel ? [`${travel.legs.length === people.length ? `${countWord(people.length)} 분 모두` : travel.legs.map((leg) => (leg.who === me ? '나' : `${nameOf(room, leg.who)} 님`)).join(', ') + ' 모두'} ${travel.longest}분 안에 와요`] : []),
+    ...(travel ? [`${travel.legs.length === people.length ? `${countWord(people.length)} 분 모두` : travel.legs.map((leg) => (leg.who === me ? '나' : `${nameOf(room, leg.who)} 님`)).join(', ') + '은'} ${travel.longest}분 안에 와요`] : []),
     ...info.final.reasons,
   ];
 

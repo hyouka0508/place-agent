@@ -13,6 +13,8 @@ import {Card} from '@astryxdesign/core/Card';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
+import {Icon} from '@astryxdesign/core/Icon';
+import {Circle, Minus, Triangle, X} from 'lucide-react';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {uiImages} from '../assets';
@@ -435,10 +437,11 @@ const ROWS: {key: RowKey; label: string}[] = [
   {key: 'hidden', label: '비공개 조건'},
 ];
 
-const FIT_GLYPH: Record<Fit, {glyph: string; color: string; word: string}> = {
-  ok: {glyph: '○', color: 'var(--color-text-accent)', word: '맞음'},
-  partial: {glyph: '△', color: 'var(--color-text-warning)', word: '일부 맞음'},
-  no: {glyph: '✕', color: 'var(--color-text-error)', word: '안 맞음'},
+// 네이버 비교표처럼 모양으로 먼저 읽히고 색은 거듭니다(색만으로 구분하지 않음).
+const FIT_MARK: Record<Fit, {icon: typeof Circle; color: 'accent' | 'warning' | 'error'; word: string}> = {
+  ok: {icon: Circle, color: 'accent', word: '맞음'},
+  partial: {icon: Triangle, color: 'warning', word: '일부 맞음'},
+  no: {icon: X, color: 'error', word: '안 맞음'},
 };
 
 function worst(items: Evidence[]): Fit {
@@ -462,19 +465,15 @@ function FitCell({items, rowKey}: {items: Evidence[]; rowKey: RowKey}) {
   if (items.length === 0) {
     return (
       <VStack style={PERSON_CELL} hAlign="center" gap={0.5}>
-        <Text weight="bold" color="disabled" aria-label="조건 없음">
-          –
-        </Text>
+        <Icon icon={Minus} size="sm" color="disabled" aria-label="조건 없음" />
       </VStack>
     );
   }
-  const fit = FIT_GLYPH[worst(items)];
+  const fit = FIT_MARK[worst(items)];
   const label = cellLabel(rowKey, items);
   return (
     <VStack style={PERSON_CELL} hAlign="center" gap={0.5}>
-      <Text weight="bold" color="inherit" style={{color: fit.color}} aria-label={`${label} ${fit.word}`}>
-        {fit.glyph}
-      </Text>
+      <Icon icon={fit.icon} size="sm" color={fit.color} aria-label={`${label} ${fit.word}`} />
       <Text size="xsm" weight="medium" color="secondary" maxLines={1} justify="center">
         {label}
       </Text>
@@ -590,8 +589,24 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
             </VStack>
           ))}
         </VStack>
+        <HStack gap={3} vAlign="center" wrap="wrap">
+          {(Object.keys(FIT_MARK) as Fit[]).map((key) => (
+            <HStack key={key} gap={1} vAlign="center">
+              <Icon icon={FIT_MARK[key].icon} size="sm" color={FIT_MARK[key].color} />
+              <Text size="xsm" color="secondary">
+                {FIT_MARK[key].word}
+              </Text>
+            </HStack>
+          ))}
+          <HStack gap={1} vAlign="center">
+            <Icon icon={Minus} size="sm" color="disabled" />
+            <Text size="xsm" color="secondary">
+              조건 없음
+            </Text>
+          </HStack>
+        </HStack>
         <Text size="xsm" color="secondary">
-          ○ 맞아요 · △ 일부 맞아요 · ✕ 안 맞아요 · – 정하지 않았어요. 친구가 숨긴 조건은 맞는지만 보여요.
+          친구가 숨긴 조건은 맞는지만 보여요.
         </Text>
       </VStack>
     </PlaceSheet>
