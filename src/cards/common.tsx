@@ -25,22 +25,12 @@ import {fillNames} from '../shared/room';
 import {useChat} from '../state/room';
 import {setReasonsPlace} from './v2helpers';
 
-/** 상세보기 버튼입니다. 상세 화면은 구구당 강남본점, 자매수산, 할머니의 부뚜막 강남역점에 있습니다. */
+/** 상세보기 버튼입니다. 모든 후보 가게의 상세 화면을 엽니다. */
 export function DetailButton({place}: {place: PlaceId}) {
   const {openDetail} = useChat();
-  // 상세 화면이 있는 가게는 places.ts의 hasDetail이 true입니다(placeDetail/index.ts의 키와 같습니다).
-  const detailKey = PLACES[place].hasDetail ? (place as PlaceDetailKey) : undefined;
+  // 2판(C5)부터 모든 가게가 상세를 엽니다. 상세 화면(getPlaceDetail)이 가게를 고르고, 없는 가게면 안내를 보여 줍니다.
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      label="상세보기"
-      width="100%"
-      isDisabled={!detailKey}
-      onClick={() => {
-        if (detailKey) openDetail(detailKey);
-      }}
-    />
+    <Button size="sm" variant="outline" label="상세보기" width="100%" onClick={() => openDetail(place as PlaceDetailKey)} />
   );
 }
 
