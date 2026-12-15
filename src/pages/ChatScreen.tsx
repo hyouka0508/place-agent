@@ -17,6 +17,7 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import AppHeader from '../components/AppHeader';
+import {logEvent} from '../survey/log';
 import ChatInput from '../components/ChatInput';
 import {NoticeBand} from '../components/cards';
 import {CardReveal, MotionEntry, MotionPart, TypedText, TypingDots} from '../components/chatMotion';
@@ -146,15 +147,34 @@ function entryHoldMs(entry: Entry): number {
 }
 
 /** 에이전트 말 아래 추천 문장 칩입니다. 누르면 그 문장을 내가 친 것처럼 보냅니다. 마지막 말에서만 누를 수 있습니다. */
+/** 제안 칩을 이미 기록한 말입니다(다시 그려도 한 번만 남김). */
+const shownSuggestions = new Set<number>();
+
 function Suggestions({entryId, items}: {entryId: number; items: string[]}) {
   const {room, me, send, isSending} = useChat();
   const feed = room.people[me].feed;
   const isLatest = feed[feed.length - 1]?.id === entryId;
+  useEffect(() => {
+    // 에이전트가 먼저 건넨 제안(D6 보이기 조건)입니다. 한 말에 한 번만 남깁니다.
+    if (!isLatest || shownSuggestions.has(entryId)) return;
+    shownSuggestions.add(entryId);
+    logEvent('proactive_card_shown', {kind: 'suggestion_chips'});
+  }, [isLatest, entryId]);
   if (!isLatest) return null;
   return (
     <HStack gap={2} wrap="wrap">
       {items.map((text) => (
-        <Button key={text} size="sm" variant="chip" label={text} isDisabled={isSending} onClick={() => send({type: 'say', text})} />
+        <Button
+          key={text}
+          size="sm"
+          variant="chip"
+          label={text}
+          isDisabled={isSending}
+          onClick={() => {
+            logEvent('proactive_card_accepted', {kind: 'suggestion_chips'});
+            send({type: 'say', text});
+          }}
+        />
       ))}
     </HStack>
   );

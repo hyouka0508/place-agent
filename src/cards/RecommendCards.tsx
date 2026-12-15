@@ -49,6 +49,8 @@ import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, RankRow} fro
 import {useIsLatest} from './cardHelpers';
 import {VotingCandidates} from './VoteCards';
 import {ProgressSummary} from './progress';
+import {logEvent} from '../survey/log';
+import {useScreenLog} from '../survey/useScreenLog';
 import {conditionLine, findRanked, legText, legsFor, originName, useReasonsPlace} from './v2helpers';
 
 /* ---------- D01 모인 조건 ---------- */
@@ -192,7 +194,7 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
             </Text>
           }
           defaultIsOpen={false}
-          onOpenChange={(isOpen) => isOpen && send({type: 'track', event: 'region_legs_open', data: {hub: first.hub}})}>
+          onOpenChange={(isOpen) => isOpen && logEvent('travel_detail_opened', {hub: first.hub})}>
           <VStack gap={3} paddingBlockStart={3}>
             {people.map((id) => {
               const leg = legsOf(id);
@@ -494,6 +496,7 @@ function PersonHead({id}: {id: UserId}) {
 }
 
 export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (isOpen: boolean) => void}) {
+  useScreenLog(isOpen ? 'evidence_sheet' : null);
   const {room, me, send, isSending} = useChat();
   const placeId = useReasonsPlace();
   const found = placeId ? findRanked(room, me, placeId) : undefined;

@@ -238,6 +238,9 @@ function PhotoGallery({place}: {place: PlaceId}) {
 const FINAL_NAME: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', flexShrink: 0};
 
 /** 확정 카드의 근거 줄입니다. 후보의 evidence에서 나에게 맞는 점과 맞지 않는 점을 나눕니다. */
+/** 친구가 숨긴 조건은 이름 없이 '숨긴 조건'으로만 말합니다. */
+const HIDDEN = 'hidden';
+
 function finalPoints(room: Room, me: UserId, place: PlaceId): {fits: string[]; misses: string[]} {
   const evidence = findRanked(room, me, place)?.item.evidence ?? [];
   const fits = evidence.filter((e) => e.owner === me && e.fit === 'ok').map((e) => e.label);
@@ -245,13 +248,17 @@ function finalPoints(room: Room, me: UserId, place: PlaceId): {fits: string[]; m
   const groups = new Map<string, {who: string[]; partial: boolean}>();
   for (const e of evidence) {
     if (e.fit === 'ok') continue;
-    const what = e.hidden ? '공개하지 않은 조건' : e.label;
+    const what = e.hidden ? HIDDEN : e.label;
     const group = groups.get(what) ?? {who: [], partial: true};
     group.who.push(e.owner === me ? '나' : `${nameOf(room, e.owner)} 님`);
     group.partial = group.partial && e.fit === 'partial';
     groups.set(what, group);
   }
-  const misses = [...groups].map(([what, g]) => `${what} · ${g.who.join(', ')} 조건과 ${g.partial ? '조금 달라요' : '달라요'}`);
+  const misses = [...groups].map(([what, g]) =>
+    what === HIDDEN
+      ? `${g.who.join(', ')}이 숨긴 조건이 ${g.partial ? '조금 달라요' : '맞지 않아요'}`
+      : `${what} · ${g.who.join(', ')} 조건과 ${g.partial ? '조금 달라요' : '달라요'}`,
+  );
   return {fits, misses};
 }
 

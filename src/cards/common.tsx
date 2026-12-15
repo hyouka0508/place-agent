@@ -23,6 +23,7 @@ import type {PlaceDetailKey} from '../pages/placeDetail';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
 import {fillNames} from '../shared/room';
 import {useChat} from '../state/room';
+import {logEvent} from '../survey/log';
 import {setReasonsPlace} from './v2helpers';
 
 /** 상세보기 버튼입니다. 모든 후보 가게의 상세 화면을 엽니다. */
@@ -45,13 +46,13 @@ type PlaceCandidateProps = {
 };
 
 export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: PlaceCandidateProps) {
-  const {room, openReasons, send} = useChat();
+  const {room, openReasons} = useChat();
   const place = PLACES[item.place];
   // 근거 시트는 이 후보 한 곳을 보여 줍니다(시트를 여는 함수는 후보를 받지 않아서 먼저 적어 둡니다).
   const showReasons = () => {
     setReasonsPlace(item.place);
     openReasons();
-    send({type: 'track', event: 'evidence_sheet_open', data: {place: item.place, rank}});
+    logEvent('evidence_opened', {place: item.place, from: 'candidate_card', rank});
   };
   return (
     <CandidateCard
