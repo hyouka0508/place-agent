@@ -39,6 +39,7 @@ import {
 } from '../shared/people';
 import type {Action} from '../shared/actions';
 import {HOST_ORIGINS, ORIGINS, isOriginId} from '../shared/v2/travel';
+import {josa} from '../shared/people';
 import {useChat} from '../state/room';
 import {logEvent} from '../survey/log';
 import {useStudy} from '../survey/studyContext';
@@ -106,7 +107,9 @@ export default function ConditionChat() {
   const [draft, setDraft] = useState(() => draftFromMessage(draftFromServices(services), first));
   const [field, setField] = useState<ConditionKey | null>(() => missingConditions(draft)[0] ?? null);
 
-  const [reply, setReply] = useState<{text: string; note: string}>();
+  // 입력창에 쓴 말과 그 답을 차례로 쌓아 조건 카드 아래에 보여 줍니다. 예전에는 마지막 말 하나만 카드 위에 바꿔 끼워서,
+  // 두 번째 말부터는 새로 보이지 않고 답도 같아 '답이 안 온다'고 보였습니다(2026-12-16 사용자 제보).
+  const [talk, setTalk] = useState<{id: number; text: string; note: string}[]>([]);
   const end = useRef<HTMLDivElement>(null);
   const missing = missingConditions(draft);
   const current = services[index];
@@ -123,19 +126,19 @@ export default function ConditionChat() {
     let node = end.current?.parentElement ?? null;
     while (node && !['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) node = node.parentElement;
     node?.scrollTo({top: node.scrollHeight, behavior: reduced ? 'instant' : 'smooth'});
-  }, [checking, field, reply, reduced]);
+  }, [checking, field, talk.length, reduced]);
 
   const message = (text: string) => {
     const next = draftFromMessage(draft, text);
     const changed = CONDITION_KEYS.filter((key) => next[key] !== draft[key]);
     setDraft(next);
     setField(missingConditions(next)[0] ?? null);
-    setReply({
-      text,
-      note: changed.length
-        ? '말씀하신 조건을 반영했어요. 맞는지 확인해 주세요.'
-        : '조건을 골라 주시거나 “잠실에서 지하철로, 예산은 2~3만 원”처럼 알려 주세요.',
-    });
+    const names = changed.map((key) => CONDITION_LABEL[key]).join(', ');
+    const left = missingConditions(next);
+    const note = changed.length
+      ? `조건 카드의 ${josa(names, '을', '를')} 말씀하신 대로 바꿨어요. ${left.length ? `${CONDITION_LABEL[left[0]]}도 알려 주시면 조건을 보낼 수 있어요.` : '맞는지 확인하고 공개 조건 보내기를 눌러 주세요.'}`
+      : '이 단계에서는 약속 조건만 알아들을 수 있어요. 출발지, 이동 수단, 예산, 먹고 싶은 것, 빼고 싶은 것을 “잠실에서 지하철로, 예산은 2~3만 원”처럼 알려 주시거나 위 카드에서 골라 주세요.';
+    setTalk((list) => [...list, {id: list.length + 1, text, note}]);
     logEvent('condition_message', {fields: changed});
   };
   return (
@@ -160,12 +163,10 @@ export default function ConditionChat() {
           ) : (
             <>
               <AgentMessage text="토요일 저녁 7시, 세 분이 만날 식당을 찾아볼게요." />
-              {reply && <UserMessage>{reply.text}</UserMessage>}
               <AgentMessage>
                 <Stack width="100%" gap={3} initial={{opacity: reduced ? 1 : 0, y: reduced ? 0 : 8}} animate={{opacity: 1, y: 0}}>
                   <Text size="lg" aria-live="polite">
-                    {reply?.note ??
-                      (draft.from.length
+                    {(draft.from.length
                         ? '연결한 기록으로 조건을 채워 봤어요. 다르면 바꿔 주세요.'
                         : missing.length
                           ? '출발지와 이동 수단, 예산을 알려 주세요.'
@@ -281,6 +282,14 @@ export default function ConditionChat() {
                   </Card>
                 </Stack>
               </AgentMessage>
+              {talk.map((turn) => (
+                <Stack key={turn.id} gap={4} width="100%" initial={{opacity: reduced ? 1 : 0, y: reduced ? 0 : 8}} animate={{opacity: 1, y: 0}}>
+                  <UserMessage>{turn.text}</UserMessage>
+                  <AgentMessage>
+                    <Text size="lg" aria-live="polite">{turn.note}</Text>
+                  </AgentMessage>
+                </Stack>
+              ))}
             </>
           )}
           <VStack ref={end} aria-hidden />

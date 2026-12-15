@@ -213,8 +213,9 @@ function AnswerField({item, value, setValue, busy}: AnswerProps) {
       placeholder="자유롭게 적어 주세요. 없다면 ‘없어요’라고 적어 주세요."
     />
   ) : (
-    // 칸은 52(--size-element-lg), 사이 8입니다(2026-12-16 시인성 요청으로 44·4에서 키움). 묶음 너비를 칸 너비 합에 맞춰 양 끝 글이 첫 칸·끝 칸 아래에 옵니다.
-    <VStack gap={2} width="100%" style={{maxWidth: `calc(${points} * var(--size-element-lg) + ${points - 1} * var(--spacing-2))`, marginInline: 'auto'}}>
+    // 칸은 화면 너비를 나눠 채우고 높이 52(--size-element-lg), 사이 8입니다. 가운데에 작은 정사각형으로 모아 두니
+    // 오밀조밀해 보인다는 의견이 있어(2026-12-16) 칸을 넓혔습니다. 양 끝 글은 첫 칸·끝 칸 아래에 옵니다.
+    <VStack gap={2} width="100%">
       <HStack role="group" aria-label={item.ko} hAlign="between" gap={2}>
         {Array.from({length: points}, (_, i) => i + 1).map((number) => {
           const chosen = value === String(number);
@@ -227,7 +228,7 @@ function AnswerField({item, value, setValue, busy}: AnswerProps) {
               onClick={() => setValue(String(number))}
               hAlign="center"
               vAlign="center"
-              style={{minWidth: 0, flex: '1 1 0', maxWidth: 'var(--size-element-lg)', aspectRatio: '1', alignSelf: 'center'}}
+              style={{minWidth: 0, flex: '1 1 0', height: 'var(--size-element-lg)'}}
             >
               <HStack
                 hAlign="center"
@@ -235,7 +236,7 @@ function AnswerField({item, value, setValue, busy}: AnswerProps) {
                 width="100%"
                 height="100%"
                 style={{
-                  boxSizing: 'border-box', aspectRatio: '1',
+                  boxSizing: 'border-box',
                   borderRadius: 'var(--pa-radius-button-sm)',
                   border: 'thin solid',
                   borderColor: chosen ? 'var(--pa-color-selected-border)' : 'var(--pa-color-outline-border)',
