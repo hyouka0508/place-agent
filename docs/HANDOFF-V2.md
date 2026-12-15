@@ -18,6 +18,9 @@
 | 설문·기록 | 앱 안 설문(짧은 판 21문항, 비교 이미지 6장), 화면·행동 기록, 단계 시간 T1~T6, 진행자 CSV 내려받기 | `src/survey/*`, `api/log.ts`, `server/log-service.ts` |
 | 디자인 토큰 | 네이버 주 파랑에 맞춘 테마, 근거 칩 토큰(`source`, `sourceOff`) | `src/themes/place/placeTheme.ts` |
 | 이동 시간 | R2가 정한 가상 이동 시간 84칸(허브 교대·사당·강남) | `src/shared/v2/data/travel-measured.ts` |
+| 장소 자료 | R1 가게 75곳(사당·교대·강남 25곳씩)과 사진 2,753장. 빈 값은 화면에서 그 칸을 숨긴다. 사진이 없는 후보는 사진 칸을 그리지 않는다(회색 칸 없음). | `data/places/`, `src/shared/v2/data/places.ts`, `src/pages/placeDetail/generic/` |
+| 사진 내보내기 | 사진 주소는 `/places/<지역>/<NN>/photos/<NN>.webp`. 개발 서버는 `data/places`에서 바로 주고, 빌드 때 `photos/*.webp`만 `dist/places/`로 복사한다(`public/`에는 두지 않는다. 입력표·JSON은 내보내지 않는다). | `vite.config.ts`의 `placePhotos` |
+| 순위 뒤로 빼기 | 정보가 거의 없는 15곳(`dataQuality: 'thin'`)과 다른 지점 정보뿐인 곳(`sameBranch: false`: 샤브보트R, 진밀옥, 할머니의 부뚜막)은 순위 맨 뒤로 보내 기본 후보 3곳에 나오지 않는다. '추가 후보 받기'로는 나올 수 있다. 입력표로 정보를 채워 `dataQuality`가 올라가면 다시 앞으로 온다. | `src/shared/places.ts`의 `isDemoted`, `rankAll` |
 
 설계 근거와 결정은 팀 공유 폴더의 계획 2판(`DECISIONS-V2.md`, `BOOKING-SPEC.md`, `SURVEY-V2.md`, `LOG-SPEC.md`)에 있다.
 
@@ -36,13 +39,15 @@ npm run dev          # http://localhost:5173 , 개발 서버가 /api/* 를 메�
 
 ```bash
 npm run check:v2       # 2판 흐름 전체 (180개)
-npm run check:survey   # 가짜 응답자 3명 → CSV → analysis.py (112개)
+npm run check:survey   # 가짜 응답자 3명 → CSV → analysis.py (110개)
 npm run build          # tsc -b + vite build
 npm run lint           # oxlint
 npx tsc -p tsconfig.server.json --noEmit
 ```
 
-- `check:survey`는 파이썬 `pandas numpy scipy statsmodels matplotlib`이 있어야 한다(`python3 -m pip install ...`). `SURVEY_ANALYSIS`로 analysis.py 위치를 바꿀 수 있다.
+- `check:survey`는 저장소 밖의 `analysis.py`(팀 공유 폴더 `survey/analysis.py`)를 실행한다. 기본 경로는 `/mnt/project-files/place-agent/survey/analysis.py`이고, 다른 컴퓨터에서는 `SURVEY_ANALYSIS=<경로> npm run check:survey`로 위치를 준다. 파일이 없으면 'analysis.py 있음' 1개만 실패하고 나머지 109개는 그대로 검사한다. 파이썬 `pandas numpy scipy statsmodels matplotlib`이 있어야 한다.
+- 가게 자료를 고친 뒤에는 `python3 -I data/places/tools/check.py data/places --quiet`로 검사한다(오류 0곳이어야 한다).
+- `npm run doctor`(Astryx 점검)도 배포 전에 통과해야 한다.
 - 장소·이동 시간 자료를 바꿨으면 `node scripts/import-data.mjs <자료 폴더>`로 앱 표(`src/shared/v2/data/`)를 다시 만든다.
 
 배포는 Vercel이고 main에 푸시하면 자동으로 올라간다. 필요한 환경 변수: `OPENAI_API_KEY`, `OPENAI_MODEL`(선택), `ADMIN_PASSWORD`, Upstash Redis 연결 값. 값은 Vercel에만 두고 코드·문서에 적지 않는다.
@@ -53,16 +58,33 @@ npx tsc -p tsconfig.server.json --noEmit
 2. 응답자는 시나리오 한 화면 → 사전 문항 → 비교 화면 → 시연 → 사후 문항 순서로 간다. 시연이 끝나면(예약 신청 2.5초 뒤) "설문 이어 가기" 시트가 뜬다.
 3. 진행자는 `/?user=admin`에서 비밀번호를 넣고 '앱 안 설문 결과' 카드의 버튼으로 `responses`, `events`, `stages`, `codebook`, `key`를 내려받는다.
 4. 분석: `python3 analysis.py --data place-agent-responses.csv --events place-agent-events.csv --key key.json --codebook CODEBOOK-V2.csv --out out`
-5. 시험해 본 응답은 진행자 화면에서 지운 뒤 실제 응답을 받는다.
+5. 시험해 본 응답은 진행자 화면에서 지운 뒤 실제 응답을 받는다. Vercel 미리보기 배포도 같은 Upstash 저장소를 쓰므로, 미리보기에서 시험한 응답도 진행자 CSV에 섞인다.
+6. 설문 없이 앱만 보여 줄 때는 `https://place-agent.vercel.app/?survey=off`를 쓴다. 이때도 화면 기록은 남는다.
 
-## 4. 장소 사진 정책
+## 4. 장소 사진 정책과 삭제 원칙
 
-- 가게 사진은 네이버 지도에서 웹 클리핑한 것으로, 스튜디오 수업 설문(사용성 시연) 용도로만 쓴다.
-- 사람 얼굴, 리뷰 작성자 이름·프로필, 광고 배너는 쓰지 않는다. 발견하면 바로 지운다.
-- 웹용 webp만 커밋한다(긴 변 1080px 이하, EXIF 제거). 원본과 리뷰 파일은 커밋하지 않는다.
-- **프로젝트가 끝나면 저장소에서 지운다.** 지울 곳: `public/places/`, `data/places/`, 이 문서의 사진 목록. 커밋 기록에는 남으므로 필요하면 저장소를 비공개로 바꾸거나 기록을 정리한다.
-- 같은 원칙이 이 문서와 작업 중 올린 인계 문서·캡처에도 적용된다: 작업이 끝나면 지운다.
+자세한 원칙은 `data/places/PHOTOS-POLICY.md`에 있다. 요점은 아래와 같다.
 
-## 5. 남은 일
+- 가게 사진은 각 가게의 공개 네이버 플레이스에서 모았고, 저작권은 가게와 촬영자에게 있다. 스튜디오 수업 과제의 시연과 설문에만 쓴다.
+- 사람 얼굴(일부만 보여도), 사람이 크게 나온 사진, 리뷰 작성자 이름·프로필, 광고·이벤트 배너, 글씨를 덧씌운 사진, 영수증, 읽히는 번호판, 다른 가게로 보이는 사진은 쓰지 않는다. 3,200장 중 447장을 이 기준으로 뺐다. 새로 발견하면 바로 지운다.
+- 저장소에는 웹용 webp(가로 1080px 이하, EXIF 없음)만 둔다. 원본 jpg·png와 zip은 커밋하지 않는다.
+- **과제가 끝나면(최종 발표와 설문 분석이 끝난 뒤) 지운다.** 지울 곳은 `data/places/`(사진, 입력표), 관련 브랜치(`v2/r1-data` 등), 그리고 이 문서와 작업 중에 만든 인계 문서·캡처다. 가게나 촬영자가 요청하면 그때 바로 지운다.
+- 이 저장소는 공개 상태다. 커밋 기록에는 지운 사진도 남으므로, 지울 때 저장소 주인이 저장소를 비공개로 돌리거나 저장소를 지우는 것까지 함께 한다.
+- 뺀 447장이 들어 있던 첫 사진 커밋(`c01d006`)은 2026-12-15에 `v2/r1-data` 브랜치 기록에서 뺐다(강제 푸시, 지금 브랜치는 `2612fc9`). 다만 GitHub에서 커밋 번호로는 한동안 열릴 수 있다. 완전히 지우려면 저장소 주인이 GitHub 지원팀에 요청하거나 저장소를 비공개로 돌린다.
 
-(합치기 마지막에 채운다.)
+## 5. 확인한 것과 남은 일
+
+### 2026-12-15 main 병합 전에 확인한 것
+- 검사: `npx tsc -b`, 서버 tsc, `npm run lint`, `npm run check:v2`(180개), `check.py`(75곳, 오류 0), `npm run build`, `npm run doctor` 통과. `check:survey`는 `analysis.py`가 이 컴퓨터에 없어 그 1개만 실패하고 109개 통과.
+- 로컬 실행(402px, 360px): 시작 전 설문 → 첫 화면 → 네이버 연동 → 조건 입력 → 지역 → 후보 3곳과 추가 후보 → 서연 요청 → 투표(2:1, 동점 없음) → 최종 확정 → 상세 8개 탭 → 예약 → 예약 내역 → 사후 설문(21문항) → 진행자 CSV. '(예시)', 회색 사진 칸, 'undefined', '모의 결제', '실험용 예약이에요', '시연용 화면이에요', '나 님'은 나오지 않았고 가로로 넘치는 요소도 없었다.
+- 이때 고친 것: 예산이 '1인 1인 2~3만원'으로 나오던 것(`budgetLabel`), '교대이에요' → '교대예요', 설문 비교 그림 ev-a·ev-b의 '사당 해물탕(예시)'를 '해물한소반 사당직영점'으로.
+- Vercel 미리보기 배포(사진 포함 약 415MB) 성공.
+
+### 남은 일
+1. `analysis.py`를 저장소 밖 공유 폴더에서 받아 `SURVEY_ANALYSIS`로 `check:survey`를 끝까지 돌린다.
+2. R1 자료에 좌표가 비어 있어 가게 지도 핀이 나오지 않는다(지도 칸은 숨겨진다). 좌표를 채우면 `node scripts/import-data.mjs`로 다시 만든다.
+3. 시나리오용(★) 가게 중 사당24시감자탕(sadang-04)과 우아한감 강남점(gangnam-04)은 정보가 거의 없어 순위 뒤로 빠진다. '민지만 맞음: 국물' 장면이 필요하면 입력표로 두 곳의 정보를 채운다.
+4. 정보가 거의 없는 15곳: 사당 04·05·08·10·12·13·14·15·25, 교대 13·14·16, 강남 04·13·21(`data/places/INDEX.md`). 입력표로 채우면 기본 후보에 다시 나올 수 있다.
+5. `CLAUDE.md`와 `README.md`에는 '비공개 저장소'라고 적혀 있지만 지금 저장소는 공개 상태다. 저장소 주인이 공개 여부를 정하고 문서를 맞춘다.
+6. 빌드의 `index` 자바스크립트가 약 2.5MB(gzip 약 690KB)라 Vite가 크기 경고를 낸다. 느리면 화면별로 나눠 불러온다.
+
