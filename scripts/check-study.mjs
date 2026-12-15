@@ -172,22 +172,35 @@ try {
   const recent = JSON.parse((await summary(auth.password)).body).rows;
   assert.equal(recent.length, 100);
   assert.ok(!recent.some(r => r.rid === row.rid));
-  assert.deepEqual((await reset({scope: 'all'})).body, {reset: 102, failed: 0});
+  // 개별 초기화는 이전 시도의 응답을 남깁니다(전체 초기화 전 확인).
+  const beforeAll = JSON.parse((await preview(auth.password)).body).rows;
+  assert.equal(beforeAll.length, 2);
+  assert.deepEqual(beforeAll.find(r => r.completed).answers, answers);
+  const beforeCsv = await logs.exportLog(backend, store, {kind: 'responses', password: auth.password}, auth);
+  for (const attempt of beforeAll) assert.ok(beforeCsv.body.includes(attempt.attemptId));
+  // 전체 초기화는 화면을 되돌리고 설문 결과(답, 화면 기록, 서버 기록)를 모든 시도에서 지웁니다(2026-12-16 팀 요청).
+  assert.deepEqual((await reset({scope: 'all'})).body, {reset: 102, failed: 0, cleared: 102});
   assert.equal((await current(sid)).session.attempt, 3);
   assert.equal((await current(second.body.sid)).session.attempt, 2);
   assert.deepEqual(JSON.parse((await summary(auth.password)).body).rows, []);
-  assert.deepEqual((await reset({scope: 'all'})).body, {reset: 0, failed: 0});
+  for (const n of [1, 2, 3]) {
+    assert.deepEqual(await store.readAnswers(sid, n), {});
+    assert.deepEqual(await store.readEvents(sid, n), []);
+    assert.equal(await store.readSnapshot(sid, n), null);
+  }
+  assert.ok(!store.keys().some((key) => key.includes(sid) || key.includes(second.body.sid)), '전체 초기화 뒤 설문 기록 키가 남으면 안 돼요');
+  // 다시 눌러도 되돌릴 화면은 없지만, 기다리는 방에 남은 기록은 다시 지웁니다.
+  assert.deepEqual((await reset({scope: 'all'})).body, {reset: 0, failed: 0, cleared: 102});
   await service.postAction(backend, {sid, user: 'me', action: {type: 'goOnboarding', step: 'connect'}}, auth, now);
   const restarted = JSON.parse((await summary(auth.password)).body).rows;
   assert.deepEqual(restarted.map(r => r.rid), [row.rid]);
-  const result = await preview(auth.password);
-  assert.ok(!result.body.includes(sid));
-  const attempts = JSON.parse(result.body).rows;
-  assert.equal(attempts.length, 2);
-  assert.deepEqual(attempts.find(r => r.completed).answers, answers);
+  assert.deepEqual(JSON.parse((await preview(auth.password)).body).rows, []);
   const csv = await logs.exportLog(backend, store, {kind: 'responses', password: auth.password}, auth);
-  for (const attempt of attempts) assert.ok(csv.body.includes(attempt.attemptId));
-  console.log('✓ 관리자 권한, 개별·전체 초기화, 이전 응답 보존, 미리보기 및 통합 CSV 검사 통과');
+  for (const attempt of beforeAll) assert.ok(!csv.body.includes(attempt.attemptId));
+  // 다시 시작한 응답자의 새 답은 정상으로 모입니다.
+  assert.equal((await logs.postLog(backend, store, {sid, attempt: 3, answers: {V4_CONNECT_1: '4'}}, now)).status, 200);
+  assert.equal(JSON.parse((await preview(auth.password)).body).rows.length, 1);
+  console.log('✓ 관리자 권한, 개별 초기화의 이전 응답 보존, 전체 초기화의 설문 결과 삭제, 미리보기 및 통합 CSV 검사 통과');
 
   // 실제 저장소 코드(createRedisLogStore)를 Upstash REST 흉내 위에서 돌립니다.
   // automaticDeserialization: false인 클라이언트는 HGETALL을 [필드, 값, …] 배열로 돌려주므로, 이를 객체로 읽는지 봅니다(진행자 '제출 완료' 버그).
@@ -205,6 +218,8 @@ try {
         return [...(hashes.get(key) ?? new Map())].flat();
       case 'expire':
         return 1;
+      case 'del':
+        return [key, ...rest].filter((k) => hashes.delete(k)).length;
       default:
         throw new Error('흉내 내지 않은 명령: ' + command);
     }
@@ -233,6 +248,8 @@ try {
     assert.equal(typeof read.V4_CONNECT_1, 'string');
     assert.deepEqual(await redisStore.readAnswers('redis-check', 2), {});
     assert.ok(logs.isCompleted(read));
+    await redisStore.clearAttempt('redis-check', 1);
+    assert.deepEqual(await redisStore.readAnswers('redis-check', 1), {}, '전체 초기화가 Upstash의 답을 지워야 해요');
   } finally {
     globalThis.fetch = realFetch;
     for (const [name, value] of [['KV_REST_API_URL', env.url], ['KV_REST_API_TOKEN', env.token], ['UPSTASH_REDIS_REST_URL', env.upUrl], ['UPSTASH_REDIS_REST_TOKEN', env.upToken]]) {

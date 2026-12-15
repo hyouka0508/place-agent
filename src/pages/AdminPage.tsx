@@ -254,9 +254,12 @@ type ResetTarget = {scope: 'one'; rid: string; attempt: number} | {scope: 'all'}
 
 function useParticipantReset(password: string, refresh: () => void) {
   const [target, setTarget] = useState<ResetTarget>();
+  // 전체 초기화는 설문 결과까지 지워 되돌릴 수 없으므로, 확인 문구를 직접 입력해야 누를 수 있습니다.
+  const [phrase, setPhrase] = useState('');
+  const close = () => {setTarget(undefined); setPhrase('');};
   const client = useQueryClient();
   const action = useMutation({
-    mutationFn: async (selection: ResetTarget): Promise<{reset: number; failed: number}> => {
+    mutationFn: async (selection: ResetTarget): Promise<{reset: number; failed: number; cleared?: number}> => {
       const response = await fetch('/api/log', {
         method: 'PATCH',
         headers: {'Content-Type': 'application/json', 'x-admin-password': password},
@@ -267,7 +270,7 @@ function useParticipantReset(password: string, refresh: () => void) {
       return data;
     },
     onSettled: () => {
-      setTarget(undefined);
+      close();
       refresh();
       void client.invalidateQueries({queryKey: ['survey-preview']});
     },
@@ -276,17 +279,26 @@ function useParticipantReset(password: string, refresh: () => void) {
     <>
       {action.isError && <Banner status="error" title="초기화 실패" description={action.error.message} />}
       {action.data && <Text role="status" color="secondary">
-        {action.data.reset}명의 화면을 처음으로 되돌렸어요.
+        {action.variables?.scope === 'all' ? `${action.data.reset}명의 화면을 처음으로 되돌리고, ${action.data.cleared ?? 0}명의 설문 결과를 지웠어요.` : `${action.data.reset}명의 화면을 처음으로 되돌렸어요.`}
         {action.data.failed > 0 && ` ${action.data.failed}명은 변경되지 않았어요. 현황을 확인해 주세요.`}
       </Text>}
-      <Dialog aria-label="참여자 초기화 확인" isOpen={!!target} onOpenChange={open => {if (!open && !action.isPending) setTarget(undefined);}} padding={5}>
+      <Dialog aria-label="참여자 초기화 확인" isOpen={!!target} onOpenChange={open => {if (!open && !action.isPending) close();}} padding={5}>
         <VStack gap={4}>
           <Heading level={2}>{target?.scope === 'one' ? `${target.rid} · ${target.attempt}차를 초기화할까요?` : '모든 참여자를 초기화할까요?'}</Heading>
-          <Text>{target?.scope === 'one' ? '이 참여자의 화면만' : '필터와 목록 표시 범위에 관계없이 제출을 마친 분을 포함한 모든 참여자의 화면이'} 시작 화면으로 돌아가요. 저장된 응답은 이전 시도로 남아요.</Text>
-          {target?.scope === 'all' && <Text weight="medium">참여 현황 목록은 비워지고, 다시 시작한 참여자만 표시돼요.</Text>}
+          {target?.scope === 'one' ? (
+            <Text>이 참여자의 화면만 시작 화면으로 돌아가요. 저장된 응답은 이전 시도로 남아요.</Text>
+          ) : (
+            <>
+              <Text>제출을 마친 분을 포함한 모든 참여자의 화면이 시작 화면으로 돌아가고, 지금까지 모은 설문 결과와 기록이 모두 지워져요. 참여 현황 목록도 비워져요.</Text>
+              <Banner status="warning" title="지운 설문 결과는 되돌릴 수 없어요"
+                description="필요한 결과는 먼저 CSV로 내려받아 주세요. 계속하려면 아래에 ‘전체 초기화’를 입력해 주세요." />
+              <TextInput label="확인 문구" value={phrase} onChange={setPhrase} autoComplete="off" />
+            </>
+          )}
           <HStack gap={2} hAlign="end">
-            <Button label="취소" variant="outline" isDisabled={action.isPending} onClick={() => setTarget(undefined)} />
-            <Button label="초기화하기" variant="primary" isLoading={action.isPending} isDisabled={action.isPending}
+            <Button label="취소" variant="outline" isDisabled={action.isPending} onClick={close} />
+            <Button label={target?.scope === 'all' ? '초기화하고 결과 지우기' : '초기화하기'} variant="primary" isLoading={action.isPending}
+              isDisabled={action.isPending || (target?.scope === 'all' && phrase !== '전체 초기화')}
               onClick={() => target && action.mutate(target)} />
           </HStack>
         </VStack>
@@ -375,7 +387,7 @@ function SurveyExportCard({password}: {password: string}) {
       <VStack gap={3}>
         <VStack gap={1}>
           <Heading level={2}>전체 설문 결과</Heading>
-          <Text color="secondary">중간·사후 설문을 시도별로 모았어요. 미제출 응답과 초기화 전 기록도 포함하며, 참여 동의만 한 경우는 제외해요.</Text>
+          <Text color="secondary">중간·사후 설문을 시도별로 모았어요. 미제출 응답과 개별 초기화 전 기록도 포함하며, 참여 동의만 한 경우는 제외해요. 전체 초기화하면 모두 지워져요.</Text>
         </VStack>
         <Button variant="primary" label="전체 설문 CSV 내려받기" isLoading={busy === 'responses'} isDisabled={!!busy}
           onClick={() => void save('responses', '전체 설문 CSV')} />
@@ -707,7 +719,7 @@ function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
         <VStack gap={4}>
           <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
             <Text color="secondary" size="sm">최근 참여자 최대 100명 · 현재 시도 기준</Text>
-            <Button label="전체 초기화" variant="outline" size="sm" isDisabled={!summary.isSuccess || !rows.length}
+            <Button label="전체 초기화" variant="outline" size="sm" isDisabled={!summary.isSuccess}
               onClick={() => reset.open({scope: 'all'})} />
           </HStack>
           {reset.feedback}

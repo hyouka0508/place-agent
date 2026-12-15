@@ -53,6 +53,8 @@ export type LogStore = {
   readEvents(sid: string, attempt: number): Promise<string[]>;
   saveSnapshot(sid: string, attempt: number, json: string): Promise<void>;
   readSnapshot(sid: string, attempt: number): Promise<string | null>;
+  /** 이 시도의 설문 답, 화면 기록, 서버 기록을 모두 지웁니다(전체 초기화). */
+  clearAttempt(sid: string, attempt: number): Promise<void>;
 };
 
 /** 개발 서버와 검사용입니다. 서버를 다시 켜면 비워집니다. */
@@ -83,6 +85,11 @@ export function createMemoryLogStore(): LogStore & {keys(): string[]} {
     },
     async readSnapshot(sid, attempt) {
       return texts.get(LOG_KEYS.snapshot(sid, attempt)) ?? null;
+    },
+    async clearAttempt(sid, attempt) {
+      hashes.delete(LOG_KEYS.answers(sid, attempt));
+      lists.delete(LOG_KEYS.events(sid, attempt));
+      texts.delete(LOG_KEYS.snapshot(sid, attempt));
     },
     keys() {
       return [...hashes.keys(), ...lists.keys(), ...texts.keys()];
@@ -145,6 +152,9 @@ export function createRedisLogStore(): LogStore {
     },
     async readSnapshot(sid, attempt) {
       return (await redis.get<string>(LOG_KEYS.snapshot(sid, attempt))) ?? null;
+    },
+    async clearAttempt(sid, attempt) {
+      await redis.del(LOG_KEYS.answers(sid, attempt), LOG_KEYS.events(sid, attempt), LOG_KEYS.snapshot(sid, attempt));
     },
   };
 }
@@ -455,6 +465,7 @@ export async function resetParticipants(
   const metas = (await backend.listMeta()).filter(meta => target.scope === 'all' || ridLabel(meta.rid) === target.rid);
   let reset = 0;
   let failed = 0;
+  let cleared = 0;
   for (let i = 0; i < metas.length; i += 10) {
     const results = await Promise.allSettled(metas.slice(i, i + 10).map(async ({sid}) => {
       const sessionStore = backend.room(sid);
@@ -462,9 +473,20 @@ export async function resetParticipants(
       if (!raw) return;
       const room = JSON.parse(raw) as Room;
       if (!room.session || (target.scope === 'one' && room.session.attempt !== target.attempt)) return;
-      if (target.scope === 'all' && room.session.awaitingRestart) return;
+      if (target.scope === 'all') {
+        // 전체 초기화는 설문 결과도 지웁니다(2026-12-16 팀 요청). 예전 시도까지 모두 지우므로 CSV와 미리보기에 남지 않습니다.
+        // 이미 초기화를 기다리는 방도 지난 기록은 지웁니다. 화면을 먼저 되돌린 뒤 지워야, 그사이 들어온 답이 남지 않습니다.
+        const waiting = room.session.awaitingRestart;
+        if (!waiting) {
+          const next = applyAction(room, {sid, user: 'admin', action: {type: 'reset'}});
+          if (next.session) next.session.awaitingRestart = true;
+          if (!(await sessionStore.writeIfUnchanged(raw, JSON.stringify(next)))) return false;
+        }
+        for (let attempt = 1; attempt <= room.session.attempt; attempt += 1) await store.clearAttempt(sid, attempt);
+        cleared++;
+        return waiting ? undefined : true;
+      }
       const next = applyAction(room, {sid, user: 'admin', action: {type: 'reset'}});
-      if (target.scope === 'all' && next.session) next.session.awaitingRestart = true;
       await store.saveSnapshot(sid, room.session.attempt, JSON.stringify(room.log ?? []));
       return sessionStore.writeIfUnchanged(raw, JSON.stringify(next));
     }));
@@ -474,7 +496,7 @@ export async function resetParticipants(
     }
   }
   if (target.scope === 'one' && !reset) return {status: 409, body: {error: '진행 상태가 바뀌었거나 초기화하지 못했어요. 현황을 다시 확인해 주세요.'}};
-  return {status: 200, body: {reset, failed}};
+  return {status: 200, body: target.scope === 'all' ? {reset, failed, cleared} : {reset, failed}};
 }
 
 type Attempt = {meta: SessionMeta; room: Room; attempt: number; answers: Record<string, string>; events: MergedEvent[]; rid: string; attemptId: string};
