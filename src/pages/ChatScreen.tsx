@@ -267,6 +267,28 @@ function scrollToNew(endElement: HTMLElement | null, behavior: ScrollBehavior) {
 }
 
 /**
+ * 투표를 시작하면 투표할 후보 목록의 첫 후보로 올립니다. 질문을 여러 번 한 뒤에는 후보 카드가 한참 위에 있어서,
+ * 아래 띠의 '투표할 곳을 골라 주세요'만 보이고 고를 곳이 보이지 않았습니다(2026-12-16 검수). 찾으면 true입니다.
+ */
+function scrollToVote(endElement: HTMLElement | null): boolean {
+  const node = scrollerOf(endElement);
+  if (!node) return false;
+  const vote = [...node.querySelectorAll('button')].find((button) => /^(투표하기|✓?\s*투표함)$/.test(button.innerText.trim()));
+  if (!vote) return false;
+  const voteTop = vote.getBoundingClientRect().top;
+  const badges = [...node.querySelectorAll<HTMLElement>('*')].filter(
+    (el) => el.children.length === 0 && el.textContent?.trim() === '1순위' && el.getBoundingClientRect().top < voteTop,
+  );
+  const first = badges.at(-1) ?? vote;
+  const box = node.getBoundingClientRect();
+  const header = document.querySelector('header');
+  const overlap = header ? Math.max(0, ...[header, ...header.children].map(el => el.getBoundingClientRect().bottom - box.top)) : 0;
+  // 이름표 위에 카드 안쪽 여백(16)과 머리 아래 틈(12)을 둡니다.
+  node.scrollTo({top: node.scrollTop + first.getBoundingClientRect().top - box.top - overlap - 28, behavior: 'smooth'});
+  return true;
+}
+
+/**
  * 대화 화면을 떠났다가(상세보기, 예약 내역) 돌아올 때 보던 자리입니다. 사람과 방마다 하나씩 둡니다.
  * 대화 화면은 상세 화면과 자리를 바꿔 그려서 돌아오면 새로 그려집니다. 전에는 그때마다 맨 위에서 시작한 뒤
  * 마지막 카드 위끝으로 뛰어서, 투표 중 셋째 후보의 상세보기를 보고 오면 첫 후보로 튀었습니다(2026-12-16 설문 전 정리 5).
@@ -288,7 +310,7 @@ function EmptyHint() {
 }
 
 export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReasonsOpen: boolean; onReasonsOpenChange: (isOpen: boolean) => void}) {
-  const {room, me, send, isSending, streaming} = useChat();
+  const {room, me, say, isSending, streaming} = useChat();
   const person = room.people[me];
   const isVoting = room.voting === 'open' && person.voteStarted && !person.voteDone;
   const pending = pendingReply(person);
@@ -327,7 +349,9 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
     if (entry) entry.lastId = lastId;
     const behavior = isFirst || reduced ? 'instant' : 'smooth';
     // Astryx가 새 메시지 높이를 반영한 직후 긴 카드의 시작점에 맞춥니다.
-    const timer = window.setTimeout(() => scrollToNew(endRef.current, behavior), reduced ? 40 : 250);
+    const timer = window.setTimeout(() => {
+      if (!(startedVote && !isFirst && scrollToVote(endRef.current))) scrollToNew(endRef.current, behavior);
+    }, reduced ? 40 : 250);
     return () => window.clearTimeout(timer);
   }, [lastId, reduced, isVoting, seenKey]);
 
@@ -419,7 +443,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
                 <VoteStartButton count={currentPlaces(room).length} isFixed />
               </VStack>
             )}
-            <ChatInput onSubmit={(text) => send({type: 'say', text})} isDisabled={isSending || pending !== undefined} />
+            <ChatInput onSubmit={say} isDisabled={isSending || pending !== undefined} />
           </VStack>
         }>
           {messages}

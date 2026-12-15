@@ -614,7 +614,10 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
                   variant="secondary"
                   label="처음으로 되돌리기"
                   isDisabled={disabled || !!confirm}
-                  onClick={() => setConfirm({type: 'reset', version: room.version})}
+                  // 참여자 세션이 있으면 위 '개별 초기화'와 같은 길로 보냅니다. 방만 되돌리면 서버 행동 기록(room.log)이 남지 않습니다(2026-12-16 검수).
+                  onClick={() => room.session
+                    ? reset.open({scope: 'one', rid: 'R' + String(room.session.rid).padStart(3, '0'), attempt: room.session.attempt})
+                    : setConfirm({type: 'reset', version: room.version})}
                 />
               </HStack>
               {confirm && resetting && (

@@ -212,6 +212,8 @@ async function decide(
     if (!backup) return fallback('llm_error', [{type: 'llm_error', payload: {ms: 0, stage: 'setup'}}]);
     const second = await callModel(room, entryId, backup, push, sent);
     if ('intent' in second) return {...second, logs: [{type: 'llm_error', payload: {ms: 0, stage: 'setup'}}, ...second.logs]};
+    // 일부 답을 이미 보냈으면 그 글을 그대로 씁니다(오류 문구로 덮지 않음, 2026-12-16 검수).
+    if (sent()) return {intent: {kind: 'ask'}, source: 'llm', answer: sent(), logs: [{type: 'llm_error', payload: {ms: 0, stage: 'setup'}}, second.failure]};
     return fallback(second.failure.type, [{type: 'llm_error', payload: {ms: 0, stage: 'setup'}}, second.failure]);
   }
   if (!setup) return fallback('no_key');
@@ -357,7 +359,8 @@ export async function warmUp(env: ChatEnv): Promise<WarmResult> {
     });
     return {ok: true, provider, model: true, ms: Date.now() - started};
   } catch (error) {
-    warmedAt = 0;
+    // 실패해도 바로 다시 부르지 않고 1분 뒤에 다시 데웁니다. 할당량 오류(429) 중에 요청마다 모델을 부르지 않게 합니다(2026-12-16 검수).
+    warmedAt = started - WARM_MODEL_EVERY_MS + 60_000;
     const status = (error as {statusCode?: number} | null)?.statusCode;
     console.warn(`[chat] 미리 데우기 실패(${provider}${status ? `, ${status}` : ''})`);
     return {ok: false, provider, model: false, ms: Date.now() - started};

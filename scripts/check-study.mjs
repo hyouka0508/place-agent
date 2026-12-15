@@ -47,6 +47,12 @@ try {
   const draft = input.draftFromServices(services);
   assert.deepEqual(input.missingConditions(draft), ['start']);
   assert.deepEqual(draft.avoid, ['날것']);
+  // 빼고 싶은 것은 더하고, '~만'일 때만 바꿉니다. 먹고 싶은 것은 '~도'일 때만 더합니다.
+  assert.deepEqual(input.draftFromMessage(draft, '매운 음식도 빼 줘').avoid, ['날것', '매운 음식']);
+  assert.deepEqual(input.draftFromMessage(draft, '매운 음식 빼 줘').avoid, ['날것', '매운 음식']);
+  assert.deepEqual(input.draftFromMessage(draft, '매운 음식만 빼 줘').avoid, ['매운 음식']);
+  assert.deepEqual(input.draftFromMessage(manual, '고기도 먹고 싶어').foods, ['한식', '고기']);
+  assert.deepEqual(input.draftFromMessage(manual, '고기 먹고 싶어').foods, ['고기']);
   const submitted = input.toggleHidden(input.draftFromMessage(draft, '잠실역에서 자동차로 갈게'), 'budget');
   assert.equal(submitted.transport, 'car');
   assert.deepEqual(submitted.edited, ['transport']);

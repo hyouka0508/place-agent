@@ -215,7 +215,7 @@ export function VoteStartButton({count, isFixed = false}: {count: number; isFixe
   const isWaitingRequest = !room.regionFirst && room.request?.state === 'shown';
   // 서연 조건을 기다리는 동안에는 버튼을 끄고 안내 한 줄만 둡니다. 눌러서 같은 안내 말이 두 번 쌓이지 않게 합니다(V1 검토 8).
   const isWaitingLast = room.recommend === 'provisional' && room.voting === 'none';
-  const isDisabled = person.voteStarted || room.voting === 'revote' || room.voting === 'done' || isWaitingWiden || isWaitingLast;
+  const isDisabled = count === 0 || person.voteStarted || room.voting === 'revote' || room.voting === 'done' || isWaitingWiden || isWaitingLast;
   return (
     <VStack gap={2}>
       {room.voting === 'open' && !person.voteStarted && (

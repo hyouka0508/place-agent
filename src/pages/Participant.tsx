@@ -67,6 +67,17 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
       me,
       host: hostOf(room),
       send: (next) => { if (!intercept(next)) action.mutate(next); },
+      say: async (text) => {
+        if (intercept({type: 'say', text})) return true;
+        // 서버는 앞 답을 처리하는 중에 온 말을 받지 않습니다. 받지 않았으면 입력창에 글을 되돌려 놓습니다(2026-12-16 검수).
+        const lastId = room.people[me].feed.at(-1)?.id ?? 0;
+        try {
+          const {room: next} = await action.mutateAsync({type: 'say', text});
+          return next.people[me].feed.some((entry) => entry.id > lastId && entry.from === 'user');
+        } catch {
+          return false;
+        }
+      },
       isSending: action.isPending || disconnected,
       openDetail: setDetail,
       openReasons: () => setIsReasonsOpen(true),

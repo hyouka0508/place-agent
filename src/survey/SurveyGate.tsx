@@ -16,6 +16,7 @@ import {currentSid, useRoomAction, useRoomQuery} from '../state/room';
 import {flushLog, logEvent, logScreen, setLogAttempt} from './log';
 import {START, fetchServerProgress, loadLocal, saveLocal, sendAnswers, type Progress} from './progress';
 import {answered, questions, sequence, type Section} from './study';
+import {lastRegionCard} from '../shared/v2/chatButtons';
 import {StudyContext} from './studyContext';
 import StudyPanel, {PostSurvey} from './StudyPanel';
 
@@ -199,7 +200,11 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
       return update({answers, active: next, phase: 'post', page: 0});
     }
     update({answers, active: undefined, page: 0, region: undefined});
-    if (active === 'region' && progress.region) action.mutate({type: 'chooseRegion', region: progress.region});
+    // 설문을 접은 채 채팅으로 지역 카드를 바꿨으면, 예전에 누른 지역을 보내지 않고 지금 카드에서 다시 고르게 둡니다(2026-12-16 검수).
+    const shownHub = lastRegionCard(room)?.hubs?.[0]?.hub;
+    if (active === 'region' && progress.region && (!shownHub || shownHub === progress.region)) {
+      action.mutate({type: 'chooseRegion', region: progress.region});
+    }
     // 채팅으로 이미 그 단계를 지났으면(skippedSection) 다시 보내지 않습니다.
     if (active === 'merge' && room.recommend === 'none') action.mutate({type: 'requestRecommend'});
     if (active === 'picks' && room.voting === 'none') action.mutate({type: 'startVote'});

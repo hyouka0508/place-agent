@@ -141,6 +141,15 @@ try {
   check('투표했다는 답', vote.reply?.text?.includes('투표했어요'), vote.reply);
   check('친구 투표까지 모여 정할 차례', roomLib.isDeciding(vote.room), vote.room.voteResult);
 
+  {
+    // 묻는 말, 거절은 최종 장소를 정하지 않습니다.
+    const deciding = await raw(sid);
+    for (const [text, want] of [['민지는 왜 1번에 투표했어', undefined], ['2번 빼고 투표하자', undefined], ['2번으로 정할게', 'chooseFinal']]) {
+      const got = buttons.pressFromText(text, deciding)?.button;
+      check(`규칙(최종 장소): "${text}" → ${want ?? '없음'}`, got === want, got);
+    }
+  }
+
   /* ---------- 최종 장소: 이름으로 ---------- */
   const target = vote.room.ballot[1] ?? vote.room.ballot[0];
   const head = placesLib.PLACES[target].name.split(/[ (]/)[0];
@@ -151,6 +160,13 @@ try {
   /* ---------- 예약: 동의 ---------- */
   const book = await type(sid, '예약해 줘');
   check('"예약해 줘" → 예약 확인', book.room.reservation?.status === 'draft', book.room.reservation);
+  {
+    const draft = await raw(sid);
+    for (const [text, want] of [['동의 안 해', undefined], ['개인정보 동의하면 진짜 예약 진행돼', undefined], ['이대로 예약 요청해 줘', 'agreeBooking']]) {
+      const got = buttons.pressFromText(text, draft)?.button;
+      check(`규칙(예약): "${text}" → ${want ?? '없음'}`, got === want, got);
+    }
+  }
   const agree = await type(sid, '이대로 예약 요청해 줘');
   check('"이대로 예약 요청해 줘" → 예약 요청', agree.room.reservation && agree.room.reservation.status !== 'draft', agree.room.reservation);
 
@@ -181,6 +197,8 @@ try {
       ['다른 지역 보여 줘', 'otherRegion'],
       ['1번에 투표할게', undefined],
       ['이대로 예약해 줘', undefined],
+      ['왜 거기로 추천했어', undefined],
+      ['거기로 안 갈래', undefined],
     ];
     for (const [text, want] of cases) {
       const got = buttons.pressFromText(text, fresh)?.button;

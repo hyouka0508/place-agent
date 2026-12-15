@@ -45,8 +45,8 @@ const INPUT_CONTROL = {
 const COMPOSER_AREA: CSSProperties = {paddingBlockEnd: 'max(var(--spacing-1), calc(var(--pa-cta-bottom) - var(--spacing-3)))'};
 
 type ChatInputProps = {
-  /** 보낼 글을 받습니다. 앞뒤 빈칸은 지운 글입니다. */
-  onSubmit: (text: string) => void;
+  /** 보낼 글을 받습니다. 앞뒤 빈칸은 지운 글입니다. false로 끝나면 보내지 못한 것이라 글을 입력창에 되돌려 놓습니다. */
+  onSubmit: (text: string) => void | Promise<boolean>;
   placeholder?: string;
   isDisabled?: boolean;
 };
@@ -62,8 +62,10 @@ export default function ChatInput({
 
   const submit = () => {
     if (!text || isDisabled) return;
-    onSubmit(text);
+    const sent = onSubmit(text);
     setValue('');
+    // 그사이 새로 쓴 글이 있으면 덮어쓰지 않습니다.
+    if (sent) void sent.then((ok) => { if (!ok) setValue((now) => now || text); });
   };
 
   return (

@@ -43,7 +43,7 @@ export function isChatButtonId(value: unknown): value is ChatButtonId {
 }
 
 /** 대화에 남은 마지막 지역 카드입니다. 첫 줄이 그때 추천한 지역입니다. */
-function lastRegionCard(room: Room): Extract<Card, {kind: 'region'}> | undefined {
+export function lastRegionCard(room: Room): Extract<Card, {kind: 'region'}> | undefined {
   const feed = room.people.me.feed;
   for (let i = feed.length - 1; i >= 0; i -= 1) {
     const entry = feed[i];
@@ -95,7 +95,7 @@ export function chatButtons(room: Room): ChatButton[] {
   }
 
   // '추가 후보 받기'는 원래 있던 의도(more)가 처리하므로 여기에 넣지 않습니다.
-  const canStartVote = room.recommend === 'final' && room.voting === 'none' && !me.voteStarted && room.request?.state !== 'shown';
+  const canStartVote = room.recommend === 'final' && room.voting === 'none' && !me.voteStarted && room.request?.state !== 'shown' && currentPlaces(room).length > 0;
   if (canStartVote) {
     const list = currentPlaces(room).map((item) => item.place);
     out.push({id: 'startVote', label: `후보 ${list.length}곳 비교하고 투표하기`, does: '보여 준 후보로 투표를 시작한다(어느 곳에 투표할지는 말하지 않았을 때)', action: {type: 'startVote'}});
@@ -137,7 +137,11 @@ export function chatButtonLines(room: Room): string[] {
 
 // '~로 할게', '~로 정할게', '~로 하자', '거기로 가자'처럼 고른 것을 분명히 말하는 끝말입니다. '할까?'처럼 묻는 말은 넣지 않습니다.
 const DECIDE = /(으로|로)\s*(할게|할께|할래|하자|해\s*줘|해요|할게요|정할게|정할께|정하자|정해\s*줘|정했어|결정|갈게|가자|가요)|(정할게|정하자|정해\s*줘|그걸로|그것으로|거기로|여기로)/;
-const QUESTION = /[?？]|할까|갈까|어때|어떨까|괜찮을까|좋을까|말고/;
+// 물음표 없이 묻는 말('왜 1번에 투표했어'), 거절('동의 안 해'), '~하면' 조건문은 규칙으로 누르지 않고 모델에게 넘깁니다.
+// 전에는 '동의'만 보고 예약을 확정하거나 '에 투표'만 보고 최종 장소를 정했습니다(2026-12-16 검수).
+const QUESTION = /[?？]|할까|갈까|어때|어떨까|괜찮을까|좋을까|말고|왜|뭐|무엇|몇|어디|언제|누가|어떻게|했어|거야|건가|나요|(돼|되나|있어|있나)\s*$/;
+const REFUSE = /안\s*(해|할|갈|가|돼|될|하|살)|않|싫|말자|마요|하지\s*마|빼고|취소|아니|못\s*(해|하|가)/;
+const CONDITIONAL = /(하|되|이|으|한|된)면(\s|$)/;
 
 /**
  * GPT를 부르지 않고도 분명히 알 수 있는 버튼 고르기입니다(모델이 없거나 늦을 때, 그리고 빠른 답을 위해 먼저 봅니다).
@@ -147,7 +151,7 @@ export type TextPress = {button: ChatButtonId; name?: string; ranks?: number[]};
 
 export function pressFromText(raw: string, room: Room): TextPress | undefined {
   const text = raw.trim();
-  if (!text || QUESTION.test(text)) return undefined;
+  if (!text || QUESTION.test(text) || REFUSE.test(text) || CONDITIONAL.test(text)) return undefined;
   const buttons = new Set(chatButtons(room).map((b) => b.id));
 
   // 지역 카드: '사당으로 할게', '거기로 정하자', '사당 좋아'
@@ -189,8 +193,10 @@ export function pressFromText(raw: string, room: Room): TextPress | undefined {
 export function placesInText(text: string, list: PlaceId[]): PlaceId[] {
   return list.filter((id) => {
     const name = PLACES[id]?.name ?? '';
+    if (!name) return false;
     const head = name.split(/[ (]/)[0];
-    return text.includes(name) || (head.length >= 2 && text.includes(head));
+    // '강남역 룸 이자카야'처럼 역 이름으로 시작하는 가게는 첫 낱말만으로 찾지 않습니다('강남역 근처로 할게'와 헷갈림, 2026-12-16 검수).
+    return text.includes(name) || (head.length >= 2 && !head.endsWith('역') && text.includes(head));
   });
 }
 

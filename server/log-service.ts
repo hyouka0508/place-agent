@@ -230,6 +230,9 @@ export async function postLog(
   if (current && saved._completed_at && (progress !== undefined || complete || Object.keys(answers).length)) {
     return {status: 200, body: {ok: true, completed: true}};
   }
+  // 답이 하나도 없는 완료 요청은 거절합니다. 전에는 0문항이 제출 완료로 잡혔습니다(2026-12-16 검수).
+  const answeredAny = [...Object.keys(answers), ...Object.keys(saved)].some((key) => !key.startsWith('_'));
+  if (complete && !answeredAny) return {status: 400, body: {error: '아직 답하지 않은 문항이 있어요.', items: studyItems.map(({id}) => id)}};
   if (complete && (current || legacy)) {
     const missing = (legacy ? legacyItems : studyItems).filter(({id}) => !(answers[id] ?? saved[id])?.trim());
     if (missing.length) return {status: 400, body: {error: '아직 답하지 않은 문항이 있어요.', items: missing.map(({id}) => id)}};

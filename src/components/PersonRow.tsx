@@ -14,6 +14,8 @@ import {Text} from '@astryxdesign/core/Text';
 
 // 오른쪽 칩이나 버튼은 이름 칸이 넓어도 줄어들지 않게 합니다.
 const END: CSSProperties = {flexShrink: 0};
+// 설명이 두 줄이 될 때 '매운 음/식'처럼 낱말 가운데서 끊지 않습니다. 아주 긴 낱말만 어디서든 끊습니다(2026-12-16 검수).
+const KEEP_WORDS: CSSProperties = {wordBreak: 'keep-all', overflowWrap: 'anywhere'};
 
 export type PersonColor = 'blue' | 'green' | 'orange';
 
@@ -48,7 +50,7 @@ export default function PersonRow({name, description, color, end}: PersonRowProp
       <PersonAvatar name={name} color={color} />
       <VStack gap={0.5} width="100%">
         <Text weight="bold">{name}</Text>
-        <Text size="xsm" weight="medium" color="secondary">
+        <Text size="xsm" weight="medium" color="secondary" style={KEEP_WORDS}>
           {description}
         </Text>
       </VStack>

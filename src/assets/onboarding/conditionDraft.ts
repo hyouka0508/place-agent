@@ -116,8 +116,12 @@ export function draftFromMessage(draft: ConditionDraft, text: string): Condition
   }
   if (/조용한|조용히/.test(text)) avoid.push('시끄러운 곳');
   if (/주차\s*(가능|되는|필요)/.test(text)) avoid.push('주차 불가');
-  if (foods.length) set('foods', {foods: [...new Set(foods)]});
-  if (avoid.length) set('avoid', {avoid: [...new Set(avoid)]});
+  // 빼고 싶은 것은 말한 만큼 더하고, '~만 빼 줘'일 때만 바꿉니다. 먹고 싶은 것은 '~도 먹고 싶어'일 때만 더합니다.
+  // 전에는 늘 바꿔서 '매운 음식도 빼 줘'가 원래 있던 '날것'을 지웠습니다(2026-12-16 검수).
+  const also = /도\s*(?:빼|먹|좋|싫|넣|괜찮|추가|당기|땡기)|추가/.test(text);
+  const only = /만\s*(?:빼|먹|좋|싫|넣)/.test(text);
+  if (foods.length) set('foods', {foods: [...new Set(also && !only ? [...next.foods, ...foods] : foods)]});
+  if (avoid.length) set('avoid', {avoid: [...new Set(only ? avoid : [...next.avoid, ...avoid])]});
   if (/아무거나|음식.{0,4}상관\s*없/.test(text)) set('foods', {foods: []});
   if (/빼고 싶은.{0,4}없|못 먹는.{0,4}없/.test(text)) set('avoid', {avoid: []});
   return next;

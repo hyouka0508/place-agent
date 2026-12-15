@@ -361,6 +361,8 @@ function apply(c: Ctx, action: Action): boolean {
         agent(c, {text: '투표 전에 서연 님 요청에 먼저 답해 주세요.', mascot: 'Noticing'});
         return true;
       }
+      // 남은 후보가 없으면 투표를 열지 않습니다. 열면 입력창이 사라지고 고를 곳이 없어 멈춥니다(2026-12-16 검수).
+      if (currentPlaces(room).length === 0) return false;
       room.ballot = currentPlaces(room).map((item) => item.place);
       me.voteStarted = true;
       room.voting = 'open';
@@ -966,15 +968,16 @@ function runIntent(c: Ctx, intent: Intent): IntentReply | undefined {
       return {text: `${who}에게 "${quote}"라고 ${asked ? '물어봤어요' : '전했어요'}. 답이 오면 알려 드릴게요.`, mascot: 'Calling'};
     }
     case 'otherRegion': {
+      log(c, 'region_change_request', {source: 'text', hub: intent.hub ?? null});
       if (room.regionFirst && !room.aggregateShown && intent.hub && HUBS_WITH_PLACES.includes(intent.hub)) {
         const list = hubViews(room).sort((a,b) => a.transfers - b.transfers || a.longest - b.longest);
         room.hubSkip = list.findIndex(h => h.hub === intent.hub);
         showRegion(c, true);
         return undefined;
       }
-      log(c, 'region_change_request', {source: 'text', hub: intent.hub ?? null});
       if (room.voting !== 'none') return {text: '투표를 시작해서 지금은 지역을 바꿀 수 없어요.'};
-      if (room.recommend === 'none') return {text: '조건이 모이면 만날 지역부터 제안할게요.'};
+      // 지역을 정한 뒤 조건 모음 단계(recommend 'none')에서는 바꿀 수 있습니다(2026-12-16 검수).
+      if (room.recommend === 'none' && !room.hub) return {text: '조건이 모이면 만날 지역부터 제안할게요.'};
       if (intent.hub && !HUBS_WITH_PLACES.includes(intent.hub)) {
         return {
           text: `${area(intent.hub)}에는 아직 찾아 둔 가게가 없어요. ${HUBS_WITH_PLACES.map(area).join(', ')} 중에서 고를 수 있어요.`,
@@ -982,7 +985,8 @@ function runIntent(c: Ctx, intent: Intent): IntentReply | undefined {
         };
       }
       if (intent.hub) {
-        if (intent.hub === room.hub) return {text: `이미 ${area(intent.hub)}에서 찾고 있어요.`};
+        // 다른 지역 카드를 보는 중에 원래 지역으로 돌아가는 말은 받아 줍니다.
+        if (intent.hub === room.hub && room.recommend !== 'region') return {text: `이미 ${area(intent.hub)}에서 찾고 있어요.`};
         setHub(c, intent.hub);
         return undefined;
       }
@@ -1036,6 +1040,13 @@ function runIntent(c: Ctx, intent: Intent): IntentReply | undefined {
       if (room.reservation && room.reservation.status !== 'draft') return {text: '이미 예약을 신청했어요. 바꾸려면 가게에 전화로 알려 주세요.'};
       if (room.reservation && Object.keys(slots).length) {
         Object.assign(room.reservation, slots);
+        // 인원을 바꾸면 그 인원을 받는 예약 상품으로 다시 고릅니다. 그대로 두면 '예약 변경'에서 고를 상품이 없어 막힙니다(2026-12-16 검수).
+        if (slots.people) {
+          const products = PLACES[room.finalPlace].record.booking?.products ?? [];
+          const people = slots.people;
+          const fit = products.findIndex((p) => (p.minPeople ?? 1) <= people && people <= (p.maxPeople ?? 99));
+          if (fit !== -1) room.reservation.productId = productIdOf(products[fit], fit);
+        }
         agent(c, {text: bookingConfirmText(room.finalPlace, room.reservation), card: {kind: 'bookingConfirm'}, mascot: 'Paying'});
         log(c, 'booking_picker_submit', {source: 'text', ...slots});
         return undefined;

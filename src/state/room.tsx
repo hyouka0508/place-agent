@@ -275,6 +275,8 @@ export type ChatContextValue = {
   host: UserId;
   /** 서버에 행동을 보냅니다. */
   send: (action: Action) => void;
+  /** 입력창의 말을 보냅니다. 서버가 받아 대화에 넣었으면 true입니다. */
+  say: (text: string) => Promise<boolean>;
   /** 서버에 보내는 중이면 true입니다. 버튼을 잠깐 막습니다. */
   isSending: boolean;
   /** 음식점 상세 화면을 엽니다. */
