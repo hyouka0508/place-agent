@@ -140,9 +140,9 @@ const MAP_IMAGE: CSSProperties = {position: 'absolute', insetBlockStart: 0, inse
 
 // 지도 위 이름표 위치입니다(피그마 737:1335). 지원 님 자리는 피그마에 없어서 비어 있는 왼쪽 아래에 두었습니다.
 const LABEL_POSITION: Record<UserId | 'center', {x: number; y: number}> = {
-  jaeyeon: {x: 52, y: 54},
-  ara: {x: 238, y: 96},
-  jiwon: {x: 70, y: 120},
+  seoyeon: {x: 52, y: 54},
+  me: {x: 238, y: 96},
+  minji: {x: 70, y: 120},
   center: {x: 184, y: 76},
 };
 

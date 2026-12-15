@@ -1,33 +1,57 @@
 /**
- * Upstash Redis에 방을 저장하는 저장소입니다. Vercel 서버 함수(api/room.ts, api/chat.ts)가 함께 씁니다.
+ * 2판 저장소: Upstash Redis. Vercel 서버 함수(api/*.ts)가 씁니다.
  * Vercel 마켓플레이스에서 Upstash를 연결하면 KV_REST_API_URL, KV_REST_API_TOKEN이 들어옵니다.
+ *
+ * 키는 모두 pa:v2: 로 시작합니다(room-service.ts의 KEYS). 1판 배포 사이트가 쓰는 공유 방 키는 읽지도 쓰지도 않습니다.
  */
 import {Redis} from '@upstash/redis';
-import type {RoomStore} from './room-service.js';
+import {KEYS, SESSION_TTL_SECONDS, type SessionBackend, type SessionMeta} from './room-service.js';
 
-const KEY = 'place-agent:room';
-
-// 저장된 글이 예상한 글과 같을 때만 새 글로 바꿉니다. Redis 안에서 한 번에 실행되므로 중간에 끼어들 수 없습니다.
+// 저장된 글이 예상한 글과 같을 때만 새 글로 바꾸고 만료 시간을 다시 잡습니다. Redis 안에서 한 번에 실행됩니다.
 const WRITE_IF_UNCHANGED = `
 local current = redis.call('GET', KEYS[1])
 if current == false then current = '' end
 if current == ARGV[1] then
-  redis.call('SET', KEYS[1], ARGV[2])
+  redis.call('SET', KEYS[1], ARGV[2], 'EX', tonumber(ARGV[3]))
   return 1
 end
 return 0
 `;
 
-export function createRedisStore(): RoomStore {
+export function createRedisBackend(): SessionBackend {
   // JSON 글을 그대로 비교해야 하므로 자동으로 객체로 바꾸지 않게 합니다.
   const redis = Redis.fromEnv({automaticDeserialization: false});
   return {
-    async read() {
-      return (await redis.get<string>(KEY)) ?? null;
+    room(sid) {
+      const key = KEYS.session(sid);
+      return {
+        async read() {
+          return (await redis.get<string>(key)) ?? null;
+        },
+        async writeIfUnchanged(expected, next) {
+          const result = await redis.eval(WRITE_IF_UNCHANGED, [key], [expected ?? '', next, String(SESSION_TTL_SECONDS)]);
+          return Number(result) === 1;
+        },
+      };
     },
-    async writeIfUnchanged(expected, next) {
-      const result = await redis.eval(WRITE_IF_UNCHANGED, [KEY], [expected ?? '', next]);
-      return Number(result) === 1;
+    async nextSeq() {
+      return Number(await redis.incr(KEYS.seq));
+    },
+    async saveMeta(meta) {
+      await redis.set(KEYS.meta(meta.sid), JSON.stringify(meta), {ex: SESSION_TTL_SECONDS});
+      await redis.zadd(KEYS.index, {score: meta.startedAt, member: meta.sid});
+    },
+    async listMeta(limit) {
+      const sids = ((await redis.zrange(KEYS.index, 0, limit - 1, {rev: true})) as string[]) ?? [];
+      if (sids.length === 0) return [];
+      const raws = (await redis.mget(...sids.map((sid) => KEYS.meta(sid)))) as (string | null)[];
+      return raws.filter((raw): raw is string => typeof raw === 'string').map((raw) => JSON.parse(raw) as SessionMeta);
+    },
+    async hit(bucket, limit) {
+      const key = KEYS.rateLimit(bucket, Math.floor(Date.now() / 60_000));
+      const count = Number(await redis.incr(key));
+      if (count === 1) await redis.expire(key, 120);
+      return count <= limit;
     },
   };
 }

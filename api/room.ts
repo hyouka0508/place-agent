@@ -1,19 +1,22 @@
 /**
- * 방(공유 상태) 서버 함수입니다. Vercel에 올리면 /api/room 주소가 됩니다.
- * - GET: 참가자별 대화와 설문 제출 여부를 돌려줍니다. 화면은 1초마다 불러옵니다.
- * - POST {user, action}: 행동을 적용한 새 방을 돌려줍니다. 진행자(user 'admin')는 password에 ADMIN_PASSWORD 값을 함께 보냅니다.
+ * 2판 방 서버 함수입니다. Vercel에 올리면 /api/room 주소가 됩니다.
+ * - GET ?sid=…: 응답자 방을 돌려줍니다. 진행자는 x-admin-password 머리글을 함께 보내면 내부 기록까지 봅니다.
+ * - POST {sid, user, action, createdAt?, password?}: 행동을 적용한 방을 돌려줍니다. user는 응답자 'me' 또는 진행자 'admin'입니다.
  *
- * 저장소는 Vercel 마켓플레이스의 Upstash Redis입니다(server/redis-store.ts).
+ * 저장소는 Vercel 마켓플레이스의 Upstash Redis입니다(server/redis-store.ts). 키는 pa:v2:sess:{sid}입니다.
  */
-import {createRedisStore} from '../server/redis-store.js';
+import {createRedisBackend} from '../server/redis-store.js';
 import {getRoom, postAction, type ServiceResponse} from '../server/room-service.js';
+
+const AUTH = {password: process.env.ADMIN_PASSWORD, isRequired: true};
 
 function respond({status, body}: ServiceResponse): Response {
   return Response.json(body, {status, headers: {'Cache-Control': 'no-store'}});
 }
 
 export async function GET(request: Request): Promise<Response> {
-  return respond(await getRoom(createRedisStore(), new URL(request.url).searchParams.get('viewer')));
+  const sid = new URL(request.url).searchParams.get('sid');
+  return respond(await getRoom(createRedisBackend(), {sid, password: request.headers.get('x-admin-password')}, AUTH));
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -23,5 +26,5 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return respond({status: 400, body: {error: '요청 본문을 읽지 못했습니다.'}});
   }
-  return respond(await postAction(createRedisStore(), input, {password: process.env.ADMIN_PASSWORD, isRequired: true}));
+  return respond(await postAction(createRedisBackend(), input, AUTH));
 }

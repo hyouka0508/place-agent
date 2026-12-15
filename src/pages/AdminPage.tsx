@@ -32,6 +32,7 @@ const ONBOARDING = {
   entry: 'A01 진입',
   intro: 'A02 소개',
   connect: 'A03 서비스 연결',
+  conditions: '이번 만남 조건',
   info: 'A04-1 기본 정보',
   review: 'A04-2 정보 확인',
   done: '마침',
