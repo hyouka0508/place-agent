@@ -11,13 +11,29 @@
  * - 피그마의 상태 표시줄(9:41, 신호, 와이파이, 배터리)은 그리지 않습니다. 휴대폰에는 휴대폰의 상태 표시줄이 있고,
  *   데스크톱에서는 화면 틀이 브라우저에 꽉 차서 휴대폰 모양이 아니기 때문입니다(2026-12-05 팀 요청).
  *
+ * - 메뉴 버튼을 짧게 누르면 왼쪽에서 대화 기록 서랍이 열립니다(2026-12-15 사용자 요청, C3, src/components/history/).
+ *   친구(민지, 서연)와 나눈 말과 그린이가 친구 에이전트와 주고받은 말을 봅니다. 대화 화면에는 최종 결정만 나옵니다.
+ *   새 기록이 있으면 메뉴 버튼에 작은 빨간 점이 붙습니다. 서랍을 닫으면 메뉴 버튼으로 초점이 돌아옵니다.
+ *   서랍은 대화 화면(ChatContext) 안에서만 엽니다. 바깥에서 쓰거나 onMenuClick을 넘기면 예전처럼 그 함수만 부릅니다.
  * - 메뉴 버튼을 길게(0.7초) 누르면 진행자 화면(?user=admin)으로 갑니다(2026-12-07 팀 요청). 진행자 화면은 비밀번호를 묻습니다.
  *   마우스와 손가락 모두 됩니다. 누른 채로 손가락을 움직이거나(화면 넘기기) 떼면 취소합니다.
+ *   길게 누른 뒤 손을 뗄 때 생기는 클릭은 버려서 서랍이 같이 열리지 않게 합니다.
  *
  * 겹쳐 놓기 위한 위치 값은 인라인 스타일로 넣었습니다. Astryx에는 겹치는 헤더를 만드는 부품이 없습니다.
  * 이 부품을 쓰는 화면의 바깥 틀은 position: relative여야 합니다(src/App.tsx).
  */
-import {useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode} from 'react';
+import {
+  use,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
@@ -25,6 +41,11 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {Token} from '@astryxdesign/core/Token';
 import {Menu} from 'lucide-react';
 import type {MascotState} from '../assets';
+import {ChatContext, type ChatContextValue} from '../state/room';
+import HistoryDrawer from './history/HistoryDrawer';
+import {latestHistoryId} from './history/model';
+import {NewDot} from './history/parts';
+import {useHistorySeen} from './history/useHistorySeen';
 import Mascot from './Mascot';
 
 const HEADER: CSSProperties = {
@@ -53,7 +74,15 @@ const TITLE_BAR: CSSProperties = {position: 'relative'};
 
 const CLICKABLE: CSSProperties = {pointerEvents: 'auto'};
 // 길게 누르는 동안 휴대폰이 글자 선택이나 미리보기 메뉴를 띄우지 않게 합니다.
-const MENU_HOLD: CSSProperties = {...CLICKABLE, WebkitTouchCallout: 'none', WebkitUserSelect: 'none', userSelect: 'none'};
+const MENU_HOLD: CSSProperties = {
+  ...CLICKABLE,
+  position: 'relative',
+  WebkitTouchCallout: 'none',
+  WebkitUserSelect: 'none',
+  userSelect: 'none',
+};
+// 메뉴 버튼 오른쪽 위의 '새 기록' 점 자리입니다.
+const MENU_DOT: CSSProperties = {position: 'absolute', insetBlockStart: 'var(--spacing-1)', insetInlineEnd: 'var(--spacing-1)', pointerEvents: 'none'};
 
 const HOLD_MS = 700;
 const MOVE_CANCEL_PX = 10;
@@ -63,14 +92,26 @@ const openAdmin = () => window.location.assign('?user=admin');
 function useHold(onHold: () => void) {
   const timer = useRef<number | undefined>(undefined);
   const start = useRef({x: 0, y: 0});
+  const held = useRef(false);
   const cancel = () => window.clearTimeout(timer.current);
   useEffect(() => cancel, []);
   return {
     onPointerDown: (event: PointerEvent) => {
       if (event.button !== 0) return;
       start.current = {x: event.clientX, y: event.clientY};
+      held.current = false;
       cancel();
-      timer.current = window.setTimeout(onHold, HOLD_MS);
+      timer.current = window.setTimeout(() => {
+        held.current = true;
+        onHold();
+      }, HOLD_MS);
+    },
+    // 길게 누른 뒤의 클릭은 짧게 누르기(서랍 열기)로 치지 않습니다.
+    onClickCapture: (event: MouseEvent) => {
+      if (!held.current) return;
+      held.current = false;
+      event.preventDefault();
+      event.stopPropagation();
     },
     onPointerMove: (event: PointerEvent) => {
       const dx = Math.abs(event.clientX - start.current.x);
@@ -105,13 +146,55 @@ type AppHeaderProps = {
   endButton?: ReactNode;
 };
 
-export default function AppHeader({
+export default function AppHeader(props: AppHeaderProps) {
+  const chat = use(ChatContext);
+  if (chat && !props.onMenuClick && props.hasMenuButton !== false) return <HeaderWithHistory {...props} chat={chat} />;
+  return <HeaderBar {...props} />;
+}
+
+/** 대화 화면 안의 헤더입니다. 메뉴 버튼을 짧게 누르면 대화 기록 서랍을 엽니다. */
+function HeaderWithHistory({chat, ...props}: AppHeaderProps & {chat: ChatContextValue}) {
+  const {room, send} = chat;
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const seen = useHistorySeen(room);
+  const hasNew = latestHistoryId(room) > (seen.seen.drawer ?? 0);
+  const track = useCallback(
+    (event: string, data?: Record<string, string | number | boolean | null>) => send({type: 'track', event, data}),
+    [send],
+  );
+  const open = () => {
+    track('history_open', {unread: hasNew});
+    setIsOpen(true);
+  };
+  const close = () => {
+    setIsOpen(false);
+    menuRef.current?.focus();
+  };
+  return (
+    <>
+      <HeaderBar {...props} onMenuClick={open} hasNew={hasNew} isMenuExpanded={isOpen} menuRef={menuRef} />
+      <HistoryDrawer isOpen={isOpen} onClose={close} room={room} seen={seen} onTrack={track} />
+    </>
+  );
+}
+
+type HeaderBarProps = AppHeaderProps & {
+  hasNew?: boolean;
+  isMenuExpanded?: boolean;
+  menuRef?: Ref<HTMLButtonElement>;
+};
+
+function HeaderBar({
   mascotState = 'Default',
   name = '그린이',
   hasMenuButton = true,
   onMenuClick,
   endButton,
-}: AppHeaderProps) {
+  hasNew = false,
+  isMenuExpanded,
+  menuRef,
+}: HeaderBarProps) {
   const hold = useHold(openAdmin);
   return (
     <VStack as="header" style={HEADER}>
@@ -125,12 +208,19 @@ export default function AppHeader({
         <HStack style={MENU_HOLD} {...hold}>
           {hasMenuButton && (
             <Button
+              ref={menuRef}
               variant="float"
               isIconOnly
-              label="메뉴"
+              label={isMenuExpanded === undefined ? '메뉴' : hasNew ? '대화 기록 열기, 새 기록 있음' : '대화 기록 열기'}
+              aria-expanded={isMenuExpanded}
               icon={<Icon icon={Menu} size="lg" />}
               onClick={onMenuClick}
             />
+          )}
+          {hasMenuButton && hasNew && (
+            <HStack style={MENU_DOT} aria-hidden>
+              <NewDot />
+            </HStack>
           )}
         </HStack>
         <HStack style={CLICKABLE}>{endButton}</HStack>

@@ -1,0 +1,262 @@
+/**
+ * 좌상단 햄버거 메뉴를 누르면 열리는 대화 기록 서랍입니다(2026-12-15 사용자 요청, C3).
+ *
+ * - 서랍은 왼쪽에서 밀려 나오고, 오른쪽의 어두운 바탕을 누르거나 Esc를 누르면 닫힙니다.
+ *   화면 틀(최대 600px) 안에서만 열리도록 틀 기준으로 겹쳐 놓습니다(src/App.tsx의 position: relative).
+ * - 모양은 네이버 지도 'AI 플레이스 에이전트'의 대화 기록 목록(캡처 26)을 따랐습니다: 회색 바탕, 흰 둥근 '지금 대화' 줄, 작은 구역 이름, 목록 줄.
+ * - 목록: 모임 방(지금 대화), 친구(민지, 서연), 에이전트끼리 나눈 대화. 새 기록이 있으면 줄 끝에 빨간 점이 붙습니다.
+ * - 대화를 누르면 화면 전체에 그 대화가 오른쪽에서 밀려 나옵니다(ThreadView). '대화 목록'으로 돌아옵니다.
+ * - 대화 화면(채팅)에는 최종 결정만 나오고, 에이전트끼리 주고받은 말은 여기에서만 봅니다.
+ * - 열고 닫기, 대화 열기는 내부 기록(track)으로 남깁니다: history_open, history_thread_open, history_close(열려 있던 시간 ms).
+ *
+ * 진행자 화면으로 가는 길(메뉴 버튼 0.7초 길게 누르기)은 AppHeader가 그대로 맡습니다.
+ */
+import {useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref} from 'react';
+import {Button} from '@astryxdesign/core/Button';
+import {HStack} from '@astryxdesign/core/HStack';
+import {Icon} from '@astryxdesign/core/Icon';
+import {VStack} from '@astryxdesign/core/Stack';
+import {Text} from '@astryxdesign/core/Text';
+import {PanelLeftClose} from 'lucide-react';
+import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
+import {Pressable} from '../Pressable';
+import {MEETING} from '../../shared/people';
+import type {Room} from '../../shared/room';
+import {clockText, FRIEND_THREADS, latestHistoryId, threadSummary, type HistoryThreadId, type ThreadSummary} from './model';
+import {NewDot, SpeakerAvatar} from './parts';
+import ThreadView from './ThreadView';
+import type {useHistorySeen} from './useHistorySeen';
+
+const MotionStack = motion.create(VStack);
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+// 서랍을 화면 틀 위에 겹칩니다. 헤더(zIndex 1)와 입력창보다 위입니다. 시트와 사진 보기는 dialog라 이보다 위에 뜹니다.
+const ROOT: CSSProperties = {position: 'absolute', inset: 0, zIndex: 20};
+const SCRIM: CSSProperties = {position: 'absolute', inset: 0, backgroundColor: 'var(--color-overlay)'};
+const PANEL: CSSProperties = {
+  position: 'absolute',
+  insetBlock: 0,
+  insetInlineStart: 0,
+  width: '86%',
+  maxWidth: 'calc(var(--pa-frame-width) * 0.6)',
+  backgroundColor: 'var(--color-background-muted)',
+  paddingBlockStart: 'var(--pa-header-top)',
+  boxShadow: '0 0 24px var(--color-shadow)',
+  outline: 'none',
+};
+const SCROLL: CSSProperties = {overflowY: 'auto', flex: 1, minHeight: 0};
+// '지금 대화' 줄: 흰 둥근 칸(네이버 '새 대화' 줄과 같은 자리).
+const CURRENT_ROW: CSSProperties = {backgroundColor: 'var(--color-background-body)', borderRadius: 'var(--pa-radius-notice)'};
+const ROW: CSSProperties = {borderRadius: 'var(--pa-radius-notice)'};
+const SHRINK_0: CSSProperties = {flexShrink: 0};
+const MIN_0: CSSProperties = {minWidth: 0};
+// 에이전트 대화 줄의 겹친 아바타 세 개(그린이, 민지, 서연)
+const STACKED: CSSProperties = {marginInlineStart: 'calc(var(--spacing-3) * -1)'};
+
+type Seen = ReturnType<typeof useHistorySeen>;
+
+type HistoryDrawerProps = {
+  isOpen: boolean;
+  onClose: () => void;
+  room: Room;
+  seen: Seen;
+  /** 내부 기록(track)을 남깁니다. */
+  onTrack: (event: string, data?: Record<string, string | number | boolean | null>) => void;
+};
+
+export default function HistoryDrawer({isOpen, onClose, room, seen, onTrack}: HistoryDrawerProps) {
+  const reduce = useReducedMotion();
+  const [thread, setThread] = useState<HistoryThreadId | null>(null);
+  const openedAt = useRef(0);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const {markSeen} = seen;
+  const latest = latestHistoryId(room);
+
+  // 열 때: 메뉴 버튼의 점을 지우고, 닫기 버튼에 초점을 둡니다. 닫을 때 대화 화면을 접어 두므로 다시 열면 목록부터 보입니다.
+  useEffect(() => {
+    if (!isOpen) return;
+    openedAt.current = Date.now();
+    const timer = window.setTimeout(() => closeRef.current?.focus(), 0);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+  useEffect(() => {
+    if (isOpen) markSeen('drawer', latest);
+  }, [isOpen, latest, markSeen]);
+
+  const close = () => {
+    onTrack('history_close', {ms: Date.now() - openedAt.current, thread: thread ?? 'list'});
+    setThread(null);
+    onClose();
+  };
+  const openThread = (id: HistoryThreadId) => {
+    onTrack('history_thread_open', {thread: id});
+    setThread(id);
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    if (thread) setThread(null);
+    else close();
+  };
+
+  const duration = reduce ? 0 : 0.28;
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <VStack key="history" style={ROOT} onKeyDown={onKeyDown}>
+          <MotionStack
+            style={SCRIM}
+            aria-hidden
+            onClick={close}
+            initial={{opacity: 0}}
+            animate={{opacity: 1}}
+            exit={{opacity: 0}}
+            transition={{duration}}
+          />
+          <MotionStack
+            role="dialog"
+            aria-modal="true"
+            aria-label="대화 기록"
+            style={PANEL}
+            initial={{x: '-100%'}}
+            animate={{x: 0}}
+            exit={{x: '-100%'}}
+            transition={{duration, ease: EASE_OUT}}>
+            <ThreadList room={room} seen={seen.seen} onOpenThread={openThread} onClose={close} closeRef={closeRef} />
+          </MotionStack>
+          <AnimatePresence>
+            {thread && (
+              <ThreadView
+                key={thread}
+                room={room}
+                thread={thread}
+                onBack={() => setThread(null)}
+                onClose={close}
+                onSeen={(id) => markSeen(thread, id)}
+                duration={duration}
+              />
+            )}
+          </AnimatePresence>
+        </VStack>
+      )}
+    </AnimatePresence>
+  );
+}
+
+type ThreadListProps = {
+  room: Room;
+  seen: Seen['seen'];
+  onOpenThread: (thread: HistoryThreadId) => void;
+  onClose: () => void;
+  closeRef: Ref<HTMLButtonElement>;
+};
+
+function ThreadList({room, seen, onOpenThread, onClose, closeRef}: ThreadListProps) {
+  const friends = FRIEND_THREADS.map((id) => threadSummary(room, id));
+  const agents = threadSummary(room, 'agents');
+  const isNew = (summary: ThreadSummary) => summary.lastId > (seen[summary.thread] ?? 0);
+  return (
+    <VStack height="100%">
+      <HStack height="var(--pa-header-button-size)" paddingInline={4} hAlign="between" vAlign="center" style={SHRINK_0}>
+        <Text size="lg" weight="bold">
+          대화 기록
+        </Text>
+        <Button ref={closeRef} variant="ghost" isIconOnly label="대화 기록 닫기" icon={<Icon icon={PanelLeftClose} size="lg" />} onClick={onClose} />
+      </HStack>
+      <VStack gap={6} paddingInline={3} paddingBlockStart={4} paddingBlockEnd={8} style={SCROLL}>
+        <Pressable label="모임 방으로 돌아가기" onClick={onClose} isRow width="100%" style={CURRENT_ROW}>
+          <HStack gap={3} vAlign="center" padding={3} width="100%">
+            <SpeakerAvatar from="greeni" size="md" />
+            <VStack gap={0.5} width="100%" style={MIN_0}>
+              <Text weight="bold">그린이와 모임 정하기</Text>
+              <Text type="supporting" maxLines={1}>
+                {room.meeting ? `${MEETING.dateTime} · ${MEETING.size}명` : '지금 보고 있는 대화예요'}
+              </Text>
+            </VStack>
+          </HStack>
+        </Pressable>
+
+        <VStack gap={1}>
+          <SectionLabel>친구</SectionLabel>
+          {room.meeting ? (
+            friends.map((summary) => (
+              <ThreadRow key={summary.thread} summary={summary} isNew={isNew(summary)} onClick={() => onOpenThread(summary.thread)} />
+            ))
+          ) : (
+            <EmptyNote>모임을 만들면 민지 님, 서연 님과 나눈 말이 여기에 쌓여요.</EmptyNote>
+          )}
+        </VStack>
+
+        <VStack gap={1}>
+          <SectionLabel>에이전트끼리 나눈 대화</SectionLabel>
+          {room.meeting ? (
+            <ThreadRow summary={agents} isNew={isNew(agents)} onClick={() => onOpenThread('agents')} />
+          ) : (
+            <EmptyNote>그린이가 친구 에이전트와 주고받은 말이 여기에 쌓여요.</EmptyNote>
+          )}
+        </VStack>
+      </VStack>
+    </VStack>
+  );
+}
+
+function SectionLabel({children}: {children: string}) {
+  return (
+    <HStack paddingInline={3} paddingBlockEnd={1}>
+      <Text type="supporting" size="xsm" weight="medium">
+        {children}
+      </Text>
+    </HStack>
+  );
+}
+
+function EmptyNote({children}: {children: string}) {
+  return (
+    <HStack paddingInline={3} paddingBlock={2}>
+      <Text type="supporting">{children}</Text>
+    </HStack>
+  );
+}
+
+function ThreadRow({summary, isNew, onClick}: {summary: ThreadSummary; isNew: boolean; onClick: () => void}) {
+  const isAgents = summary.thread === 'agents';
+  return (
+    <Pressable onClick={onClick} isRow width="100%" style={ROW} label={`${summary.title} 대화 보기${isNew ? ', 새 기록 있음' : ''}`}>
+      <HStack gap={3} vAlign="center" padding={3} width="100%">
+        {isAgents ? (
+          <HStack style={SHRINK_0} paddingInlineEnd={0}>
+            <SpeakerAvatar from="greeni" size="sm" />
+            <HStack style={STACKED}>
+              <SpeakerAvatar from="minjiAgent" size="sm" />
+            </HStack>
+            <HStack style={STACKED}>
+              <SpeakerAvatar from="seoyeonAgent" size="sm" />
+            </HStack>
+          </HStack>
+        ) : (
+          <HStack style={SHRINK_0}>
+            <SpeakerAvatar from={summary.thread as 'minji' | 'seoyeon'} size="md" />
+          </HStack>
+        )}
+        <VStack gap={0.5} width="100%" style={MIN_0}>
+          <HStack gap={2} hAlign="between" vAlign="center">
+            <Text weight="bold" maxLines={1}>
+              {summary.title}
+            </Text>
+            {summary.lastAt !== undefined && (
+              <Text type="supporting" size="xsm" style={SHRINK_0}>
+                {clockText(summary.lastAt)}
+              </Text>
+            )}
+          </HStack>
+          <HStack gap={2} vAlign="center">
+            <Text type="supporting" maxLines={1}>
+              {isAgents && summary.count > 0 ? `${summary.count}번 주고받았어요 · ${summary.preview}` : summary.preview}
+            </Text>
+            {isNew && <NewDot />}
+          </HStack>
+        </VStack>
+      </HStack>
+    </Pressable>
+  );
+}
