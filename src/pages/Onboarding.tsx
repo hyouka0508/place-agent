@@ -2,39 +2,28 @@
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
-import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import {VStack} from '@astryxdesign/core/Stack';
-import {Switch} from '@astryxdesign/core/Switch';
 import {Text} from '@astryxdesign/core/Text';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
 import {Check} from 'lucide-react';
-import {mascotMedia, onboardingImages} from '../assets';
+import {onboardingImages} from '../assets';
 import {MeetingRows} from '../cards/InviteCards';
 import {CardTitle} from '../components/cards';
 import ChatInput from '../components/ChatInput';
 import PlaceSheet from '../components/PlaceSheet';
 import {logEvent} from '../survey/log';
 import {useScreenLog} from '../survey/useScreenLog';
-import {Pressable} from '../components/Pressable';
-import {ChoiceChips} from '../components/chips';
 import {CardReveal, MotionEntry, MotionPart, TypedText} from '../components/chatMotion';
 import {AgentMessage, AgentText} from '../components/messages';
 import {cardRevealMs, typingMs} from '../components/useReveal';
-import {CiteChip, OnboardingFrame, OnboardingTitle, ServiceIcon} from '../components/onboarding';
+import {OnboardingFrame, OnboardingTitle, ServiceIcon} from '../components/onboarding';
+import {ServiceAccordion} from '../components/connect/ServiceAccordion';
 import {useStudy} from '../survey/studyContext';
-import {
-  CONNECT_BENEFITS,
-  NAVER_SERVICES,
-  SERVICE_BY_ID,
-  SERVICE_IDS,
-  type BenefitId,
-  type NaverService,
-  type ServiceId,
-} from '../assets/services/naverServices';
+import {NAVER_SERVICES, SERVICE_BY_ID, SERVICE_IDS, type ServiceId} from '../assets/services/naverServices';
 import type {Action} from '../shared/actions';
 import {AGENT_NAME, MEETING, type UserId} from '../shared/people';
 import {nameOf, type Person} from '../shared/room';
@@ -234,12 +223,17 @@ function IntroScreen({send, isSending}: StepProps) {
               </HStack>
             ))}
           </VStack>
+          {/* 토스페이스 라이선스가 요구하는 출처 표시입니다(투표 카드의 '미리 알아둘 점' 등에서 씀). 응답자가 한 번은 보는 첫 화면 아래에 작게 둡니다. */}
+          <Text size="sm" color="secondary" style={{wordBreak: 'keep-all'}}>
+            이 페이지에는 토스팀에서 제공한 토스페이스가 적용되어 있습니다.
+          </Text>
         </VStack>
       </VStack>
-      <VStack gap={3} paddingInline={5} paddingBlockStart={3} style={{paddingBlockEnd: 'max(var(--spacing-4), env(safe-area-inset-bottom))', flexShrink: 0}}>
+      {/* 아래 고정 버튼은 다른 화면과 같게 좌우 16, Button lg 모양 그대로 둡니다(전에는 모서리 16, 좌우 20으로 따로 정했음). */}
+      <VStack gap={3} paddingInline={4} paddingBlockStart={3} style={{paddingBlockEnd: 'var(--pa-cta-bottom)', flexShrink: 0}}>
         {enabled && <Text weight="medium" style={{textAlign: 'center'}}>참여에 동의하시면 시작하기를 눌러 주세요.</Text>}
         <Button variant="primary" size="lg" label="시작하기" width="100%" isDisabled={isSending}
-          style={{borderRadius: 'var(--pa-study-radius)'}} onClick={() => send({type: 'goOnboarding', step: 'connect'})} />
+          onClick={() => send({type: 'goOnboarding', step: 'connect'})} />
       </VStack>
     </VStack>
   );
@@ -249,20 +243,20 @@ function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 }
 
-/* ---------- 네이버 연동 한 화면(R5 CONNECT-SPEC) ---------- */
+/* ---------- 네이버 연동 한 화면(피그마 907:336) ---------- */
 
 // 시연에서는 6개 모두 켜진 채 시작합니다(CONNECT-SPEC DEFAULT_ON = true).
 const DEFAULT_ON = true;
 const allServices = (isOn: boolean) => Object.fromEntries(SERVICE_IDS.map((id) => [id, isOn])) as Record<ServiceId, boolean>;
+/**
+ * 처음에 펼쳐 둘 줄입니다. 2026-12-16 팀 피드백("열리는 건 줄 몰랐어")으로, 첫 줄을 펼쳐 둬서 줄마다 펼칠 수 있다는 것을
+ * 보여 줍니다. 펼친 첫 줄은 가져와요·이렇게 써요·보지 않아요의 예시이기도 합니다. 처음 펼친 것은 기록(service_info_opened)에 남기지 않습니다.
+ */
+const FIRST_OPEN: ServiceId = SERVICE_IDS[0];
 
 const ROW_TEXT: CSSProperties = {flex: '1 1 0', minWidth: 0};
-const ROW_FLASH: CSSProperties = {backgroundColor: 'var(--color-background-muted)', transition: 'background-color var(--duration-fast) var(--ease-standard)'};
-const EXAMPLE_BOX: CSSProperties = {borderRadius: 'var(--radius-inner)', backgroundColor: 'var(--color-background-muted)'};
-// 펼친 내용은 아이콘(24)과 간격(12) 뒤, 서비스 이름과 같은 줄에서 시작합니다.
-const DETAIL_INDENT: CSSProperties = {paddingInlineStart: 'calc(var(--spacing-8) + var(--spacing-3))'};
-const STRIKE: CSSProperties = {textDecoration: 'line-through'};
-const LIT: CSSProperties = {backgroundColor: 'var(--color-background-yellow)', borderRadius: 'var(--radius-inner)'};
-const MASCOT: CSSProperties = {width: '32px', height: '32px', borderRadius: 'var(--pa-radius-full)', objectFit: 'cover', flexShrink: 0};
+// 전체 선택 버튼의 글자를 카드 오른쪽 끝과 맞춥니다(작은 버튼의 좌우 여백만큼 당김).
+const SELECT_ALL: CSSProperties = {marginInlineEnd: 'calc(-1 * var(--pa-button-sm-padding))'};
 
 type LoadingState = {ids: ServiceId[]; done: number; isFinished: boolean};
 
@@ -270,58 +264,33 @@ function ConnectScreen({person, send, isSending}: StepProps) {
   const {waitingForConnection} = useStudy();
   const saved = person.onboarding !== 'connect';
   const [on, setOn] = useState<Record<ServiceId, boolean>>(() => saved ? {...allServices(false), ...Object.fromEntries(person.services.map(id => [id,true]))} : allServices(DEFAULT_ON));
-  const [openRow, setOpenRow] = useState<ServiceId | null>(null);
-  const [isSourcesOpen, setIsSourcesOpen] = useState(true);
-  const [flashRow, setFlashRow] = useState<ServiceId | null>(null);
-  const [benefitId, setBenefitId] = useState<BenefitId>('proactive');
-  const [openCite, setOpenCite] = useState<number | null>(null);
+  const [openRow, setOpenRow] = useState<ServiceId | null>(FIRST_OPEN);
   const [loading, setLoading] = useState<LoadingState | null>(null);
   const timers = useRef<number[]>([]);
   // 연결 시트가 뜨면 시트로, 닫히면 연결 화면으로 돌아간 것으로 남깁니다. 단계 화면 이름은 SurveyGate와 같게 씁니다.
   useScreenLog(loading ? 'connect_done_sheet' : 'onboarding:connect');
 
   useEffect(() => {
-    logEvent('connect_benefit_view', {benefit: 'proactive', via: 'default'});
     const pending = timers.current;
     return () => pending.forEach((id) => window.clearTimeout(id));
   }, []);
 
   const onIds = SERVICE_IDS.filter((id) => on[id]);
   const count = onIds.length;
-  const benefit = CONNECT_BENEFITS.find((item) => item.id === benefitId) ?? CONNECT_BENEFITS[0];
+  const isAll = count === SERVICE_IDS.length;
 
-  const toggle = (id: ServiceId, isOn: boolean, via: 'row' | 'preview_link') => {
+  const toggle = (id: ServiceId, isOn: boolean) => {
     setOn((prev) => ({...prev, [id]: isOn}));
-    logEvent('connect_switch', {service: id, on: isOn, via});
+    logEvent('connect_switch', {service: id, on: isOn, via: 'row'});
   };
-  const toggleAll = (isOn: boolean) => {
+  const toggleAll = (isOn: boolean, via: 'select_all' | 'skip') => {
     setOn(allServices(isOn));
-    logEvent('connect_switch', {service: 'all', on: isOn, via: 'master'});
+    logEvent('connect_switch', {service: 'all', on: isOn, via});
   };
-  const toggleRow = (id: ServiceId) => {
-    const next = openRow === id ? null : id;
-    setOpenRow(next);
-    if (next) logEvent('service_info_opened', {service: next, via: 'row'});
-  };
-  const showRow = (id: ServiceId) => {
-    setOpenCite(null);
-    setIsSourcesOpen(true);
-    setOpenRow(id);
-    setFlashRow(id);
-    timers.current.push(window.setTimeout(() => setFlashRow(null), 900));
-    timers.current.push(
-      window.setTimeout(() => document.getElementById(`connect-row-${id}`)?.scrollIntoView({behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center'}), 50),
-    );
-    logEvent('service_info_opened', {service: id, via: 'preview_link'});
-  };
-  const pickBenefit = (id: BenefitId) => {
-    setBenefitId(id);
-    setOpenCite(null);
-    logEvent('connect_benefit_view', {benefit: id, via: 'chip'});
-  };
-  const openCiteAt = (index: number, service: ServiceId, isOpen: boolean) => {
-    setOpenCite(isOpen ? index : null);
-    if (isOpen) logEvent('connect_cite_tap', {benefit: benefitId, service});
+  // 한 번에 한 줄만 펼칩니다. 다른 줄을 펼치면 앞 줄은 접힙니다.
+  const openChange = (id: ServiceId, isOpen: boolean) => {
+    setOpenRow(isOpen ? id : null);
+    if (isOpen) logEvent('service_info_opened', {service: id, via: 'row'});
   };
 
   const connect = () => {
@@ -349,7 +318,7 @@ function ConnectScreen({person, send, isSending}: StepProps) {
   }, [saved, waitingForConnection, selected]);
   const skip = (via: 'later' | 'none') => {
     logEvent('connect_skip', {via});
-    toggleAll(false);
+    toggleAll(false, 'skip');
     send({type: 'saveServices', services: []});
   };
 
@@ -380,103 +349,19 @@ function ConnectScreen({person, send, isSending}: StepProps) {
             {!saved && count > 0 && <Button variant="ghost" label="나중에 할게요" width="100%" isDisabled={isSending || loading !== null} onClick={() => skip('later')} />}
           </VStack>
         }>
-        <OnboardingTitle title="내 네이버를 연결하면 약속 준비가 빨라져요" description="체험용 가상 연결이에요. 실제 네이버 기록은 가져오지 않아요." />
-        <VStack gap={4} paddingInline={4} paddingBlockEnd={2}>
-          <Card width="100%" padding={0}>
-            <VStack>
-              <HStack gap={3} vAlign="center" paddingInline={4} paddingBlock={3}>
-                <VStack gap={0.5} style={ROW_TEXT}>
-                  <Text weight="bold">네이버 계정 연결</Text>
-                  <Text size="sm" color="secondary">
-                    내 네이버 계정
-                  </Text>
-                </VStack>
-                <Switch label="네이버 계정 연결" isLabelHidden value={count > 0} onChange={toggleAll} />
-              </HStack>
-              <Divider />
-              <VStack paddingInline={4} paddingBlock={2}>
-                <Collapsible
-                  isOpen={isSourcesOpen}
-                  onOpenChange={(isOpen) => {
-                    setIsSourcesOpen(isOpen);
-                    logEvent('connect_sources_toggle', {open: isOpen});
-                  }}
-                  trigger={
-                    <HStack gap={2} vAlign="center" aria-label={count + '개 서비스 연결 설정'}>
-                      <HStack gap={1} vAlign="center" aria-hidden>
-                        {onIds.slice(0, 3).map((id) => (
-                          <ServiceIcon key={id} id={id} size={24} />
-                        ))}
-                      </HStack>
-                      {count > 3 && <Text size="sm" weight="bold">외 {count - 3}개</Text>}
-                      {!count && <Text size="sm" color="secondary">연결할 서비스가 없어요</Text>}
-                    </HStack>
-                  }>
-                  <VStack paddingBlockStart={1}>
-                    {NAVER_SERVICES.map((service) => (
-                      <ServiceRow
-                        key={service.id}
-                        service={service}
-                        isOn={on[service.id]}
-                        isOpen={openRow === service.id}
-                        isFlashing={flashRow === service.id}
-                        onToggle={(isOn) => toggle(service.id, isOn, 'row')}
-                        onOpen={() => toggleRow(service.id)}
-                      />
-                    ))}
-                  </VStack>
-                </Collapsible>
-              </VStack>
-            </VStack>
-          </Card>
-        </VStack>
-        <VStack gap={3} paddingInline={4} paddingBlock={5}>
-          <Text as="h2" size="lg" weight="bold">
-            연결하면 이렇게 달라져요
-          </Text>
-          <ChoiceChips
-            label="연결하면 좋아지는 점"
-            type="single"
-            options={CONNECT_BENEFITS.map((item) => ({value: item.id, label: item.label}))}
-            value={benefitId}
-            onChange={(value) => value && pickBenefit(value as BenefitId)}
-          />
-          <Card width="100%">
-            <VStack gap={3}>
-              <HStack gap={2} vAlign="center">
-                <img src={mascotMedia.Default.image} alt="" style={MASCOT} />
-                <Text weight="bold">{AGENT_NAME}</Text>
-              </HStack>
-              <VStack gap={2}>
-                {benefit.parts.map((part, index) => (
-                  <HStack key={`${benefit.id}-${index}`} gap={1.5} vAlign="center" wrap="wrap">
-                    <Text style={openCite === index ? LIT : undefined}>{part.text}</Text>
-                    {part.service && (
-                      <CiteChip
-                        service={part.service}
-                        isOn={on[part.service]}
-                        isOpen={openCite === index}
-                        onOpenChange={(isOpen) => openCiteAt(index, part.service as ServiceId, isOpen)}
-                        onAction={() => {
-                          const id = part.service as ServiceId;
-                          if (on[id]) showRow(id);
-                          else toggle(id, true, 'preview_link');
-                        }}
-                      />
-                    )}
-                  </HStack>
-                ))}
-              </VStack>
-              <VStack gap={0.5} padding={3} style={EXAMPLE_BOX}>
-                <Text size="xsm" weight="bold" color="secondary">
-                  연결 안 하면
-                </Text>
-                <Text size="sm" color="secondary">
-                  {benefit.without}
-                </Text>
-              </VStack>
-            </VStack>
-          </Card>
+        {/* 피그마 부제('아래 연동은 가상 연동이에요. 실제 연동과는 관련 없어요.')는 같은 뜻을 더 짧게 썼습니다. */}
+        <OnboardingTitle title="가져올 기록을 확인해 주세요" description="체험용 가상 연결이에요. 실제 네이버 기록은 가져오지 않아요." />
+        <VStack gap={2} paddingInline={4} paddingBlockEnd={6}>
+          {/* 2026-12-07 팀이 정한 '전체 선택' 줄입니다. 피그마에는 없지만 모두 끈 뒤 다시 켜는 길이 필요해서 목록 위에 작게 둡니다. */}
+          <HStack gap={2} hAlign="between" vAlign="center">
+            <Text type="supporting" aria-live="polite">
+              {count ? `${SERVICE_IDS.length}개 중 ${count}개를 가져와요` : '가져올 기록을 골라 주세요'}
+            </Text>
+            {!saved && (
+              <Button variant="ghost" size="sm" label={isAll ? '전체 해제' : '전체 선택'} style={SELECT_ALL} onClick={() => toggleAll(!isAll, 'select_all')} />
+            )}
+          </HStack>
+          <ServiceAccordion services={NAVER_SERVICES} on={on} openId={openRow} onToggle={toggle} onOpenChange={openChange} isLocked={saved} />
         </VStack>
       </OnboardingFrame>
       <PlaceSheet
@@ -508,7 +393,7 @@ function ConnectScreen({person, send, isSending}: StepProps) {
                   {SERVICE_BY_ID[id].name}
                 </Text>
                 <Text size="sm" color="secondary">
-                  {SERVICE_BY_ID[id].takes.split(',')[0]}
+                  {SERVICE_BY_ID[id].takes[0]}
                 </Text>
               </VStack>
               {index < loading.done ? <Icon icon={Check} size="md" color="success" label="가져왔어요" /> : <Spinner size="sm" aria-label="가져오는 중" />}
@@ -517,65 +402,5 @@ function ConnectScreen({person, send, isSending}: StepProps) {
         </VStack>
       </PlaceSheet>
     </>
-  );
-}
-
-type ServiceRowProps = {
-  service: NaverService;
-  isOn: boolean;
-  isOpen: boolean;
-  isFlashing: boolean;
-  onToggle: (isOn: boolean) => void;
-  onOpen: () => void;
-};
-
-/** 서비스 한 줄입니다. 글을 누르면 펼쳐서 가져오는 것과 안 가져오는 것을 보여 주고, 오른쪽 스위치로 켜고 끕니다. 한 번에 한 줄만 펼칩니다. */
-function ServiceRow({service, isOn, isOpen, isFlashing, onToggle, onOpen}: ServiceRowProps) {
-  return (
-    <VStack id={`connect-row-${service.id}`} gap={3} paddingBlock={3} style={isFlashing ? ROW_FLASH : undefined}>
-      <HStack gap={3} vAlign="center">
-        <ServiceIcon id={service.id} isOff={!isOn} />
-        <Pressable onClick={onOpen} gap={0.5} style={ROW_TEXT}>
-          <Text weight="bold" color={isOn ? 'primary' : 'secondary'}>
-            {service.name}
-          </Text>
-          <Text size="sm" color="secondary">
-            {service.line}
-          </Text>
-        </Pressable>
-        <Switch size="sm" label={`${service.name} 연결`} isLabelHidden value={isOn} onChange={onToggle} />
-      </HStack>
-      {isOpen && (
-        <VStack gap={2} style={DETAIL_INDENT}>
-          <DetailLine label="가져오는 것" value={service.takes} />
-          <DetailLine label="안 가져오는 것" value={service.skips} isStruck />
-          <DetailLine label="이렇게 써요" value={service.use} />
-          <DetailLine label="연결 안 하면" value={service.without} />
-          <VStack gap={0.5} padding={3} style={EXAMPLE_BOX}>
-            <HStack gap={2} vAlign="center">
-              <Text size="sm" weight="bold">
-                {service.example.title}
-              </Text>
-            </HStack>
-            <Text size="sm" color="secondary">
-              {service.example.detail}
-            </Text>
-          </VStack>
-        </VStack>
-      )}
-    </VStack>
-  );
-}
-
-function DetailLine({label, value, isStruck = false}: {label: string; value: string; isStruck?: boolean}) {
-  return (
-    <VStack gap={0.5}>
-      <Text size="xsm" weight="bold" color="secondary">
-        {label}
-      </Text>
-      <Text size="sm" style={isStruck ? STRIKE : undefined} color={isStruck ? 'secondary' : 'primary'}>
-        {value}
-      </Text>
-    </VStack>
   );
 }
