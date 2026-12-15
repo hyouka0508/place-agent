@@ -1,0 +1,567 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-11",
+ "slug": "11",
+ "hub": "gangnam",
+ "name": "풍년참숯갈비 강남점",
+ "category": "bbq",
+ "categoryLabel": "고기구이",
+ "foodTags": [
+  "meat"
+ ],
+ "scenarioRole": null,
+ "intro": "강남역 5번 출구 가까이에서 참숯에 돼지갈비와 생고기를 구워 먹는 고깃집이에요. 점심에는 찌개와 비빔밥 같은 식사 메뉴도 내요.",
+ "address": {
+  "road": "서울특별시 서초구 서초대로74길 29 서초파라곤 102호",
+  "jibun": "서울특별시 서초구 서초동 1327-29"
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "2호선·신분당선",
+  "exit": "5번 출구",
+  "meters": null,
+  "walkMinutes": 2
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:00-16:00",
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:00-16:00",
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:00-16:00",
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:00-16:00",
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:00-16:00",
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:00-16:00",
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:00-16:00",
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "다이닝코드 표기 기준 매일 10:00~22:00. 정기 휴무 표기 없음. 개점 시각은 방문 전 확인 권장.",
+  "known": true
+ },
+ "phone": "02-566-6630",
+ "naverPlaceId": "36936443",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/36936443",
+ "menu": [
+  {
+   "name": "돼지갈비",
+   "price": 20000,
+   "priceText": "20,000원",
+   "description": "숯불에 굽는 양념 돼지갈비",
+   "isSignature": true,
+   "photo": "11/photos/04.webp"
+  },
+  {
+   "name": "갈비살",
+   "price": 48000,
+   "priceText": "48,000원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "생목살 한접시",
+   "price": 36000,
+   "priceText": "36,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "11/photos/05.webp"
+  },
+  {
+   "name": "생삼겹살 반접시",
+   "price": 19000,
+   "priceText": "19,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "11/photos/07.webp"
+  },
+  {
+   "name": "생항정살 한접시",
+   "price": 39000,
+   "priceText": "39,000원",
+   "description": "국내산",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "모듬",
+   "price": 40000,
+   "priceText": "40,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "육회",
+   "price": 26000,
+   "priceText": "26,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "차돌된장",
+   "price": 9000,
+   "priceText": "9,000원",
+   "description": "점심 메뉴",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "생고기김치찌개",
+   "price": 10000,
+   "priceText": "10,000원",
+   "description": "점심 메뉴",
+   "isSignature": false,
+   "photo": "11/photos/08.webp"
+  },
+  {
+   "name": "육회비빔밥",
+   "price": 11000,
+   "priceText": "11,000원",
+   "description": "점심 메뉴",
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 30000,
+  "label": "1인 2~3만원"
+ },
+ "rating": 2.8,
+ "ratingSource": "diningcode (3명 평가)",
+ "visitorReviewCount": 3,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "숯불 향이 나요",
+   "count": null
+  },
+  {
+   "label": "역에서 가까워요",
+   "count": null
+  },
+  {
+   "label": "점심 찌개 메뉴",
+   "count": null
+  },
+  {
+   "label": "회식하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "반찬이 푸짐해요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "역 바로 앞이라 고기에 술 한잔하러 가기 편하다는 평이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "11/photos/05.webp"
+  },
+  {
+   "text": "숯불 향과 곁들이는 반찬 구성을 좋게 본 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "11/photos/08.webp"
+  },
+  {
+   "text": "양념갈비 간이 애매하고 고기 질이 평범하다는 아쉬운 평도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "11/photos/11.webp"
+  },
+  {
+   "text": "강남치고 무난한 가격이라는 의견과 비싸다는 의견이 갈려요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "11/photos/14.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "블로그 후기에만 주차 언급, 매장 정보로는 확인 안 됨",
+  "groupSeating": true,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": [
+   "단체 회식 방문 태그",
+   "룸 언급 1건",
+   "유아의자 태그",
+   "숯불 직화"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "11/photos/04.webp",
+   "kind": "food",
+   "dish": "양념돼지갈비 한상",
+   "width": 1080,
+   "height": 876,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/16.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/02.webp",
+   "kind": "food",
+   "dish": "돼지고기 한상",
+   "width": 1080,
+   "height": 855,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/05.webp",
+   "kind": "food",
+   "dish": "목살",
+   "width": 1080,
+   "height": 1004,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/06.webp",
+   "kind": "food",
+   "dish": "고추장불고기",
+   "width": 1080,
+   "height": 1128,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/07.webp",
+   "kind": "food",
+   "dish": "삼겹살",
+   "width": 1080,
+   "height": 994,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/08.webp",
+   "kind": "food",
+   "dish": "김치찌개",
+   "width": 1080,
+   "height": 1072,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/09.webp",
+   "kind": "food",
+   "dish": "삼겹살",
+   "width": 1080,
+   "height": 1037,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/10.webp",
+   "kind": "food",
+   "dish": "삼겹살",
+   "width": 1080,
+   "height": 1053,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/11.webp",
+   "kind": "food",
+   "dish": "양념돼지갈비",
+   "width": 1080,
+   "height": 1087,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/12.webp",
+   "kind": "food",
+   "dish": "뚝배기불고기",
+   "width": 1080,
+   "height": 958,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/13.webp",
+   "kind": "food",
+   "dish": "김치찌개",
+   "width": 1080,
+   "height": 1079,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/14.webp",
+   "kind": "food",
+   "dish": "돼지갈비 구이",
+   "width": 1080,
+   "height": 860,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/15.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 540,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/17.webp",
+   "kind": "food",
+   "dish": "숯불 목살 구이",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/18.webp",
+   "kind": "food",
+   "dish": "목살",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/19.webp",
+   "kind": "food",
+   "dish": "삼겹살",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/20.webp",
+   "kind": "food",
+   "dish": "양념돼지갈비",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/23.webp",
+   "kind": "food",
+   "dish": "삼겹살 구이",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/24.webp",
+   "kind": "food",
+   "dish": "삼겹살 구이",
+   "width": 720,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/26.webp",
+   "kind": "food",
+   "dish": "숯불 양념갈비",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/27.webp",
+   "kind": "food",
+   "dish": "양념돼지갈비",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/28.webp",
+   "kind": "food",
+   "dish": "숯불 돼지고기 구이",
+   "width": 1080,
+   "height": 1919,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/29.webp",
+   "kind": "food",
+   "dish": "돼지갈비 구이",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/30.webp",
+   "kind": "food",
+   "dish": "밑반찬",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/31.webp",
+   "kind": "food",
+   "dish": "제육볶음",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/32.webp",
+   "kind": "food",
+   "dish": "제육볶음",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/33.webp",
+   "kind": "food",
+   "dish": "밑반찬",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/34.webp",
+   "kind": "food",
+   "dish": "밑반찬",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/35.webp",
+   "kind": "food",
+   "dish": "밑반찬",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/36.webp",
+   "kind": "food",
+   "dish": "밑반찬",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/37.webp",
+   "kind": "food",
+   "dish": "돼지갈비 구이",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  },
+  {
+   "file": "11/photos/38.webp",
+   "kind": "food",
+   "dish": "양념돼지갈비 구이",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/36936443",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "서초구 서초동 강남역 5번 출구 쪽 매장으로 강남 허브 범위 안. 폐업 공지 없음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=ZnS2dzrfa3Di"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 다이닝코드 평가는 3건뿐이라 대표성이 낮음. 역 도보 1~2분은 다이닝코드에 실린 블로그 발췌 기준. 메뉴판·당근·메뉴판닷컴은 읽지 못함."
+ }
+}

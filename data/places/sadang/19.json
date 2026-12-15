@@ -1,0 +1,454 @@
+{
+ "schemaVersion": 1,
+ "id": "sadang-19",
+ "slug": "19",
+ "hub": "sadang",
+ "name": "표표마라탕 사당점",
+ "category": "chinese",
+ "categoryLabel": "중식",
+ "foodTags": [
+  "soup",
+  "spicy",
+  "meat",
+  "noodle"
+ ],
+ "scenarioRole": "국물",
+ "intro": "사당역 뒤 골목에 있는 마라탕·마라샹궈 집이에요. 볶음 요리와 꼬치까지 갖춰 혼밥부터 여럿이 나눠 먹기까지 두루 찾는 곳이에요.",
+ "address": {
+  "road": "서울 관악구 남현2길 8",
+  "jibun": "서울 관악구 남현동 1057-18"
+ },
+ "coord": null,
+ "station": {
+  "name": "사당역",
+  "line": "2·4호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": "15:00-16:30",
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": true
+   },
+   {
+    "day": "수",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": "15:00-16:30",
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": "15:00-16:30",
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": "15:00-16:30",
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": "15:00-16:30",
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:30",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": "15:00-16:30",
+    "closed": false
+   }
+  ],
+  "holiday": "매주 화요일",
+  "note": "다이닝코드 표기. 라스트오더 미표기. 한 블로그는 마감 22:30으로 적어 차이가 있음.",
+  "known": true
+ },
+ "phone": "0507-1361-5188",
+ "naverPlaceId": "1482543689",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1482543689",
+ "menu": [
+  {
+   "name": "마라탕",
+   "price": 9000,
+   "priceText": "9,000원",
+   "description": "재료를 골라 담는 국물 마라탕",
+   "isSignature": true,
+   "photo": "19/photos/08.webp"
+  },
+  {
+   "name": "마라샹궈",
+   "price": 10000,
+   "priceText": "10,000원",
+   "description": "재료를 골라 볶는 마라샹궈",
+   "isSignature": true,
+   "photo": "19/photos/02.webp"
+  },
+  {
+   "name": "홍수육",
+   "price": 20000,
+   "priceText": "20,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "어향육슬",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "향라닭날개",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "막창볶음",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "두부튀김",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "짜장면",
+   "price": 7000,
+   "priceText": "7,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "꽃빵",
+   "price": 3000,
+   "priceText": "3,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "물만두",
+   "price": 6000,
+   "priceText": "6,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "꼬치류",
+   "price": 1000,
+   "priceText": "개당 1,000원",
+   "description": "1개 가격",
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 15000,
+  "max": 20000,
+  "label": "1인 1.5~2만원"
+ },
+ "rating": 4.5,
+ "ratingSource": "diningcode",
+ "visitorReviewCount": 13,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "국물이 얼얼해요",
+   "count": null
+  },
+  {
+   "label": "마라샹궈 인기",
+   "count": null
+  },
+  {
+   "label": "가성비 좋아요",
+   "count": null
+  },
+  {
+   "label": "꼬치가 맛있어요",
+   "count": null
+  },
+  {
+   "label": "식사 시간엔 대기",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "마라탕과 마라샹궈 가격 차이가 크지 않아 부담 없다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "19/photos/05.webp"
+  },
+  {
+   "text": "마라샹궈 소스가 재료에 잘 배어 있다는 이야기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "19/photos/09.webp"
+  },
+  {
+   "text": "꼬치와 마파두부 같은 곁들임도 맛있다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "19/photos/12.webp"
+  },
+  {
+   "text": "점심·저녁 피크에는 줄을 서야 한다는 말이 자주 나와요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "19/photos/15.webp"
+  },
+  {
+   "text": "동네 사람들이 자주 찾는 숨은 맛집이라는 평이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "19/photos/18.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "블로그마다 주차 가능/불가로 엇갈림",
+  "groupSeating": null,
+  "reservation": null,
+  "privateRoom": false,
+  "raw": [
+   "셀프바",
+   "배달",
+   "혼밥 태그",
+   "다찌석 언급"
+  ]
+ },
+ "payments": [
+  "서울페이(블로그 언급)"
+ ],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "19/photos/08.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 720,
+   "height": 960,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/04.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/01.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 771,
+   "height": 480,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/02.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/05.webp",
+   "kind": "food",
+   "dish": "볶음밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/06.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/07.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/09.webp",
+   "kind": "food",
+   "dish": "꿔바로우",
+   "width": 720,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/10.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/11.webp",
+   "kind": "food",
+   "dish": "크림새우",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/12.webp",
+   "kind": "food",
+   "dish": "지삼선",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/13.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/14.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/15.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/16.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/17.webp",
+   "kind": "food",
+   "dish": "마파두부밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/18.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/19.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1482543689",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "관악구 남현2길 8(남현동 1057-18), 사당역 5·6번 출구 쪽 골목. 같은 이름의 봉천동 본점과는 다른 매장.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=uaufgxc3wz7V",
+   "https://mapz.dododo.co.kr/view.php?id=10218"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 역 출구는 블로그마다 5번/6번, 도보 3~7분으로 달라 비움. 마감 시간은 다이닝코드 22:00과 블로그 22:30이 엇갈려 다이닝코드(더 최근 저장본) 기준. 훠궈 무한리필은 더 이상 안 한다는 후기 있음."
+ }
+}

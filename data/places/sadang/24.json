@@ -1,0 +1,590 @@
+{
+ "schemaVersion": 1,
+ "id": "sadang-24",
+ "slug": "24",
+ "hub": "sadang",
+ "name": "유복칼국수 사당점",
+ "category": "snack",
+ "categoryLabel": "분식·면",
+ "foodTags": [
+  "soup",
+  "seafood",
+  "noodle",
+  "spicy",
+  "drinks"
+ ],
+ "scenarioRole": "국물",
+ "intro": "사당역 7번 출구 쪽 먹자골목 입구 1층에 자리한 복해물칼국수 집이에요. 칼국수에 직화 쭈꾸미볶음과 보리밥을 곁들인 1인 정식이 대표 메뉴예요.",
+ "address": {
+  "road": "서울특별시 동작구 동작대로7길 98, 1층",
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "사당역",
+  "line": "2·4호선",
+  "exit": "7번 출구",
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "10:30",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "10:30",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "10:30",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "10:30",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "10:30",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "10:30",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:30-17:00",
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "10:30",
+    "close": "22:00",
+    "lastOrder": "21:30",
+    "breakTime": "15:30-17:00",
+    "closed": false
+   }
+  ],
+  "holiday": "정기휴무 없음(방문 후기 2건 기준)",
+  "note": "gilpost가 방문 후기를 모아 정리한 값(최신 다수 기준 매일 10:30~22:00, 브레이크 15:30~17:00, 라스트오더 21:30). 초기 후기 일부는 10:00~22:00·브레이크 없음이라 함 — 최신 값을 택함. 가게 공식 확인 아님.",
+  "known": true
+ },
+ "phone": "0507-1366-0015",
+ "naverPlaceId": "2016503966",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/2016503966",
+ "menu": [
+  {
+   "name": "칼국수쭈꾸미정식",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": "복해물칼국수에 직화 쭈꾸미볶음과 보리밥이 함께 나오는 1인 정식",
+   "isSignature": true,
+   "photo": "24/photos/08.webp"
+  },
+  {
+   "name": "칼국수만두세트",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": "칼국수에 큼직한 고기만두를 곁들인 세트",
+   "isSignature": true,
+   "photo": "24/photos/08.webp"
+  },
+  {
+   "name": "복해물칼국수",
+   "price": 11000,
+   "priceText": "11,000원",
+   "description": "복어와 해물로 국물을 낸 칼국수 단품",
+   "isSignature": true,
+   "photo": "24/photos/08.webp"
+  },
+  {
+   "name": "직화쭈꾸미볶음",
+   "price": 28000,
+   "priceText": "28,000원",
+   "description": "불맛을 입힌 매콤한 쭈꾸미볶음, 나눠 먹는 양",
+   "isSignature": false,
+   "photo": "24/photos/25.webp"
+  },
+  {
+   "name": "빙수냉면",
+   "price": 12000,
+   "priceText": "12,000원",
+   "description": "살얼음 육수 또는 비빔으로 고르는 냉면",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "냉면만두세트",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": "냉면과 고기만두 세트",
+   "isSignature": false,
+   "photo": "24/photos/32.webp"
+  },
+  {
+   "name": "쭈꾸미해물부추전",
+   "price": 15000,
+   "priceText": "15,000원",
+   "description": "쭈꾸미와 해물을 넣은 부추전",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "매콤 바삭 깻잎전",
+   "price": 12000,
+   "priceText": "12,000원",
+   "description": "매콤하게 부친 깻잎전",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "왕고기만두",
+   "price": 9000,
+   "priceText": "9,000원",
+   "description": "고기만두 4개",
+   "isSignature": false,
+   "photo": "24/photos/32.webp"
+  },
+  {
+   "name": "해물/굴/바지락 추가",
+   "price": 7000,
+   "priceText": "7,000원",
+   "description": "칼국수에 넣는 추가 재료",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "면사리 추가",
+   "price": 4000,
+   "priceText": "4,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "소주·맥주·막걸리",
+   "price": 5000,
+   "priceText": "5,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 15000,
+  "max": 25000,
+  "label": "1인 1.5~2.5만원"
+ },
+ "rating": null,
+ "ratingSource": null,
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "복해물칼국수",
+   "count": null
+  },
+  {
+   "label": "쭈꾸미 정식이 대표",
+   "count": null
+  },
+  {
+   "label": "양이 넉넉해요",
+   "count": null
+  },
+  {
+   "label": "매장이 넓고 깔끔해요",
+   "count": null
+  },
+  {
+   "label": "반찬 셀프 리필",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "거의 모든 방문자가 칼국수와 쭈꾸미볶음이 함께 나오는 정식을 시켜요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "24/photos/02.webp"
+  },
+  {
+   "text": "칼국수 냄비가 크고 양이 넉넉하다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "24/photos/08.webp"
+  },
+  {
+   "text": "매장이 넓고 깨끗해서 가족 단위로 오기 좋다는 이야기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "24/photos/11.webp"
+  },
+  {
+   "text": "국물이 깔끔하고 깊어서 매콤한 쭈꾸미와 잘 어울린다고들 해요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "24/photos/14.webp"
+  },
+  {
+   "text": "김치와 무생채를 셀프바에서 마음껏 더 가져다 먹을 수 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "24/photos/17.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "주차 관련 언급을 찾지 못함",
+  "groupSeating": null,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "매장이 넓다는 후기 다수(gilpost 집계 19/28)",
+   "깨끗하다는 후기 다수(19/28)",
+   "반찬 셀프바 무한 리필",
+   "테이블 태블릿 주문",
+   "예약 가능 언급 2건",
+   "남녀 분리 화장실(실내) 언급",
+   "매장 면적 약 98㎡, 1층"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "24/photos/25.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/05.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1511,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/01.webp",
+   "kind": "food",
+   "dish": "바지락칼국수",
+   "width": 1080,
+   "height": 1786,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/02.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음 세트",
+   "width": 1080,
+   "height": 1260,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/04.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1808,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/06.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/07.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/08.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/09.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/10.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/11.webp",
+   "kind": "food",
+   "dish": "바지락칼국수",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/12.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/13.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/14.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/15.webp",
+   "kind": "food",
+   "dish": "보리밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/16.webp",
+   "kind": "food",
+   "dish": "바지락칼국수",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/17.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/18.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/19.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/20.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/21.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/22.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/23.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/24.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/26.webp",
+   "kind": "food",
+   "dish": "쭈꾸미비빔밥",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/28.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/29.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/30.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/31.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/32.webp",
+   "kind": "food",
+   "dish": "만두",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/34.webp",
+   "kind": "food",
+   "dish": "쭈꾸미볶음",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  },
+  {
+   "file": "24/photos/35.webp",
+   "kind": "food",
+   "dish": "칼국수",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2016503966",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "gilpost 개별 페이지에 '유복칼국수 사당점' 주소가 동작대로7길 98 1층(사당동), 사당역 7번 출구 도보 5~6분으로 나와 사당 허브 범위 안. 2026년 여름 개점.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://gilpost.com/en/seoul/sadang-dong/places/yubok-kalguksu-sadang/",
+   "https://gilpost.com/en/seoul/sadang-dong/"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 2차 조사: gilpost 개별 가게 페이지에서 주소·전화·영업시간·메뉴 가격 확보. gilpost는 2026-08-31~09-27 사이 블로그 후기 30건을 집계한 값이라 장기 기록은 없고, 가격·시간은 가게 공식 확인이 아님. 후기 30건 중 2건은 협찬 표시. 맵기 평은 갈림(맵다 2, 안 맵다 3). 바지락 추가는 리뷰 이벤트 참여 시 무료라는 언급 있음. 도보 '5~6분' 범위 표현이라 walkMinutes는 비움. 평점·리뷰 수는 공개 출처에서 못 찾음."
+ }
+}

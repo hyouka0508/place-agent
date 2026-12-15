@@ -1,0 +1,606 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-01",
+ "slug": "01",
+ "hub": "gyodae",
+ "name": "바다사랑생태찌개",
+ "category": "seafood",
+ "categoryLabel": "해산물·회",
+ "foodTags": [
+  "soup",
+  "seafood",
+  "spicy",
+  "drinks"
+ ],
+ "scenarioRole": "★ 둘 다 맞음: 익힌 해산물 + 국물 (민지 국물, 서연 해산물)",
+ "intro": "교대역 10번 출구 가까이 법원 앞 골목의 생태찌개·해물 요리집이에요. 1인 찌개부터 해물탕·코다리조림 같은 나눠 먹는 메뉴까지 있고 안쪽에 룸이 있어요.",
+ "address": {
+  "road": "서울 서초구 법원로2길 15 길도빌딩 1층",
+  "jibun": "서울 서초구 서초동 1713-4"
+ },
+ "coord": null,
+ "station": {
+  "name": "교대역",
+  "line": "2·3호선",
+  "exit": "10번 출구",
+  "meters": null,
+  "walkMinutes": 2
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "10:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": true
+   }
+  ],
+  "holiday": "매주 일요일",
+  "note": "다이닝코드와 블로그(2024-12) 모두 월~토 10:00~22:00, 일요일 휴무. 브레이크·라스트오더 표기 없음.",
+  "known": true
+ },
+ "phone": "0507-1410-8373",
+ "naverPlaceId": "31777825",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/31777825",
+ "menu": [
+  {
+   "name": "생태찌개(1인)",
+   "price": 20000,
+   "priceText": "20,000원",
+   "description": "칼칼한 생태찌개, 내장 추가 +10,000원",
+   "isSignature": true,
+   "photo": "01/photos/19.webp"
+  },
+  {
+   "name": "생태지리(1인)",
+   "price": 21000,
+   "priceText": "21,000원",
+   "description": "맑게 끓인 생태탕, 내장 추가 +10,000원",
+   "isSignature": true,
+   "photo": "01/photos/35.webp"
+  },
+  {
+   "name": "전복해물탕+고추전",
+   "price": 78000,
+   "priceText": "78,000원",
+   "description": "여럿이 나눠 먹는 해물탕",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "코다리조림 中(2인)",
+   "price": 43000,
+   "priceText": "43,000원",
+   "description": null,
+   "isSignature": true,
+   "photo": "01/photos/29.webp"
+  },
+  {
+   "name": "코다리조림 大(3~4인)",
+   "price": 75000,
+   "priceText": "75,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "01/photos/29.webp"
+  },
+  {
+   "name": "해물찜+고추전",
+   "price": 75000,
+   "priceText": "75,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "동태찌개(1인)",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "굴 매생이탕(1인)",
+   "price": 18000,
+   "priceText": "18,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "꼬막전",
+   "price": 26000,
+   "priceText": "26,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "해물파전",
+   "price": 26000,
+   "priceText": "26,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "보리굴비 정식(1인)",
+   "price": 30000,
+   "priceText": "30,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "멍게비빔밥",
+   "price": 13000,
+   "priceText": "13,000원",
+   "description": "날 멍게가 올라간 비빔밥",
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 30000,
+  "max": 40000,
+  "label": "1인 3~4만원"
+ },
+ "rating": 3.4,
+ "ratingSource": "polle",
+ "visitorReviewCount": 2,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "국물이 칼칼해요",
+   "count": null
+  },
+  {
+   "label": "해장하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "룸이 있어요",
+   "count": null
+  },
+  {
+   "label": "회식하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "코다리조림 추천",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "생태찌개 국물이 시원하고 칼칼해 해장으로 찾는다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "01/photos/08.webp"
+  },
+  {
+   "text": "직장인 점심·회식 손님이 많은 곳이라는 이야기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "01/photos/11.webp"
+  },
+  {
+   "text": "코다리조림과 꼬막전이 술안주로 좋다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "01/photos/14.webp"
+  },
+  {
+   "text": "법원 근처라 가격은 저렴하지 않다는 의견이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "01/photos/18.webp"
+  },
+  {
+   "text": "생선 머리가 통째로 나와 처음엔 놀랐다는 후기도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "01/photos/23.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "뽈레·다이닝코드 태그에 발렛파킹, 요금 미확인",
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": true,
+  "raw": [
+   "발렛파킹",
+   "예약가능(뽈레)",
+   "룸 있음(블로그)",
+   "회식 태그",
+   "포장"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "01/photos/19.webp",
+   "kind": "food",
+   "dish": "생태찌개",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/02.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 800,
+   "height": 450,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/03.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 600,
+   "height": 932,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/04.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 600,
+   "height": 927,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/05.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 600,
+   "height": 998,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/06.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 700,
+   "height": 881,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/07.webp",
+   "kind": "food",
+   "dish": "산낙지",
+   "width": 720,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/08.webp",
+   "kind": "food",
+   "dish": "생태찌개",
+   "width": 720,
+   "height": 960,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/09.webp",
+   "kind": "food",
+   "dish": "생태찌개",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/10.webp",
+   "kind": "food",
+   "dish": "보쌈",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/11.webp",
+   "kind": "food",
+   "dish": "굴보쌈",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/12.webp",
+   "kind": "food",
+   "dish": "오징어숙회",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/13.webp",
+   "kind": "food",
+   "dish": "보쌈",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/14.webp",
+   "kind": "food",
+   "dish": "해물전",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/15.webp",
+   "kind": "menuBoard",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/16.webp",
+   "kind": "food",
+   "dish": "묵무침",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/17.webp",
+   "kind": "food",
+   "dish": "생태찌개",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/18.webp",
+   "kind": "food",
+   "dish": "생태찌개",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/21.webp",
+   "kind": "food",
+   "dish": "생태찌개",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/22.webp",
+   "kind": "food",
+   "dish": "물김치",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/23.webp",
+   "kind": "food",
+   "dish": "김치",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/24.webp",
+   "kind": "food",
+   "dish": "두부김치",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/25.webp",
+   "kind": "food",
+   "dish": "생태찌개",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/26.webp",
+   "kind": "food",
+   "dish": "부추전",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/27.webp",
+   "kind": "food",
+   "dish": "두부김치",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/28.webp",
+   "kind": "food",
+   "dish": "굴비구이",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/29.webp",
+   "kind": "food",
+   "dish": "코다리조림",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/30.webp",
+   "kind": "food",
+   "dish": "생태찌개",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/31.webp",
+   "kind": "menuBoard",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/32.webp",
+   "kind": "menuBoard",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/33.webp",
+   "kind": "food",
+   "dish": "생태찌개",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/34.webp",
+   "kind": "food",
+   "dish": "알밥",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/35.webp",
+   "kind": "food",
+   "dish": "생태지리",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  },
+  {
+   "file": "01/photos/36.webp",
+   "kind": "food",
+   "dish": "생태찌개",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/31777825",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "법원로2길 15 길도빌딩 1층(서초동 1713-4), 교대역 10번 출구 쪽.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=TiXuru5kHnWh",
+   "https://polle.com/place/4qjgpO/%EB%B0%94%EB%8B%A4%EC%82%AC%EB%9E%91%20%EC%83%9D%ED%83%9C%EC%B0%8C%EA%B0%9C",
+   "https://1noon.kr/entry/%EC%84%9C%EC%9A%B8-%EA%B5%90%EB%8C%80%EC%97%AD-10%EB%B2%88-%EC%B6%9C%EA%B5%AC-%EB%A7%9B%EC%A7%91-%ED%95%B4%EC%9E%A5%ED%95%98%EA%B8%B0-%EC%A2%8B%EC%9D%80-%EC%83%9D%ED%83%9C%ED%83%95%EC%B0%8C%EA%B0%9C-%EB%A7%9B%EC%A7%91"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 가격은 다이닝코드·뽈레(최신) 기준. 블로그(2024-12)는 생태찌개 18,000원 등 더 낮은 옛 가격. 뽈레 전화 02-592-8373도 있음. 도보 2분은 블로그 기준(다이닝코드 블로그 인용은 3분). 바다 세트(2~4인) 130,000~175,000원도 있음. 생굴 보쌈·멍게비빔밥 등 날것 메뉴가 일부 있으나 중심은 익힌 국물 요리."
+ }
+}

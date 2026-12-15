@@ -1,0 +1,642 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-19",
+ "slug": "19",
+ "hub": "gyodae",
+ "name": "하이치마라탕 교대직영점",
+ "category": "chinese",
+ "categoryLabel": "중식",
+ "foodTags": [
+  "soup",
+  "spicy",
+  "meat",
+  "noodle"
+ ],
+ "scenarioRole": "국물",
+ "intro": "교대역 근처 2층의 셀프 마라탕집으로, 재료를 직접 골라 무게로 계산하고 새벽까지 엽니다. 마라샹궈와 꿔바로우, 볶음밥 세트도 있습니다.",
+ "address": {
+  "road": "서울 서초구 서초대로53길 26 2층 201호",
+  "jibun": "서울 서초구 서초동 1697-7"
+ },
+ "coord": null,
+ "station": {
+  "name": "교대역",
+  "line": "2·3호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "09:00",
+    "close": "02:00",
+    "lastOrder": "01:55",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "09:00",
+    "close": "02:00",
+    "lastOrder": "01:55",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "09:00",
+    "close": "02:00",
+    "lastOrder": "01:55",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "09:00",
+    "close": "02:00",
+    "lastOrder": "01:55",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "09:00",
+    "close": "02:00",
+    "lastOrder": "01:55",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "09:00",
+    "close": "02:00",
+    "lastOrder": "01:55",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "09:00",
+    "close": "02:00",
+    "lastOrder": "01:55",
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": "연중무휴",
+  "note": "다이닝코드(2026-09 저장본) 기준. 블로그마다 11:00-24:00, 09:00-22:00 등 다르게 적혀 있어 확인 필요.",
+  "known": true
+ },
+ "phone": "070-8848-1080",
+ "naverPlaceId": "1009629095",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1009629095",
+ "menu": [
+  {
+   "name": "하이 마라탕(1인분, 소고기 포함)",
+   "price": 13900,
+   "priceText": "13,900원",
+   "description": "고기 1+1 표기",
+   "isSignature": true,
+   "photo": "19/photos/04.webp"
+  },
+  {
+   "name": "하이 마라탕(2인분)",
+   "price": 23900,
+   "priceText": "23,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "19/photos/04.webp"
+  },
+  {
+   "name": "프리미엄 셀프마라탕(기본 숙주)",
+   "price": 1500,
+   "priceText": "1,500원",
+   "description": "재료를 골라 무게로 계산, 표시가는 기본값",
+   "isSignature": false,
+   "photo": "19/photos/04.webp"
+  },
+  {
+   "name": "고기 마라샹궈(1인분)",
+   "price": 16900,
+   "priceText": "16,900원",
+   "description": null,
+   "isSignature": true,
+   "photo": "19/photos/03.webp"
+  },
+  {
+   "name": "로제 마라샹궈(1인분)",
+   "price": 20900,
+   "priceText": "20,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "19/photos/03.webp"
+  },
+  {
+   "name": "국내산등심 꿔바로우(중)",
+   "price": 14900,
+   "priceText": "14,900원",
+   "description": "소 7,900 / 대 22,900원",
+   "isSignature": true,
+   "photo": "19/photos/08.webp"
+  },
+  {
+   "name": "크림새우(6p)",
+   "price": 8900,
+   "priceText": "8,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "19/photos/10.webp"
+  },
+  {
+   "name": "꽃빵 튀김(4p)",
+   "price": 3000,
+   "priceText": "3,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "계란볶음밥(1인분)",
+   "price": 7900,
+   "priceText": "7,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "19/photos/09.webp"
+  },
+  {
+   "name": "마라탕+튀김+계란볶음밥 세트",
+   "price": 29900,
+   "priceText": "29,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "19/photos/04.webp"
+  },
+  {
+   "name": "마라샹궈+꿔바로우 세트",
+   "price": 26900,
+   "priceText": "26,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "19/photos/03.webp"
+  }
+ ],
+ "budget": {
+  "min": 15000,
+  "max": 20000,
+  "label": "1인 1.5~2만원"
+ },
+ "rating": null,
+ "ratingSource": null,
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "재료를 직접 골라요",
+   "count": null
+  },
+  {
+   "label": "새벽까지 열어요",
+   "count": null
+  },
+  {
+   "label": "혼밥하기 좋아요",
+   "count": null
+  },
+  {
+   "label": "소스바가 무료예요",
+   "count": null
+  },
+  {
+   "label": "꿔바로우 같이 먹어요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "저울과 연동된 키오스크로 셀프 계산하는 방식이 편하다는 평입니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "19/photos/02.webp"
+  },
+  {
+   "text": "소스바와 공기밥을 따로 돈 내지 않고 쓸 수 있다는 점을 좋게 봅니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "19/photos/08.webp"
+  },
+  {
+   "text": "매장이 넓고 깔끔해 혼자 먹기 편하다고 합니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "19/photos/11.webp"
+  },
+  {
+   "text": "재료 종류가 많고 관리가 깨끗하다는 이야기가 있습니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "19/photos/14.webp"
+  },
+  {
+   "text": "포장 용기가 튼튼하고 가격 대비 만족스럽다는 의견입니다.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "19/photos/17.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "후기마다 주차 가능 여부가 다름",
+  "groupSeating": null,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": [
+   "셀프바",
+   "소스바",
+   "혼밥",
+   "테이크아웃",
+   "배달",
+   "연중무휴"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "19/photos/03.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 1080,
+   "height": 864,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/33.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/01.webp",
+   "kind": "food",
+   "dish": "새우볶음밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/02.webp",
+   "kind": "food",
+   "dish": "멘보샤",
+   "width": 1080,
+   "height": 721,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/04.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 721,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/07.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/08.webp",
+   "kind": "food",
+   "dish": "꿔바로우",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/09.webp",
+   "kind": "food",
+   "dish": "볶음밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/10.webp",
+   "kind": "food",
+   "dish": "크림새우",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/11.webp",
+   "kind": "food",
+   "dish": "춘권",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/12.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/13.webp",
+   "kind": "food",
+   "dish": "마라 소스",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/14.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/15.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/16.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/17.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/18.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/19.webp",
+   "kind": "food",
+   "dish": "크림새우",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/20.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/21.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/22.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/23.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/24.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/25.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/26.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/27.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/28.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/29.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/30.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/32.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/35.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/36.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 721,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/37.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/38.webp",
+   "kind": "food",
+   "dish": "마라샹궈",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/39.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/40.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/41.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/42.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  },
+  {
+   "file": "19/photos/43.webp",
+   "kind": "food",
+   "dish": "마라탕",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1009629095",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "다이닝코드 '하이치마라탕 교대점' 주소(서초대로53길 26, 서초동 1697-7)가 교대역 인근으로 허브와 일치. 출처 지점명은 '교대점'.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=eEblQwq17Dtb"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 다이닝코드 평가 영역이 비어 평점·리뷰 수 없음. reviewSummaries는 다이닝코드에 실린 블로그 후기 요약 기준. 셀프 마라탕은 무게제라 1인 예산은 마라탕+꿔바로우 나눠 먹는 3인 기준 추정."
+ }
+}

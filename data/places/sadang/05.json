@@ -1,0 +1,394 @@
+{
+ "schemaVersion": 1,
+ "id": "sadang-05",
+ "slug": "05",
+ "hub": "sadang",
+ "name": "제주임당 사당직영점",
+ "category": "soup",
+ "categoryLabel": "국물·탕·찌개",
+ "foodTags": [
+  "soup"
+ ],
+ "scenarioRole": null,
+ "intro": null,
+ "address": {
+  "road": null,
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "사당역",
+  "line": "2·4호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "영업시간을 밝힌 출처를 찾지 못함",
+  "known": false
+ },
+ "phone": null,
+ "naverPlaceId": "2090872547",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/2090872547",
+ "menu": [],
+ "budget": null,
+ "rating": null,
+ "ratingSource": null,
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [],
+ "reviews": [],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": null,
+  "groupSeating": null,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": []
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "05/photos/06.webp",
+   "kind": "food",
+   "dish": "고사리육개장",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/12.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/02.webp",
+   "kind": "food",
+   "dish": "수육",
+   "width": 1080,
+   "height": 1188,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/03.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1049,
+   "height": 1500,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/04.webp",
+   "kind": "food",
+   "dish": "수육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/05.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/07.webp",
+   "kind": "food",
+   "dish": "몸국",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/08.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/11.webp",
+   "kind": "food",
+   "dish": "고사리육개장",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/13.webp",
+   "kind": "food",
+   "dish": "고사리육개장",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/14.webp",
+   "kind": "food",
+   "dish": "돈가스",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/15.webp",
+   "kind": "food",
+   "dish": "수육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/16.webp",
+   "kind": "food",
+   "dish": "막걸리",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/17.webp",
+   "kind": "food",
+   "dish": "몸국",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/19.webp",
+   "kind": "food",
+   "dish": "수육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/20.webp",
+   "kind": "food",
+   "dish": "수육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/21.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/23.webp",
+   "kind": "food",
+   "dish": "얼큰국밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/24.webp",
+   "kind": "food",
+   "dish": "고사리육개장",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/25.webp",
+   "kind": "food",
+   "dish": "얼큰국밥",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/26.webp",
+   "kind": "food",
+   "dish": "고사리육개장",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/27.webp",
+   "kind": "food",
+   "dish": "고사리육개장",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/28.webp",
+   "kind": "food",
+   "dish": "고사리육개장",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/29.webp",
+   "kind": "food",
+   "dish": "수육",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/31.webp",
+   "kind": "food",
+   "dish": "얼큰국밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/32.webp",
+   "kind": "food",
+   "dish": "고사리육개장",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/34.webp",
+   "kind": "food",
+   "dish": "돼지국밥",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/35.webp",
+   "kind": "food",
+   "dish": "돈가스",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/37.webp",
+   "kind": "food",
+   "dish": "돈가스",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  },
+  {
+   "file": "05/photos/38.webp",
+   "kind": "food",
+   "dish": "수육",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2090872547",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": null,
+ "branchNote": "확인 가능한 공개 출처를 찾지 못해 지점 확인 불가",
+ "dataQuality": "thin",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. '제주임당' 이름으로 검색해도 polle·다이닝코드·식신 등에서 해당 가게를 찾지 못함. 서울대입구의 '제주국수임당' 등 이름이 비슷한 가게만 나와 사용하지 않음. 네이버 블로그를 옮겨 싣는 사이트는 규칙상 열지 않음. / 2차 조사: '제주임당' 이름+사당/국밥/고기국수로 다시 검색했으나 해당 가게를 언급한 공개 페이지가 나오지 않음(제주 지역 다른 국밥집만 나옴). 브랜드 공식 사이트도 찾지 못함."
+ }
+}

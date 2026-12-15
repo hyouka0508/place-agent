@@ -1,0 +1,722 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-07",
+ "slug": "07",
+ "hub": "gangnam",
+ "name": "노랑저고리 한정식",
+ "category": "korean",
+ "categoryLabel": "한식",
+ "foodTags": [
+  "soup",
+  "seafood",
+  "meat",
+  "rawOptional"
+ ],
+ "scenarioRole": null,
+ "intro": "강남역 근처 빌딩 5층에서 한 상 차림 한정식과 보리굴비를 내는 곳이에요. 룸이 있어 가족 모임이나 회식 자리로 많이 찾아요.",
+ "address": {
+  "road": "서울특별시 서초구 서초대로73길 9 타임빌딩 5층",
+  "jibun": "서울특별시 서초구 서초동 1316-29"
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "2호선·신분당선",
+  "exit": "9번 출구",
+  "meters": 180,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": "설날·추석 당일 휴무(블로그)",
+  "note": "다이닝코드 요일별 표 매일 11:00~21:30. 브레이크·라스트오더 표시 없음. 180m는 블로그 1곳 기준이며 다른 후기는 9·10번 출구 도보 3~5분.",
+  "known": true
+ },
+ "phone": "0507-1354-5300",
+ "naverPlaceId": "11856990",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/11856990",
+ "menu": [
+  {
+   "name": "점심 한상",
+   "price": 21000,
+   "priceText": "21,000원",
+   "description": "점심 한정식 상차림",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "점심 한상 특",
+   "price": 25000,
+   "priceText": "25,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "저녁한상",
+   "price": 26000,
+   "priceText": "26,000원",
+   "description": "저녁 한정식 상차림",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "보리굴비한상",
+   "price": 27000,
+   "priceText": "27,000원",
+   "description": "보리굴비를 중심으로 한 상차림",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "보리굴비 한상 특",
+   "price": 34000,
+   "priceText": "34,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "새댁 회 코스",
+   "price": 35000,
+   "priceText": "35,000원",
+   "description": "회가 포함된 코스",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "주안상 코스",
+   "price": 45000,
+   "priceText": "45,000원",
+   "description": "술상 코스",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "노랑 코스",
+   "price": 54000,
+   "priceText": "54,000원",
+   "description": "가장 구성이 많은 코스",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "일품보쌈",
+   "price": 39000,
+   "priceText": "39,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "07/photos/06.webp"
+  },
+  {
+   "name": "육회",
+   "price": 34000,
+   "priceText": "34,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "통생우럭 매운탕",
+   "price": 34000,
+   "priceText": "34,000원",
+   "description": "우럭 한 마리로 끓인 매운탕",
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 26000,
+  "max": 45000,
+  "label": "1인 2.6~4.5만원"
+ },
+ "rating": 3.9,
+ "ratingSource": "diningcode (14 reviews)",
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "반찬이 푸짐해요",
+   "count": null
+  },
+  {
+   "label": "보리굴비가 인기예요",
+   "count": null
+  },
+  {
+   "label": "룸 있어요",
+   "count": null
+  },
+  {
+   "label": "무료 주차돼요",
+   "count": null
+  },
+  {
+   "label": "예약하고 가세요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "반찬 가짓수가 많고 푸짐하다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "07/photos/02.webp"
+  },
+  {
+   "text": "보리굴비 상차림을 가장 많이 추천해요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "07/photos/05.webp"
+  },
+  {
+   "text": "가격 대비 만족스럽다는 의견이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "07/photos/08.webp"
+  },
+  {
+   "text": "직원이 친절하다는 평이 자주 보여요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "07/photos/11.webp"
+  },
+  {
+   "text": "자주 만석이라 예약을 권하는 후기가 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "07/photos/14.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "free",
+  "parkingNote": "건물 기계식 주차, 블로그 기준 점심 1시간·저녁 2시간 무료. 발렛 언급도 있음.",
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": true,
+  "raw": [
+   "무료주차",
+   "예약 가능(룸 예약제)",
+   "개별룸",
+   "단체석",
+   "유아의자"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "07/photos/37.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/18.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/01.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/02.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/03.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/04.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 864,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/05.webp",
+   "kind": "food",
+   "dish": "불고기",
+   "width": 1080,
+   "height": 864,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/06.webp",
+   "kind": "food",
+   "dish": "보쌈",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/07.webp",
+   "kind": "food",
+   "dish": "부추전",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/08.webp",
+   "kind": "food",
+   "dish": "떡갈비",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/09.webp",
+   "kind": "food",
+   "dish": "문어숙회",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/10.webp",
+   "kind": "food",
+   "dish": "해물파전",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/11.webp",
+   "kind": "food",
+   "dish": "모둠튀김",
+   "width": 1080,
+   "height": 864,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/12.webp",
+   "kind": "food",
+   "dish": "골뱅이무침",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/13.webp",
+   "kind": "food",
+   "dish": "장어구이",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/14.webp",
+   "kind": "food",
+   "dish": "소갈비구이",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/15.webp",
+   "kind": "food",
+   "dish": "오징어볶음",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/16.webp",
+   "kind": "food",
+   "dish": "보쌈",
+   "width": 1080,
+   "height": 865,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/17.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/19.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/20.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/21.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/22.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/23.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/24.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/25.webp",
+   "kind": "food",
+   "dish": "누룽지",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/26.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/27.webp",
+   "kind": "food",
+   "dish": "비빔밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/28.webp",
+   "kind": "food",
+   "dish": "제육볶음",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/29.webp",
+   "kind": "food",
+   "dish": "제육볶음·반찬",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/30.webp",
+   "kind": "food",
+   "dish": "비빔밥",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/31.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/32.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/33.webp",
+   "kind": "food",
+   "dish": "부추전",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/34.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/35.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/36.webp",
+   "kind": "food",
+   "dish": "비빔밥",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/38.webp",
+   "kind": "food",
+   "dish": "고등어구이",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/39.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/40.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/42.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/43.webp",
+   "kind": "food",
+   "dish": "불고기",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/44.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/45.webp",
+   "kind": "food",
+   "dish": "고등어구이",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/46.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/47.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/48.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  },
+  {
+   "file": "07/photos/49.webp",
+   "kind": "food",
+   "dish": "한정식 상차림",
+   "width": 1050,
+   "height": 1050,
+   "sourceUrl": "https://map.naver.com/p/entry/place/11856990",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "서초대로73길 9 타임빌딩 5층(서초동), 강남역 9·10번 출구 인근 — 강남 허브 맞음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=2DU8uVDCifB6"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 다이닝코드 2026-10 스냅샷. 블로그의 2인 추천 점심 가격은 57,000~59,000원으로 후기마다 달라 메뉴에서 뺌. 위생 평점 3.0."
+ }
+}

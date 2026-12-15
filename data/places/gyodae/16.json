@@ -1,0 +1,453 @@
+{
+ "schemaVersion": 1,
+ "id": "gyodae-16",
+ "slug": "16",
+ "hub": "gyodae",
+ "name": "샤브보트R 교대점",
+ "category": "shabu",
+ "categoryLabel": "샤브·전골",
+ "foodTags": [
+  "soup",
+  "meat",
+  "spicy",
+  "noodle"
+ ],
+ "scenarioRole": "국물",
+ "intro": "채선당이 만든 1인 샤브샤브 브랜드의 매장으로, 자리마다 개인 냄비를 두고 각자 샤브를 끓여 먹는 방식입니다. 스키야키·규동·파스타 같은 곁들임 메뉴도 있습니다.",
+ "address": {
+  "road": null,
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "교대역",
+  "line": "2·3호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "지점 출처 없음. 브랜드 소개에 점심 11:30-13:00, 저녁 17:00-20:00이 붐비는 시간이라고만 나옴.",
+  "known": false
+ },
+ "phone": null,
+ "naverPlaceId": "2047476946",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/2047476946",
+ "menu": [
+  {
+   "name": "시그니처 1인 샤브",
+   "price": 7900,
+   "priceText": "7,900원",
+   "description": "개인 인덕션에서 끓여 먹는 1인 샤브. 7,900~9,900원대(브랜드 사이트)",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "얼큰 소고기 샤브샤브",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": null,
+   "isSignature": false,
+   "photo": "16/photos/05.webp"
+  },
+  {
+   "name": "마라 샤브",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "토마토 샤브",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "관서식 스키야끼",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "시그니처 규동",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "국물떡볶이",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "모히토 하이볼",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "가쓰오 샤브",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": "브랜드 공통 메뉴",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "쌀국수 샤브",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": "브랜드 공통 메뉴",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "관동식 스키야끼",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": "브랜드 공통 메뉴",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "트러플 크림 파스타",
+   "price": null,
+   "priceText": "가격 정보 없음",
+   "description": "브랜드 공통 메뉴",
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 10000,
+  "max": 15000,
+  "label": "1인 1~1.5만원"
+ },
+ "rating": null,
+ "ratingSource": null,
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "혼자 먹기 좋아요",
+   "count": null
+  },
+  {
+   "label": "개인 냄비로 먹어요",
+   "count": null
+  },
+  {
+   "label": "국물 종류가 여러 가지",
+   "count": null
+  },
+  {
+   "label": "가격 부담이 적어요",
+   "count": null
+  },
+  {
+   "label": "빨리 먹고 나와요",
+   "count": null
+  }
+ ],
+ "reviews": [],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": null,
+  "groupSeating": null,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": [
+   "1인석·개인 인덕션(브랜드 공통)"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "16/photos/03.webp",
+   "kind": "food",
+   "dish": "샤브샤브 한상",
+   "width": 400,
+   "height": 400,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/02.webp",
+   "kind": "food",
+   "dish": "샤브샤브 한상",
+   "width": 400,
+   "height": 400,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/04.webp",
+   "kind": "food",
+   "dish": "스키야키 한상",
+   "width": 400,
+   "height": 400,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/05.webp",
+   "kind": "food",
+   "dish": "샤브샤브",
+   "width": 475,
+   "height": 455,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/06.webp",
+   "kind": "food",
+   "dish": "샤브샤브와 사이드",
+   "width": 400,
+   "height": 400,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/07.webp",
+   "kind": "food",
+   "dish": "스키야키",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/08.webp",
+   "kind": "food",
+   "dish": "샤브샤브",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/09.webp",
+   "kind": "food",
+   "dish": "샤브샤브",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/10.webp",
+   "kind": "food",
+   "dish": "샤브샤브 육수",
+   "width": 720,
+   "height": 960,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/11.webp",
+   "kind": "food",
+   "dish": "샤브샤브 세트",
+   "width": 1080,
+   "height": 609,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/13.webp",
+   "kind": "food",
+   "dish": "샤브샤브 세트",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/14.webp",
+   "kind": "food",
+   "dish": "샤브샤브",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/15.webp",
+   "kind": "food",
+   "dish": "샤브샤브 재료",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/16.webp",
+   "kind": "food",
+   "dish": "샤브샤브 세트",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/17.webp",
+   "kind": "food",
+   "dish": "샤브샤브 세트",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/18.webp",
+   "kind": "food",
+   "dish": "샤브샤브 세트",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/19.webp",
+   "kind": "food",
+   "dish": "샤브샤브 세트",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/21.webp",
+   "kind": "food",
+   "dish": "샤브샤브 세트",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/22.webp",
+   "kind": "food",
+   "dish": "샤브샤브 세트",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/23.webp",
+   "kind": "food",
+   "dish": "소고기 샤브샤브",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/24.webp",
+   "kind": "food",
+   "dish": "샤브샤브 세트",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  },
+  {
+   "file": "16/photos/25.webp",
+   "kind": "food",
+   "dish": "스키야키",
+   "width": 1080,
+   "height": 1351,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2047476946",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": false,
+ "branchNote": "서울 교대역 일대의 샤브보트R 매장을 확인하지 못함. 브랜드 창업 사이트 매장 현황에 '교대'로는 '부산교대'만 있고 서울 교대 매장은 없음. 채선당 매장찾기·신규 매장 기사(강남 뱅뱅사거리점 2026-03)에도 서울 교대점 언급 없음. 입력 지점은 부산 교대점일 가능성이 높아 허브(서울 교대)와 맞지 않는 것으로 봄. 메뉴는 브랜드 공통.",
+ "dataQuality": "thin",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://shabuboatr.co.kr/",
+   "https://www.sbroad.co.kr/",
+   "https://www.shinailbo.co.kr/news/articleView.html?idxno=5005610"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 지점 주소·전화·영업시간·리뷰를 찾지 못해 브랜드 공통 정보만 씀. 메뉴 가격은 브랜드 사이트의 1인 샤브 시작가만 있고 매장마다 다를 수 있음. 1인 예산은 1인 샤브+음료·사이드 기준 추정. 채선당 매장 찾기 페이지는 열리지 않음. [2차 조사 2026-12-15] 창업 사이트 매장 현황(신촌·경희대·강남·길동·부산교대·노량진·대전)에서 교대는 부산교대뿐. 브랜드 사이트 메뉴판에 가격 없음(본사 1644-5300은 매장 번호가 아니라 phone에 넣지 않음). 채선당 매장찾기·당근 매장 목록은 열리지 않음. 서울 교대 후보로 바꾸는 것을 권함."
+ }
+}

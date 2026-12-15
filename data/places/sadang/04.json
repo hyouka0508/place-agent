@@ -1,0 +1,358 @@
+{
+ "schemaVersion": 1,
+ "id": "sadang-04",
+ "slug": "04",
+ "hub": "sadang",
+ "name": "사당24시감자탕",
+ "category": "soup",
+ "categoryLabel": "국물·탕·찌개",
+ "foodTags": [
+  "soup"
+ ],
+ "scenarioRole": "★ 민지만 맞음: 국물",
+ "intro": null,
+ "address": {
+  "road": null,
+  "jibun": null
+ },
+ "coord": null,
+ "station": {
+  "name": "사당역",
+  "line": "2·4호선",
+  "exit": null,
+  "meters": null,
+  "walkMinutes": null
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "영업시간을 밝힌 출처를 찾지 못함",
+  "known": false
+ },
+ "phone": null,
+ "naverPlaceId": "118157557",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/118157557",
+ "menu": [],
+ "budget": null,
+ "rating": null,
+ "ratingSource": null,
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [],
+ "reviews": [],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": null,
+  "groupSeating": null,
+  "reservation": null,
+  "privateRoom": null,
+  "raw": []
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "04/photos/16.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/02.webp",
+   "kind": "food",
+   "dish": "뼈찜",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/04.webp",
+   "kind": "food",
+   "dish": "뼈찜",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/05.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/07.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/08.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/09.webp",
+   "kind": "food",
+   "dish": "냉모밀",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/10.webp",
+   "kind": "food",
+   "dish": "등갈비찜",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/11.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/12.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/13.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/14.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/15.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/17.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/18.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/19.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/20.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/21.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/22.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/23.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/24.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 499,
+   "height": 624,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/27.webp",
+   "kind": "food",
+   "dish": "공기밥",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/30.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/32.webp",
+   "kind": "food",
+   "dish": "감자탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/33.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  },
+  {
+   "file": "04/photos/34.webp",
+   "kind": "food",
+   "dish": "뼈해장국",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/118157557",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": null,
+ "branchNote": "확인 가능한 공개 출처를 찾지 못해 지점 확인 불가",
+ "dataQuality": "thin",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 검색 결과에 이름이 같은 페이지(당근 동네가게, 맛집 사이트 1곳)는 있었으나 모두 열리지 않음(접근 거부/오류). 다이닝코드·polle 등에서 같은 이름의 가게를 찾지 못함. 김채원24시감자탕 등 이름이 비슷한 다른 가게는 별개로 보여 사용하지 않음. / 2차 조사(검색 한도 소진 전까지): 동명 페이지(당근·xn--2s2b33eb3kgvpta.com 가게 페이지·triple)는 모두 접근 거부/robots 차단. 114.co.kr에서는 '김채원24시감자탕'(동작구 동작대로3길 14, 사당동 1032-31, 02-585-1332)만 확인 — 같은 가게인지 증거가 없어 쓰지 않음. 카카오맵 장소 페이지는 robots 차단."
+ }
+}

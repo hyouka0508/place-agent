@@ -1,0 +1,498 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-25",
+ "slug": "25",
+ "hub": "gangnam",
+ "name": "을밀대 강남점",
+ "category": "snack",
+ "categoryLabel": "분식·면",
+ "foodTags": [
+  "noodle",
+  "soup",
+  "rawOptional"
+ ],
+ "scenarioRole": null,
+ "intro": "마포 을밀대의 평양냉면을 강남역 근처에서 맛볼 수 있는 지점이에요. 냉면과 함께 녹두전, 한우수육을 곁들여 먹는 사람이 많아요.",
+ "address": {
+  "road": "서울특별시 강남구 테헤란로4길 46 쌍용플래티넘밸류 지하1층 B-147~149호",
+  "jibun": "서울특별시 강남구 역삼동 826-37"
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "신분당선",
+  "exit": "4번 출구",
+  "meters": null,
+  "walkMinutes": 4
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "11:00",
+    "close": "21:30",
+    "lastOrder": "21:00",
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": "연중무휴",
+  "note": "다이닝코드 기준 매일 11:00~21:30, 라스트오더 21:00, 브레이크 표기 없음. 연중무휴는 블로그 발췌 기준.",
+  "known": true
+ },
+ "phone": "02-552-1922",
+ "naverPlaceId": "13455431",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/13455431",
+ "menu": [
+  {
+   "name": "물냉면",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": "평양식 물냉면",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "비빔냉면",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": "25/photos/03.webp"
+  },
+  {
+   "name": "회냉면",
+   "price": 20000,
+   "priceText": "20,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "녹두전",
+   "price": 13500,
+   "priceText": "13,500원",
+   "description": null,
+   "isSignature": true,
+   "photo": "25/photos/08.webp"
+  },
+  {
+   "name": "한우수육 (소)",
+   "price": 50000,
+   "priceText": "50,000원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "수육 (대)",
+   "price": 100000,
+   "priceText": "100,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "한우양지탕",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "한우육개장",
+   "price": 16000,
+   "priceText": "16,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "만둣국",
+   "price": 14000,
+   "priceText": "14,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "홍어무침",
+   "price": 90000,
+   "priceText": "90,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 30000,
+  "label": "1인 2~3만원"
+ },
+ "rating": 4.0,
+ "ratingSource": "diningcode (60명 평가)",
+ "visitorReviewCount": 60,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "평양냉면 입문",
+   "count": null
+  },
+  {
+   "label": "수육이 맛있어요",
+   "count": null
+  },
+  {
+   "label": "녹두전도 있어요",
+   "count": null
+  },
+  {
+   "label": "점심에 붐벼요",
+   "count": null
+  },
+  {
+   "label": "혼밥도 괜찮아요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "육수와 면, 수육이 좋아 평양냉면 입문용으로 괜찮다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "25/photos/03.webp"
+  },
+  {
+   "text": "면이 일반 메밀면보다 쫄깃한 편이라는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "25/photos/09.webp"
+  },
+  {
+   "text": "냉면값이 비싸다는 의견이 꾸준히 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "25/photos/13.webp"
+  },
+  {
+   "text": "본점보다 육수가 덜 진하다는 비교도 있지만 가까워서 좋다는 반응이에요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "25/photos/20.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "unknown",
+  "parkingNote": "건물 지하주차장, 무료주차 태그 16건이나 주차비가 비싸다는 언급과 주차불가 태그도 있음",
+  "groupSeating": true,
+  "reservation": null,
+  "privateRoom": true,
+  "raw": [
+   "좌식석 태그",
+   "개별룸 3건·대형룸 1건 태그",
+   "현장 대기",
+   "포장·배달(폴레)"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": null
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "25/photos/06.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 418,
+   "height": 626,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/10.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 945,
+   "height": 582,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/01.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/02.webp",
+   "kind": "food",
+   "dish": "평양냉면 한상",
+   "width": 740,
+   "height": 525,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/03.webp",
+   "kind": "food",
+   "dish": "비빔냉면",
+   "width": 600,
+   "height": 900,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/05.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/07.webp",
+   "kind": "food",
+   "dish": "소고기 수육",
+   "width": 627,
+   "height": 417,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/08.webp",
+   "kind": "food",
+   "dish": "녹두전",
+   "width": 418,
+   "height": 626,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/09.webp",
+   "kind": "food",
+   "dish": "냉면 한상",
+   "width": 418,
+   "height": 626,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/11.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/12.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/13.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/18.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/19.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/20.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/21.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/22.webp",
+   "kind": "food",
+   "dish": "비빔냉면",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/23.webp",
+   "kind": "food",
+   "dish": "평양냉면과 녹두전",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/24.webp",
+   "kind": "food",
+   "dish": "평양냉면과 비빔냉면",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/25.webp",
+   "kind": "food",
+   "dish": "녹두전",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/26.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/27.webp",
+   "kind": "food",
+   "dish": "평양냉면 한상",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/28.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/29.webp",
+   "kind": "food",
+   "dish": "평양냉면",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  },
+  {
+   "file": "25/photos/30.webp",
+   "kind": "food",
+   "dish": "소고기 수육",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/13455431",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "역삼동 테헤란로4길 쌍용플래티넘밸류 지하, 강남역 인근. 같은 브랜드 역삼점(별도 매장)과 혼동 주의. 폐업 공지 없음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=XLwokv3dEb3E",
+   "https://polle.com/place/1jGztV/%EC%9D%84%EB%B0%80%EB%8C%80"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 신분당선 4번 출구 도보 4분은 블로그 발췌 기준. 폴레 평점 3.7(평가 분포 합계 147, 리뷰 헤더 92로 불일치)도 있음. 폴레는 '수육 대'를 돼지 수육으로 풀이했으나 확인 안 됨. rawOptional은 회냉면(삭힌 생선회) 때문."
+ }
+}

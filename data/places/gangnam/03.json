@@ -1,0 +1,580 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-03",
+ "slug": "03",
+ "hub": "gangnam",
+ "name": "갯마을조개터 논현점",
+ "category": "seafood",
+ "categoryLabel": "해산물·회",
+ "foodTags": [
+  "seafood",
+  "soup",
+  "drinks"
+ ],
+ "scenarioRole": "★ 해산물인데 날것 없이도 먹을 수 있는 곳",
+ "intro": "신논현역 근처에서 조개구이와 조개전골을 푸짐하게 내는 해산물집이에요. 회 없이도 익힌 해산물로 한 상 즐길 수 있어요.",
+ "address": {
+  "road": "서울특별시 강남구 봉은사로1길 38 1층",
+  "jibun": "서울특별시 강남구 논현동 167-30"
+ },
+ "coord": null,
+ "station": {
+  "name": "신논현역",
+  "line": "9호선·신분당선",
+  "exit": "3번 출구",
+  "meters": null,
+  "walkMinutes": 5
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": null,
+    "close": null,
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": "연중무휴",
+  "note": "다이닝코드는 매일 00:00~24:00로 표시하지만 블로그 후기엔 이용시간 17:00~22:00로 적혀 있어 서로 맞지 않아 비움. 점심특선(조개 칼국수)은 11:00~15:00 판매로 표시됨. 역·출구·도보는 블로그 기준(신논현·논현역 3번 출구 4~5분).",
+  "known": false
+ },
+ "phone": "02-6205-2411",
+ "naverPlaceId": "1961411395",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1961411395",
+ "menu": [
+  {
+   "name": "쟁반듬뿍 조개구이(소)",
+   "price": 55000,
+   "priceText": "55,000원",
+   "description": "쟁반에 담아 직접 구워 먹는 모둠 조개, 중 67,000·대 79,000",
+   "isSignature": true,
+   "photo": "03/photos/43.webp"
+  },
+  {
+   "name": "한상 듬뿍 조개전골(소)",
+   "price": 54000,
+   "priceText": "54,000원",
+   "description": "조개를 가득 넣은 전골, 중 74,000·대 94,000",
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "대하(소)",
+   "price": 45000,
+   "priceText": "45,000원",
+   "description": "구이용 대하, 중 65,000·대 85,000",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "낙지탕탕이",
+   "price": 30000,
+   "priceText": "30,000원",
+   "description": "잘게 썬 산낙지",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "오징어야채초무침",
+   "price": 25000,
+   "priceText": "25,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "크래미 버터 그라탕",
+   "price": 6500,
+   "priceText": "6,500원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "바지락 듬뿍 칼국수",
+   "price": 9000,
+   "priceText": "9,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "조개 듬뿍 칼국수(점심특선)",
+   "price": 12000,
+   "priceText": "12,000원",
+   "description": "2인 이상, 11:00~15:00",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "찐!오짬라면",
+   "price": 9000,
+   "priceText": "9,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "고기만두",
+   "price": 6000,
+   "priceText": "6,000원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  }
+ ],
+ "budget": {
+  "min": 25000,
+  "max": 35000,
+  "label": "1인 2.5~3.5만원"
+ },
+ "rating": 4.4,
+ "ratingSource": "diningcode (6 reviews)",
+ "visitorReviewCount": null,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "조개가 신선해요",
+   "count": null
+  },
+  {
+   "label": "양이 푸짐해요",
+   "count": null
+  },
+  {
+   "label": "칼국수 사리 추천해요",
+   "count": null
+  },
+  {
+   "label": "단체석 있어요",
+   "count": null
+  },
+  {
+   "label": "직원이 먹는 법 알려줘요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "해산물이 신선하고 맛있다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "03/photos/04.webp"
+  },
+  {
+   "text": "양에 비해 가격이 괜찮다는 의견이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "03/photos/11.webp"
+  },
+  {
+   "text": "직원이 친절하게 굽는 법을 안내해 준다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "03/photos/14.webp"
+  },
+  {
+   "text": "마무리로 칼국수 사리를 꼭 넣으라는 추천이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "03/photos/17.webp"
+  },
+  {
+   "text": "주말 저녁엔 대기가 생긴다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "03/photos/21.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "paid",
+  "parkingNote": "블로그: 발레파킹 5,000원 또는 인근 공영주차장.",
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "셀프바",
+   "예약·단체 가능(블로그)",
+   "넓은 단체석(블로그)",
+   "발레파킹 5,000원(블로그)",
+   "콜키지 유료(블로그)",
+   "키오스크 주문(블로그)",
+   "캐치테이블 대기(블로그)"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "03/photos/27.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/02.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1024,
+   "height": 1024,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/04.webp",
+   "kind": "food",
+   "dish": "바지락칼국수",
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/09.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1061,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/10.webp",
+   "kind": "food",
+   "dish": "새우 소금구이",
+   "width": 1024,
+   "height": 1024,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/11.webp",
+   "kind": "food",
+   "dish": "생굴",
+   "width": 1080,
+   "height": 1015,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/12.webp",
+   "kind": "food",
+   "dish": "굴찜",
+   "width": 1080,
+   "height": 1026,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/13.webp",
+   "kind": "food",
+   "dish": "새우 소금구이",
+   "width": 1080,
+   "height": 891,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/14.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/15.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1063,
+   "height": 708,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/16.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/17.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/18.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/20.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/21.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 949,
+   "height": 632,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/22.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/23.webp",
+   "kind": "food",
+   "dish": "새우 소금구이",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/24.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/25.webp",
+   "kind": "food",
+   "dish": "굴찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/26.webp",
+   "kind": "food",
+   "dish": "굴찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/28.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/29.webp",
+   "kind": "food",
+   "dish": "계란찜",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/30.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/31.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/32.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/33.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/35.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/36.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/37.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/38.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/41.webp",
+   "kind": "food",
+   "dish": "조개찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/42.webp",
+   "kind": "food",
+   "dish": "굴찜",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  },
+  {
+   "file": "03/photos/43.webp",
+   "kind": "food",
+   "dish": "조개구이",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1961411395",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "봉은사로1길 38(논현동), 신논현역 인근 — 강남 허브(신논현·논현) 맞음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=lILJTkKQtvDM"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 다이닝코드 2026-10 스냅샷. 메뉴는 일부만 표시됨(메뉴 더보기 있음). 영업시간 출처 충돌로 null 처리."
+ }
+}

@@ -1,0 +1,554 @@
+{
+ "schemaVersion": 1,
+ "id": "sadang-23",
+ "slug": "23",
+ "hub": "sadang",
+ "name": "까르니브라질그릴 사당점",
+ "category": "western",
+ "categoryLabel": "양식·파스타",
+ "foodTags": [
+  "meat",
+  "drinks"
+ ],
+ "scenarioRole": null,
+ "intro": "사당역 12번 출구 쪽 건물 3층의 브라질식 숯불 꼬치구이(슈하스코) 무한리필 집이에요. 직원이 테이블을 돌며 고기를 잘라주는 방식이라 모임 분위기를 내기 좋아요.",
+ "address": {
+  "road": "서울 서초구 방배천로2안길 17 동광빌딩 3층",
+  "jibun": "서울 서초구 방배동 450-8"
+ },
+ "coord": null,
+ "station": {
+  "name": "사당역",
+  "line": "2·4호선",
+  "exit": "12번 출구",
+  "meters": null,
+  "walkMinutes": 5
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "17:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "17:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "17:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "17:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "17:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "12:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "12:00",
+    "close": "22:00",
+    "lastOrder": null,
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": null,
+  "note": "다이닝코드 표기: 평일 17:00~22:00, 주말 12:00~22:00. 브레이크·라스트오더·정기휴무 표기 없음.",
+  "known": true
+ },
+ "phone": "0507-1384-3505",
+ "naverPlaceId": "1503747251",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/1503747251",
+ "menu": [
+  {
+   "name": "스페셜 무한리필(슈하스코+스테이크)",
+   "price": 52900,
+   "priceText": "52,900원",
+   "description": "꼬치구이와 스테이크를 계속 가져다주는 구성",
+   "isSignature": true,
+   "photo": "23/photos/16.webp"
+  },
+  {
+   "name": "슈하스코 무한리필",
+   "price": 48900,
+   "priceText": "48,900원",
+   "description": "브라질식 꼬치 숯불구이 무한리필",
+   "isSignature": true,
+   "photo": "23/photos/02.webp"
+  },
+  {
+   "name": "쇠고기만 무한리필",
+   "price": 69900,
+   "priceText": "69,900원",
+   "description": "소고기 부위만 무한 제공",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "슈하스코 단품",
+   "price": 41900,
+   "priceText": "41,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "23/photos/02.webp"
+  },
+  {
+   "name": "스테이크 단품",
+   "price": 44900,
+   "priceText": "44,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "23/photos/16.webp"
+  }
+ ],
+ "budget": {
+  "min": 50000,
+  "max": 60000,
+  "label": "1인 5~6만원"
+ },
+ "rating": 3.7,
+ "ratingSource": "polle",
+ "visitorReviewCount": 7,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "고기 무한리필",
+   "count": null
+  },
+  {
+   "label": "슈하스코가 이색적",
+   "count": null
+  },
+  {
+   "label": "직원이 친절해요",
+   "count": null
+  },
+  {
+   "label": "기념일·데이트 추천",
+   "count": null
+  },
+  {
+   "label": "예약하고 가요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "고기가 부드럽고 맛있다는 평이 많지만 질겼다는 의견도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "23/photos/03.webp"
+  },
+  {
+   "text": "굽기나 사이드 리필 요청에 빠르게 응대해준다는 이야기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "23/photos/06.webp"
+  },
+  {
+   "text": "양이 많아 금방 배부르고 느끼해질 수 있다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "23/photos/15.webp"
+  },
+  {
+   "text": "가격이 부담된다는 의견과 요즘 물가에 괜찮다는 의견이 갈려요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "23/photos/25.webp"
+  },
+  {
+   "text": "매장이 깔끔해 데이트나 기념일에 어울린다는 평이 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "23/photos/29.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "none",
+  "parkingNote": "뽈레 '주차 불가'. 블로그는 1~2대 가능, 공영주차장 권장",
+  "groupSeating": null,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "예약 가능(캐치테이블 등)",
+   "유아의자",
+   "와인·소주 판매"
+  ]
+ },
+ "payments": [],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "23/photos/16.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 500,
+   "height": 500,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/10.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/02.webp",
+   "kind": "food",
+   "dish": "슈하스코",
+   "width": 1080,
+   "height": 771,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/03.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 798,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/04.webp",
+   "kind": "food",
+   "dish": "피카냐",
+   "width": 802,
+   "height": 802,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/05.webp",
+   "kind": "food",
+   "dish": "슈하스코",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/06.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/08.webp",
+   "kind": "food",
+   "dish": "슈하스코",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/12.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/13.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/14.webp",
+   "kind": "food",
+   "dish": "피카냐",
+   "width": 500,
+   "height": 500,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/15.webp",
+   "kind": "food",
+   "dish": "피카냐",
+   "width": 500,
+   "height": 500,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/17.webp",
+   "kind": "food",
+   "dish": "피카냐",
+   "width": 500,
+   "height": 500,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/18.webp",
+   "kind": "food",
+   "dish": "피카냐",
+   "width": 602,
+   "height": 603,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/19.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/20.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/25.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/26.webp",
+   "kind": "food",
+   "dish": "슈하스코",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/28.webp",
+   "kind": "food",
+   "dish": "슈하스코",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/29.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/30.webp",
+   "kind": "food",
+   "dish": "슈하스코",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/31.webp",
+   "kind": "food",
+   "dish": "슈하스코",
+   "width": 1080,
+   "height": 1072,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/32.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/33.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/34.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/35.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 804,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/36.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 804,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/37.webp",
+   "kind": "food",
+   "dish": "스테이크",
+   "width": 1080,
+   "height": 804,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/38.webp",
+   "kind": "food",
+   "dish": "구운 파인애플",
+   "width": 1080,
+   "height": 796,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/39.webp",
+   "kind": "food",
+   "dish": "구운 파인애플",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/41.webp",
+   "kind": "food",
+   "dish": "구운 파인애플",
+   "width": 1080,
+   "height": 609,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/43.webp",
+   "kind": "food",
+   "dish": "샐러드바",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/44.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/46.webp",
+   "kind": "food",
+   "dish": "구운 파인애플",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  },
+  {
+   "file": "23/photos/48.webp",
+   "kind": "food",
+   "dish": "슈하스코",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/1503747251",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "다이닝코드·뽈레 모두 '사당역점', 방배천로2안길 17 3층(방배동 450-8). 방배역 쪽 다른 매장과 구분.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=HsZ9BUE6J4TO",
+   "https://polle.com/place/2IEyA8/%EA%B9%8C%EB%A5%B4%EB%8B%88%20%EB%B8%8C%EB%9D%BC%EC%A7%88%20%EA%B7%B8%EB%A6%B4"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 뽈레 전화 02-584-3503. 다이닝코드 평점 4.6(5건)도 있음; 리뷰 수가 더 많은 뽈레 값 사용. 역 출구·도보 5분은 블로그 기준. 예산은 스페셜 무한리필 + 음료 기준."
+ }
+}

@@ -1,0 +1,608 @@
+{
+ "schemaVersion": 1,
+ "id": "gangnam-15",
+ "slug": "15",
+ "hub": "gangnam",
+ "name": "역전포장마차 강남",
+ "category": "pub",
+ "categoryLabel": "술집·이자카야",
+ "foodTags": [
+  "drinks",
+  "soup",
+  "meat",
+  "spicy",
+  "seafood"
+ ],
+ "scenarioRole": "해물 포차면 더 좋음",
+ "intro": "실내 포장마차 콘셉트로 곱도리탕과 전골, 다양한 안주를 내는 강남역 술집이에요. 소주와 생맥주 값이 낮아 부담 없이 모이기 좋아요.",
+ "address": {
+  "road": "서울특별시 강남구 강남대로96길 11-4 2층",
+  "jibun": "서울특별시 강남구 역삼동 817-16"
+ },
+ "coord": null,
+ "station": {
+  "name": "강남역",
+  "line": "2호선·신분당선",
+  "exit": "11번 출구",
+  "meters": null,
+  "walkMinutes": 3
+ },
+ "hours": {
+  "weekly": [
+   {
+    "day": "월",
+    "open": "17:00",
+    "close": "01:00",
+    "lastOrder": "00:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "화",
+    "open": "17:00",
+    "close": "01:00",
+    "lastOrder": "00:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "수",
+    "open": "17:00",
+    "close": "01:00",
+    "lastOrder": "00:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "목",
+    "open": "17:00",
+    "close": "01:00",
+    "lastOrder": "00:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "금",
+    "open": "17:00",
+    "close": "03:00",
+    "lastOrder": "02:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "토",
+    "open": "17:00",
+    "close": "03:00",
+    "lastOrder": "02:00",
+    "breakTime": null,
+    "closed": false
+   },
+   {
+    "day": "일",
+    "open": "17:00",
+    "close": "01:00",
+    "lastOrder": "00:00",
+    "breakTime": null,
+    "closed": false
+   }
+  ],
+  "holiday": "연중무휴",
+  "note": "다이닝코드 기준. 한 SNS 게시물은 금·토 04:00까지라고 적어 다르며, 더 최근으로 보이는 다이닝코드를 따름. 공휴일 전날 연장 영업 언급 있음.",
+  "known": true
+ },
+ "phone": "0507-1342-4245",
+ "naverPlaceId": "2017824478",
+ "naverPlaceUrl": "https://map.naver.com/p/entry/place/2017824478",
+ "menu": [
+  {
+   "name": "한우 곱도리탕 원조",
+   "price": 33900,
+   "priceText": "33,900원",
+   "description": "대표 전골",
+   "isSignature": true,
+   "photo": "15/photos/02.webp"
+  },
+  {
+   "name": "강남닭도리탕",
+   "price": 25900,
+   "priceText": "25,900원",
+   "description": null,
+   "isSignature": true,
+   "photo": null
+  },
+  {
+   "name": "한우 곱마니 곱창전골",
+   "price": 30900,
+   "priceText": "30,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "15/photos/21.webp"
+  },
+  {
+   "name": "마장동 한우투뿔육회",
+   "price": 24900,
+   "priceText": "24,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "한우투뿔 육회물회",
+   "price": 18900,
+   "priceText": "18,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "쫄뱅이",
+   "price": 24000,
+   "priceText": "24,000원",
+   "description": "골뱅이와 쫄면",
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "관자새우부추전",
+   "price": 19900,
+   "priceText": "19,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "못난이 치즈감자",
+   "price": 19900,
+   "priceText": "19,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "역전 오뎅바",
+   "price": 14900,
+   "priceText": "14,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "숯불닭발",
+   "price": 18900,
+   "priceText": "18,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "소주",
+   "price": 3900,
+   "priceText": "3,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": null
+  },
+  {
+   "name": "생맥주",
+   "price": 2900,
+   "priceText": "2,900원",
+   "description": null,
+   "isSignature": false,
+   "photo": "15/photos/28.webp"
+  }
+ ],
+ "budget": {
+  "min": 20000,
+  "max": 30000,
+  "label": "1인 2~3만원"
+ },
+ "rating": 4.7,
+ "ratingSource": "diningcode (3명 평가)",
+ "visitorReviewCount": 3,
+ "blogReviewCount": null,
+ "keywords": [
+  {
+   "label": "술값이 저렴해요",
+   "count": null
+  },
+  {
+   "label": "곱도리탕이 대표예요",
+   "count": null
+  },
+  {
+   "label": "늦게까지 열어요",
+   "count": null
+  },
+  {
+   "label": "야구 보며 마셔요",
+   "count": null
+  },
+  {
+   "label": "시끌벅적해요",
+   "count": null
+  }
+ ],
+ "reviews": [
+  {
+   "text": "소주와 생맥주 가격이 착해 가성비가 좋다는 평이 많아요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "15/photos/04.webp"
+  },
+  {
+   "text": "곱도리탕과 감자 안주가 맛있었다는 후기가 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "15/photos/21.webp"
+  },
+  {
+   "text": "북적이는 분위기라 친구 모임엔 좋지만 테이블 간격이 좁다는 의견도 있어요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "15/photos/24.webp"
+  },
+  {
+   "text": "직원들이 대체로 친절하다는 반응이에요.",
+   "summary": true,
+   "date": null,
+   "visitCount": null,
+   "keywords": [],
+   "photo": "15/photos/27.webp"
+  }
+ ],
+ "amenities": {
+  "parking": "none",
+  "parkingNote": "주차 불가 (다이닝코드에 실린 블로그 발췌)",
+  "groupSeating": true,
+  "reservation": true,
+  "privateRoom": null,
+  "raw": [
+   "회식장소 태그",
+   "야구 중계 TV",
+   "포장 가능",
+   "무선 인터넷",
+   "남녀 화장실 구분"
+  ]
+ },
+ "payments": [
+  "간편결제"
+ ],
+ "booking": {
+  "naverBooking": true
+ },
+ "news": [],
+ "busyHours": null,
+ "photos": [
+  {
+   "file": "15/photos/02.webp",
+   "kind": "food",
+   "dish": "곱도리탕",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/09.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/01.webp",
+   "kind": "food",
+   "dish": "곱도리탕",
+   "width": 716,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/03.webp",
+   "kind": "exterior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/04.webp",
+   "kind": "food",
+   "dish": "곱도리탕 한상",
+   "width": 716,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/05.webp",
+   "kind": "food",
+   "dish": "곱도리탕 한상",
+   "width": 716,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/06.webp",
+   "kind": "food",
+   "dish": "곱도리탕",
+   "width": 716,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/13.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/17.webp",
+   "kind": "interior",
+   "dish": null,
+   "width": 1080,
+   "height": 810,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/21.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/22.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 988,
+   "height": 658,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/23.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 608,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/24.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/25.webp",
+   "kind": "food",
+   "dish": "오징어튀김",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/26.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/27.webp",
+   "kind": "food",
+   "dish": "곱창구이",
+   "width": 720,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/28.webp",
+   "kind": "food",
+   "dish": "생맥주",
+   "width": 720,
+   "height": 720,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/29.webp",
+   "kind": "food",
+   "dish": "콘치즈",
+   "width": 720,
+   "height": 1280,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/30.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 720,
+   "height": 901,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/31.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/32.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/35.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/36.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/37.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/39.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/40.webp",
+   "kind": "food",
+   "dish": "생맥주",
+   "width": 1080,
+   "height": 1440,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/42.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/43.webp",
+   "kind": "food",
+   "dish": "치즈전",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/44.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/45.webp",
+   "kind": "food",
+   "dish": "곱도리탕",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/46.webp",
+   "kind": "food",
+   "dish": "라면",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/47.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1080,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/48.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/49.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1350,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  },
+  {
+   "file": "15/photos/50.webp",
+   "kind": "food",
+   "dish": "곱창전골",
+   "width": 1080,
+   "height": 1352,
+   "sourceUrl": "https://map.naver.com/p/entry/place/2017824478",
+   "noFaceChecked": true
+  }
+ ],
+ "sameBranch": true,
+ "branchNote": "다이닝코드 상호 '역전포장마차 강남점', 강남역 11번 출구 쪽 역삼동. 폐업 공지 없음.",
+ "dataQuality": "good",
+ "source": {
+  "fetchedAt": "2026-12-15",
+  "pages": [
+   "https://www.diningcode.com/profile.php?rid=0QsBT7zBFjvD"
+  ],
+  "note": "가게 이름·네이버 주소는 견님 입력표, 사진은 견님이 모은 사진을 사람 얼굴·광고 빼고 고름. 나머지는 네이버 외 공개 맛집 사이트를 보고 우리 말로 정리. 리뷰는 요약이며 원문이 아님. 전화·도보시간·주차·결제는 다이닝코드에 실린 블로그 발췌 기준. 해물 메뉴는 일부(골뱅이·관자새우전)라 해물 포차라고 보긴 어려움. 소주 무료 등 예약 혜택은 시기에 따라 바뀔 수 있어 제외."
+ }
+}
