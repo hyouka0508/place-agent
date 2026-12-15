@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import {defineConfig, loadEnv, type Plugin, type ViteDevServer} from 'vite';
 
 /**
- * 개발 서버에서 /api/session, /api/room, /api/chat을 대신 처리합니다(2판).
+ * 개발 서버에서 /api/session, /api/room, /api/chat, /api/log를 대신 처리합니다(2판).
  * `npm run dev`는 api/ 서버 함수를 실행하지 않아서, 같은 규칙(server/room-service.ts, server/chat-service.ts)을 메모리 저장소로 돌립니다.
  * 그래서 Upstash 없이도 흐름을 확인할 수 있습니다. 응답자마다 방이 따로 있고, 개발 서버를 다시 켜면 모두 지워집니다.
  * Upstash까지 확인하려면 `vercel dev`를 씁니다.
@@ -13,7 +13,9 @@ import {defineConfig, loadEnv, type Plugin, type ViteDevServer} from 'vite';
 function devApi(env: Record<string, string>): Plugin {
   type Service = typeof import('./server/room-service.ts');
   type Chat = typeof import('./server/chat-service.ts');
+  type LogService = typeof import('./server/log-service.ts');
   let backend: ReturnType<Service['createMemoryBackend']> | undefined;
+  let logStore: ReturnType<LogService['createMemoryLogStore']> | undefined;
   const auth = {password: env.ADMIN_PASSWORD, isRequired: false};
 
   async function readBody(req: IncomingMessage): Promise<unknown> {
@@ -92,6 +94,22 @@ function devApi(env: Record<string, string>): Plugin {
     res.end();
   }
 
+  // C6: 설문 답·내부 기록(/api/log). 메모리 저장소라 개발 서버를 다시 켜면 지워집니다.
+  async function handleLog(server: ViteDevServer, req: IncomingMessage, res: ServerResponse) {
+    const {backend} = await load(server);
+    const log = (await server.ssrLoadModule('/server/log-service.ts')) as LogService;
+    logStore ??= log.createMemoryLogStore();
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    if (req.method === 'POST') return sendJson(res, await log.postLog(backend, logStore, await readBody(req)));
+    const kind = url.searchParams.get('export');
+    if (kind === null) return sendJson(res, await log.getOwnProgress(backend, logStore, url.searchParams.get('sid')));
+    const result = await log.exportLog(backend, logStore, {kind, sid: url.searchParams.get('sid'), password: header(req, 'x-admin-password')}, auth);
+    res.statusCode = result.status;
+    res.setHeader('Content-Type', result.contentType);
+    if (result.filename) res.setHeader('Content-Disposition', `attachment; filename="${result.filename}"`);
+    res.end(result.body);
+  }
+
   const fail = (res: ServerResponse) => (error: unknown) => {
     res.statusCode = 500;
     res.end(JSON.stringify({error: String(error)}));
@@ -102,6 +120,7 @@ function devApi(env: Record<string, string>): Plugin {
     configureServer(server) {
       server.middlewares.use('/api/chat', (req, res) => void handleChat(server, req, res).catch(fail(res)));
       server.middlewares.use('/api/session', (req, res) => void handleSession(server, req, res).catch(fail(res)));
+      server.middlewares.use('/api/log', (req, res) => void handleLog(server, req, res).catch(fail(res)));
       server.middlewares.use('/api/room', (req, res) => void handleRoom(server, req, res).catch(fail(res)));
     },
   };
