@@ -8,6 +8,7 @@
  *   그래서 온보딩을 마친 직후의 첫 말도 한 글자씩 써지고, 음식점 상세 화면에서 돌아올 때 본 말이 다시 움직이지 않습니다.
  * - 방을 되돌리면(roomKey가 바뀌면) 처음부터 다시 셉니다.
  * - 휴대폰의 '동작 줄이기'가 켜져 있으면 모두 바로 보여 줍니다.
+ * - isPaused가 true이면(대화 기록 서랍이 덮고 있을 때, chatCover.ts) 새 말을 꺼내지 않고 기다립니다. 닫히면 이어서 보여 줍니다.
  */
 import {useEffect, useState} from 'react';
 import {useReducedMotion} from 'motion/react';
@@ -51,7 +52,7 @@ export function markChatSeen(key: string, id: number) {
 
 type RevealState = {roomKey: number; shownId: number; firstNewId: number; dotsFor?: number};
 
-export function useReveal(items: RevealItem[], roomKey: number, seenKey: string) {
+export function useReveal(items: RevealItem[], roomKey: number, seenKey: string, isPaused = false) {
   const isReducedMotion = useReducedMotion() ?? false;
   const lastId = items[items.length - 1]?.id ?? 0;
   const [state, setState] = useState<RevealState>(() => {
@@ -67,7 +68,7 @@ export function useReveal(items: RevealItem[], roomKey: number, seenKey: string)
     current = {roomKey, shownId: lastId, firstNewId: lastId};
   }
   let next = items.find((item) => item.id > current.shownId);
-  while (next && (isReducedMotion || !next.hasTyping)) {
+  while (next && !isPaused && (isReducedMotion || !next.hasTyping)) {
     current = {...current, shownId: next.id, dotsFor: undefined};
     next = items.find((item) => item.id > current.shownId);
   }
@@ -85,12 +86,12 @@ export function useReveal(items: RevealItem[], roomKey: number, seenKey: string)
   const lastShown = items.filter((item) => item.id <= current.shownId).at(-1);
   const waitMs = lastShown && lastShown.id > current.firstNewId ? lastShown.holdMs : 0;
   useEffect(() => {
-    if (nextId === undefined) return;
+    if (nextId === undefined || isPaused) return;
     const timer = isDots
       ? window.setTimeout(() => setState((prev) => ({...prev, shownId: Math.max(prev.shownId, nextId), dotsFor: undefined})), TYPING_MS)
       : window.setTimeout(() => setState((prev) => ({...prev, dotsFor: nextId})), waitMs);
     return () => window.clearTimeout(timer);
-  }, [nextId, isDots, waitMs]);
+  }, [nextId, isDots, waitMs, isPaused]);
 
-  return {shownId: current.shownId, firstNewId: current.firstNewId, isTyping: isDots};
+  return {shownId: current.shownId, firstNewId: current.firstNewId, isTyping: isDots && !isPaused};
 }

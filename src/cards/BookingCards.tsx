@@ -240,8 +240,8 @@ export function BookingPickerCard({entryId}: {entryId: number}) {
 
   const isActive = isLatest && booking.status === 'draft' && me === host;
   const products = productsOf(place);
-  const minPeople = Math.min(...products.map((p) => p.minPeople ?? 1), 1);
-  const maxPeople = Math.max(...products.map((p) => p.maxPeople ?? 6), 2);
+  const minPeople = products.length ? Math.min(...products.map((p) => p.minPeople ?? 1)) : 1;
+  const maxPeople = products.length ? Math.max(...products.map((p) => p.maxPeople ?? 6)) : 6;
   const peopleOptions = Array.from({length: Math.min(maxPeople, 8) - minPeople + 1}, (_, i) => minPeople + i);
   const fits = (p: (typeof products)[number], n: number) => (p.minPeople ?? 1) <= n && n <= (p.maxPeople ?? 99);
   const slots = (PLACES[place].record.booking?.timeSlots ?? DEFAULT_SLOTS).map(slotLabel);

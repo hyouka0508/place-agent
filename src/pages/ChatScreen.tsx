@@ -21,6 +21,7 @@ import ChatInput from '../components/ChatInput';
 import {NoticeBand} from '../components/cards';
 import {CardReveal, MotionEntry, MotionPart, TypedText, TypingDots} from '../components/chatMotion';
 import {cardRevealMs, typingMs, useReveal} from '../components/useReveal';
+import {useChatCovered} from '../components/chatCover';
 import {AgentMessage, AgentText, UserMessage} from '../components/messages';
 import {PlaceCandidate} from '../cards/common';
 import {ConditionInputCard, MySubmittedCard, SavedConditionsCard} from '../cards/ConditionCards';
@@ -231,6 +232,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   const isVoting = room.voting === 'open' && person.voteStarted && !person.voteDone;
   const pending = pendingReply(person);
   const streamedText = pending && streaming?.entryId === pending.id ? streaming.text : '';
+  const isCovered = useChatCovered();
 
   // 새로 온 말을 하나씩 보여 줍니다. 에이전트의 정해진 말 앞에는 점 세 개를 보여 줍니다.
   const visible = person.feed.filter((entry) => entry.from === 'user' || !isHidden(person, entry));
@@ -238,6 +240,8 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
     visible.map((entry) => ({id: entry.id, hasTyping: entry.from === 'agent' && !entry.gpt, holdMs: entryHoldMs(entry)})),
     room.createdAt,
     `${me}:${room.createdAt}`,
+    // 대화 기록 서랍이 덮고 있으면 새 말을 꺼내지 않고 기다립니다. 닫으면 이어서 하나씩 보여 주고 맨 아래로 내려갑니다.
+    isCovered,
   );
 
   // 새 말이 나타나거나 점 세 개가 보이면 맨 아래로 내립니다.

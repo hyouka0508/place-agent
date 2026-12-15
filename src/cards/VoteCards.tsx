@@ -253,13 +253,17 @@ const FINAL_NAME: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', fle
 function finalPoints(room: Room, me: UserId, place: PlaceId): {fits: string[]; misses: string[]} {
   const evidence = findRanked(room, me, place)?.item.evidence ?? [];
   const fits = evidence.filter((e) => e.owner === me && e.fit === 'ok').map((e) => e.label);
-  const misses: string[] = [];
+  // 같은 조건에 걸린 사람을 한 줄로 묶습니다. 예: '회·해산물 · 나, 서연 님 조건과 달라요'
+  const groups = new Map<string, {who: string[]; partial: boolean}>();
   for (const e of evidence) {
     if (e.fit === 'ok') continue;
-    const who = e.owner === me ? '나' : nameOf(room, e.owner);
-    const what = e.hidden ? '비공개 조건' : e.label;
-    misses.push(`${who} · ${what} ${e.fit === 'partial' ? '일부만 맞아요' : '맞지 않아요'}`);
+    const what = e.hidden ? '공개하지 않은 조건' : e.label;
+    const group = groups.get(what) ?? {who: [], partial: true};
+    group.who.push(e.owner === me ? '나' : `${nameOf(room, e.owner)} 님`);
+    group.partial = group.partial && e.fit === 'partial';
+    groups.set(what, group);
   }
+  const misses = [...groups].map(([what, g]) => `${what} · ${g.who.join(', ')} 조건과 ${g.partial ? '조금 달라요' : '달라요'}`);
   return {fits, misses};
 }
 
@@ -274,7 +278,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
   const {fits, misses} = finalPoints(room, me, place);
   const canBook = info.record.amenities.reservation !== false && (info.record.booking?.products.length ?? 0) > 0;
   const reasons = [
-    ...(travel ? [`${countWord(travel.legs.length)} 분 모두 ${travel.longest}분 안에 와요`] : []),
+    ...(travel ? [`${travel.legs.length === people.length ? `${countWord(people.length)} 분 모두` : travel.legs.map((leg) => (leg.who === me ? '나' : `${nameOf(room, leg.who)} 님`)).join(', ') + ' 모두'} ${travel.longest}분 안에 와요`] : []),
     ...info.final.reasons,
   ];
 
