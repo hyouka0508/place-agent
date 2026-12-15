@@ -380,8 +380,13 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   }, [lastIsDone, lastEntry?.id, lastId]);
 
   // 대화 기록(햄버거 메뉴)은 여기까지 꺼내 보인 말과 같은 때까지만 보여 줍니다. 모두 보였으면 그 뒤 기록도 보입니다.
+  // 한 번 보여 준 기록은 새 말이 꺼내지는 동안에도 다시 숨기지 않습니다(숨겼다 다시 보이면 빨간 점과 알림이 한 번 더 떠요).
   const lastVisibleId = visible.at(-1)?.id ?? 0;
-  const historyUntil = shownId >= lastVisibleId ? Infinity : shownId;
+  const allShown = shownId >= lastVisibleId;
+  const [revealed, setRevealed] = useState({createdAt: room.createdAt, max: 0});
+  const revealedMax = revealed.createdAt === room.createdAt ? revealed.max : 0;
+  if (allShown && room.nextId - 1 > revealedMax) setRevealed({createdAt: room.createdAt, max: room.nextId - 1});
+  const historyUntil = allShown ? Infinity : Math.max(shownId, revealedMax);
   const hostId = voteHostId(person);
   const canStart = room.regionFirst && room.recommend === 'final' && room.voting === 'none'
     && !person.voteStarted && hostId !== undefined && hostId <= shownId;
@@ -401,7 +406,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   );
   return (
     <>
-      <AppHeader historyUntil={historyUntil} endButton={<Button variant="outline" size="sm" label="시나리오" style={{borderRadius: 'var(--pa-radius-full)', background: 'var(--color-background-body)'}} onClick={showScenario} />} mascotState={streamedText ? 'Talking' : currentMascot(person)} />
+      <AppHeader historyUntil={historyUntil} endButton={<ActionChip label="시나리오" onClick={showScenario} />} mascotState={streamedText ? 'Talking' : currentMascot(person)} />
       {isVoting || showSurvey ? (
         <VStack paddingBlock={4} style={{flex: '1 1 0', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain'}}>
           {messages}

@@ -126,7 +126,7 @@
 - Astryx 부품의 안내 글(사진 보기의 '닫기' 등)이 한국어로 나오도록 `main.tsx`에서 `InternationalizationProvider`에 `ko-KR` 글을 넣었습니다.
 - 이 프로젝트에는 Prettier 설정이 없습니다. `npx prettier --write`를 실행하면 따옴표와 괄호 모양이 바뀌므로 쓰지 않습니다.
 - ChatLayout은 영어 'New messages' 버튼을 띄웁니다. 대화 화면은 직접 맨 아래로 내리므로 `scrollButton={null}`로 껐습니다. Link `isExternalLink`도 영어 안내가 붙으므로 `newTabLabel`을 적습니다.
-- Upstash Redis를 `automaticDeserialization: false`로 만들면 `hgetall`이 객체가 아니라 [필드, 값, …] 배열로 옵니다. `server/log-service.ts`의 `hashFields`로 바꿔 읽습니다. 메모리 저장소(개발 서버, 검사)에서는 이 차이가 드러나지 않습니다(2026-12-15 '제출 완료'가 안 뜨던 원인).
+- Upstash Redis를 `automaticDeserialization: false`로 만들면 `hgetall`이 객체가 아니라 [필드, 값, …] 배열로 옵니다. `server/log-service.ts`의 `hashFields`로 바꿔 읽습니다. 메모리 저장소(개발 서버, 검사)에서는 이 차이가 드러나지 않습니다(2026-12-15 '제출 완료'가 안 뜨던 원인). 제출 완료 판정(`isCompleted`)은 `_completed_at`만 본다. 사후 설문 쪽을 넘길 때 고른 답이 모두 중간 저장되므로 문항 수로 판정하면 내지 않은 응답이 완료로 잡힌다.
 - 응답자 화면의 바깥 틀은 `position: fixed; inset: 0`입니다(App.tsx). iOS 26 Safari가 100dvh를 실제보다 작게 계산해 아래 버튼이 떠 보였기 때문입니다. 화면 아래 고정 버튼 띠의 아래 여백은 모두 `--pa-cta-bottom` 토큰이고, 공통 띠는 `src/components/cards.tsx`의 `BottomCTA`입니다.
 - 카드 안의 결정 버튼은 `CardButton`(Button md, 모서리 8), 대화를 잇는 제안은 카드 밖 `ActionChip`(variant `suggest`, 높이 34 알약)과 `SuggestionRow`입니다(`src/components/ActionChip.tsx`).
 - 대화 기록 서랍은 대화 화면에 꺼내 보인 말까지만 보여 줍니다(`history/model.ts`의 `revealedRoom`). 서버는 모임을 만들 때 talk를 미리 쌓습니다.

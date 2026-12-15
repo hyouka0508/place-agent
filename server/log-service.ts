@@ -109,18 +109,12 @@ export function hashFields(raw: unknown): Record<string, string> {
 }
 
 /**
- * 이 시도의 설문을 끝까지 냈는지 봅니다. _completed_at이 가장 확실하고, 그 표시가 없는 기록도 저장된 값으로 판단합니다.
- * - _progress의 phase가 done: 완료 요청(complete: true)만 이 값을 보냅니다.
- * - 한 판(V4 또는 V3)의 20문항이 모두 있음: 사후 2~5번 답은 완료 요청으로만 저장되므로, 모두 있으면 완료 요청이 받아들여진 것입니다.
+ * 이 시도의 설문을 끝까지 냈는지 봅니다. 완료 요청(complete: true)만 쓰는 _completed_at 하나로 판단합니다.
+ * 사후 설문을 2쪽으로 나눈 뒤로는 쪽을 넘길 때(이전 포함) 고른 답이 모두 중간 저장되므로,
+ * '20문항이 다 있음'이나 phase 'done'을 완료로 보면 내지 않은 응답이 '제출 완료'로 잡힙니다. CSV·분석도 _completed_at만 봅니다.
  */
 export function isCompleted(answers: Record<string, string>): boolean {
-  if (answers._completed_at) return true;
-  try {
-    if ((JSON.parse(answers._progress ?? '{}') as {phase?: string}).phase === 'done') return true;
-  } catch {
-    // 진행 위치가 깨져 있으면 문항으로만 판단합니다.
-  }
-  return [studyItems, legacyItems].some((items) => items.every(({id}) => Boolean(answers[id]?.trim())));
+  return Boolean(answers._completed_at);
 }
 
 /** Vercel 서버 함수용입니다(Upstash Redis, KV_REST_API_URL·KV_REST_API_TOKEN). */

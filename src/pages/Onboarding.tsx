@@ -1,6 +1,7 @@
 /** 참여 동의 → 연결 설정 → 연결 결과 → 시나리오와 첫 대화. 이후 조건은 채팅에서 받습니다. */
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
+import {ActionChip} from '../components/ActionChip';
 import {Card} from '@astryxdesign/core/Card';
 import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -84,7 +85,7 @@ function EntryScreen({person, send, isSending}: StepProps) {
       <VStack style={ENTRY_GRADIENT} />
       <HStack height={52} paddingInline={4} hAlign="between" vAlign="center">
         <Text style={ENTRY_TITLE}>플레이스 에이전트</Text>
-        <Button variant="outline" size="sm" label="시나리오" style={{borderRadius: 'var(--pa-radius-full)', background: 'var(--color-background-body)'}} onClick={study.showScenario} />
+        <ActionChip label="시나리오" onClick={study.showScenario} />
       </HStack>
       {isInvited ? (
         <VStack style={INVITED_BODY}>

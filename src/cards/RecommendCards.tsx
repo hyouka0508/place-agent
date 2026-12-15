@@ -85,17 +85,17 @@ export function AggregateCard({entryId}: {entryId: number}) {
             />
           ))}
         </VStack>
-        <HStack gap={2} wrap="wrap">
+        <ButtonRow>
           {missing.length > 0 && (
-            <Button style={{flex: '1 0 auto'}} variant="secondary" label="기다리기" isDisabled={!isActive || isSending} onClick={() => send({type: 'wait'})} />
+            <CardButton variant="secondary" label="기다리기" isDisabled={!isActive || isSending} onClick={() => send({type: 'wait'})} />
           )}
-          <Button style={{flex: '1 0 auto'}}
+          <CardButton
             variant="primary"
             label={room.regionFirst ? '식당 추천받기' : missing.length > 0 ? '먼저 추천받기' : '추천받기'}
             isDisabled={!isActive || isSending || done.length < 2 || !done.includes(host)}
             onClick={() => send({type: 'requestRecommend'})}
           />
-        </HStack>
+        </ButtonRow>
       </VStack>
     </Card>
   );
@@ -183,20 +183,20 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
             )}
           </VStack>
         </Collapsible>
-        <HStack gap={2} wrap="wrap">
-          <Button style={{flex: '1 0 auto'}}
+        <ButtonRow>
+          <CardButton
             variant="outline"
             label="다른 지역 보기"
             isDisabled={!isActive || isSending || hubs.length < 2}
             onClick={() => send({type: 'chooseRegion', region: 'other'})}
           />
-          <Button style={{flex: '1 0 auto'}}
+          <CardButton
             variant="primary"
             label={`${josa(first.area, '으로', '로')} 정하기`}
             isDisabled={!isActive || isSending}
             onClick={() => send({type: 'chooseRegion', region: first.hub})}
           />
-        </HStack>
+        </ButtonRow>
       </VStack>
     </Card>
   );
@@ -291,8 +291,9 @@ export function RecommendCard({entryId, card}: {entryId: number; card: Recommend
             <PlaceCandidate key={item.place} item={item} rank={index + 1} hasChange={!(isFirstList && item.change === 'new')} />
           ),
       )}
+      {!room.regionFirst && isVoteHost && <VoteStartButton count={places.length} />}
       {/* 기본 3곳, 더 원하면 2곳씩 더 받습니다(2026-12-15 사용자 요청). */}
-      {/* '후보를 더 받을래요'는 카드 안 내용을 다루는 버튼이 아니라 대화를 이어 가는 말이라, 후보 카드 밖의 칩으로 둡니다(2026-12-16 설문 전 정리 4). */}
+      {/* '후보를 더 받을래요'는 카드 안 내용을 다루는 버튼이 아니라 대화를 이어 가는 말이라, 후보 카드 밖의 칩으로 둡니다(2026-12-16 설문 전 정리 4). 주 행동인 투표 버튼 아래에 둡니다. */}
       {showMore && (
         <SuggestionRow label="이어서 할 수 있는 일">
           <ActionChip
@@ -302,7 +303,6 @@ export function RecommendCard({entryId, card}: {entryId: number; card: Recommend
           />
         </SuggestionRow>
       )}
-      {!room.regionFirst && isVoteHost && <VoteStartButton count={places.length} />}
     </VStack>
   );
 }

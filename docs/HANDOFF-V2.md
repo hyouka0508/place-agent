@@ -59,7 +59,7 @@ npx tsc -p tsconfig.server.json --noEmit
 2. 응답자는 시나리오 한 화면 → 사전 문항 → 비교 화면 → 시연 → 사후 문항 순서로 간다. 시연이 끝나면(예약 신청 2.5초 뒤) "설문 이어 가기" 시트가 뜬다.
 3. 진행자는 `/?user=admin`에서 비밀번호를 넣고 '앱 안 설문 결과' 카드의 버튼으로 `responses`, `events`, `stages`, `codebook`, `key`를 내려받는다.
 4. 분석: `python3 survey/analysis.py --data place-agent-responses.csv --events place-agent-events.csv --key key.json --codebook CODEBOOK-V2.csv --out out`
-5. 시험해 본 응답은 진행자 화면에서 지운 뒤 실제 응답을 받는다. Vercel 미리보기 배포도 같은 Upstash 저장소를 쓰므로, 미리보기에서 시험한 응답도 진행자 CSV에 섞인다.
+5. 진행자 화면에는 응답을 지우는 기능이 없다. '전체 초기화'는 현황판만 비우고 예전 답은 CSV에 그대로 남긴다. 그래서 링크를 보내기 직전에 마지막 시험 응답자 번호(rid)와 시각을 적어 두고, 분석할 때는 그보다 큰 rid만 쓴다. Vercel 미리보기 배포도 같은 Upstash 저장소를 쓰므로, 미리보기에서 시험한 응답도 진행자 CSV에 섞인다.
 6. 설문 없이 앱만 보여 줄 때는 `https://place-agent.vercel.app/?survey=off`를 쓴다. 이때도 화면 기록은 남는다.
 
 ## 4. 장소 사진 정책과 삭제 원칙
@@ -77,7 +77,7 @@ npx tsc -p tsconfig.server.json --noEmit
 
 ### 2026-12-16 설문 전 수정(브랜치 survey-prep-1216)
 - Safari 하단 버튼 뜸(바깥 틀 fixed, `--pa-cta-bottom`), 응답자 틀 안 스크롤바 숨김, 카드 안 버튼/카드 밖 칩 정리, 투표 중 상세보기 뒤 스크롤 튐, 대화 기록이 이야기보다 먼저 보이던 것, 마지막 화면 CTA를 '사후 설문 참여하기' 하나로.
-- 중간 설문 글자·칸 한 단계 키움, 사후 설문 2쪽(1번 / 2~5번)과 가로 넘김·세로 넘김 충돌 해결, 진행자 화면 '제출 완료'(Upstash hgetall 배열 읽기) 수정.
+- 중간 설문 글자·칸 한 단계 키움, 사후 설문 2쪽(1번 / 2~5번)과 가로 넘김·세로 넘김 충돌 해결, 진행자 화면 '제출 완료'(Upstash hgetall 배열 읽기) 수정. 완료 판정은 완료 요청이 남기는 `_completed_at` 하나만 본다(2쪽에서 '이전'을 누르면 20문항이 중간 저장되므로 문항 수로 판정하면 안 된다).
 - 네이버 연동 화면을 피그마 907:336 아코디언으로, '미리 알아둘 점'에 토스페이스.
 - 에이전트: Vertex AI `gemini-4-neon` medium 기본, OpenAI로 되돌리기 가능, 지시문 강화(`docs/agent-prompt-notes.md`).
 

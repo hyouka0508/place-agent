@@ -320,7 +320,7 @@ export function PostSurvey({version, answers, busy, error, page, onChange, onPag
               isLoading={busy} isDisabled={busy || !ready} onClick={onSubmit} />
           </HStack>
         ) : (
-          <Button variant="primary" size="lg" width="100%" label="다음" isDisabled={busy || !ready} onClick={() => onPage(current + 1)} />
+          <Button variant="primary" size="lg" width="100%" label="다음 문항 보기" isDisabled={busy || !ready} onClick={() => onPage(current + 1)} />
         )}
       </VStack>
     </VStack>

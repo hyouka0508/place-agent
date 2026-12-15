@@ -71,7 +71,7 @@ export function ConditionWarnings({evidence, compact = false}: {evidence: Eviden
   if (!groups.size && compact) return null;
   const head = groups.size ? (compact ? HEAD_EMOJI.notice : HEAD_EMOJI.warning) : HEAD_EMOJI.ok;
   return (
-    <VStack gap={3} padding={4} style={{borderRadius: 'var(--pa-study-radius)', background: 'var(--color-background-muted)'}}>
+    <VStack gap={3} padding={4} style={{borderRadius: 'var(--pa-radius-notice)', background: 'var(--color-background-muted)'}}>
       <HStack gap={2} vAlign="center">
         <Tossface emoji={head} size="md" />
         <Text size={compact ? 'base' : 'lg'} weight="bold" style={{flex: 1, ...WRAP}}>
@@ -89,7 +89,7 @@ export function ConditionWarnings({evidence, compact = false}: {evidence: Eviden
               vAlign="center"
               paddingInline={3}
               paddingBlock={2}
-              style={{background: 'var(--color-background-body)', borderRadius: 'var(--pa-radius-notice)'}}>
+              style={{background: 'var(--color-background-body)', borderRadius: 'var(--pa-place-radius)'}}>
               <Tossface emoji={group.emoji} size="md" />
               <Text weight="medium" style={{flex: '1 1 0', minWidth: 0, ...WRAP}}>
                 {group.label}

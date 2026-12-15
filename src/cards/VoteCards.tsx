@@ -89,7 +89,7 @@ export function VotingCandidates() {
         />
       )}
       {person.voteDone && room.voting === 'open' && (
-        <Button variant="outline" label="투표 바꾸기" width="100%" isDisabled={isSending} onClick={() => send({type: 'changeVote'})} />
+        <CardButton variant="outline" label="투표 바꾸기" isDisabled={isSending} onClick={() => send({type: 'changeVote'})} />
       )}
     </VStack>
   );

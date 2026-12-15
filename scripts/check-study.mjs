@@ -244,24 +244,19 @@ try {
   assert.deepEqual(logs.hashFields({a: 1, b: 'x'}), {a: '1', b: 'x'});
   assert.deepEqual(logs.hashFields(null), {});
 
-  // 완료 표시가 없는 기록도 저장된 값으로 완료를 판단합니다.
-  const unflagged = {...answers};
-  assert.ok(logs.isCompleted(unflagged), '20문항이 모두 있으면 완료');
-  assert.ok(logs.isCompleted({S3: '동의해요', _progress: JSON.stringify({version: 4, phase: 'done', page: 0})}), 'phase done이면 완료');
-  const partial = {...answers};
-  delete partial.V4_POST_5;
-  assert.equal(logs.isCompleted({...partial, _progress: JSON.stringify({phase: 'post', page: 1})}), false);
-  assert.equal(logs.isCompleted({...partial, _progress: '깨진 값'}), false);
-  // 완료 표시 없이 20문항만 있는 예전 모양의 기록이 진행자 현황에 '제출 완료'로 보이는지 봅니다.
-  const legacy = await service.createSession(backend, {}, auth, '127.0.0.1', () => time + 500);
-  await store.saveAnswers(legacy.body.sid, 1, {...unflagged, _progress: JSON.stringify({version: 4, phase: 'post', page: 0})});
-  const legacyRow = JSON.parse((await summary(auth.password)).body).rows.find((r) => r.rid === logs.ridLabel(legacy.body.room.session.rid));
-  assert.ok(legacyRow, '예전 모양의 기록이 현황에 보여야 해요');
-  assert.equal(legacyRow.count, 20);
-  assert.equal(legacyRow.completed, true);
-  assert.equal(legacyRow.stage, '제출 완료');
-  const legacyPreview = JSON.parse((await preview(auth.password)).body).rows.find((r) => r.attemptId.startsWith(legacyRow.rid));
-  assert.equal(legacyPreview.completed, true);
+  // 완료 요청이 남긴 _completed_at만 완료로 봅니다. 20문항이 다 있거나 phase가 done이어도 완료 표시가 없으면 미제출입니다.
+  assert.ok(logs.isCompleted({S3: '동의해요', _completed_at: '2026-12-15T14:00:00.000Z'}));
+  assert.equal(logs.isCompleted({...answers}), false, '20문항만 있고 완료 표시가 없으면 미제출');
+  assert.equal(logs.isCompleted({S3: '동의해요', _progress: JSON.stringify({version: 4, phase: 'done', page: 0})}), false, 'phase done만으로는 완료가 아님');
+  // 사후 2쪽에서 다 고른 뒤 '이전'을 누르면 20문항이 중간 저장됩니다. 이때도 진행자 현황은 미제출이어야 합니다.
+  const back = await service.createSession(backend, {}, auth, '127.0.0.1', () => time + 500);
+  assert.equal((await logs.postLog(backend, store, {sid: back.body.sid, attempt: 1, answers: {...answers}, progress: JSON.stringify({version: 4, phase: 'post', active: 'post', page: 0})}, now)).status, 200);
+  const backRow = JSON.parse((await summary(auth.password)).body).rows.find((r) => r.rid === logs.ridLabel(back.body.room.session.rid));
+  assert.ok(backRow, '중간 저장한 기록이 현황에 보여야 해요');
+  assert.equal(backRow.count, 20);
+  assert.equal(backRow.completed, false);
+  assert.notEqual(backRow.stage, '제출 완료');
+  assert.equal((await logs.getOwnProgress(backend, store, back.body.sid)).body.completed, false);
   // 사후 1번만 저장하고 쪽을 넘긴 응답자는 '사후 설문'이고 완료가 아닙니다(2쪽으로 나눈 뒤 생기는 중간 저장).
   const midway = await service.createSession(backend, {}, auth, '127.0.0.1', () => time + 600);
   const midAnswers = {S3: '동의해요'};
@@ -281,7 +276,7 @@ try {
   const doneRow = JSON.parse((await summary(auth.password)).body).rows.find((r) => r.rid === midRow.rid);
   assert.equal(doneRow.stage, '제출 완료');
   assert.equal(JSON.parse((await logs.getOwnProgress(backend, store, midway.body.sid)).body.progress).phase, 'done');
-  console.log('✓ Upstash HGETALL 배열 읽기, 완료 표시 없는 기록의 완료 판단, 사후 설문 2쪽 중간 저장 검사 통과');
+  console.log('✓ Upstash HGETALL 배열 읽기, 2쪽에서 이전을 눌러 20문항이 저장돼도 미제출로 보는지, 사후 설문 2쪽 중간 저장 검사 통과');
   console.log('✓ 플로우 A와 채팅 조건, 예약 확정, 설문 20문항 저장 및 CSV 검사 통과');
 } finally {
   await vite.close();

@@ -25,7 +25,7 @@ import ChatInput from '../components/ChatInput';
 import {ChoiceChips} from '../components/chips';
 import {AgentMessage, UserMessage} from '../components/messages';
 import {ServiceIcon, SourceTag} from '../components/onboarding';
-import {CardButton} from '../components/ActionChip';
+import {ActionChip, CardButton} from '../components/ActionChip';
 import {Pressable} from '../components/Pressable';
 import {
   AVOID_OPTIONS,
@@ -142,7 +142,7 @@ export default function ConditionChat() {
     <>
       <AppHeader
         mascotState={checking ? 'Thinking' : 'Talking'}
-        endButton={<Button variant="outline" size="sm" label="시나리오" style={{borderRadius: 'var(--pa-radius-full)', background: 'var(--color-background-body)'}} onClick={showScenario} />}
+        endButton={<ActionChip label="시나리오" onClick={showScenario} />}
       />
       <ChatLayout
         scrollButton={null}
