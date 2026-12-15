@@ -25,7 +25,7 @@
  */
 import {
   use,
-  useCallback,
+  useMemo,
   useEffect,
   useRef,
   useState,
@@ -46,6 +46,7 @@ import {ChatContext, type ChatContextValue} from '../state/room';
 import type {FriendId} from '../shared/people';
 import FriendReplyToast from './history/FriendReplyToast';
 import HistoryDrawer from './history/HistoryDrawer';
+import {makeHistoryLog} from './history/log';
 import {latestFriendReply, latestHistoryId, type HistoryThreadId} from './history/model';
 import {NewDot} from './history/parts';
 import {useHistorySeen} from './history/useHistorySeen';
@@ -166,10 +167,9 @@ function HeaderWithHistory({chat, ...props}: AppHeaderProps & {chat: ChatContext
   const menuRef = useRef<HTMLButtonElement>(null);
   const seen = useHistorySeen(room);
   const hasNew = latestHistoryId(room) > (seen.seen.drawer ?? 0);
-  const track = useCallback(
-    (event: string, data?: Record<string, string | number | boolean | null>) => send({type: 'track', event, data}),
-    [send],
-  );
+  // 기록 이름·보낼 곳은 history/log.ts가 정합니다(C6 기록 규칙).
+  const log = useMemo(() => makeHistoryLog(send), [send]);
+  const track = log.event;
 
   // 친구 답 알림: 화면을 열 때 이미 있던 답은 띄우지 않고, 새로 온 답만 4초 동안 띄웁니다.
   const reply = latestFriendReply(room);
@@ -190,14 +190,27 @@ function HeaderWithHistory({chat, ...props}: AppHeaderProps & {chat: ChatContext
     return () => window.clearTimeout(timer);
   }, [toastThread, replyId]);
 
+  // 화면 전환 기록: 목록 'history', 대화 'history:{대화}', 닫으면 'chat'.
+  const screen = isOpen ? (thread ? `history:${thread}` : 'history') : null;
+  const screenRef = useRef(log.screen);
+  useEffect(() => {
+    screenRef.current = log.screen;
+  });
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (screen) screenRef.current(screen, 'menu');
+    else if (wasOpen.current) screenRef.current('chat', 'history');
+    wasOpen.current = screen !== null;
+  }, [screen]);
+
   const open = () => {
-    track('history_open', {unread: hasNew});
+    track('history_opened', {unread: hasNew, from: 'menu'});
     setDismissedId(replyId);
     setIsOpen(true);
   };
   const openFromToast = (friend: FriendId) => {
-    track('history_toast_open', {thread: friend});
-    track('history_thread_open', {thread: friend, from: 'toast'});
+    track('history_opened', {unread: true, from: 'toast'});
+    track('history_thread_opened', {thread: friend, from: 'toast'});
     setDismissedId(replyId);
     setThread(friend);
     setIsOpen(true);

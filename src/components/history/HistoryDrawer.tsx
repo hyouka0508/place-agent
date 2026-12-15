@@ -9,7 +9,7 @@
  * - 대화를 누르면 화면 전체에 그 대화가 오른쪽에서 밀려 나옵니다(ThreadView). '대화 목록'으로 돌아옵니다.
  * - 대화 화면(채팅)에는 최종 결정만 나오고, 에이전트끼리 주고받은 말은 여기에서만 봅니다.
  * - 서랍을 왼쪽으로 밀어도 닫힙니다. 서랍과 대화 화면 안에서만 Tab 초점이 돕니다(뒤 채팅으로 새지 않음).
- * - 열고 닫기, 대화 열기는 내부 기록(track)으로 남깁니다: history_open, history_thread_open(from), history_close(열려 있던 시간 ms, how).
+ * - 열고 닫기, 대화 열기는 내부 기록으로 남깁니다: history_thread_opened(from), history_closed(열려 있던 시간 ms, how). 이름과 보낼 곳은 log.ts.
  *
  * 진행자 화면으로 가는 길(메뉴 버튼 0.7초 길게 누르기)은 AppHeader가 그대로 맡습니다.
  */
@@ -96,12 +96,12 @@ export default function HistoryDrawer({isOpen, onClose, thread, onThreadChange, 
   }, [isOpen, latest, markSeen]);
 
   const close = (how: string) => {
-    onTrack('history_close', {ms: Date.now() - openedAt.current, thread: thread ?? 'list', how});
+    onTrack('history_closed', {ms: Date.now() - openedAt.current, thread: thread ?? 'list', how});
     onThreadChange(null);
     onClose();
   };
   const openThread = (id: HistoryThreadId) => {
-    onTrack('history_thread_open', {thread: id, from: 'list'});
+    onTrack('history_thread_opened', {thread: id, from: 'list'});
     onThreadChange(id);
   };
   const onKeyDown = (event: globalThis.KeyboardEvent) => {
