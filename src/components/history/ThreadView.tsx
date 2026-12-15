@@ -1,0 +1,190 @@
+/**
+ * 대화 기록 하나를 화면 전체로 보여 줍니다(햄버거 서랍에서 대화를 눌렀을 때).
+ *
+ * - 친구와의 대화: 시간순. 내가 전한 말과 그린이가 내 대신 알린 말은 오른쪽, 친구가 보낸 말은 왼쪽입니다.
+ *   아래에는 '친구에게 전할 말은 모임 방에서 그린이에게 말해 주세요' 안내와 '모임 방으로' 버튼이 있습니다.
+ * - 에이전트끼리 나눈 대화: 단계(조건 모으기, 친구 요청, 투표, 장소 결정, 예약)마다 구분선을 두고 시간순으로 보여 줍니다.
+ *   그린이 말은 오른쪽, 친구 에이전트 말은 왼쪽입니다. 아래에 '보기만 할 수 있어요'를 씁니다(피클의 지켜보기 화면과 같은 뜻).
+ * - 같은 사람이 이어서 말하면 이름과 아바타를 한 번만 씁니다.
+ * - 처음 열 때: 전에 본 적이 있고 그 뒤 새 기록이 있으면 '여기부터 새 기록' 줄을 두고 그 자리로 내립니다(앞 단계도 위로 올려 볼 수 있게).
+ *   새 기록이 없으면 맨 아래, 처음 여는 대화면 맨 위부터 보여 줍니다(2026-12-15 흐름 검수 4번).
+ * - 열려 있는 동안 새 기록이 오면 맨 아래로 부드럽게 내리고, 읽은 것으로 칩니다.
+ */
+import {Fragment, useEffect, useRef, useState, type CSSProperties, type Ref} from 'react';
+import {Button} from '@astryxdesign/core/Button';
+import {Divider} from '@astryxdesign/core/Divider';
+import {HStack} from '@astryxdesign/core/HStack';
+import {Icon} from '@astryxdesign/core/Icon';
+import {VStack} from '@astryxdesign/core/Stack';
+import {Text} from '@astryxdesign/core/Text';
+import {ChevronLeft, X} from 'lucide-react';
+import {motion} from 'motion/react';
+import {PEOPLE} from '../../shared/people';
+import type {Room} from '../../shared/room';
+import {agentGroups, clockText, friendMessages, type HistoryMessage, type HistoryThreadId} from './model';
+import {historyMotion} from './motion';
+import {HistoryLine} from './parts';
+
+const MotionStack = motion.create(VStack);
+
+const VIEW: CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+  backgroundColor: 'var(--color-background-body)',
+  paddingBlockStart: 'var(--pa-header-top)',
+};
+const SCROLL: CSSProperties = {overflowY: 'auto', flex: 1, minHeight: 0};
+const SHRINK_0: CSSProperties = {flexShrink: 0};
+// '여기부터 새 기록' 줄로 내릴 때 헤더 바로 아래가 아니라 조금 띄워서 멈춥니다.
+const MARK: CSSProperties = {scrollMarginBlockStart: 'var(--spacing-4)'};
+const FOOTER: CSSProperties = {
+  flexShrink: 0,
+  borderBlockStart: '1px solid var(--color-border)',
+  paddingBlockEnd: 'calc(var(--spacing-4) + env(safe-area-inset-bottom))',
+};
+
+type ThreadViewProps = {
+  room: Room;
+  thread: HistoryThreadId;
+  onBack: () => void;
+  onClose: () => void;
+  onSeen: (id: number) => void;
+  /** 이 대화를 열기 전에 어디까지 봤는지(기록 번호)입니다. 처음 여는 대화면 0입니다. */
+  seenBefore: number;
+  duration: number;
+};
+
+export default function ThreadView({room, thread, onBack, onClose, onSeen, seenBefore, duration}: ThreadViewProps) {
+  const isAgents = thread === 'agents';
+  const groups = isAgents ? agentGroups(room) : [{label: '', messages: friendMessages(room, thread)}];
+  const lastId = groups.at(-1)?.messages.at(-1)?.id ?? 0;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const newMarkRef = useRef<HTMLDivElement>(null);
+  // 열 때 본 위치를 그대로 둡니다. 읽은 것으로 친 뒤에도 '여기부터 새 기록' 줄이 사라지지 않게 합니다.
+  const [{mark, isFirstVisit}] = useState(() => {
+    const all = groups.flatMap((group) => group.messages);
+    const firstNew = all.find((message) => message.id > seenBefore);
+    return {
+      mark: seenBefore > 0 && firstNew && all[0].id <= seenBefore ? firstNew.id : 0,
+      isFirstVisit: seenBefore === 0,
+    };
+  });
+
+  useEffect(() => {
+    backRef.current?.focus();
+  }, []);
+  // 새 기록이 오면 읽은 것으로 치고 맨 아래로 내립니다. 처음 열 때는 바로, 그 뒤에는 부드럽게 내립니다.
+  const shownId = useRef(0);
+  const onSeenRef = useRef(onSeen);
+  useEffect(() => {
+    onSeenRef.current = onSeen;
+  });
+  useEffect(() => {
+    onSeenRef.current(lastId);
+    const box = scrollRef.current;
+    const isFirst = shownId.current === 0;
+    shownId.current = lastId;
+    if (!box) return;
+    if (isFirst && mark) {
+      newMarkRef.current?.scrollIntoView({block: 'start', behavior: 'instant'});
+      return;
+    }
+    // 처음 여는 대화는 맨 위부터 읽습니다.
+    if (isFirst && isFirstVisit) return;
+    box.scrollTo({top: box.scrollHeight, behavior: isFirst ? 'instant' : 'smooth'});
+  }, [lastId, mark, isFirstVisit]);
+
+  const title = isAgents ? '에이전트끼리 나눈 대화' : PEOPLE[thread].name;
+  const subtitle = isAgents ? '그린이와 민지·서연 님 에이전트' : `${PEOPLE[thread].name} 님과 나눈 말`;
+  const isEmpty = lastId === 0;
+
+  return (
+    <MotionStack
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${title} 대화 기록`}
+      style={VIEW}
+      initial={{x: '100%'}}
+      animate={{x: 0}}
+      exit={{x: '100%'}}
+      transition={{duration, ease: historyMotion().ease}}>
+      <HStack height="var(--pa-header-button-size)" paddingInline={2} gap={1} vAlign="center" style={SHRINK_0}>
+        <Button ref={backRef} variant="ghost" isIconOnly label="대화 목록" icon={<Icon icon={ChevronLeft} size="lg" />} onClick={onBack} />
+        <VStack gap={0} width="100%" hAlign="center">
+          <Text weight="bold" maxLines={1}>
+            {title}
+          </Text>
+          <Text type="supporting" size="xsm" maxLines={1}>
+            {subtitle}
+          </Text>
+        </VStack>
+        <Button variant="ghost" isIconOnly label="대화 기록 닫기" icon={<Icon icon={X} size="lg" />} onClick={onClose} />
+      </HStack>
+
+      <VStack ref={scrollRef} gap={4} paddingInline={4} paddingBlock={4} style={SCROLL} aria-live="polite">
+        {isEmpty ? (
+          <VStack hAlign="center" paddingBlock={10}>
+            <Text type="supporting">
+              {isAgents ? '아직 에이전트끼리 주고받은 말이 없어요.' : `아직 ${PEOPLE[thread].name} 님과 나눈 말이 없어요.`}
+            </Text>
+          </VStack>
+        ) : (
+          groups.map((group, index) => (
+            <Fragment key={`${index}-${group.messages[0]?.id}`}>
+              {group.label && <Divider label={<StageLabel label={group.label} at={group.messages[0].at} />} />}
+              <Lines messages={group.messages} mark={mark} markRef={newMarkRef} />
+            </Fragment>
+          ))
+        )}
+      </VStack>
+
+      <VStack gap={3} paddingInline={4} paddingBlockStart={3} hAlign="center" style={FOOTER}>
+        {isAgents ? (
+          <Text type="supporting" size="xsm">
+            에이전트끼리 나눈 대화예요 · 보기만 할 수 있어요
+          </Text>
+        ) : (
+          <>
+            <Text type="supporting" size="xsm">
+              {PEOPLE[thread].name} 님에게 전할 말은 모임 방에서 그린이에게 말해 주세요.
+            </Text>
+            <Button variant="secondary" size="md" label="그린이에게 말하러 가기" onClick={onClose} width="100%" />
+          </>
+        )}
+      </VStack>
+    </MotionStack>
+  );
+}
+
+function StageLabel({label, at}: {label: string; at: number}) {
+  return (
+    <Text type="supporting" size="xsm" weight="medium">
+      {label} · {clockText(at)}
+    </Text>
+  );
+}
+
+/** 같은 사람이 이어서 말하면 이름과 아바타는 처음에만 씁니다. 3분 넘게 떨어지거나 '새 기록' 줄 뒤면 다시 씁니다. */
+function Lines({messages, mark, markRef}: {messages: HistoryMessage[]; mark: number; markRef: Ref<HTMLDivElement>}) {
+  return (
+    <VStack gap={2}>
+      {messages.map((message, index) => {
+        const prev = messages[index - 1];
+        const isMark = message.id === mark;
+        const isSame =
+          !isMark && prev && prev.from === message.from && prev.caption === message.caption && message.at - prev.at < 3 * 60_000;
+        return (
+          <Fragment key={message.id}>
+            {isMark && (
+              <VStack ref={markRef} paddingBlockStart={2} style={MARK}>
+                <Divider label={<Text size="xsm" weight="medium" color="accent">여기부터 새 기록</Text>} />
+              </VStack>
+            )}
+            <HistoryLine message={message} showHead={!isSame} />
+          </Fragment>
+        );
+      })}
+    </VStack>
+  );
+}
