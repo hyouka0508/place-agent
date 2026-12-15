@@ -129,9 +129,7 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
         </VStack>
         <VStack gap={2}>
           <HStack gap={2} vAlign="center">
-            <Text size="sm" weight="bold">
-              먹고 싶은 것
-            </Text>
+            <Text weight="bold">먹고 싶은 것</Text>
             <Text size="xsm" color="secondary">
               여러 개 고를 수 있어요
             </Text>
@@ -145,9 +143,7 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
           />
         </VStack>
         <VStack gap={2}>
-          <Text size="sm" weight="bold">
-            빼고 싶은 것
-          </Text>
+          <Text weight="bold">빼고 싶은 것</Text>
           <ChoiceChips
             label="빼고 싶은 것"
             type="multiple"

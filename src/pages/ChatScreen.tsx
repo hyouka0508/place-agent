@@ -38,7 +38,7 @@ import {
   ResearchCard,
 } from '../cards/RecommendCards';
 import {FinalCard, ReservedNoticeCard, VoteCard, VoteFooter, VoteResultCard, VoteWaitCard} from '../cards/VoteCards';
-import {BookingConfirmCard, BookingPickerCard, BookingStatusCard} from './placeDetail/booking/BookingCards';
+import {BookingConfirmCard, BookingPickerCard, BookingStatusCard} from '../cards/BookingCards';
 import {FriendRequestCard} from '../cards/FriendCards';
 import {currentMascot, pendingReply, voteHostId, type AgentEntry, type Entry, type Person} from '../shared/room';
 import {useChat} from '../state/room';

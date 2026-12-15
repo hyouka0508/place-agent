@@ -279,12 +279,14 @@ export function RecommendCard({entryId, card}: {entryId: number; card: Recommend
   // 더 받을 후보가 없으면 버튼을 끄고 '더 찾을 후보가 없어요'로 바꿉니다(막다른 길 대신 이유를 보여 줌).
   const showMore = isLatest && card.hasMore !== undefined && room.voting === 'none';
   const hasMore = hasMoreCandidates(room);
+  // '새 후보'는 추가로 받거나 다시 찾아 들어온 곳에만 붙입니다. 첫 추천이나 모두 새로 나온 목록에서는 정보가 없어 뺍니다.
+  const isFirstList = person.feed.find((entry) => entry.from === 'agent' && entry.card?.kind === 'recommend')?.id === entryId || places.every((item) => item.change === 'new');
 
   return (
     <VStack gap={3}>
       <CandidateMap places={places} />
       {places.map((item, index) => (
-        <PlaceCandidate key={item.place} item={item} rank={index + 1} />
+        <PlaceCandidate key={item.place} item={item} rank={index + 1} hasChange={!(isFirstList && item.change === 'new')} />
       ))}
       {/* 기본 3곳, 더 원하면 2곳씩 더 받습니다(2026-12-15 사용자 요청). */}
       {showMore && (
@@ -495,6 +497,9 @@ function PersonHead({id}: {id: UserId}) {
   );
 }
 
+/** 근거 표 줄 사이 선입니다. 네이버 비교표처럼 1px 회색 선(머리 줄 아래만 기본 구분선). */
+const HAIRLINE: CSSProperties = {height: '1px', backgroundColor: 'var(--color-border)'};
+
 export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (isOpen: boolean) => void}) {
   useScreenLog(isOpen ? 'evidence_sheet' : null);
   const {room, me, send, isSending} = useChat();
@@ -575,7 +580,7 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
                   );
                 })}
               </HStack>
-              <Divider />
+              <VStack style={HAIRLINE} />
             </>
           )}
           {rows.map((row) => (
@@ -588,7 +593,7 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
                   <FitCell key={id} rowKey={row.key} items={evidence.filter((e) => e.owner === id && e.key === row.key)} />
                 ))}
               </HStack>
-              <Divider />
+              <VStack style={HAIRLINE} />
             </VStack>
           ))}
         </VStack>
