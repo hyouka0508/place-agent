@@ -84,6 +84,7 @@ export async function flushLog(): Promise<void> {
       keepalive: true,
       signal: AbortSignal.timeout(8000),
     });
+    await response.text();
     // 409(다른 시도)와 400(잘못된 기록)은 다시 보내도 같으므로 버립니다.
     if (!response.ok && response.status !== 409 && response.status !== 400) throw new Error(String(response.status));
   } catch {

@@ -9,6 +9,7 @@
  * - FinalCard (F03-1 최종 장소 확정): 선택 근거, 나에게 맞는 점, 맞지 않는 점은 그 후보의 근거(evidence)에서 씁니다.
  * - ReservedNoticeCard: 예전 방의 친구 대화를 그리기 위해 남겨 둡니다.
  */
+import {ActionChip} from '../components/ActionChip';
 import {type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -22,7 +23,8 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Check} from 'lucide-react';
 import {placeGalleryPhotos} from '../assets';
-import {BulletList, CardTitle, StatusBand} from '../components/cards';
+import {Collapsible} from '@astryxdesign/core/Collapsible';
+import {InfoRow, BulletList, CardTitle, StatusBand} from '../components/cards';
 import {StatusChip} from '../components/chips';
 import {type UserId} from '../shared/people';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
@@ -37,7 +39,7 @@ import {placePhoto, useIsLatest} from './cardHelpers';
 function VoteToggle({place, isVoted, isDisabled}: {place: PlaceId; isVoted: boolean; isDisabled: boolean}) {
   const {send} = useChat();
   return (
-    <Button
+    <ActionChip
       size="sm"
       variant={isVoted ? 'primary' : 'soft'}
       label={isVoted ? '투표함' : '투표하기'}
@@ -51,7 +53,7 @@ function VoteToggle({place, isVoted, isDisabled}: {place: PlaceId; isVoted: bool
           {isVoted ? '투표함' : '투표하기'}
         </Text>
       </HStack>
-    </Button>
+    </ActionChip>
   );
 }
 
@@ -88,7 +90,7 @@ export function VotingCandidates() {
         />
       )}
       {person.voteDone && room.voting === 'open' && (
-        <Button variant="outline" label="투표 바꾸기" width="100%" isDisabled={isSending} onClick={() => send({type: 'changeVote'})} />
+        <ActionChip variant="outline" label="투표 바꾸기" width="100%" isDisabled={isSending} onClick={() => send({type: 'changeVote'})} />
       )}
     </VStack>
   );
@@ -113,7 +115,7 @@ export function VoteCard({entryId, places}: {entryId: number; places: Ranked[]})
             isVoted={isVoted}
             hasChange={false}
             action={
-              <Button
+              <ActionChip
                 size="sm"
                 variant={isVoted ? 'primary' : 'soft'}
                 label={isVoted ? '투표함' : '투표하기'}
@@ -126,7 +128,7 @@ export function VoteCard({entryId, places}: {entryId: number; places: Ranked[]})
                     {isVoted ? '투표함' : '투표하기'}
                   </Text>
                 </HStack>
-              </Button>
+              </ActionChip>
             }
           />
         );
@@ -180,7 +182,7 @@ export function VoteWaitCard({entryId, places}: {entryId: number; places: Ranked
         end={waiting.length > 0 ? `${waiting.map((id) => nameOf(room, id)).join(', ')} 대기 중` : '모두 완료'}
       />
       {room.voting === 'open' && (
-        <Button
+        <ActionChip
           variant="outline"
           label="투표 바꾸기"
           width="100%"
@@ -235,7 +237,7 @@ function PhotoGallery({place}: {place: PlaceId}) {
   );
 }
 
-const FINAL_NAME: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', flexShrink: 0};
+const FINAL_NAME: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', minWidth: 0, wordBreak: 'keep-all'};
 
 /** 확정 카드의 근거 줄입니다. 후보의 evidence에서 나에게 맞는 점과 맞지 않는 점을 나눕니다. */
 /** 친구가 숨긴 조건은 이름 없이 '숨긴 조건'으로만 말합니다. */
@@ -288,13 +290,29 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
           <Text size="sm" weight="medium" color="secondary" maxLines={1} style={{flex: '1 1 0'}}>
             {info.category} · {info.final.area}
           </Text>
-          <StatusChip label={`동의 ${supporters(room, place).length} / ${people.length}`} kind="done" />
         </HStack>
         <PlaceMap place={place} />
-        <BulletList title="선택 근거" items={reasons} />
-        {fits.length > 0 && (
-          <BulletList title={`${nameOf(room, me)}에게 맞는 점`} titleColor="var(--pa-color-fit-text)" color="fit" items={fits} />
-        )}
+        <VStack padding={3} gap={3} style={{background: 'var(--color-background-muted)', borderRadius: 'var(--pa-radius-notice)'}}>
+          <Text weight="bold">이곳을 선택한 이유</Text>
+          <VStack gap={1.5}>
+            <InfoRow label="투표" value={people.length + '명 중 ' + supporters(room, place).length + '명 선택'} />
+            <HStack gap={1} aria-hidden>
+              {people.map((id, index) => (
+                <VStack key={id} height="var(--spacing-1)" style={{flex: 1, borderRadius: 'var(--pa-radius-full)', background: index < supporters(room, place).length ? 'var(--color-accent)' : 'var(--color-border)'}} />
+              ))}
+            </HStack>
+          </VStack>
+          {travel && <InfoRow label="이동 시간" value={'최대 ' + travel.longest + '분'} />}
+          <InfoRow label="내 조건" value={fits.length + '개 충족'} />
+          <Collapsible trigger={<Text color="accent" weight="medium">선택 근거 자세히 보기</Text>} defaultIsOpen={false}>
+            <VStack gap={3} paddingBlockStart={3}>
+              <BulletList title="장소 특징" items={reasons} />
+              {fits.length > 0 && (
+                <BulletList title="내게 맞는 점" titleColor="var(--pa-color-fit-text)" color="fit" items={fits} />
+              )}
+            </VStack>
+          </Collapsible>
+        </VStack>
         {misses.length > 0 && <BulletList title="미리 알아 둘 점" titleColor="var(--color-text-warning)" color="warning" items={misses} />}
         {me !== host ? (
           <StatusBand
@@ -302,7 +320,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
             description={room.reservation ? `${room.reservation.date} ${room.reservation.time} · ${room.reservation.people}명` : '예약을 마치면 알려 드릴게요.'}
           />
         ) : canBook ? (
-          <Button
+          <ActionChip
             variant="primary"
             label={room.reservation ? BOOKING_LABEL[room.reservation.status] : '예약하기'}
             width="100%"
@@ -339,7 +357,7 @@ export function VoteResultCard({entryId, counts, top}: {entryId: number; counts:
             return (
               <HStack key={item.place} gap={3} vAlign="center">
                 <SmallPhoto place={item.place} />
-                <VStack gap={0.5} width="100%">
+                <VStack gap={0.5} style={{flex: 1, minWidth: 0}}>
                   <HStack gap={1.5} vAlign="center">
                     <Text weight="bold" maxLines={1}>
                       {PLACES[item.place].name}
@@ -347,13 +365,13 @@ export function VoteResultCard({entryId, counts, top}: {entryId: number; counts:
                   </HStack>
                   <Text type="supporting" weight={isTop ? 'bold' : 'normal'} color={isTop ? 'accent' : 'secondary'}>
                     {item.count}표
-                    {item.voters.length > 0 ? ` · ${item.voters.map((id) => nameOf(room, id)).join(', ')}` : ''}
+                    {item.voters.length > 0 ? ` · ${item.voters.slice(0, 3).map((id) => nameOf(room, id)).join(', ') + (item.voters.length > 3 ? ' 외 ' + (item.voters.length - 3) + '명' : '')}` : ''}
                   </Text>
                 </VStack>
                 {isChosen ? (
                   <StatusChip label="결정" kind="rank" />
                 ) : (
-                  <Button
+                  <ActionChip
                     size="sm"
                     variant={item.place === single ? 'primary' : 'outline'}
                     style={NO_SHRINK}
@@ -376,5 +394,5 @@ export function VoteResultCard({entryId, counts, top}: {entryId: number; counts:
 /** 주최자가 예약하면 수락자 대화에 붙습니다. 누를 때마다 예약 확인 화면을 엽니다(2026-12-05 팀 요청). */
 export function ReservedNoticeCard() {
   const {openReserved} = useChat();
-  return <Button variant="primary" label="예약 확인하기" width="100%" onClick={openReserved} />;
+  return <ActionChip variant="primary" label="예약 확인하기" width="100%" onClick={openReserved} />;
 }

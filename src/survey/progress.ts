@@ -5,11 +5,11 @@
 import {sequence, type Section} from './study';
 import {isHubId, type HubId} from '../shared/v2/travel';
 import {currentSid} from '../state/room';
-import {flushLog} from './log';
 
 export type Phase = 'pre' | 'demo' | 'post' | 'nav' | 'final' | 'done' | 'ended';
 
 export type Progress = {
+  version: 3 | 4;
   phase: Phase;
   active?: Section;
   region?: HubId;
@@ -24,14 +24,14 @@ export type Progress = {
   seen: Record<string, boolean>;
 };
 
-export const START: Progress = {phase: 'pre', page: 0, seqDone: [], nav: 0, answers: {}, seen: {}};
+export const START: Progress = {version: 4, phase: 'pre', page: 0, seqDone: [], nav: 0, answers: {}, seen: {}};
 
 const storageKey = (sid: string, attempt: number) => `pa:v2:survey:${sid}:${attempt}`;
 
 export function loadLocal(sid: string, attempt: number): Progress | null {
   try {
     const raw = window.localStorage.getItem(storageKey(sid, attempt));
-    return raw ? {...START, ...(JSON.parse(raw) as Partial<Progress>)} : null;
+    return raw ? {...START, version: 3, ...(JSON.parse(raw) as Partial<Progress>)} : null;
   } catch {
     return null;
   }
@@ -47,13 +47,14 @@ export function saveLocal(sid: string, attempt: number, progress: Progress) {
 
 /** 서버에 남길 진행 위치(짧게)입니다. */
 export function progressText(progress: Progress): string {
-  return JSON.stringify({version: 3, phase: progress.phase, page: progress.page, active: progress.active, region: progress.region, seen: Object.keys(progress.seen)}).slice(0, 300);
+  return JSON.stringify({version: progress.version, phase: progress.phase, page: progress.page, active: progress.active, region: progress.region, seen: Object.keys(progress.seen)}).slice(0, 300);
 }
 
 export function fromServer(answers: Record<string, string>, text: string | null): Progress {
   try {
-    const p = text ? (JSON.parse(text) as {phase?: Phase; active?: Section; region?: HubId; page?: number; seq?: string[]; nav?: number; seen?: string[]}) : {};
+    const p = text ? (JSON.parse(text) as {version?: number; phase?: Phase; active?: Section; region?: HubId; page?: number; seq?: string[]; nav?: number; seen?: string[]}) : {};
     return {
+      version: p.version === 3 || Object.keys(answers).some(id => id.startsWith('V3_')) ? 3 : 4,
       phase: p.phase ?? 'pre',
       page: p.page ?? 0,
       active: p.active && sequence.includes(p.active) ? p.active : undefined,
@@ -85,12 +86,12 @@ export async function fetchServerProgress(): Promise<{attempt: number; progress:
 export async function sendAnswers(attempt: number, answers: Record<string, string>, progress: Progress, complete = false): Promise<boolean> {
   const sid = currentSid();
   if (!sid) return false;
-  await flushLog();
   const body = JSON.stringify({sid, attempt, sentAt: Date.now(), answers, progress: progressText(progress), complete});
   for (let tryNo = 0; tryNo < (complete ? 3 : 1); tryNo += 1) {
     try {
       const response = await fetch('/api/log', {method: 'POST', headers: {'Content-Type': 'application/json'}, body, keepalive: true, signal: AbortSignal.timeout(8000)});
-      if (response.ok) return true;
+      const result = await response.json() as {ok?: boolean};
+      if (response.ok && result.ok === true) return true;
       if (response.status === 400 || response.status === 409) return false;
     } catch {
       // 다시 보냅니다.

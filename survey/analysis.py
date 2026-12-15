@@ -1253,21 +1253,30 @@ def run(resp, ev, key, cb, out, simulated):
 
 
 def summarize_study(resp, cb, out):
+    resp = summarize_version(resp, cb, out, 4)
+    return summarize_version(resp, cb, out, 3)
+
+
+def summarize_version(resp, cb, out, version):
+    prefix = f"V{version}_"
+    first = prefix + "POST_1"
+    scale = "12345" if version == 4 else "1234567"
+    stem = "study-v4" if version == 4 else "study"
     """플로우 A 응답은 단계별로 문항 원점수를 요약한다. 구판 가설 검정에는 넣지 않는다."""
-    columns = [key for key in resp if key.startswith("V3_")]
+    columns = [key for key in resp if key.startswith(prefix)]
     if not columns:
         return resp
     selected = resp[columns].notna().any(axis=1)
     if "progress" in resp:
-        selected |= resp["progress"].fillna("").str.contains('"version":3', regex=False)
+        selected |= resp["progress"].fillna("").str.contains('"version":' + str(version), regex=False)
     if not selected.any():
         return resp
-    scores = [key for key in columns if key != "V3_POST_1"]
-    if len(scores) != 19 or "V3_POST_1" not in columns:
+    scores = [key for key in columns if key != first]
+    if len(scores) != 19 or first not in columns:
         raise ValueError("플로우 A의 응답 열 20개가 모두 필요해요.")
     study = resp.loc[selected].copy()
-    complete = study["completed_at"].notna() & study["V3_POST_1"].fillna("").str.strip().ne("")
-    complete &= study[scores].isin(list("1234567")).all(axis=1)
+    complete = study["completed_at"].notna() & study[first].fillna("").str.strip().ne("")
+    complete &= study[scores].isin(list(scale)).all(axis=1)
     complete &= study["S3"].eq("동의해요")
     if "override" in study:
         complete &= study["override"].ne("1")
@@ -1278,9 +1287,9 @@ def summarize_study(resp, cb, out):
         series = pd.to_numeric(valid[key])
         rows.append(dict(id=key, ko=cb.at[key, "ko"] if key in cb.index else "", n=len(series),
                          mean=series.mean(), median=series.median(),
-                         **{str(n): int(series.eq(n).sum()) for n in range(1, 8)}))
-    pd.DataFrame(rows).to_csv(os.path.join(out, "study-scores.csv"), index=False, encoding="utf-8-sig")
-    valid[["rid", "attempt_id", "V3_POST_1"]].to_csv(os.path.join(out, "study-open.csv"), index=False, encoding="utf-8-sig")
+                         **{str(n): int(series.eq(n).sum()) for n in range(1, len(scale) + 1)}))
+    pd.DataFrame(rows).to_csv(os.path.join(out, stem + "-scores.csv"), index=False, encoding="utf-8-sig")
+    valid[["rid", "attempt_id", first]].to_csv(os.path.join(out, "study-v4-features.csv" if version == 4 else "study-open.csv"), index=False, encoding="utf-8-sig")
     print(f"플로우 A는 {len(study)}건 중 {len(valid)}명의 첫 완료 응답을 요약했어요. 결과는 {out}/study-*.csv에 있어요.")
     return resp.loc[~selected]
 

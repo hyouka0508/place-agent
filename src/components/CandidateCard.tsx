@@ -17,8 +17,8 @@ import {Text} from '@astryxdesign/core/Text';
 import {StatusChip} from './chips';
 
 const PHOTO: CSSProperties = {
-  width: 'var(--pa-photo-size)',
-  height: 'var(--pa-photo-size)',
+  width: 'min(32%, var(--pa-photo-size))',
+  aspectRatio: '1',
   flexShrink: 0,
   borderRadius: 'var(--pa-radius-photo)',
   objectFit: 'cover',
@@ -69,8 +69,8 @@ export default function CandidateCard({
       <VStack gap={4}>
         <HStack gap={3} vAlign="start">
           {photo && <img src={photo} alt={`${name} 사진`} style={PHOTO} />}
-          <VStack gap={2} width="100%">
-            <HStack gap={1.5} vAlign="center" hAlign="between">
+          <VStack gap={1.5} style={{flex: 1, minWidth: 0}}>
+            <HStack gap={1.5} vAlign="center" hAlign="between" wrap="wrap">
               <HStack gap={1.5} vAlign="center">
                 {rank !== undefined && <StatusChip label={`${rank}순위`} kind={rank === 1 ? 'rank' : 'rankSoft'} />}
                 <Text size="sm" weight="medium" color="secondary" maxLines={1}>
@@ -84,7 +84,7 @@ export default function CandidateCard({
               <Text size="lg" weight="bold">
                 {name}
               </Text>
-              <Text type="supporting" style={{whiteSpace: 'pre-line', wordBreak: 'keep-all'}}>
+              <Text type="supporting" maxLines={2} style={{whiteSpace: 'pre-line', wordBreak: 'keep-all'}}>
                 {reason}
               </Text>
             </VStack>
@@ -94,7 +94,7 @@ export default function CandidateCard({
           </VStack>
         </HStack>
         {actions && (
-          <HStack gap={2} vAlign="center">
+          <HStack gap={2} vAlign="center" wrap="wrap">
             {actions}
           </HStack>
         )}

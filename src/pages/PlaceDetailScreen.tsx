@@ -3,11 +3,11 @@
  * 2026-12-07에 팀 요청으로 캡처 그림 대신 컴포넌트로 다시 만들었습니다. 사진만 캡처에서 잘라 씁니다.
  * 탭별 내용은 placeDetail/<가게>/<탭>Tab.tsx에 있고, 함께 쓰는 부품은 placeDetail/parts.tsx에 있습니다.
  *
- * - 맨 위 줄: ‹(뒤로), ☆, ✕(닫기). 홈이 아닌 탭에서는 가운데에 가게 이름을 씁니다. ‹와 ✕를 누르면 대화로 돌아갑니다.
+ * - 맨 위 줄: 뒤로 가기를 누르면 대화로 돌아갑니다. 홈이 아닌 탭에서는 가운데에 가게 이름을 씁니다.
  * - 홈 탭에서는 가게 머리 부분(이름, 별점, 버튼, 사진)이 탭 줄 위에 있습니다.
  * - 탭 줄은 화면을 넘겨도 맨 위에 붙어 있습니다. 모양은 팀 테마의 tab-list, tab, tab-indicator에서 정합니다.
  * - 시계와 배터리 줄, 광고는 그리지 않습니다.
- * - 인터랙션(2026-12-07): ☆를 누르면 저장 상태가 바뀝니다. 탭을 바꾸면 밑줄이 새 탭으로 미끄러지고,
+ * - 인터랙션(2026-12-07): 탭을 바꾸면 밑줄이 새 탭으로 미끄러지고,
  *   내용이 서서히 나타나며 화면 맨 위로 돌아갑니다. 사진을 누르면 크게 봅니다(placeDetail/PhotoViewer).
  * - 2026-12-15(C5): 모든 가게가 상세를 엽니다. 손작업 세 곳은 예전 화면, 나머지는 데이터로 그리는 공통 화면입니다
  *   (placeDetail/index.ts의 getPlaceDetail). 탭 내용은 DetailFrameContext로 가게 데이터, 탭 바꾸기, 닫기를 받습니다.
@@ -20,7 +20,7 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Text} from '@astryxdesign/core/Text';
-import {ChevronLeft, Star, X} from 'lucide-react';
+import {ChevronLeft} from 'lucide-react';
 import {getPlaceDetail, type PlaceDetail, type PlaceDetailKey} from './placeDetail';
 import {DetailFrameContext, type DetailFrame} from './placeDetail/detailContext';
 import {PlaceFooter} from './placeDetail/parts';
@@ -36,7 +36,6 @@ const TAB_BAR: CSSProperties = {
   borderBlockEnd: '1px solid var(--pa-color-place-tab-divider)',
 };
 const TITLE: CSSProperties = {flex: '1 1 0', minWidth: 0, color: 'var(--pa-place-text)'};
-const STAR_ON: CSSProperties = {fill: 'currentColor', color: 'var(--pa-place-star)'};
 
 /** 밑줄이 옆 탭으로 미끄러지는 시간과 움직임입니다. */
 const SLIDE: KeyframeAnimationOptions = {duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)'};
@@ -82,7 +81,6 @@ function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: Pl
   const isHome = tab.key === 'home';
   const {Header, tabs} = detail;
   const Content = tab.Content;
-  const [isSaved, setIsSaved] = useState(false);
   const scrollRef = useRef<HTMLElement>(null);
   const tabBarRef = useRef<HTMLElement>(null);
   const lastIndicator = useRef<DOMRect | null>(null);
@@ -127,14 +125,6 @@ function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: Pl
             <Text size="lg" weight="bold" style={TITLE}>
               {isHome ? '' : detail.name}
             </Text>
-            <Button
-              variant="ghost"
-              isIconOnly
-              label={isSaved ? '저장 취소' : '저장'}
-              icon={<Icon icon={Star} style={isSaved ? STAR_ON : undefined} />}
-              onClick={() => setIsSaved((value) => !value)}
-            />
-            <Button variant="ghost" isIconOnly label="닫기" icon={<Icon icon={X} />} onClick={onClose} />
           </HStack>
           <VStack ref={scrollRef} style={SCROLL}>
             {isHome && <Header />}
@@ -148,8 +138,8 @@ function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: Pl
             <TabContent key={tab.key}>
               <Content />
             </TabContent>
-            <PlaceFooter />
           </VStack>
+          <PlaceFooter />
         </VStack>
       </PhotoViewer>
     </DetailFrameContext>

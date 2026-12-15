@@ -6,7 +6,7 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {motion, useReducedMotion} from 'motion/react';
 import {Pressable} from '../components/Pressable';
 import fold from '../assets/ui/fold.svg';
-import expand from '../assets/ui/expand.svg';
+import FeatureVote from './FeatureVote';
 import {isValidAnswer, OPEN_MAX} from './core';
 import {questions, sections, type Section} from './study';
 import {logEvent, logScreen} from './log';
@@ -23,11 +23,14 @@ const panel: CSSProperties = {
   overflowY: 'auto',
   overscrollBehavior: 'contain',
 };
-const footer: CSSProperties = {borderRadius: 'var(--pa-study-radius)', fontSize: 'var(--font-size-lg)'};
+const footer: CSSProperties = {borderRadius: 'var(--pa-study-radius)', fontSize: 'var(--font-size-base)'};
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
 type Props = {
   section: Section;
+  version: 3 | 4;
+  open: boolean;
+  setOpen: (open: boolean) => void;
   page: number;
   answers: Record<string, string>;
   onAdvance: (value: string) => void;
@@ -36,15 +39,17 @@ type Props = {
   error: boolean;
 };
 
-export default function StudyPanel({section, page, answers, onAdvance, onBack, busy, error}: Props) {
-  const [open, setOpen] = useState(true);
+export default function StudyPanel({version, open, setOpen, section, page, answers, onAdvance, onBack, busy, error}: Props) {
+  const post = section === 'post';
   const reduced = useReducedMotion();
   const ms = reduced ? 0 : 0.28;
-  const items = questions(section);
+  const items = questions(section, version);
   const item = items[page];
   const [draft, setDraft] = useState<{id: string; value: string}>();
+  const points = item.type === 'likert5' ? 5 : 7;
   const value = draft?.id === item.id ? draft.value : (answers[item.id] ?? '');
   const setValue = (next: string) => setDraft({id: item.id, value: next});
+  const sheet = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const last = page === items.length - 1;
   const canAdvance = isValidAnswer(item, value.trim());
@@ -62,7 +67,8 @@ export default function StudyPanel({section, page, answers, onAdvance, onBack, b
 
   useEffect(() => {
     const prev = document.activeElement;
-    toggle.current?.focus({preventScroll: true});
+    sheet.current?.scrollTo({top: 0});
+    (toggle.current ?? sheet.current)?.focus({preventScroll: true});
     logScreen('survey:' + item.id);
     logEvent('seq_shown', {item: item.id});
     return () => {
@@ -73,10 +79,10 @@ export default function StudyPanel({section, page, answers, onAdvance, onBack, b
   return (
     <Stack
       role="dialog"
-      aria-modal="true"
+      aria-modal={open}
       aria-label={title}
       vAlign="end"
-      paddingInline={4}
+      paddingInline={post ? 0 : 3}
       initial={{opacity: 0}}
       animate={{opacity: 1}}
       exit={{opacity: 0}}
@@ -85,33 +91,44 @@ export default function StudyPanel({section, page, answers, onAdvance, onBack, b
         position: 'absolute',
         inset: 0,
         zIndex: 20,
-        paddingBlockStart: 'var(--spacing-4)',
-        paddingBlockEnd: 'max(var(--spacing-6), min(5dvh, var(--spacing-12)), env(safe-area-inset-bottom))',
+        pointerEvents: open ? 'auto' : 'none',
+        paddingBlockStart: post ? 0 : 'var(--spacing-3)',
+        paddingBlockEnd: post ? 0 : 'max(var(--spacing-3), env(safe-area-inset-bottom))',
         overscrollBehavior: 'none',
       }}
     >
       <Stack
         aria-hidden
+        onClick={() => !post && setOpen(false)}
         initial={false}
         animate={{opacity: open ? 1 : 0}}
         transition={{duration: ms}}
         style={{position: 'absolute', inset: 0, background: 'var(--pa-color-photo-count-bg)', touchAction: 'none'}}
       />
       <Stack
-        style={panel}
-        paddingInline={5}
-        paddingBlock={6}
+        ref={sheet}
+        tabIndex={-1}
+        style={{...panel, outline: 'none', pointerEvents: 'auto', ...(post && {height: '100%', borderRadius: 0, boxShadow: 'none', paddingBlockStart: 'max(min(2.5dvh, var(--spacing-6)), env(safe-area-inset-top))', paddingBlockEnd: 'max(min(2.5dvh, var(--spacing-6)), env(safe-area-inset-bottom))'})}}
+        paddingInline={post ? 5 : 4}
+        paddingBlock={4}
         initial={{y: reduced ? 0 : 32}}
         animate={{y: 0}}
         exit={{y: reduced ? 0 : 24}}
         transition={{duration: ms, ease}}
       >
-        <VStack style={{flexShrink: 0}}>
+        <VStack style={{flexShrink: 0, flexGrow: post ? 1 : 0}}>
+          {post && (
+            <HStack gap={1} style={{marginBlockEnd: 'min(2dvh, var(--spacing-6))'}} aria-hidden>
+              {items.map((q, i) => (
+                <VStack key={q.id} height="var(--spacing-1)" style={{flex: 1, borderRadius: 'var(--pa-radius-full)', background: i <= page ? 'var(--color-accent)' : 'var(--color-border)'}} />
+              ))}
+            </HStack>
+          )}
           <HStack vAlign="center" hAlign="between" style={{position: 'relative', marginBlockEnd: 'var(--spacing-3)'}}>
             <Text color="accent" weight="medium">
               {title} {page + 1}/{items.length}
             </Text>
-            <HStack
+            {!post && <HStack
               as="button"
               ref={toggle}
               aria-expanded={open}
@@ -137,9 +154,9 @@ export default function StudyPanel({section, page, answers, onAdvance, onBack, b
               }}
             >
               <HStack width="var(--spacing-10)" hAlign="center">
-                <img alt="" src={open ? fold : expand} style={{transform: 'rotate(-90deg)'}} />
+                <img alt="" src={fold} style={{transform: open ? 'rotate(-90deg)' : 'rotate(90deg)', transition: reduced ? 'none' : 'transform 180ms ease'}} />
               </HStack>
-            </HStack>
+            </HStack>}
           </HStack>
           <Stack
             key={item.id}
@@ -147,7 +164,7 @@ export default function StudyPanel({section, page, answers, onAdvance, onBack, b
             animate={{opacity: 1, y: 0}}
             transition={{duration: ms, ease}}
           >
-            <Text as="h2" size="xl" weight="bold" aria-live="polite" style={{wordBreak: 'keep-all', lineHeight: 1.5, textWrap: 'pretty'}}>
+            <Text as="h2" size={post ? "lg" : "base"} weight="bold" aria-live="polite" style={{wordBreak: 'keep-all', lineHeight: 1.5, textWrap: 'balance', overflowWrap: 'anywhere'}}>
               {item.ko}
             </Text>
           </Stack>
@@ -157,10 +174,10 @@ export default function StudyPanel({section, page, answers, onAdvance, onBack, b
             transition={{duration: ms, ease}}
             inert={!open}
             aria-hidden={!open}
-            style={{overflow: 'hidden'}}
+            style={{overflow: 'hidden', flexGrow: post ? 1 : 0}}
           >
-            <VStack key={item.id} gap={6} paddingBlockStart={6} style={{flexShrink: 0, paddingInline: 'var(--spacing-0-5, 0.125rem)'}}>
-              {item.type === 'open' ? (
+            <VStack key={item.id} gap={post ? 3 : 4} paddingBlockStart={post ? 3 : 4} style={{flexShrink: 0, flexGrow: post ? 1 : 0, paddingInline: 'var(--spacing-0-5, 0.125rem)'}}>
+              {item.type === 'multi' ? <FeatureVote value={value} onChange={setValue} /> : item.type === 'open' ? (
                 <TextArea
                   label={item.ko}
                   isLabelHidden
@@ -171,35 +188,35 @@ export default function StudyPanel({section, page, answers, onAdvance, onBack, b
                   placeholder="자유롭게 적어 주세요. 없다면 ‘없어요’라고 적어 주세요."
                 />
               ) : (
-                <VStack gap={3}>
+                <VStack gap={2} width="100%" style={{maxWidth: 'calc(9 * var(--size-element-md))', marginInline: 'auto'}}>
                   <HStack role="group" aria-label={item.ko} hAlign="between" gap={1}>
-                    {[1, 2, 3, 4, 5, 6, 7].map((number) => {
+                    {Array.from({length: points}, (_, i) => i + 1).map((number) => {
                       const chosen = value === String(number);
                       return (
                         <Pressable
                           key={number}
                           isPressed={chosen}
                           isDisabled={busy}
-                          label={number + '점' + (number === 1 ? ' ' + scale?.[0] : number === 7 ? ' ' + scale?.[1] : '')}
+                          label={number + '점' + (number === 1 ? ' ' + scale?.[0] : number === points ? ' ' + scale?.[1] : '')}
                           onClick={() => setValue(String(number))}
                           hAlign="center"
                           vAlign="center"
-                          style={{minWidth: 0, flex: '1 1 0', maxWidth: 'var(--size-element-md)', height: 'var(--size-element-md)'}}
+                          style={{minWidth: 0, flex: '1 1 0', maxWidth: 'var(--size-element-md)', aspectRatio: '1', alignSelf: 'center'}}
                         >
                           <HStack
                             hAlign="center"
                             vAlign="center"
                             width="100%"
-                            height="var(--pa-button-sm-height)"
+                            height="100%"
                             style={{
-                              maxWidth: 'var(--pa-button-sm-height)',
+                              boxSizing: 'border-box', aspectRatio: '1',
                               borderRadius: 'var(--pa-radius-button-sm)',
                               border: 'thin solid',
                               borderColor: chosen ? 'var(--pa-color-selected-border)' : 'var(--pa-color-outline-border)',
                               background: chosen ? 'var(--color-accent-muted)' : 'var(--color-background-body)',
                             }}
                           >
-                            <Text size="lg" weight={chosen ? 'bold' : 'medium'} color={chosen ? 'accent' : 'primary'}>
+                            <Text size="base" weight={chosen ? 'bold' : 'medium'} color={chosen ? 'accent' : 'primary'}>
                               {number}
                             </Text>
                           </HStack>
@@ -221,12 +238,12 @@ export default function StudyPanel({section, page, answers, onAdvance, onBack, b
                   답변을 저장하지 못했어요. 연결을 확인하고 다시 제출해 주세요.
                 </Text>
               )}
-              <HStack gap={2}>
+              <HStack gap={2} style={post ? {marginBlockStart: 'auto'} : undefined}>
                 {page > 0 && (
-                  <Button size="lg" variant="secondary" label="이전" isDisabled={busy} style={footer} onClick={() => onBack(value)} />
+                  <Button size="md" variant="secondary" label="이전" isDisabled={busy} style={footer} onClick={() => onBack(value)} />
                 )}
                 <Button
-                  size="lg"
+                  size="md"
                   variant="primary"
                   label={label}
                   isDisabled={!canAdvance || busy}

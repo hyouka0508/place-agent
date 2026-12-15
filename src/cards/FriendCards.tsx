@@ -5,8 +5,8 @@
  * 그래서 제목·설명 없이 친구 아바타와 이름, 친구가 쓴 말 그대로를 말풍선에 담고, 답은 버튼 두 개로 합니다.
  * 답한 뒤에는 버튼 대신 무엇을 골랐는지 한 줄로 남깁니다.
  */
+import {ActionChip} from '../components/ActionChip';
 import type {CSSProperties} from 'react';
-import {Button} from '@astryxdesign/core/Button';
 import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
@@ -63,14 +63,14 @@ export function FriendRequestCard({entryId, from, text, variant}: {entryId: numb
         </HStack>
       ) : (
         <ButtonRow>
-          <Button
+          <ActionChip
             variant="secondary"
             label="지금 후보 유지"
             width="100%"
             isDisabled={!isOpen || isSending}
             onClick={() => send({type: 'answerRequest', accept: false})}
           />
-          <Button
+          <ActionChip
             variant="primary"
             label={variant === 'region' ? '다른 지역 보기' : '추가 후보 받기'}
             width="100%"

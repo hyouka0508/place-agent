@@ -37,6 +37,7 @@ type Props = {sid: string; attempt: number; room: Room; enabled: boolean; childr
 function Gate({sid, attempt, room, enabled, children}: Props) {
   const [progress, setProgress] = useState<Progress | null>(() => (enabled ? loadLocal(sid, attempt) : START));
   const [showGuide, setShowGuide] = useState(false);
+  const [folded, setFolded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -63,11 +64,11 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
     };
   }, [progress, attempt, retry]);
 
-  const connecting = enabled && step === 'conditions' && !answered('connect', progress?.answers ?? {});
+  const connecting = enabled && step === 'conditions' && !answered('connect', progress?.answers ?? {}, progress?.version);
   const active = enabled ? (progress?.active ?? (connecting ? 'connect' : undefined)) : undefined;
   const scenario = !active && (showGuide || (step === 'done' && !room.meeting && !progress?.seen.scenario));
   const loaded = Boolean(progress);
-  const blocked = scenario || Boolean(active);
+  const blocked = scenario || Boolean(active && (active === 'post' || !folded));
   useEffect(() => {
     setChatCovered('study', blocked);
     return () => setChatCovered('study', false);
@@ -100,7 +101,7 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
       <VStack height="100%" hAlign="center" vAlign="center" gap={3} padding={6}>
         <Icon icon={CircleCheck} size="lg" color="success" />
         <Text as="h1" size="2xl" weight="bold">
-          참여해 주셔서 고마워요
+          참여해 주셔서 감사합니다.
         </Text>
         <Text color="secondary">
           {progress.phase === 'done' ? '답변을 모두 제출했어요. 이제 창을 닫아도 돼요.' : '이번 조사는 여기서 마칠게요.'}
@@ -126,6 +127,11 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
   };
   const intercept = (next: Action) => {
     if (!enabled) return false;
+    if (active) {
+      if (folded && (next.type === 'say' || next.type === 'toggleVote')) return false;
+      setFolded(false);
+      return true;
+    }
     if (next.type === 'goOnboarding' && next.step === 'connect' && !progress.answers.S3) {
       logEvent('demo_start');
       update({phase: 'demo', page: 0, answers: {...progress.answers, S3: '동의해요'}});
@@ -133,26 +139,29 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
     let section: Section | undefined;
     if (next.type === 'chooseRegion' && next.region !== 'other') section = 'region';
     if (next.type === 'requestRecommend' && room.hub) section = 'merge';
-    if (next.type === 'startVote' && room.request?.state !== 'queued' && room.request?.state !== 'shown') section = 'picks';
-    if (!section || answered(section, progress.answers)) return false;
+    if (next.type === 'startVote') section = 'picks';
+    if (!section || answered(section, progress.answers, progress.version)) return false;
     update({active: section, page: 0, region: next.type === 'chooseRegion' && next.region !== 'other' ? next.region : undefined});
     return true;
   };
   const finish = () => {
-    const first = sequence.find((section) => !answered(section, progress.answers));
+    setFolded(false);
+    if (active) return;
+    const first = sequence.find((section) => !answered(section, progress.answers, progress.version));
     update({active: first ?? 'post', page: 0, phase: 'post'});
   };
 
-  const items = active ? questions(active) : [];
+  const items = active ? questions(active, progress.version) : [];
   const page = Math.min(Math.max(0, progress.active ? progress.page : 0), Math.max(0, items.length - 1));
   const item = items[page];
   const advance = async (value: string) => {
     if (!item || busy) return;
     const answers = {...progress.answers, [item.id]: value};
-    logEvent('seq_answered', {item: item.id, ...(item.type === 'open' ? {} : {value: Number(value)})});
+    logEvent('seq_answered', {item: item.id, ...(item.type === 'open' || item.type === 'multi' ? {} : {value: Number(value)})});
     if (page + 1 < items.length) return update({answers, active, page: page + 1});
     if (active === 'post') {
       setBusy(true);
+      saveLocal(sid, attempt, {...progress, answers});
       setError(false);
       const done: Progress = {...progress, answers, phase: 'done', active: undefined, page: 0};
       if (await persist(done, true)) {
@@ -165,7 +174,7 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
       return;
     }
     if (progress.phase === 'post' || active === 'remind') {
-      const next = sequence.find((section) => !answered(section, answers)) ?? 'post';
+      const next = sequence.find((section) => !answered(section, answers, progress.version)) ?? 'post';
       if (next === 'post') logEvent('demo_end');
       return update({answers, active: next, phase: 'post', page: 0});
     }
@@ -195,7 +204,10 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
         )}
         {active && item && (
           <StudyPanel
-            key="study"
+            key={active}
+            version={progress.version}
+            open={active === 'post' || !folded}
+            setOpen={open => setFolded(!open)}
             {...{page, busy, error}}
             section={active}
             answers={progress.answers}

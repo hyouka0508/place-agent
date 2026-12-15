@@ -46,7 +46,7 @@ const prompts: Record<Section, string[]> = {
   ],
 };
 
-export const studyItems: SurveyItem[] = sequence.flatMap((section) =>
+export const legacyItems: SurveyItem[] = sequence.flatMap((section) =>
   prompts[section].map((ko, index): SurveyItem => {
     const open = section === 'post' && index === 0;
     const preference = section !== 'post' && index < 2;
@@ -61,6 +61,15 @@ export const studyItems: SurveyItem[] = sequence.flatMap((section) =>
     };
   }),
 );
-export const questions = (section: Section) => studyItems.filter((item) => item.block === section);
-export const answered = (section: Section, answers: Record<string, string>) =>
-  questions(section).every((item) => Boolean(answers[item.id]?.trim()));
+export const features = ['조건 자동 입력', '중간 장소 추천', '조건 취합', '식당 추천 근거', '출발 알림'];
+export const studyItems: SurveyItem[] = legacyItems.map(item => ({
+  ...item,
+  id: item.id.replace('V3_', 'V4_'),
+  ...(item.type === 'open'
+    ? {type: 'multi' as const, ko: '특별히 마음에 들거나 기억에 남는 기능을 모두 골라 주세요.', options: features}
+    : {type: 'likert5' as const, options: item.options?.map(label => label.replace(/^7 /, '5 '))}),
+}));
+export const questions = (section: Section, version = 4) =>
+  (version === 3 ? legacyItems : studyItems).filter(item => item.block === section);
+export const answered = (section: Section, answers: Record<string, string>, version = 4) =>
+  questions(section, version).every(item => Boolean(answers[item.id]?.trim()));

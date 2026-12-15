@@ -6,8 +6,10 @@
  * - RankRow: 순위 칩, 이름, 조건 충족 글이 한 줄인 목록 줄입니다(그대로인 후보).
  * - CheckCircle: 파란 원 안의 흰 체크(지름 22)입니다.
  */
+import {Icon} from '@astryxdesign/core/Icon';
+import {Ban, Car, LockKeyhole, MapPin, TrainFront, Utensils, Wallet} from 'lucide-react';
+import {ActionChip} from '../components/ActionChip';
 import type {CSSProperties, ReactNode} from 'react';
-import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {HStack} from '@astryxdesign/core/HStack';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
@@ -30,7 +32,7 @@ export function DetailButton({place}: {place: PlaceId}) {
   const {openDetail} = useChat();
   // 2판(C5)부터 모든 가게가 상세를 엽니다. 상세 화면(getPlaceDetail)이 가게를 고르고, 없는 가게면 안내를 보여 줍니다.
   return (
-    <Button size="sm" variant="outline" label="상세보기" width="100%" onClick={() => openDetail(place as PlaceDetailKey)} />
+    <ActionChip size="sm" variant="outline" label="상세보기" width="100%" onClick={() => openDetail(place as PlaceDetailKey)} />
   );
 }
 
@@ -44,9 +46,12 @@ type PlaceCandidateProps = {
   hasChange?: boolean;
 };
 
+const evidenceIcons = {start: MapPin, transport: TrainFront, budget: Wallet, foods: Utensils, avoid: Ban, parking: Car, hidden: LockKeyhole};
+
 export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: PlaceCandidateProps) {
   const {room, openReasons} = useChat();
   const place = PLACES[item.place];
+  const sources = [...new Set((item.evidence ?? []).map(e => e.hidden ? 'hidden' : e.key))];
   // 근거 시트는 이 후보 한 곳을 보여 줍니다(시트를 여는 함수는 후보를 받지 않아서 먼저 적어 둡니다).
   const showReasons = () => {
     setReasonsPlace(item.place);
@@ -66,7 +71,15 @@ export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: 
       actions={
         <>
           <DetailButton place={item.place} />
-          {action ?? <Button size="sm" variant="soft" label="추천 근거" width="100%" onClick={showReasons} />}
+          {action ?? (
+            <ActionChip variant="soft" label="추천 근거" onClick={showReasons}>
+              <HStack gap={1} vAlign="center">
+                {sources.slice(0, 3).map(key => <Icon key={key} icon={evidenceIcons[key]} size="sm" color="inherit" />)}
+                {sources.length > 3 && <Text size="sm" color="inherit">외 {sources.length - 3}개</Text>}
+                <Text color="inherit" weight="bold" size="sm">추천 근거</Text>
+              </HStack>
+            </ActionChip>
+          )}
         </>
       }
     />

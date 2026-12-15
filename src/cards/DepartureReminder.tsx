@@ -1,4 +1,4 @@
-import {Button} from '@astryxdesign/core/Button';
+import {ActionChip} from '../components/ActionChip';
 import {Divider} from '@astryxdesign/core/Divider';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
@@ -39,7 +39,7 @@ export default function DepartureReminder({place, booking}: {place: PlaceId; boo
         <HStack gap={1.5} vAlign="center">
           <Icon icon={Bell} size="sm" color="accent" />
           <Text size="sm" weight="bold" color="accent">
-            출발 전 알림 미리보기
+            출발 알림
           </Text>
         </HStack>
         <Text size="lg" weight="bold" style={{wordBreak: 'keep-all'}}>
@@ -74,7 +74,7 @@ export default function DepartureReminder({place, booking}: {place: PlaceId; boo
           )}
         </VStack>
         {enabled && (
-          <Button
+          <ActionChip
             variant="primary"
             width="100%"
             label="알림 확인하고 설문 이어가기"

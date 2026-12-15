@@ -9,6 +9,7 @@
  * - 새로 온 말은 하나씩 나타나고, 에이전트 말 앞에는 점 세 개가 잠깐 보이며, 글은 한 글자씩 써집니다(components/useReveal.ts, chatMotion.tsx, 2026-12-07 팀 요청).
  *   GPT 답은 스스로 '답을 쓰고 있어요'를 보여 주므로 점 세 개 없이 바로 나타납니다.
  */
+import {ActionChip} from '../components/ActionChip';
 import {useEffect, useRef, type CSSProperties, type ReactNode} from 'react';
 import {useReducedMotion} from 'motion/react';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
@@ -147,9 +148,9 @@ function entryTypeMs(entry: AgentEntry): number {
 
 /** 말 하나가 다 나타나는 데 걸리는 시간(밀리초)입니다. 다음 말은 이 시간이 지난 뒤 점 세 개부터 시작합니다. */
 function entryHoldMs(entry: Entry): number {
-  if (entry.from === 'user') return 250;
+  if (entry.from === 'user') return 30;
   const shownMs = entry.card ? cardRevealMs(entryTypeMs(entry)) : entryTypeMs(entry);
-  return shownMs + 350 + (entry.note ? 120 : 0);
+  return shownMs + 25;
 }
 
 /** 에이전트 말 아래 추천 문장 칩입니다. 누르면 그 문장을 내가 친 것처럼 보냅니다. 마지막 말에서만 누를 수 있습니다. */
@@ -170,7 +171,7 @@ function Suggestions({entryId, items}: {entryId: number; items: string[]}) {
   return (
     <HStack gap={2} wrap="wrap">
       {items.map((text) => (
-        <Button
+        <ActionChip
           key={text}
           size="sm"
           variant="chip"
@@ -282,7 +283,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   const {showScenario} = useStudy();
 
   // 새로 온 말을 하나씩 보여 줍니다. 에이전트의 정해진 말 앞에는 점 세 개를 보여 줍니다.
-  const visible = person.feed.filter((entry) => entry.from === 'user' || !isHidden(person, entry));
+  const visible = person.feed.filter((entry) => entry.from === 'user' || (!isHidden(person, entry) && !(room.regionFirst && entry.card?.kind === 'friendRequest')));
   const {shownId, firstNewId, isTyping} = useReveal(
     visible.map((entry) => ({id: entry.id, hasTyping: entry.from === 'agent' && !entry.gpt, holdMs: entryHoldMs(entry)})),
     room.createdAt,

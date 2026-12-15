@@ -318,7 +318,7 @@ const FOOTER: CSSProperties = {backgroundColor: 'var(--pa-place-gap)'};
 /** 맨 아래 네이버 바닥 글자입니다. */
 export function PlaceFooter() {
   return (
-    <VStack gap={2} hAlign="center" paddingBlockStart={5} paddingBlockEnd={10} style={FOOTER}>
+    <VStack gap={2} hAlign="center" paddingBlockStart={2} style={{...FOOTER, flexShrink: 0, paddingBlockEnd: 'max(var(--spacing-2), env(safe-area-inset-bottom))'}}>
       <HStack gap={3}>
         {['이용약관', '고객센터', '리뷰운영정책', '신고센터'].map((item) => (
           <Text key={item} size="xsm" style={tone.weak}>

@@ -16,18 +16,18 @@ try {
   const input = await vite.ssrLoadModule('/src/assets/onboarding/conditionDraft.ts');
   const {studyItems, sequence, questions, answered} = await vite.ssrLoadModule('/src/survey/study.ts');
   const {ANSWER_COLUMNS, isValidAnswer} = await vite.ssrLoadModule('/src/survey/core.ts');
-  const script = await vite.ssrLoadModule('/src/shared/v2/script.ts');
+
   const {voteHostId} = await vite.ssrLoadModule('/src/shared/room.ts');
   assert.deepEqual(
     sequence.map((group) => questions(group).length),
     [3, 3, 3, 3, 3, 5],
   );
   assert.equal(new Set(studyItems.map(({id}) => id)).size, 20);
-  assert.equal(studyItems.filter(({type}) => type === 'open').length, 1);
+  assert.equal(studyItems.filter(({type}) => type === 'multi').length, 1);
   for (const item of studyItems) {
     assert.ok(ANSWER_COLUMNS.includes(item.id));
-    assert.equal(isValidAnswer(item, item.type === 'open' ? '  ' : '8'), false);
-    assert.equal(isValidAnswer(item, item.type === 'open' ? '기억나는 기능이 없어요.' : '7'), true);
+    assert.equal(isValidAnswer(item, item.type === 'multi' ? '  ' : '8'), false);
+    assert.equal(isValidAnswer(item, item.type === 'multi' ? '조건 취합;출발 알림' : '5'), true);
   }
   const empty = input.draftFromServices([]);
   assert.equal(input.draftToConditions(empty), null);
@@ -54,7 +54,7 @@ try {
   const auth = {password: 'local-test', isRequired: true};
   const backend = service.createMemoryBackend();
   const store = logs.createMemoryLogStore();
-  let time = 1800000000000;
+  const time = 1800000000000;
   const now = () => time;
   const session = await service.createSession(backend, {}, auth, '127.0.0.1', now);
   const {sid, room: initial} = session.body;
@@ -63,10 +63,6 @@ try {
     const result = await service.postAction(backend, {sid, user: 'me', action}, auth, now);
     assert.equal(result.status, 200, action.type);
     room = result.body;
-  };
-  const after = async (ms) => {
-    time += ms + 1;
-    room = (await service.getRoom(backend, {sid}, auth, now)).body;
   };
   const last = () => room.people.me.feed.at(-1).card;
   await post({type: 'goOnboarding', step: 'connect'});
@@ -90,19 +86,15 @@ try {
   assert.equal(last().places.length, 3);
   assert.ok(last().places.every((p) => p.evidence.length > 0));
   await post({type: 'startVote'});
-  assert.equal(last().kind, 'friendRequest');
-  await post({type: 'answerRequest', accept: false});
-  assert.equal(last().kind, 'resumeVote');
+  assert.equal(room.voting, 'open');
+  assert.equal(room.request, undefined);
   assert.equal(voteHostId(room.people.me), room.people.me.feed.at(-1).id);
-  await post({type: 'startVote'});
   await post({type: 'toggleVote', place: room.ballot[0]});
   await post({type: 'finishVote'});
-  await after(Math.max(...Object.values(script.FRIEND_VOTE_DELAY)));
   assert.equal(last().kind, 'voteResult');
   await post({type: 'chooseFinal', place: last().top[0]});
   await post({type: 'startReservation', where: 'final_card'});
   await post({type: 'agreeBooking'});
-  await after(script.BOOKING_APPROVE_DELAY);
   assert.equal(room.reservation.status, 'confirmed');
 
   const save = (answers, complete = false) =>
@@ -118,17 +110,24 @@ try {
       },
       now,
     );
-  assert.equal((await save({V3_CONNECT_1: '0'})).status, 400);
-  assert.equal((await save({V3_CONNECT_1: '1'}, true)).status, 400);
+  assert.equal((await save({V4_CONNECT_1: '0'})).status, 400);
+  assert.equal((await save({V4_CONNECT_1: '1'}, true)).status, 400);
+  assert.equal((await save({V4_CONNECT_1: '6'})).status, 400);
+  assert.equal((await save({V4_POST_1: '조건 취합;조건 취합'})).status, 400);
+  assert.ok(isValidAnswer(questions('connect', 3)[0], '7'));
   const answers = {S3: '동의해요'};
   for (const group of sequence) {
     assert.equal(answered(group, answers), false);
-    for (const item of questions(group)) answers[item.id] = item.type === 'open' ? '조건 취합, 출발 알림' : '6';
+    for (const item of questions(group)) answers[item.id] = item.type === 'multi' ? '조건 취합;출발 알림' : '5';
     assert.ok(answered(group, answers));
     assert.equal((await save(answers, group === 'post')).status, 200);
   }
+  assert.equal((await save(answers, true)).status, 200);
+  assert.equal((await save({V4_CONNECT_1: '1'})).status, 200);
+  assert.equal((await save({V3_CONNECT_1: '7'})).status, 400);
   const progress = (await logs.getOwnProgress(backend, store, sid)).body;
   assert.equal(progress.completed, true);
+  assert.equal(JSON.parse(progress.progress).phase, 'done');
   assert.deepEqual(progress.answers, answers);
   for (const kind of ['responses', 'codebook']) {
     const file = await logs.exportLog(backend, store, {kind, password: auth.password}, auth);

@@ -305,7 +305,7 @@ function SurveyExportCard({password}: {password: string}) {
         <VStack gap={1}>
           <Heading level={2}>앱 안 설문 결과</Heading>
           <Text color="secondary">
-            플로우 A의 중간 설문 15문항과 사후 설문 5문항은 응답 파일의 V3_ 열에 있어요. 코드북에서 문항과 척도를 확인할 수 있어요.
+            플로우 A의 중간 설문 15문항과 사후 설문 5문항은 응답 파일의 V4_ 열에 있어요. 이전 7점 응답은 V3_ 열에 보존돼요. 코드북에서 문항과 척도를 확인할 수 있어요.
           </Text>
         </VStack>
         <HStack gap={2} wrap="wrap">

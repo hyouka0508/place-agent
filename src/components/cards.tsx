@@ -24,7 +24,7 @@ type CardTitleProps = {
 export function CardTitle({title, description}: CardTitleProps) {
   return (
     <VStack gap={1.5}>
-      <Text as="h3" size="xl" weight="bold">
+      <Text as="h3" size="lg" weight="bold">
         {title}
       </Text>
       {description && (
@@ -65,7 +65,7 @@ export function InfoRow({label, value, size = 'md', weight = 'bold', isValueMute
 /** 버튼마다 width="100%"를 주면 줄 안에서 같은 너비로 나뉩니다. */
 export function ButtonRow({children, gap = 2}: {children: ReactNode; gap?: 2 | 3}) {
   return (
-    <HStack gap={gap} vAlign="center">
+    <HStack gap={gap} vAlign="center" wrap="wrap">
       {children}
     </HStack>
   );

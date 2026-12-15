@@ -8,6 +8,7 @@
  *
  * 카드는 예약의 지금 값(room.reservation)을 그립니다. 새 카드가 붙으면 지난 카드는 흐려지고 버튼이 꺼집니다.
  */
+import {ActionChip} from '../components/ActionChip';
 import {useState, type CSSProperties, type ReactNode} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -163,8 +164,8 @@ export function BookingConfirmCard({entryId}: {entryId: number}) {
         </VStack>
         {me === host && (
           <ButtonRow>
-            <Button variant="outline" label="예약 변경" width="100%" isDisabled={!isActive || isSending} onClick={() => send({type: 'openBookingPicker'})} />
-            <Button variant="primary" label="네, 동의합니다" width="100%" isDisabled={!isActive || isSending} onClick={() => send({type: 'agreeBooking'})} />
+            <ActionChip variant="outline" label="예약 변경" width="100%" isDisabled={!isActive || isSending} onClick={() => send({type: 'openBookingPicker'})} />
+            <ActionChip variant="primary" label="네, 동의합니다" width="100%" isDisabled={!isActive || isSending} onClick={() => send({type: 'agreeBooking'})} />
           </ButtonRow>
         )}
       </VStack>
@@ -338,7 +339,7 @@ export function BookingPickerCard({entryId}: {entryId: number}) {
             isDisabled={!isActive}
           />
         </VStack>
-        <Button
+        <ActionChip
           variant="primary"
           label="선택 완료"
           width="100%"
@@ -370,7 +371,7 @@ export function BookingStatusCard({entryId}: {entryId: number}) {
           </Text>
         )}
         {isConfirmed && (
-          <Button
+          <ActionChip
             variant="secondary"
             label="예약 내역 보기"
             width="100%"

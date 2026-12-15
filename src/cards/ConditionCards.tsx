@@ -6,8 +6,8 @@
  * - ConditionInputCard (2판 조건 입력): 출발지, 이동 수단, 예산, 먹고 싶은 것, 빼고 싶은 것 순서. 보내면 setConditions
  * - MySubmittedCard (C03 조건 제출 완료): 내가 보낸 조건과 진행 상황 띠
  */
+import {ActionChip} from '../components/ActionChip';
 import {useState} from 'react';
-import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
@@ -54,14 +54,14 @@ export function SavedConditionsCard({entryId}: {entryId: number}) {
         />
         <ProfileRows profile={person.profile} />
         <ButtonRow>
-          <Button
+          <ActionChip
             variant="secondary"
             label="고치기"
             width="100%"
             isDisabled={!isActive || isSending}
             onClick={() => send({type: 'editSaved'})}
           />
-          <Button
+          <ActionChip
             variant="primary"
             label="그대로 쓰기"
             width="100%"
@@ -152,7 +152,7 @@ export function ConditionInputCard({entryId}: {entryId: number}) {
             options={AVOID_OPTIONS.map((f) => ({value: f, label: f}))}
           />
         </VStack>
-        <Button
+        <ActionChip
           variant="primary"
           label={isEdit ? '이 조건으로 바꾸기' : '조건 보내기'}
           width="100%"
@@ -199,7 +199,7 @@ export function MySubmittedCard({entryId}: {entryId: number}) {
             <InfoRow label="피하는 것" value={avoid.join(', ') || '없음'} />
             <InfoRow label="예산" value={budgetText(person.profile.budget)} />
           </VStack>
-          <Button
+          <ActionChip
             variant="outline"
             label="조건 고치기"
             width="100%"

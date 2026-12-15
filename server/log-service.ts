@@ -16,7 +16,7 @@
  */
 import {Redis} from '@upstash/redis';
 import {z} from 'zod';
-import {studyItems} from '../src/survey/study.js';
+import {legacyItems, studyItems} from '../src/survey/study.js';
 import {sidSchema} from '../src/shared/actions.js';
 import type {LogEvent, Room} from '../src/shared/room.js';
 import {
@@ -184,8 +184,16 @@ export async function postLog(
   const fields: Record<string, string> = {...answers};
   if (progress !== undefined) fields._progress = progress;
   const saved = await store.readAnswers(sid, attempt);
-  if (complete && studyItems.some(({id}) => id in answers || id in saved)) {
-    const missing = studyItems.filter(({id}) => !(answers[id] ?? saved[id])?.trim());
+  const present = ({id}: {id: string}) => id in answers || id in saved;
+  const current = studyItems.some(present);
+  const legacy = legacyItems.some(present);
+  if (current && legacy) return {status: 400, body: {error: '서로 다른 설문 버전이에요.'}};
+  // 완료 응답을 재전송하거나 늦은 중간 저장이 도착해도 최초 제출을 유지한다.
+  if (current && saved._completed_at && (progress !== undefined || complete || Object.keys(answers).length)) {
+    return {status: 200, body: {ok: true, completed: true}};
+  }
+  if (complete && (current || legacy)) {
+    const missing = (legacy ? legacyItems : studyItems).filter(({id}) => !(answers[id] ?? saved[id])?.trim());
     if (missing.length) return {status: 400, body: {error: '아직 답하지 않은 문항이 있어요.', items: missing.map(({id}) => id)}};
   }
   if (complete && !saved._completed_at) fields._completed_at = new Date(t).toISOString();

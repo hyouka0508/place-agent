@@ -6,7 +6,7 @@ import {Divider} from '@astryxdesign/core/Divider';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {ChevronDown, ChevronUp, EyeOff} from 'lucide-react';
+import {ChevronDown, EyeOff} from 'lucide-react';
 import {motion, useReducedMotion} from 'motion/react';
 import {
   changeDraft,
@@ -24,8 +24,8 @@ import AppHeader from '../components/AppHeader';
 import ChatInput from '../components/ChatInput';
 import {ChoiceChips} from '../components/chips';
 import {AgentMessage, UserMessage} from '../components/messages';
-import {ConditionPreview, ServiceIcon, SourceTag} from '../components/onboarding';
-import PlaceSheet from '../components/PlaceSheet';
+import {ServiceIcon, SourceTag} from '../components/onboarding';
+import {ActionChip} from '../components/ActionChip';
 import {Pressable} from '../components/Pressable';
 import {
   AVOID_OPTIONS,
@@ -105,7 +105,7 @@ export default function ConditionChat() {
   const checking = index < services.length;
   const [draft, setDraft] = useState(() => draftFromMessage(draftFromServices(services), first));
   const [field, setField] = useState<ConditionKey | null>(() => missingConditions(draft)[0] ?? null);
-  const [review, setReview] = useState(false);
+
   const [reply, setReply] = useState<{text: string; note: string}>();
   const end = useRef<HTMLDivElement>(null);
   const missing = missingConditions(draft);
@@ -113,7 +113,7 @@ export default function ConditionChat() {
   const conditions = draftToConditions(draft);
   useEffect(() => {
     if (!checking) return;
-    const timer = window.setTimeout(() => setIndex((i) => i + 1), 390);
+    const timer = window.setTimeout(() => setIndex((i) => i + 1), 55);
     return () => window.clearTimeout(timer);
   }, [index, checking]);
   useEffect(() => {
@@ -173,9 +173,13 @@ export default function ConditionChat() {
                           내 약속 조건
                         </Text>
                         <Text size="sm" weight="bold" color="accent">
-                          2 / 2
+                          {missing.length ? missing.length + '개 남음' : '입력 완료'}
                         </Text>
                       </HStack>
+                      <Text size="sm" color="secondary" style={{wordBreak: 'keep-all'}}>
+                        {draft.from.length > 0 && '아이콘이 있는 항목은 연결한 네이버 기록에서 가져왔어요. 항목을 눌러 출처를 확인하거나 수정할 수 있어요. '}
+                        나만 보기로 설정한 조건은 추천에만 반영하고 친구들에게는 공개하지 않아요.
+                      </Text>
                       <Divider />
                       {CONDITION_KEYS.map((key) => {
                         const selected = field === key;
@@ -201,9 +205,10 @@ export default function ConditionChat() {
                             >
                               <HStack gap={1.5} vAlign="center">
                                 <Text color="secondary">{label}</Text>
-                                {sources.map((id) => (
+                                {sources.slice(0, 3).map((id) => (
                                   <ServiceIcon key={id} id={id} size={14} tile={false} />
                                 ))}
+                                {sources.length > 3 && <Text size="xsm" color="secondary">외 {sources.length - 3}개</Text>}
                               </HStack>
                               <HStack gap={1.5} vAlign="center" hAlign="end" style={{flex: '1 1 0', minWidth: 0}}>
                                 {hidden && <Icon icon={EyeOff} size="sm" label="나만 봐요" color="secondary" />}
@@ -215,7 +220,7 @@ export default function ConditionChat() {
                                 >
                                   {missing.includes(key) ? '선택해 주세요' : conditionText(key, draft)}
                                 </Text>
-                                <Icon icon={selected ? ChevronUp : ChevronDown} size="sm" color="secondary" />
+                                <Icon icon={ChevronDown} style={{transform: selected ? 'rotate(180deg)' : 'none', transition: reduced ? 'none' : 'transform 180ms ease'}} size="sm" color="secondary" />
                               </HStack>
                             </Pressable>
                             {selected && (
@@ -241,9 +246,11 @@ export default function ConditionChat() {
                                 />
                                 {canHide && (
                                   <Button
-                                    variant="ghost"
+                                    variant={hidden ? 'soft' : 'outline'}
+                                    aria-pressed={hidden}
+                                    icon={<Icon icon={EyeOff} size="sm" />}
                                     size="sm"
-                                    label={hidden ? '친구에게 공개하기' : '이 조건은 나만 보기'}
+                                    label={hidden ? '나만 보기 설정됨 · 해제' : '이 조건은 나만 보기'}
                                     onClick={() => {
                                       setDraft(toggleHidden(draft, key));
                                       logEvent('condition_visibility_toggle', {item: key, visible: hidden});
@@ -255,15 +262,14 @@ export default function ConditionChat() {
                           </VStack>
                         );
                       })}
-                      <Button
+                      <ActionChip
                         variant="primary"
-                        label={missing.length && field !== missing[0] ? CONDITION_LABEL[missing[0]] + ' 선택하기' : '조건 확인하기'}
+                        label={missing.length && field !== missing[0] ? CONDITION_LABEL[missing[0]] + ' 선택하기' : '공개 조건 보내기'}
                         width="100%"
-                        isDisabled={isSending || field === missing[0]}
+                        isDisabled={isSending || (missing.length > 0 && field === missing[0])}
                         onClick={() => {
                           if (missing.length) return setField(missing[0]);
-                          setReview(true);
-                          logEvent('conditions_review_open', {hidden: draft.hidden});
+                          if (conditions) send({type: 'setConditions', conditions: conditions as Extract<Action, {type: 'setConditions'}>['conditions']});
                         }}
                       />
                     </VStack>
@@ -275,29 +281,6 @@ export default function ConditionChat() {
           <VStack ref={end} aria-hidden />
         </ChatMessageList>
       </ChatLayout>
-      <PlaceSheet
-        isOpen={review}
-        onOpenChange={setReview}
-        title="친구들에게 이렇게 보여요"
-        description="공개한 조건만 민지와 서연의 에이전트에게 전해요."
-        footer={
-          <HStack gap={2}>
-            <Button variant="secondary" size="lg" label="고치기" width="100%" onClick={() => setReview(false)} />
-            <Button
-              variant="primary"
-              size="lg"
-              label="이대로 보내기"
-              width="100%"
-              isLoading={isSending}
-              onClick={() =>
-                conditions && send({type: 'setConditions', conditions: conditions as Extract<Action, {type: 'setConditions'}>['conditions']})
-              }
-            />
-          </HStack>
-        }
-      >
-        <ConditionPreview draft={draft} />
-      </PlaceSheet>
     </>
   );
 }

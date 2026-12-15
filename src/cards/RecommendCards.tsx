@@ -7,6 +7,7 @@
  * - PeekCard, RejectReasonCard, AdjustCard, ResearchCard: 1판 방을 그리기 위해 남겨 둡니다.
  * - ReasonsSheet (D05 추천 근거): 고른 후보 한 곳을 줄은 조건, 칸은 사람으로 비교합니다(네이버 '한눈에 비교' 표처럼 선만 있는 표).
  */
+import {ActionChip} from '../components/ActionChip';
 import {useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -89,9 +90,9 @@ export function AggregateCard({entryId}: {entryId: number}) {
         </VStack>
         <ButtonRow>
           {missing.length > 0 && (
-            <Button variant="secondary" label="기다리기" width="100%" isDisabled={!isActive || isSending} onClick={() => send({type: 'wait'})} />
+            <ActionChip variant="secondary" label="기다리기" width="100%" isDisabled={!isActive || isSending} onClick={() => send({type: 'wait'})} />
           )}
-          <Button
+          <ActionChip
             variant="primary"
             label={room.regionFirst ? '식당 추천받기' : missing.length > 0 ? '먼저 추천받기' : '추천받기'}
             width="100%"
@@ -187,14 +188,14 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
           </VStack>
         </Collapsible>
         <ButtonRow>
-          <Button
+          <ActionChip
             variant="outline"
             label="다른 지역 보기"
             width="100%"
             isDisabled={!isActive || isSending || hubs.length < 2}
             onClick={() => send({type: 'chooseRegion', region: 'other'})}
           />
-          <Button
+          <ActionChip
             variant="primary"
             label={`${josa(first.area, '으로', '로')} 정하기`}
             width="100%"
@@ -214,7 +215,7 @@ function VoteStartButton({count}: {count: number}) {
   const {room, me, send, isSending} = useChat();
   const person = room.people[me];
   const isWaitingWiden = room.rejected !== undefined && room.widened === undefined;
-  const isWaitingRequest = room.request?.state === 'shown';
+  const isWaitingRequest = !room.regionFirst && room.request?.state === 'shown';
   // 서연 조건을 기다리는 동안에는 버튼을 끄고 안내 한 줄만 둡니다. 눌러서 같은 안내 말이 두 번 쌓이지 않게 합니다(V1 검토 8).
   const isWaitingLast = room.recommend === 'provisional' && room.voting === 'none';
   const isDisabled = person.voteStarted || room.voting === 'revote' || room.voting === 'done' || isWaitingWiden || isWaitingLast || isSending;
@@ -233,7 +234,7 @@ function VoteStartButton({count}: {count: number}) {
           서연 님 요청에 먼저 답하면 투표를 시작할 수 있어요.
         </Text>
       )}
-      <Button
+      <ActionChip
         variant="primary"
         label={`후보 ${count}곳 비교하고 투표하기`}
         width="100%"
@@ -297,7 +298,7 @@ export function RecommendCard({entryId, card}: {entryId: number; card: Recommend
       )}
       {/* 기본 3곳, 더 원하면 2곳씩 더 받습니다(2026-12-15 사용자 요청). */}
       {showMore && (
-        <Button
+        <ActionChip
           variant="outline"
           label={hasMore ? '추가 후보 받기' : '더 찾을 후보가 없어요'}
           width="100%"
@@ -335,14 +336,14 @@ export function RejectReasonCard({entryId, place, reason}: {entryId: number; pla
           onChange={(value) => isActive && setReasons(value)}
         />
         <ButtonRow>
-          <Button
+          <ActionChip
             variant="secondary"
             label="취소"
             width="100%"
             isDisabled={!isActive || isSending}
             onClick={() => send({type: 'cancelReject', entryId})}
           />
-          <Button
+          <ActionChip
             variant="primary"
             label="이 후보 빼기"
             width="100%"
@@ -386,14 +387,14 @@ export function AdjustCard({entryId}: {entryId: number}) {
           ))}
         </VStack>
         <ButtonRow>
-          <Button
+          <ActionChip
             variant="secondary"
             label="그대로 두기"
             width="100%"
             isDisabled={!isActive || isSending}
             onClick={() => send({type: 'adjust', option: 'keep'})}
           />
-          <Button
+          <ActionChip
             variant="primary"
             label="다시 찾기"
             width="100%"
@@ -485,7 +486,7 @@ function FitCell({items, rowKey}: {items: Evidence[]; rowKey: RowKey}) {
   return (
     <VStack style={PERSON_CELL} hAlign="center" gap={0.5}>
       <Icon icon={fit.icon} size="sm" color={fit.color} aria-label={`${label} ${fit.word}`} />
-      <Text size="xsm" weight="medium" color="secondary" maxLines={1} justify="center">
+      <Text size="xsm" weight="medium" color="secondary" justify="center" style={{wordBreak: 'keep-all', overflowWrap: 'anywhere'}}>
         {label}
       </Text>
     </VStack>
@@ -512,13 +513,15 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
   useScreenLog(isOpen ? 'evidence_sheet' : null);
   const {room, me, send, isSending} = useChat();
   const placeId = useReasonsPlace();
+  const [showAll, setShowAll] = useState(false);
   const found = placeId ? findRanked(room, me, placeId) : undefined;
   if (!found || !placeId) return null;
   const {item, rank} = found;
   const info = PLACES[placeId];
   const evidence = item.evidence ?? [];
   // 사람 칸: 조건을 낸 사람을 정해진 순서(나 → 민지 → 서연)로 놓습니다.
-  const people = USER_IDS.filter((id) => room.people[id].cond === 'submitted' || evidence.some((e) => e.owner === id));
+  const participants = USER_IDS.filter((id) => room.people[id].cond === 'submitted' || evidence.some((e) => e.owner === id));
+  const people = showAll ? participants : participants.slice(0, 3);
   const travel = legsFor(room, me, info.hub);
   const rows = ROWS.filter((row) => evidence.some((e) => e.key === row.key));
   const isCurrent = currentPlaces(room).some((p) => p.place === placeId);
@@ -531,7 +534,7 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
       title={info.name}
       description={`${rank}순위 · ${info.category} · ${walkText(info.record)}`}
       footer={
-        <ButtonRow>
+        <HStack gap={2}>
           {canExclude && (
             <Button
               size="lg"
@@ -546,7 +549,7 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
             />
           )}
           <Button size="lg" variant="secondary" label="닫기" width="100%" onClick={() => onOpenChange(false)} />
-        </ButtonRow>
+        </HStack>
       }>
       <VStack gap={4} paddingInline={4}>
         <HStack gap={2} vAlign="center">
@@ -556,8 +559,13 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
           <StatusChip label={item.short} kind="condition" />
         </HStack>
         {/* 한눈에 비교: 줄은 조건, 칸은 사람입니다. 선만 있는 표로 단순하게 그립니다. */}
-        <VStack gap={0}>
-          <HStack gap={2} vAlign="center" paddingBlock={2}>
+        <HStack hAlign="between" vAlign="center">
+          <Text weight="bold">참여자 {participants.length}명 조건 비교</Text>
+          {participants.length > 3 && <ActionChip variant="soft" label={showAll ? '접기' : '전체 보기'} onClick={() => setShowAll(!showAll)} />}
+        </HStack>
+        <VStack style={{overflowX: 'auto', maxWidth: '100%'}}>
+        <VStack gap={0} style={{minWidth: (5 + people.length * 4.8) + 'rem'}}>
+          <HStack gap={2} vAlign="center" paddingBlock={2} style={{background: 'var(--color-background-muted)'}}>
             <Text size="sm" weight="bold" color="secondary" style={LABEL_CELL}>
               조건
             </Text>
@@ -604,6 +612,7 @@ export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenCha
               <VStack style={HAIRLINE} />
             </VStack>
           ))}
+        </VStack>
         </VStack>
         <HStack gap={3} vAlign="center" wrap="wrap">
           {(Object.keys(FIT_MARK) as Fit[]).map((key) => (

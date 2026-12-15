@@ -14,11 +14,11 @@ import {useEffect, useState} from 'react';
 import {useReducedMotion} from 'motion/react';
 
 /** 에이전트 말 앞에 점 세 개를 보여 주는 시간(밀리초)입니다. */
-export const TYPING_MS = 550;
+export const TYPING_MS = 55;
 
 /** 한 글자를 쓰는 시간(밀리초)과, 긴 말도 이 시간 안에 다 쓰는 상한입니다. */
-const CHAR_MS = 30;
-const MAX_TYPE_MS = 1500;
+const CHAR_MS = 4;
+const MAX_TYPE_MS = 115;
 
 /** 에이전트 말을 한 글자씩 다 쓰는 데 걸리는 시간(밀리초)입니다. chatMotion.tsx의 TypedText가 씁니다. */
 export function typingMs(text: string): number {
@@ -26,7 +26,7 @@ export function typingMs(text: string): number {
 }
 
 /** 카드가 스켈레톤으로 보이는 가장 짧은 시간(밀리초)입니다. */
-const SKELETON_MIN_MS = 700;
+const SKELETON_MIN_MS = 120;
 
 /**
  * 새로 온 말의 카드가 스켈레톤에서 실제 카드로 바뀌는 때(말이 나타난 때부터, 밀리초)입니다.

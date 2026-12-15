@@ -1,6 +1,6 @@
 /** 2판 설문 문항과 화면의 모양입니다. 값은 items.ts(R4의 items.json에서 만든 것)에 있습니다. */
 
-export type ItemType = 'single' | 'consent' | 'info' | 'multi' | 'likert7' | 'trust7' | 'seq7' | 'nav' | 'kano' | 'open';
+export type ItemType = 'single' | 'consent' | 'info' | 'multi' | 'likert5' | 'likert7' | 'trust7' | 'seq7' | 'nav' | 'kano' | 'open';
 export type AB = 'A' | 'B';
 
 export type SurveyItem = {

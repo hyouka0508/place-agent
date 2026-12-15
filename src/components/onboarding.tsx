@@ -270,12 +270,12 @@ export function SourceTag({conditionKey, draft, services, onOpen}: {conditionKey
     <Popover content={content} width={POPOVER_WIDTH} label={`${CONDITION_LABEL[conditionKey]} 출처`} hasAutoFocus={false} onOpenChange={(open) => open && onOpen?.(conditionKey)}>
       <HStack aria-label={`${CONDITION_LABEL[conditionKey]}을 채운 기록 보기`} style={CITE_PRESS}>
         <Token
-          label={sources.map(id => SERVICE_BY_ID[id].short).join(' · ')}
+          label={sources.length > 3 ? '외 ' + (sources.length - 3) + '개' : ''}
           size="md"
           color="source"
           icon={
             <HStack gap={0.5} vAlign="center">
-              {sources.map((id) => (
+              {sources.slice(0, 3).map((id) => (
                 <ServiceIcon key={id} id={id} size={14} tile={false} />
               ))}
             </HStack>

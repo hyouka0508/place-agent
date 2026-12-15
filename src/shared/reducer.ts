@@ -245,8 +245,8 @@ function apply(c: Ctx, action: Action): boolean {
       if (room.meeting) {
         if (first) {
           if (room.regionFirst) {
-            const {start, transport} = action.conditions;
-            say(c, `${ORIGINS[start].name}에서 ${josa(TRANSPORT_LABEL[transport], '으로', '로')} 갈게`);
+            const {start, transport, hidden} = action.conditions;
+            say(c, hidden.includes('start') || hidden.includes('transport') ? '공개한 조건만 공유할게' : `${ORIGINS[start].name}에서 ${josa(TRANSPORT_LABEL[transport], '으로', '로')} 갈게`);
           } else say(c, '조건 보낼게');
           afterHostConditions(c);
         } else {
@@ -340,7 +340,11 @@ function apply(c: Ctx, action: Action): boolean {
         agent(c, {text: '서연 님 조건이 오면 투표를 열게요. 곧 도착해요.', mascot: 'Default'});
         return true;
       }
-      // 서연 요청이 아직이면 지금 보여 주고, 먼저 답하게 합니다.
+      if (room.regionFirst && room.request) {
+        unqueue(c, a => a.type === 'friendRequest');
+        room.request = undefined;
+      }
+      // 구판 실험에서만 추가 요청을 진행합니다.
       if (room.request?.state === 'queued') {
         unqueue(c, (a) => a.type === 'friendRequest');
         showRequest(c, 'seoyeon');
@@ -369,7 +373,8 @@ function apply(c: Ctx, action: Action): boolean {
       for (const friend of FRIEND_IDS) {
         if (room.people[friend].voteDone) continue;
         if (!(room.queue ?? []).some((q) => q.action.type === 'friendVote' && q.action.friend === friend)) {
-          enqueue(c, FRIEND_VOTE_DELAY[friend], {type: 'friendVote', friend});
+          if (room.regionFirst) runQueued(c, {type: 'friendVote', friend});
+          else enqueue(c, FRIEND_VOTE_DELAY[friend], {type: 'friendVote', friend});
         }
       }
       maybeTally(c);
@@ -623,7 +628,7 @@ function recommend(c: Ctx, notice?: string) {
     mascot: 'Enjoying',
   });
   shown(c, places, final ? 'final' : 'provisional');
-  if (final) queueRequest(c);
+  if (final && !room.regionFirst) queueRequest(c);
 }
 
 function shown(c: Ctx, places: Ranked[], phase: string) {
@@ -835,7 +840,7 @@ function agreeBooking(c: Ctx, request?: string): boolean {
   if (request !== undefined) booking.request = request.trim() || undefined;
   booking.requestedAt = c.now;
   log(c, 'booking_agree', {confirmType: booking.confirmType});
-  if (booking.confirmType === 'instant') {
+  if (room.regionFirst || booking.confirmType === 'instant') {
     confirmBooking(c);
     return true;
   }
@@ -887,7 +892,7 @@ function runQueued(c: Ctx, action: QueuedAction) {
       return;
     }
     case 'friendRequest': {
-      if (room.request?.state !== 'queued') return;
+      if (room.regionFirst || room.request?.state !== 'queued') return;
       if (room.voting !== 'none' || room.recommend !== 'final') {
         room.request = {state: 'skipped'};
         log(c, 'friend_change_request_skipped');
@@ -910,7 +915,9 @@ function runQueued(c: Ctx, action: QueuedAction) {
       return;
     }
     case 'friendReply': {
-      talk(c, action.friend, action.friend, friendReply(action.friend, action.message), 'reply');
+      const answer = friendReply(action.friend, action.message);
+      talk(c, action.friend, action.friend, answer, 'reply');
+      if (room.regionFirst) agent(c, {text: `${friendName(action.friend)}의 답변이에요. “${answer}”`, mascot: 'Talking'});
       return;
     }
     case 'bookingApproved': {
@@ -941,7 +948,7 @@ function runIntent(c: Ctx, intent: Intent): IntentReply | undefined {
       const targets: FriendId[] = intent.to === 'all' ? [...FRIEND_IDS] : [intent.to];
       for (const friend of targets) {
         talk(c, friend, 'me', intent.message, 'relay');
-        enqueue(c, FRIEND_REPLY_DELAY[friend], {type: 'friendReply', friend, message: intent.message});
+        enqueue(c, room.regionFirst ? 100 : FRIEND_REPLY_DELAY[friend], {type: 'friendReply', friend, message: intent.message});
       }
       log(c, 'relay_sent', {to: intent.to, length: intent.message.length});
       const who = targets.map((id) => friendName(id)).join('과 ');

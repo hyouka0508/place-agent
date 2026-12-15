@@ -306,16 +306,16 @@ function ConnectScreen({person, send, isSending}: StepProps) {
     const ids = SERVICE_IDS.filter(id => selected.split(',').includes(id));
     if (!ids.length) return;
 
-    // 가져오는 모습을 보여 줍니다. 0.25초 간격, 모두 1.5초 안에 끝나고 0.4초 뒤에 결과를 보여 줍니다. '동작 줄이기'면 바로 끝냅니다.
+    // 가져오는 모습을 보여 줍니다. 여러 서비스를 연결해도 반 초 안에 결과를 보여 줍니다. '동작 줄이기'면 바로 끝냅니다.
     const reduced = prefersReducedMotion();
     const first = window.setTimeout(() => setLoading({ids, done: reduced ? ids.length : 0, isFinished: reduced}), 0);
     if (reduced) return () => window.clearTimeout(first);
     timers.current.push(first);
-    const step = Math.min(250, 1500 / ids.length);
+    const step = Math.min(80, 360 / ids.length);
     ids.forEach((_, index) => {
-      timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, done: index + 1}), 300 + step * (index + 1)));
+      timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, done: index + 1}), 60 + step * (index + 1)));
     });
-    timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, isFinished: true}), 300 + step * ids.length + 400));
+    timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, isFinished: true}), 60 + step * ids.length + 80));
     const running = timers.current;
     return () => running.forEach(id => window.clearTimeout(id));
   }, [saved, waitingForConnection, selected]);
@@ -374,15 +374,14 @@ function ConnectScreen({person, send, isSending}: StepProps) {
                     logEvent('connect_sources_toggle', {open: isOpen});
                   }}
                   trigger={
-                    <HStack gap={3} vAlign="center">
+                    <HStack gap={2} vAlign="center" aria-label={count + '개 서비스 연결 설정'}>
                       <HStack gap={1} vAlign="center" aria-hidden>
-                        {SERVICE_IDS.map((id) => (
-                          <ServiceIcon key={id} id={id} size={24} isOff={!on[id]} />
+                        {onIds.slice(0, 3).map((id) => (
+                          <ServiceIcon key={id} id={id} size={24} />
                         ))}
                       </HStack>
-                      <Text size="sm" weight="bold">
-                        {count > 0 ? `${count}개 서비스에서 가져와요` : '연결할 서비스가 없어요'}
-                      </Text>
+                      {count > 3 && <Text size="sm" weight="bold">외 {count - 3}개</Text>}
+                      {!count && <Text size="sm" color="secondary">연결할 서비스가 없어요</Text>}
                     </HStack>
                   }>
                   <VStack paddingBlockStart={1}>
