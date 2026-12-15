@@ -21,25 +21,16 @@ import SelectionMark from '../components/SelectionMark';
 import {PLACE_LOCATIONS} from '../shared/locations';
 import type {PlaceDetailKey} from '../pages/placeDetail';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
-import {fillNames} from '../shared/room';
 import {useChat} from '../state/room';
+import {logEvent} from '../survey/log';
+import {candidateReason, setReasonsPlace} from './v2helpers';
 
-/** 상세보기 버튼입니다. 상세 화면은 구구당 강남본점, 자매수산, 할머니의 부뚜막 강남역점에 있습니다. */
+/** 상세보기 버튼입니다. 모든 후보 가게의 상세 화면을 엽니다. */
 export function DetailButton({place}: {place: PlaceId}) {
   const {openDetail} = useChat();
-  // 상세 화면이 있는 가게는 places.ts의 hasDetail이 true입니다(placeDetail/index.ts의 키와 같습니다).
-  const detailKey = PLACES[place].hasDetail ? (place as PlaceDetailKey) : undefined;
+  // 2판(C5)부터 모든 가게가 상세를 엽니다. 상세 화면(getPlaceDetail)이 가게를 고르고, 없는 가게면 안내를 보여 줍니다.
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      label="상세보기"
-      width="100%"
-      isDisabled={!detailKey}
-      onClick={() => {
-        if (detailKey) openDetail(detailKey);
-      }}
-    />
+    <Button size="sm" variant="outline" label="상세보기" width="100%" onClick={() => openDetail(place as PlaceDetailKey)} />
   );
 }
 
@@ -56,20 +47,26 @@ type PlaceCandidateProps = {
 export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: PlaceCandidateProps) {
   const {room, openReasons} = useChat();
   const place = PLACES[item.place];
+  // 근거 시트는 이 후보 한 곳을 보여 줍니다(시트를 여는 함수는 후보를 받지 않아서 먼저 적어 둡니다).
+  const showReasons = () => {
+    setReasonsPlace(item.place);
+    openReasons();
+    logEvent('evidence_opened', {place: item.place, from: 'candidate_card', rank});
+  };
   return (
     <CandidateCard
       name={place.name}
       category={place.category}
-      reason={fillNames(room, item.reason)}
+      reason={candidateReason(room, item)}
       conditionText={item.condition}
       photo={placePhoto(item.place)}
       rank={rank}
-      change={hasChange ? item.change : undefined}
+      change={hasChange && item.change !== 'down' ? item.change : undefined}
       isVoted={isVoted}
       actions={
         <>
           <DetailButton place={item.place} />
-          {action ?? <Button size="sm" variant="soft" label="추천 근거" width="100%" onClick={openReasons} />}
+          {action ?? <Button size="sm" variant="soft" label="추천 근거" width="100%" onClick={showReasons} />}
         </>
       }
     />
@@ -84,23 +81,11 @@ const SMALL_PHOTO: CSSProperties = {
   objectFit: 'cover',
 };
 
-const SMALL_EMPTY: CSSProperties = {
-  flexShrink: 0,
-  borderRadius: 'var(--pa-radius-photo)',
-  backgroundColor: 'var(--pa-color-photo-empty)',
-};
 
-/** 사진 72 칸입니다. 사진이 없는 후보는 회색 칸에 '사진'이라고 씁니다. */
+/** 사진 72 칸입니다. 사진이 없는 후보는 칸을 그리지 않습니다(회색 '사진' 칸은 쓰지 않음). */
 export function SmallPhoto({place}: {place: PlaceId}) {
   const photo = placePhoto(place);
-  if (photo) return <img src={photo} alt={`${PLACES[place].name} 사진`} style={SMALL_PHOTO} />;
-  return (
-    <VStack width="var(--pa-photo-size-sm)" height="var(--pa-photo-size-sm)" hAlign="center" vAlign="center" style={SMALL_EMPTY}>
-      <Text size="xsm" weight="medium" color="secondary">
-        사진
-      </Text>
-    </VStack>
-  );
+  return photo ? <img src={photo} alt={`${PLACES[place].name} 사진`} style={SMALL_PHOTO} /> : null;
 }
 
 export function CompactCandidate({item, rank, isMine = false}: {item: Ranked; rank: number; isMine?: boolean}) {

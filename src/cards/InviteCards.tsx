@@ -18,7 +18,7 @@ import {ChoiceChips, StatusChip} from '../components/chips';
 import PersonRow from '../components/PersonRow';
 import PlaceSheet from '../components/PlaceSheet';
 import {MEETING, PEOPLE, USER_IDS, type UserId} from '../shared/people';
-import {fullNameOf} from '../shared/room';
+import {fullNameOf, nameOf} from '../shared/room';
 import {useChat} from '../state/room';
 import {ProgressSummary} from './progress';
 
@@ -30,7 +30,7 @@ export function MeetingRows({withHost = false}: {withHost?: boolean}) {
     <VStack gap={3}>
       {withHost && <InfoRow label="주최자" value={fullNameOf(room, host)} weight="semibold" />}
       <InfoRow label="날짜" value={MEETING.dateTime} weight="semibold" />
-      <InfoRow label="지역" value="초대 후 확정" weight="semibold" />
+      <InfoRow label="지역" value="조건 모은 뒤 확정" weight="semibold" />
       <InfoRow label="인원" value={`${MEETING.size}명`} weight="semibold" />
     </VStack>
   );
@@ -40,25 +40,38 @@ export function MeetingSummaryCard() {
   const {room, me, host} = useChat();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const isDone = room.invited || me !== host;
+  const companions = USER_IDS.filter((id) => id !== host)
+    .map((id) => nameOf(room, id))
+    .join('·');
+
+  // 2026-12-15 V1 검토: 초대가 끝난 뒤에는 글 없는 버튼 대신, 테두리 없는 회색 안내 카드로 보여 줍니다.
+  if (isDone) {
+    return (
+      <Card width="100%" variant="muted">
+        <VStack gap={5}>
+          <CardTitle title="만남 요약" description={`${companions} 님을 초대했어요.`} />
+          <MeetingRows />
+        </VStack>
+      </Card>
+    );
+  }
 
   return (
     <Card width="100%">
       <VStack gap={5}>
         <CardTitle title="만남 요약" description="동행자 두 분을 초대하면 각자 조건을 보낼 수 있어요." />
         <MeetingRows />
-        <Button variant="primary" label={isDone ? '초대를 보냈어요' : '초대하기'} width="100%" isDisabled={isDone} onClick={() => setIsSheetOpen(true)}>
-          {!isDone && (
-            // SEED Medium 버튼: 아이콘 16, 아이콘과 글자 사이 6, 글자 14 Bold
-            <HStack gap={1.5} vAlign="center">
-              <img src={uiImages.userPlus} alt="" width={16} height={16} />
-              <Text type="label" size="base" weight="bold" color="inherit">
-                초대하기
-              </Text>
-            </HStack>
-          )}
+        <Button variant="primary" label="초대하기" width="100%" onClick={() => setIsSheetOpen(true)}>
+          {/* SEED Medium 버튼: 아이콘 16, 아이콘과 글자 사이 6, 글자 14 Bold */}
+          <HStack gap={1.5} vAlign="center">
+            <img src={uiImages.userPlus} alt="" width={16} height={16} />
+            <Text type="label" size="base" weight="bold" color="inherit">
+              초대하기
+            </Text>
+          </HStack>
         </Button>
       </VStack>
-      <InviteSheet isOpen={isSheetOpen && !isDone} onOpenChange={setIsSheetOpen} />
+      <InviteSheet isOpen={isSheetOpen} onOpenChange={setIsSheetOpen} />
     </Card>
   );
 }
@@ -105,7 +118,7 @@ function InviteSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (is
             onChange={setInvitees}
           />
         </VStack>
-        {/* 연락처 불러오기는 시연하지 않습니다. 모양만 보여 줍니다. */}
+        {/* 연락처 불러오기는 동작하지 않습니다. 모양만 보여 줍니다. */}
         <Card variant="contacts" width="100%">
           <HStack gap={3} vAlign="center">
             <Card variant="iconSlot" padding={1.5}>
