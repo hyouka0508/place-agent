@@ -14,10 +14,8 @@ import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Icon} from '@astryxdesign/core/Icon';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {CircleCheck} from 'lucide-react';
 import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
 import PersonRow from '../components/PersonRow';
 import {MEETING} from '../shared/people';
@@ -58,10 +56,10 @@ export function ScenarioStart({onConfirm, isSending = false}: ScenarioStartProps
             <VStack gap={3}>
               {TODOS.map((todo, index) => (
                 <HStack key={todo} gap={3} vAlign="center">
-                  <Icon icon={CircleCheck} size="md" color="accent" />
-                  <Text weight="semibold">
-                    {index + 1}. {todo}
+                  <Text color="secondary" weight="medium">
+                    {index + 1}
                   </Text>
+                  <Text weight="medium">{todo}</Text>
                 </HStack>
               ))}
             </VStack>

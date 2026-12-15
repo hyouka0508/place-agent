@@ -14,6 +14,7 @@
  */
 import type {CSSProperties, ReactNode} from 'react';
 import {Button} from '@astryxdesign/core/Button';
+import {Divider} from '@astryxdesign/core/Divider';
 import {Grid} from '@astryxdesign/core/Grid';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
@@ -21,7 +22,6 @@ import {Popover} from '@astryxdesign/core/Popover';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {Token} from '@astryxdesign/core/Token';
 import {Car, ChevronLeft, Eye, EyeOff, MapPin, TrainFront} from 'lucide-react';
 import {naverServiceIcons} from '../assets';
 import {
@@ -121,13 +121,17 @@ export function ServiceIcon({id, size = 24, isOff = false}: {id: ServiceId; size
   return <img src={naverServiceIcons[id]} alt="" width={size} height={size} style={style} />;
 }
 
-// 근거 칩입니다(높이 24, 둥근 끝). 새 토큰 --pa-cite-bg, --pa-cite-text가 테마에 없으면 회색 바탕을 씁니다(CONNECT-SPEC §7).
+// 근거 칩입니다(높이 22로 상태 칩과 같음, 글자 12·500, 좌우 8, 둥근 끝. TOKEN-CHECK §5·§7).
+// 근거 칩 전용 테마 토큰은 아직 없어서 기본 회색 바탕과 보조 글색을 씁니다. 테마에 생기면 여기만 바꾸면 됩니다.
+/** 근거 칩과 출처 칩이 여는 작은 창의 너비입니다. 두 곳이 같이 바뀌도록 하나로 둡니다. */
+const POPOVER_WIDTH = 260;
+
 const CITE: CSSProperties = {
-  height: 'var(--spacing-6)',
+  height: '22px',
   paddingInline: 'var(--spacing-2)',
   borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--pa-cite-bg, var(--color-background-muted))',
-  color: 'var(--pa-cite-text, var(--color-text-secondary))',
+  backgroundColor: 'var(--color-background-muted)',
+  color: 'var(--color-text-secondary)',
   flexShrink: 0,
 };
 const CITE_OFF: CSSProperties = {
@@ -156,7 +160,6 @@ export function CiteChip({service, isOn, isOpen, onOpenChange, onAction}: CiteCh
         <Text size="sm" weight="bold">
           {info.name}
         </Text>
-        {isOn && <Token label="예시" size="sm" />}
       </HStack>
       <VStack gap={0.5}>
         <Text weight="bold">{isOn ? info.example.title : '꺼 두셨어요'}</Text>
@@ -165,15 +168,15 @@ export function CiteChip({service, isOn, isOpen, onOpenChange, onAction}: CiteCh
         </Text>
       </VStack>
       <HStack>
-        <Button variant="ghost" size="sm" label={isOn ? '가져오는 것 보기 ›' : '다시 켜기 ›'} onClick={onAction} />
+        <Button variant="ghost" size="sm" label={isOn ? '가져오는 것 보기' : '다시 켜기'} onClick={onAction} />
       </HStack>
     </VStack>
   );
   return (
-    <Popover isOpen={isOpen} onOpenChange={onOpenChange} content={content} width={260} label={`${info.name} 기록`} hasAutoFocus={false}>
+    <Popover isOpen={isOpen} onOpenChange={onOpenChange} content={content} width={POPOVER_WIDTH} label={`${info.name} 기록`} hasAutoFocus={false}>
       <Pressable label={`${info.name} 근거 보기`} isRow gap={1} vAlign="center" style={isOn ? CITE : CITE_OFF}>
         <ServiceIcon id={service} size={14} isOff={!isOn} />
-        <Text size="xsm" weight="semibold" color="inherit">
+        <Text size="sm" weight="medium" color="inherit">
           {info.short}
         </Text>
       </Pressable>
@@ -183,13 +186,12 @@ export function CiteChip({service, isOn, isOpen, onOpenChange, onAction}: CiteCh
 
 /* ---------- 2판 조건 입력: 출발지 → 이동수단 → 예산 → 먹고 싶은 것 → 빼고 싶은 것 ---------- */
 
-type Level = 1 | 2 | 3 | 4 | 5;
-// 앞 칸일수록 제목과 고르는 칸이 큽니다(DECISIONS-V2 '앞일수록 크게'). 1~2는 큰 카드, 3~5는 칩입니다.
-const TITLE_SIZE: Record<Level, 'xl' | 'lg' | 'base' | 'sm'> = {1: 'xl', 2: 'lg', 3: 'base', 4: 'base', 5: 'sm'};
-const SECTION_GAP: Record<Level, 3 | 2> = {1: 3, 2: 3, 3: 2, 4: 2, 5: 2};
-
+/**
+ * 앞 칸일수록 크게(DECISIONS-V2): 제목 크기는 모두 16으로 같게 두고(TOKEN-CHECK §2 '제목 위계는 두 단계까지', S1),
+ * 고르는 칸의 크기와 자리로 위계를 줍니다. 출발지와 이동수단은 큰 카드(52), 예산은 칩, 먹고 싶은 것·빼고 싶은 것은
+ * '안 골라도 돼요' 묶음 안의 칩입니다. 꼭 골라야 하는 칸과 아닌 칸 사이는 구분선으로 나눕니다.
+ */
 type ConditionSectionProps = {
-  level: Level;
   conditionKey: ConditionKey;
   hint: string;
   draft: ConditionDraft;
@@ -199,20 +201,15 @@ type ConditionSectionProps = {
   children: ReactNode;
 };
 
-function ConditionSection({level, conditionKey, hint, draft, services, onToggleHidden, onSourceOpen, children}: ConditionSectionProps) {
+function ConditionSection({conditionKey, hint, draft, services, onToggleHidden, onSourceOpen, children}: ConditionSectionProps) {
   const isHidden = draft.hidden.includes(conditionKey);
   const canHide = onToggleHidden && HIDEABLE_CONDITIONS.includes(conditionKey);
   return (
-    <VStack gap={SECTION_GAP[level]} paddingInline={4} paddingBlock={level <= 2 ? 4 : 3}>
+    <VStack gap={3} paddingInline={4} paddingBlock={4}>
       <HStack gap={2} vAlign="center" hAlign="between">
-        <HStack gap={2} vAlign="center">
-          <Text size={TITLE_SIZE[level]} weight="bold" color="accent">
-            {level}
-          </Text>
-          <Text as="h2" size={TITLE_SIZE[level]} weight="bold">
-            {CONDITION_LABEL[conditionKey]}
-          </Text>
-        </HStack>
+        <Text as="h2" size="lg" weight="bold">
+          {CONDITION_LABEL[conditionKey]}
+        </Text>
         {canHide && (
           <Button
             variant="ghost"
@@ -239,7 +236,7 @@ function SourceTag({conditionKey, draft, services, onOpen}: {conditionKey: Condi
   if (!draft.from.includes(conditionKey)) return null;
   if (draft.edited.includes(conditionKey)) {
     return (
-      <Text size="xsm" weight="semibold" color="secondary">
+      <Text size="sm" weight="medium" color="secondary">
         직접 고름
       </Text>
     );
@@ -254,27 +251,27 @@ function SourceTag({conditionKey, draft, services, onOpen}: {conditionKey: Condi
         <HStack key={id} gap={2} vAlign="start">
           <ServiceIcon id={id} size={20} />
           <VStack gap={0.5}>
-            <Text size="sm" weight="semibold">
+            <Text size="sm" weight="bold">
               {SERVICE_BY_ID[id].example.title}
             </Text>
-            <Text size="xsm" color="secondary">
-              {SERVICE_BY_ID[id].name} · 예시 기록
+            <Text size="sm" color="secondary">
+              {SERVICE_BY_ID[id].name}
             </Text>
           </VStack>
         </HStack>
       ))}
-      <Text size="xsm" color="secondary">
+      <Text size="sm" color="secondary">
         다르면 바로 바꾸시면 돼요.
       </Text>
     </VStack>
   );
   return (
-    <Popover content={content} width={260} label={`${CONDITION_LABEL[conditionKey]} 출처`} hasAutoFocus={false} onOpenChange={(open) => open && onOpen?.(conditionKey)}>
+    <Popover content={content} width={POPOVER_WIDTH} label={`${CONDITION_LABEL[conditionKey]} 출처`} hasAutoFocus={false} onOpenChange={(open) => open && onOpen?.(conditionKey)}>
       <Pressable label={`${CONDITION_LABEL[conditionKey]}을 채운 기록 보기`} isRow gap={1} vAlign="center" style={CITE}>
         {sources.map((id) => (
           <ServiceIcon key={id} id={id} size={14} />
         ))}
-        <Text size="xsm" weight="semibold" color="inherit">
+        <Text size="sm" weight="medium" color="inherit">
           {CONDITION_SOURCES[conditionKey].chip}
         </Text>
       </Pressable>
@@ -305,7 +302,7 @@ export function ConditionForm({draft, onChange, services, onToggleHidden, onSour
   const common = {draft, services, onSourceOpen};
   return (
     <VStack>
-      <ConditionSection level={1} conditionKey="start" hint="어디서 출발하세요? 한 곳만 골라요" {...common}>
+      <ConditionSection conditionKey="start" hint="어디서 출발하세요? 한 곳만 골라요" {...common}>
         <Grid columns={2} gap={2}>
           {HOST_ORIGINS.map((id) => {
             const isSelected = draft.start === id;
@@ -322,7 +319,7 @@ export function ConditionForm({draft, onChange, services, onToggleHidden, onSour
           })}
         </Grid>
       </ConditionSection>
-      <ConditionSection level={2} conditionKey="transport" hint="주로 타고 갈 수단을 골라요" {...common}>
+      <ConditionSection conditionKey="transport" hint="주로 타고 갈 수단을 골라요" {...common}>
         <Grid columns={2} gap={2}>
           {(['transit', 'car'] as const).map((mode) => {
             const isSelected = draft.transport === mode;
@@ -334,7 +331,7 @@ export function ConditionForm({draft, onChange, services, onToggleHidden, onSour
                     <Text weight="bold" color={isSelected ? 'accent' : 'primary'}>
                       {TRANSPORT_LABEL[mode]}
                     </Text>
-                    <Text size="xsm" color="secondary">
+                    <Text size="sm" color="secondary">
                       {mode === 'transit' ? '지하철·버스' : '직접 운전'}
                     </Text>
                   </VStack>
@@ -344,7 +341,7 @@ export function ConditionForm({draft, onChange, services, onToggleHidden, onSour
           })}
         </Grid>
       </ConditionSection>
-      <ConditionSection level={3} conditionKey="budget" hint="1인 기준 · 하나만 골라요" onToggleHidden={hide('budget')} {...common}>
+      <ConditionSection conditionKey="budget" hint="1인 기준 · 하나만 골라요" onToggleHidden={hide('budget')} {...common}>
         <ChoiceChips
           label={CONDITION_LABEL.budget}
           type="single"
@@ -353,7 +350,16 @@ export function ConditionForm({draft, onChange, services, onToggleHidden, onSour
           onChange={(value) => value && set('budget', {budget: value})}
         />
       </ConditionSection>
-      <ConditionSection level={4} conditionKey="foods" hint="여러 개 · 안 골라도 돼요" onToggleHidden={hide('foods')} {...common}>
+      <Divider />
+      <VStack gap={1} paddingInline={4} paddingBlockStart={5}>
+        <Text size="sm" weight="bold" color="secondary">
+          더 알려 주시면 좋아요
+        </Text>
+        <Text size="sm" color="secondary">
+          안 골라도 돼요. 고르면 후보를 고를 때 함께 봐요.
+        </Text>
+      </VStack>
+      <ConditionSection conditionKey="foods" hint="여러 개 고를 수 있어요" onToggleHidden={hide('foods')} {...common}>
         <ChoiceChips
           label={CONDITION_LABEL.foods}
           type="multiple"
@@ -362,7 +368,7 @@ export function ConditionForm({draft, onChange, services, onToggleHidden, onSour
           onChange={(foods) => set('foods', {foods})}
         />
       </ConditionSection>
-      <ConditionSection level={5} conditionKey="avoid" hint="못 먹는 것도 여기에 · 안 골라도 돼요" onToggleHidden={hide('avoid')} {...common}>
+      <ConditionSection conditionKey="avoid" hint="못 먹는 것도 여기에 골라요" onToggleHidden={hide('avoid')} {...common}>
         <ChoiceChips
           label={CONDITION_LABEL.avoid}
           type="multiple"
@@ -388,7 +394,7 @@ function PreviewRow({conditionKey, draft, isHidden}: {conditionKey: ConditionKey
         {conditionText(conditionKey, draft)}
         {isHidden ? ' · 나만 봐요' : ''}
       </Text>
-      <Text size="xsm" color="secondary">
+      <Text size="sm" color="secondary">
         {fromRecord ? CONDITION_SOURCES[conditionKey].chip : '내 조건'}
       </Text>
     </HStack>
@@ -419,7 +425,7 @@ export function ConditionPreview({draft}: {draft: ConditionDraft}) {
             {hidden.map((key) => (
               <PreviewRow key={key} conditionKey={key} draft={draft} isHidden />
             ))}
-            <Text size="xsm" color="secondary">
+            <Text size="sm" color="secondary">
               친구 쪽에는 후보마다 &apos;가능·어려움&apos;만 가요.
             </Text>
           </>

@@ -27,9 +27,8 @@ import {Spinner} from '@astryxdesign/core/Spinner';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Text} from '@astryxdesign/core/Text';
-import {Token} from '@astryxdesign/core/Token';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
-import {Check, History, X} from 'lucide-react';
+import {Check, ChevronDown, ChevronUp, History, X} from 'lucide-react';
 import {mascotMedia, onboardingImages} from '../assets';
 import {MeetingRows} from '../cards/InviteCards';
 import {CardTitle} from '../components/cards';
@@ -137,7 +136,7 @@ function EntryScreen({person, send, isSending}: StepProps) {
       ) : (
         <>
           <VStack hAlign="center" vAlign="center" style={{flex: '1 1 0'}}>
-            <Text as="h1" weight="semibold" justify="center" style={GREETING}>
+            <Text as="h1" weight="bold" justify="center" style={GREETING}>
               {/* 응답자의 기본 이름은 '나'라서 '나 님'이 되지 않게, 설문에서 적은 이름이 있을 때만 부릅니다. */}
               {greetingName ? `${greetingName} 님,` : '토요일 모임,'}
               <br />
@@ -288,15 +287,6 @@ function prefersReducedMotion(): boolean {
 const DEFAULT_ON = true;
 const allServices = (isOn: boolean) => Object.fromEntries(SERVICE_IDS.map((id) => [id, isOn])) as Record<ServiceId, boolean>;
 
-const NOTICE: CSSProperties = {borderRadius: 'var(--pa-radius-notice)', backgroundColor: 'var(--color-background-muted)'};
-const ACCOUNT_MARK: CSSProperties = {
-  width: 'var(--pa-header-button-size)',
-  height: 'var(--pa-header-button-size)',
-  flexShrink: 0,
-  borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--pa-place-green)',
-  color: 'var(--color-background-card)',
-};
 const ROW_TEXT: CSSProperties = {flex: '1 1 0', minWidth: 0};
 const ROW_FLASH: CSSProperties = {backgroundColor: 'var(--color-background-muted)', transition: 'background-color var(--duration-fast) var(--ease-standard)'};
 const ICON_STACK_ITEM: CSSProperties = {marginInlineStart: 'calc(var(--spacing-1-5) * -1)', borderRadius: 'var(--radius-inner)', boxShadow: '0 0 0 2px var(--color-background-card)'};
@@ -403,23 +393,13 @@ function ConnectScreen({send, isSending, track}: StepProps) {
         }>
         <OnboardingTitle title="내 네이버를 연결하면 약속 준비가 빨라져요" description={`${AGENT_NAME}가 아래 서비스에서 이번 약속에 필요한 기록만 찾아봐요.`} />
         <VStack gap={4} paddingInline={4} paddingBlockEnd={2}>
-          <VStack padding={3} style={NOTICE}>
-            <Text size="sm" color="secondary">
-              시연이라 실제 네이버 계정에는 접속하지 않아요. 아래 기록은 모두 예시예요.
-            </Text>
-          </VStack>
           <Card width="100%" padding={0}>
             <VStack>
               <HStack gap={3} vAlign="center" paddingInline={4} paddingBlock={3}>
-                <HStack hAlign="center" vAlign="center" style={ACCOUNT_MARK} aria-hidden>
-                  <Text weight="bold" color="inherit">
-                    N
-                  </Text>
-                </HStack>
                 <VStack gap={0.5} style={ROW_TEXT}>
                   <Text weight="bold">네이버 계정 연결</Text>
-                  <Text size="xsm" color="secondary">
-                    실험용 예시 계정
+                  <Text size="sm" color="secondary">
+                    내 네이버 계정
                   </Text>
                 </VStack>
                 <Switch label="네이버 계정 연결" isLabelHidden value={count > 0} onChange={toggleAll} />
@@ -441,12 +421,10 @@ function ConnectScreen({send, isSending, track}: StepProps) {
                           </HStack>
                         ))}
                       </HStack>
-                      <Text size="sm" weight="semibold">
+                      <Text size="sm" weight="bold">
                         {count > 0 ? `${count}개 서비스에서 가져와요` : '연결할 서비스가 없어요'}
                       </Text>
-                      <Text size="xsm" color="secondary">
-                        {isSourcesOpen ? '접기' : '펼치기'}
-                      </Text>
+                      <Icon icon={isSourcesOpen ? ChevronUp : ChevronDown} size="sm" color="secondary" label={isSourcesOpen ? '접기' : '펼치기'} />
                     </HStack>
                   }>
                   <VStack paddingBlockStart={1}>
@@ -483,7 +461,6 @@ function ConnectScreen({send, isSending, track}: StepProps) {
               <HStack gap={2} vAlign="center">
                 <img src={mascotMedia.Default.image} alt="" style={MASCOT} />
                 <Text weight="bold">{AGENT_NAME}</Text>
-                <Token label="예시" size="sm" />
               </HStack>
               <VStack gap={2}>
                 {benefit.parts.map((part, index) => (
@@ -524,7 +501,7 @@ function ConnectScreen({send, isSending, track}: StepProps) {
           if (!isOpen && loading?.isFinished) setLoading(null);
         }}
         title={loading?.isFinished ? `${loading.ids.length}개 서비스를 연결했어요` : '내 네이버에서 가져오고 있어요'}
-        description={loading?.isFinished ? '가져온 기록 24건(예시)으로 다음 화면의 조건을 채워 둘게요.' : undefined}
+        description={loading?.isFinished ? '가져온 기록 24건으로 다음 화면의 조건을 채워 둘게요.' : undefined}
         footer={
           loading?.isFinished ? (
             <Button
@@ -545,7 +522,7 @@ function ConnectScreen({send, isSending, track}: StepProps) {
                 <Text size="sm" weight="bold">
                   {SERVICE_BY_ID[id].name}
                 </Text>
-                <Text size="xsm" color="secondary">
+                <Text size="sm" color="secondary">
                   {SERVICE_BY_ID[id].takes.split(',')[0]}
                 </Text>
               </VStack>
@@ -577,7 +554,7 @@ function ServiceRow({service, isOn, isOpen, isFlashing, onToggle, onOpen}: Servi
           <Text weight="bold" color={isOn ? 'primary' : 'secondary'}>
             {service.name}
           </Text>
-          <Text size="xsm" color="secondary">
+          <Text size="sm" color="secondary">
             {service.line}
           </Text>
         </Pressable>
@@ -594,9 +571,8 @@ function ServiceRow({service, isOn, isOpen, isFlashing, onToggle, onOpen}: Servi
               <Text size="sm" weight="bold">
                 {service.example.title}
               </Text>
-              <Token label="예시" size="sm" />
             </HStack>
-            <Text size="xsm" color="secondary">
+            <Text size="sm" color="secondary">
               {service.example.detail}
             </Text>
           </VStack>
