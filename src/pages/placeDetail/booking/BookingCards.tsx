@@ -81,8 +81,8 @@ const DATE_CHIP: CSSProperties = {width: '72px', height: '60px', flexShrink: 0};
 const TIME_CHIP: CSSProperties = {height: '36px', paddingInline: 'var(--spacing-3)', flexShrink: 0};
 const PEOPLE_CHIP: CSSProperties = {height: '36px', minWidth: '52px', paddingInline: 'var(--spacing-3)', flexShrink: 0};
 const PRODUCT_ROW: CSSProperties = {minHeight: '44px', paddingInline: 'var(--spacing-3)', paddingBlock: 'var(--spacing-2)', width: '100%'};
-const RADIO: CSSProperties = {width: '18px', height: '18px', borderRadius: '50%', flexShrink: 0, border: '1.5px solid var(--pa-color-radio-border)'};
-const RADIO_ON: CSSProperties = {...RADIO, border: '5px solid var(--color-accent)'};
+const RADIO: CSSProperties = {width: '20px', height: '20px', borderRadius: 'var(--pa-radius-full)', flexShrink: 0, border: '1.5px solid var(--pa-color-radio-border)'};
+const RADIO_ON: CSSProperties = {...RADIO, border: '6px solid var(--color-accent)'};
 const SCROLL_ROW: CSSProperties = {overflowX: 'auto', scrollbarWidth: 'none', marginInline: 'calc(var(--spacing-4) * -1)', paddingInline: 'var(--spacing-4)'};
 const ACCENT_TEXT: CSSProperties = {color: 'var(--color-text-accent)'};
 
