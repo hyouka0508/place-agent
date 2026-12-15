@@ -11,10 +11,12 @@
     "theme:build": "astryx theme build src/themes/place/placeTheme.ts",
     "doctor": "astryx doctor --built dist",
     "check:v2": "node scripts/check-v2.mjs",
+    "check:chat": "node scripts/check-chat.mjs",
     "check:study": "node scripts/check-study.mjs",
     "check:survey": "node scripts/check-survey-v2.mjs"
   },
   "dependencies": {
+    "@ai-sdk/google-vertex": "^5.0.161",
     "@ai-sdk/openai": "^4.0.130",
     "@astryxdesign/core": "0.7.19",
     "@astryxdesign/theme-neutral": "0.7.19",

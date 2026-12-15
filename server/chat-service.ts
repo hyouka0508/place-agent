@@ -1,17 +1,17 @@
 /**
- * 2판 GPT 답을 만드는 서버 쪽 코드입니다. Vercel 서버 함수(api/chat.ts)와 개발 서버(vite.config.ts)가 함께 씁니다.
+ * 2판 에이전트 답을 만드는 서버 쪽 코드입니다. Vercel 서버 함수(api/chat.ts)와 개발 서버(vite.config.ts)가 함께 씁니다.
  *
  * 순서는 이렇습니다.
  * 1. 화면이 '답을 기다리는 말'의 번호를 보냅니다(POST {sid, entryId}).
- * 2. 그 말을 '만드는 중'으로 바꿔 저장합니다. 창을 두 개 열어도 GPT를 두 번 부르지 않게 하려는 것입니다.
- * 3. GPT를 한 번 불러 의도(intent)를 고릅니다. 질문(ask)이면 답 글을 받는 대로 화면에 흘려 보냅니다.
+ * 2. 그 말을 '만드는 중'으로 바꿔 저장합니다. 창을 두 개 열어도 모델을 두 번 부르지 않게 하려는 것입니다.
+ * 3. 모델을 한 번 불러 의도(intent)를 고릅니다. 질문(ask)이면 답 글을 받는 대로 화면에 흘려 보냅니다.
  * 4. 끝나면 방에 저장합니다. 질문이 아니면 정해진 흐름(applyIntent)이 처리합니다.
  *    예: 친구에게 전하기(relay)는 확인 없이 바로 보냅니다. 다른 지역, 빼기, 더 보기, 조건 고치기, 예약도 같습니다.
  *
- * GPT를 못 쓰면(키 없음, 10초 안에 의도를 못 고름, 오류) 규칙으로 의도를 고릅니다(intent.ts classify).
+ * 모델은 server/model.ts가 환경 변수로 고릅니다(Vertex AI Gemini 4 Neon 또는 OpenAI). 2026-12-15 팀 요청으로 Vertex가 기본입니다.
+ * 모델을 못 쓰면(키 없음, 시간 안에 의도를 못 고름, 오류) 규칙으로 의도를 고릅니다(intent.ts classify).
  * 이때 내부 기록에 llm_timeout, llm_error, fallback_used를 남깁니다(C6).
  */
-import {createOpenAI} from '@ai-sdk/openai';
 import {Output, streamText, type LanguageModel} from 'ai';
 import {z} from 'zod';
 import {sidSchema} from '../src/shared/actions.js';
@@ -19,19 +19,14 @@ import {applyIntent, settle, suggestionsFor} from '../src/shared/reducer.js';
 import type {AgentEntry, Room} from '../src/shared/room.js';
 import {classify, fromModel, type Intent} from '../src/shared/v2/intent.js';
 import {buildPrompt, lastUserText, replySchema, type Reply} from './agent-prompt.js';
+import {createModel, describeChoice, type ModelEnv, type ModelSetup} from './model.js';
 import {update, type SessionBackend} from './room-service.js';
 
-export const DEFAULT_MODEL = 'gpt-6.2-sol';
-/**
- * 생각하는 단계를 끌 수 있는(reasoningEffort 'none') 모델입니다(node_modules/@ai-sdk/openai/docs/03-openai.mdx).
- * 나머지 모델(gpt-6.2-sol 등)은 가장 낮은 단계가 'low'라서 'low'로 부릅니다.
- */
-export const NO_REASONING_MODELS = new Set(['gpt-6-luna', 'gpt-6-sol', 'gpt-6.1-terra', 'gpt-5.6']);
+export {DEFAULT_OPENAI_MODEL as DEFAULT_MODEL, NO_REASONING_MODELS} from './model.js';
 /** 만드는 중인 답을 이 시간(밀리초)이 지나도록 저장하지 못했으면 멈춘 것으로 보고 다시 만듭니다. */
 const STALE_MS = 60_000;
-/** 이 시간 안에 의도를 고르지 못하면 규칙으로 고릅니다. */
+/** 시험용 모델(testModel)을 쓸 때의 시간 제한입니다. 실제 모델은 server/model.ts의 값을 씁니다. */
 export const INTENT_TIMEOUT_MS = 10_000;
-/** 질문 답 전체를 기다리는 시간입니다. */
 export const ANSWER_TIMEOUT_MS = 15_000;
 
 const NO_KEY_ANSWER = '지금은 질문에 답할 수 없어요. 카드의 버튼으로 계속 진행해 주세요.';
@@ -40,13 +35,39 @@ const ERROR_ANSWER = '답을 만들지 못했어요. 잠시 뒤에 다시 써 �
 const chatRequest = z.object({sid: sidSchema, entryId: z.number().int(), createdAt: z.number().int().optional()});
 
 export type ChatEnv = {
+  /**
+   * 모델을 고를 환경 변수입니다(server/model.ts). 주지 않으면 process.env를 씁니다.
+   * 개발 서버는 .env.local을 읽은 값을 넘깁니다.
+   */
+  vars?: ModelEnv;
+  /** 예전 호출 모양입니다. 있으면 vars의 OPENAI_API_KEY, OPENAI_MODEL보다 우선합니다. */
   apiKey?: string;
   model?: string;
-  /** 시험할 때 OpenAI 대신 쓰는 모델입니다(scripts/check-v2.mjs). 실제 서버에서는 쓰지 않습니다. */
+  /** 시험할 때 실제 모델 대신 쓰는 모델입니다(scripts/check-v2.mjs, check-chat.mjs). 실제 서버에서는 쓰지 않습니다. */
   testModel?: LanguageModel;
+  /** 시험할 때 네트워크 대신 쓰는 fetch입니다(scripts/check-chat.mjs). */
+  fetch?: typeof fetch;
   /** 시험할 때 시각을 바꿉니다. */
   now?: () => number;
 };
+
+/** 모델 설정을 만듭니다. 시험용 모델이 있으면 그것을 씁니다. */
+function setupFor(env: ChatEnv): ModelSetup | undefined {
+  if (env.testModel) {
+    return {
+      choice: {provider: 'openai', modelId: 'test', reasoningEffort: 'low', fellBack: false},
+      model: env.testModel,
+      providerOptions: {},
+      maxOutputTokens: 2000,
+      intentTimeoutMs: INTENT_TIMEOUT_MS,
+      answerTimeoutMs: ANSWER_TIMEOUT_MS,
+    };
+  }
+  const vars: ModelEnv = {...(env.vars ?? process.env)};
+  if (env.apiKey) vars.OPENAI_API_KEY = env.apiKey;
+  if (env.model) vars.OPENAI_MODEL = env.model;
+  return createModel(vars, env.fetch ? {fetch: env.fetch} : {});
+}
 
 type Outcome = {
   intent: Intent;
@@ -176,30 +197,42 @@ async function decide(
     return {intent: {kind: 'ask'}, source: 'fallback', logs, answer, mascot: 'Default'};
   };
 
-  if (!env.apiKey && !env.testModel) return fallback('no_key');
+  let setup: ModelSetup | undefined;
+  try {
+    setup = setupFor(env);
+  } catch {
+    // 설정 값이 잘못돼 모델을 만들지 못했습니다(예: 위치 이름 형식). 값은 출력하지 않습니다.
+    console.error('[chat] 모델 설정을 읽지 못했습니다.');
+    return fallback('llm_error', [{type: 'llm_error', payload: {ms: 0, stage: 'setup'}}]);
+  }
+  if (!setup) return fallback('no_key');
+  const model = describeChoice(setup.choice);
 
   const started = Date.now();
   const controller = new AbortController();
   let intentKnown = false;
   const intentTimer = setTimeout(() => {
     if (!intentKnown) controller.abort(new DOMException('의도를 고르는 시간이 지났어요.', 'TimeoutError'));
-  }, INTENT_TIMEOUT_MS);
-  const answerTimer = setTimeout(() => controller.abort(new DOMException('답 시간이 지났어요.', 'TimeoutError')), ANSWER_TIMEOUT_MS);
+  }, setup.intentTimeoutMs);
+  const answerTimer = setTimeout(() => controller.abort(new DOMException('답 시간이 지났어요.', 'TimeoutError')), setup.answerTimeoutMs);
 
+  // streamText가 흘려 받는 중에 난 오류입니다. 기본 처리(console.error에 요청 본문까지 찍음)를 막고, 끝에서 짧게 남깁니다.
+  let streamError: unknown;
   try {
-    const modelId = env.model || DEFAULT_MODEL;
-    const model = env.testModel ?? createOpenAI({apiKey: env.apiKey})(modelId);
-    const canSkipReasoning = NO_REASONING_MODELS.has(modelId);
     const {system, prompt} = buildPrompt(room, entryId);
     const result = streamText({
-      model,
+      model: setup.model,
       system,
       prompt,
       output: Output.object({schema: replySchema}),
-      providerOptions: {openai: {reasoningEffort: canSkipReasoning ? 'none' : 'low', store: false}},
+      // temperature는 주지 않습니다. Gemini 3 이후 모델은 기본값(1.0)을 권하고, OpenAI 생각 모델은 받지 않습니다.
+      providerOptions: setup.providerOptions,
       abortSignal: controller.signal,
       maxRetries: 0,
-      maxOutputTokens: canSkipReasoning ? 500 : 2000,
+      maxOutputTokens: setup.maxOutputTokens,
+      onError: ({error}) => {
+        streamError ??= error;
+      },
     });
     for await (const partial of result.partialOutputStream) {
       // 의도가 다 나오면(다음 칸이 시작되면) 의도는 정해진 것입니다.
@@ -211,7 +244,7 @@ async function decide(
     const reply = (await result.output) as Reply;
     intentKnown = true;
     const ms = Date.now() - started;
-    const logs = [{type: 'llm_ok', payload: {ms, intent: reply.intent}}];
+    const logs = [{type: 'llm_ok', payload: {ms, intent: reply.intent, ...model}}];
     if (reply.intent === 'ask') {
       const answer = reply.text.trim();
       if (!answer) return {intent: {kind: 'unclear'}, source: 'llm', logs};
@@ -221,8 +254,15 @@ async function decide(
     return {intent: fromModel(reply, userText), source: 'llm', logs};
   } catch (error) {
     const ms = Date.now() - started;
-    const failure = {type: isTimeout(error) || controller.signal.aborted ? 'llm_timeout' : 'llm_error', payload: {ms}};
-    console.error(`[chat] GPT 답을 받지 못했습니다(${failure.type}).`);
+    const cause = streamError ?? error;
+    const status = (cause as {statusCode?: number} | null)?.statusCode;
+    const failure = {
+      type: isTimeout(error) || isTimeout(cause) || controller.signal.aborted ? 'llm_timeout' : 'llm_error',
+      payload: {ms, ...model, ...(status ? {status} : {})},
+    };
+    // Vercel 로그에서 원인(모델 이름 404, 권한 403 등)을 보도록 상태 코드와 메시지 앞부분을 남깁니다. 키는 요청 머리글에만 있어 메시지에 들어가지 않습니다.
+    const message = cause instanceof Error ? cause.message.slice(0, 200) : '';
+    console.error(`[chat] 모델 답을 받지 못했습니다(${failure.type}, ${String(model.provider)} ${String(model.model)}${status ? `, ${status}` : ''}) ${message}`);
     // 질문 답을 이미 일부 보냈으면 그 글을 그대로 씁니다.
     if (sent()) return {intent: {kind: 'ask'}, source: 'llm', answer: sent(), logs: [failure]};
     return fallback(failure.type, [failure]);

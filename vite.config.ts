@@ -10,7 +10,7 @@ import {defineConfig, loadEnv, type Plugin, type ViteDevServer} from 'vite';
  * 그래서 Upstash 없이도 흐름을 확인할 수 있습니다. 응답자마다 방이 따로 있고, 개발 서버를 다시 켜면 모두 지워집니다.
  * Upstash까지 확인하려면 `vercel dev`를 씁니다.
  *
- * OpenAI 키는 .env.local의 OPENAI_API_KEY에서 읽어 서버 쪽에서만 씁니다. VITE_가 붙지 않아서 브라우저 코드에는 들어가지 않습니다.
+ * 모델 키(OpenAI·Vertex)는 .env.local에서 읽어 서버 쪽에서만 씁니다. VITE_가 붙지 않아서 브라우저 코드에는 들어가지 않습니다.
  */
 function devApi(env: Record<string, string>): Plugin {
   type Service = typeof import('./server/room-service.ts');
@@ -82,7 +82,7 @@ function devApi(env: Record<string, string>): Plugin {
       res.end();
       return;
     }
-    const response = await chat.streamReply(backend, await readBody(req), {apiKey: env.OPENAI_API_KEY, model: env.OPENAI_MODEL});
+    const response = await chat.streamReply(backend, await readBody(req), {vars: env});
     res.statusCode = response.status;
     response.headers.forEach((value, key) => res.setHeader(key, value));
     if (!response.body) {
