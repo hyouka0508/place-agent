@@ -5,29 +5,26 @@
  * - RegionCard (D02 만날 지역): 처음에는 추천 지역 한 줄만 보이고, '사람별 이동 보기'를 펼치면 사람마다 수단·분·환승이 나옵니다.
  * - RecommendCard (D03 추천, D04 다시 정리): 후보 카드는 지금 모양(EV A) 그대로. 기본 3곳이고 '추가 후보 받기'로 더 받습니다.
  * - PeekCard, RejectReasonCard, AdjustCard, ResearchCard: 1판 방을 그리기 위해 남겨 둡니다.
- * - ReasonsSheet (D05 추천 근거): 고른 후보 한 곳을 줄은 조건, 칸은 사람으로 비교합니다(네이버 '한눈에 비교' 표처럼 선만 있는 표).
+ * - ReasonsSheet (D05 추천 근거): 후보별로 맞지 않는 조건만 묶습니다.
  */
 import {ActionChip} from '../components/ActionChip';
 import {useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
-import {Divider} from '@astryxdesign/core/Divider';
+import {ConditionWarnings} from './ConditionWarnings';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Icon} from '@astryxdesign/core/Icon';
-import {Circle, Minus, Triangle, X} from 'lucide-react';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {ButtonRow, CardTitle, InfoRow, SectionLabel, StatusBand} from '../components/cards';
 import {ChoiceChips, StatusChip} from '../components/chips';
 import PersonRow from '../components/PersonRow';
 import PlaceSheet from '../components/PlaceSheet';
-import {PEOPLE, USER_IDS, josa, type UserId} from '../shared/people';
-import {PLACES, walkText, type Evidence, type Fit, type PlaceId, type Ranked} from '../shared/places';
+import {PEOPLE, josa, type UserId} from '../shared/people';
+import {PLACES, type PlaceId, type Ranked} from '../shared/places';
 import {
   countWord,
   currentPlaces,
-  fillNames,
   fullNameOf,
   hasMoreCandidates,
   invitedPeople,
@@ -50,7 +47,7 @@ import {useIsLatest} from './cardHelpers';
 import {VotingCandidates} from './VoteCards';
 import {logEvent} from '../survey/log';
 import {useScreenLog} from '../survey/useScreenLog';
-import {conditionLine, findRanked, legText, legsFor, originName, useReasonsPlace} from './v2helpers';
+import {conditionLine, findRanked, legText, originName, useReasonsPlace} from './v2helpers';
 
 /* ---------- D01 모인 조건 ---------- */
 
@@ -211,7 +208,7 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
 /* ---------- D03, D04 추천 ---------- */
 
 /** '후보 N곳 비교하고 투표하기' 버튼입니다. 세 사람 조건이 모두 모인 뒤에만 보입니다. */
-function VoteStartButton({count}: {count: number}) {
+export function VoteStartButton({count}: {count: number}) {
   const {room, me, send, isSending} = useChat();
   const person = room.people[me];
   const isWaitingWiden = room.rejected !== undefined && room.widened === undefined;
@@ -234,7 +231,8 @@ function VoteStartButton({count}: {count: number}) {
           서연 님 요청에 먼저 답하면 투표를 시작할 수 있어요.
         </Text>
       )}
-      <ActionChip
+      <Button
+        size="lg"
         variant="primary"
         label={`후보 ${count}곳 비교하고 투표하기`}
         width="100%"
@@ -250,7 +248,7 @@ export function ResumeVoteCard({entryId}: {entryId: number}) {
   const {room, me} = useChat();
   const person = room.people[me];
   if (voteHostId(person) !== entryId) return null;
-  return person.voteStarted ? <VotingCandidates /> : <VoteStartButton count={currentPlaces(room).length} />;
+  return person.voteStarted ? <VotingCandidates /> : room.regionFirst ? null : <VoteStartButton count={currentPlaces(room).length} />;
 }
 
 type RecommendFeedCard = Extract<FeedCard, {kind: 'recommend'}>;
@@ -306,7 +304,7 @@ export function RecommendCard({entryId, card}: {entryId: number; card: Recommend
           onClick={() => send({type: 'moreCandidates'})}
         />
       )}
-      {isVoteHost && <VoteStartButton count={places.length} />}
+      {!room.regionFirst && isVoteHost && <VoteStartButton count={places.length} />}
     </VStack>
   );
 }
@@ -430,7 +428,7 @@ export function ResearchCard({entryId, widened, places}: {entryId: number; widen
           ))}
         </VStack>
       </Card>
-      {isVoteHost && room.recommend === 'final' && <VoteStartButton count={places.length} />}
+      {!room.regionFirst && isVoteHost && room.recommend === 'final' && <VoteStartButton count={places.length} />}
       {isLatest && room.recommend === 'provisional' && (
         <StatusBand title="아직 모든 조건이 모이지 않았어요" description="모든 분의 조건이 모이면 투표를 시작할 수 있어요." />
       )}
@@ -438,201 +436,33 @@ export function ResearchCard({entryId, widened, places}: {entryId: number; widen
   );
 }
 
-/* ---------- D05 추천 근거 (사람 열 비교) ---------- */
 
-type RowKey = 'budget' | 'foods' | 'avoid' | 'parking' | 'hidden';
-const ROWS: {key: RowKey; label: string}[] = [
-  {key: 'budget', label: '예산'},
-  {key: 'foods', label: '먹고 싶은 것'},
-  {key: 'avoid', label: '빼고 싶은 것'},
-  {key: 'parking', label: '주차'},
-  {key: 'hidden', label: '비공개 조건'},
-];
-
-// 네이버 비교표처럼 모양으로 먼저 읽히고 색은 거듭니다(색만으로 구분하지 않음).
-const FIT_MARK: Record<Fit, {icon: typeof Circle; color: 'accent' | 'warning' | 'error'; word: string}> = {
-  ok: {icon: Circle, color: 'accent', word: '맞음'},
-  partial: {icon: Triangle, color: 'warning', word: '일부 맞음'},
-  no: {icon: X, color: 'error', word: '안 맞음'},
-};
-
-function worst(items: Evidence[]): Fit {
-  if (items.some((e) => e.fit === 'no')) return 'no';
-  if (items.some((e) => e.fit === 'partial')) return 'partial';
-  return 'ok';
-}
-
-/** 칸 이름입니다. 빼기 조건은 '빼기'를 떼고 짧게 씁니다. */
-function cellLabel(key: RowKey, items: Evidence[]): string {
-  if (key === 'hidden') return '비공개';
-  if (key === 'parking') return '차로 와요';
-  return items.map((e) => e.label.replace(/ 빼기$/, '').replace(/^1인 /, '')).join('·');
-}
-
-// 왼쪽 조건 이름 칸은 사람 칸보다 조금 넓습니다. 사람이 늘면 사람 칸이 함께 좁아집니다.
-const LABEL_CELL: CSSProperties = {flex: '1.3 1 0', minWidth: 0};
-const PERSON_CELL: CSSProperties = {flex: '1 1 0', minWidth: 0};
-
-function FitCell({items, rowKey}: {items: Evidence[]; rowKey: RowKey}) {
-  if (items.length === 0) {
-    return (
-      <VStack style={PERSON_CELL} hAlign="center" gap={0.5}>
-        <Icon icon={Minus} size="sm" color="disabled" aria-label="조건 없음" />
-      </VStack>
-    );
-  }
-  const fit = FIT_MARK[worst(items)];
-  const label = cellLabel(rowKey, items);
-  return (
-    <VStack style={PERSON_CELL} hAlign="center" gap={0.5}>
-      <Icon icon={fit.icon} size="sm" color={fit.color} aria-label={`${label} ${fit.word}`} />
-      <Text size="xsm" weight="medium" color="secondary" justify="center" style={{wordBreak: 'keep-all', overflowWrap: 'anywhere'}}>
-        {label}
-      </Text>
-    </VStack>
-  );
-}
-
-function PersonHead({id}: {id: UserId}) {
-  const {room} = useChat();
-  const color = PEOPLE[id].avatarColor;
-  return (
-    <VStack style={PERSON_CELL} hAlign="center">
-      <Text size="sm" weight="bold" color="inherit" maxLines={1} style={{color: `var(--pa-color-person-${color}-text)`}}>
-        {nameOf(room, id)}
-      </Text>
-    </VStack>
-  );
-}
-
-/** 근거 표 줄 사이 선입니다. 네이버 비교표처럼 1px 회색 선(머리 줄 아래만 기본 구분선). */
-const TAP_ROW: CSSProperties = {minHeight: '44px', width: '100%'};
-const HAIRLINE: CSSProperties = {height: '1px', backgroundColor: 'var(--color-border)'};
+const TAP_ROW: CSSProperties = {minHeight: 'var(--size-element-md)', width: '100%'};
 
 export function ReasonsSheet({isOpen, onOpenChange}: {isOpen: boolean; onOpenChange: (isOpen: boolean) => void}) {
   useScreenLog(isOpen ? 'evidence_sheet' : null);
   const {room, me, send, isSending} = useChat();
-  const placeId = useReasonsPlace();
-  const [showAll, setShowAll] = useState(false);
-  const found = placeId ? findRanked(room, me, placeId) : undefined;
-  if (!found || !placeId) return null;
-  const {item, rank} = found;
-  const info = PLACES[placeId];
-  const evidence = item.evidence ?? [];
-  // 사람 칸: 조건을 낸 사람을 정해진 순서(나 → 민지 → 서연)로 놓습니다.
-  const participants = USER_IDS.filter((id) => room.people[id].cond === 'submitted' || evidence.some((e) => e.owner === id));
-  const people = showAll ? participants : participants.slice(0, 3);
-  const travel = legsFor(room, me, info.hub);
-  const rows = ROWS.filter((row) => evidence.some((e) => e.key === row.key));
-  const isCurrent = currentPlaces(room).some((p) => p.place === placeId);
-  const canExclude = isCurrent && room.voting === 'none' && (room.recommend === 'final' || room.recommend === 'provisional');
-
+  const place = useReasonsPlace();
+  const found = place ? findRanked(room, me, place) : undefined;
+  if (!place || !found) return null;
+  const canExclude = room.voting === 'none' && ['final', 'provisional'].includes(room.recommend)
+    && currentPlaces(room).some(item => item.place === place);
   return (
-    <PlaceSheet
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-      title={info.name}
-      description={`${rank}순위 · ${info.category} · ${walkText(info.record)}`}
+    <PlaceSheet isOpen={isOpen} onOpenChange={onOpenChange} title={PLACES[place].name + ' · 조건 비교'}
       footer={
-        <HStack gap={2}>
+        <VStack gap={2}>
+          <Button size="lg" variant="primary" label="확인했어요" width="100%" onClick={() => onOpenChange(false)} />
           {canExclude && (
-            <Button
-              size="lg"
-              variant="secondary"
-              label="이 후보 빼기"
-              width="100%"
-              isDisabled={isSending}
+            <Button variant="ghost" label="이 후보 빼기" width="100%" isDisabled={isSending}
               onClick={() => {
-                send({type: 'excludePlace', place: placeId});
+                send({type: 'excludePlace', place});
                 onOpenChange(false);
-              }}
-            />
+              }} />
           )}
-          <Button size="lg" variant="secondary" label="닫기" width="100%" onClick={() => onOpenChange(false)} />
-        </HStack>
+        </VStack>
       }>
-      <VStack gap={4} paddingInline={4}>
-        <HStack gap={2} vAlign="center">
-          <Text weight="bold" style={{flex: '1 1 0'}}>
-            {fillNames(room, item.reason)}
-          </Text>
-          <StatusChip label={item.short} kind="condition" />
-        </HStack>
-        {/* 한눈에 비교: 줄은 조건, 칸은 사람입니다. 선만 있는 표로 단순하게 그립니다. */}
-        <HStack hAlign="between" vAlign="center">
-          <Text weight="bold">참여자 {participants.length}명 조건 비교</Text>
-          {participants.length > 3 && <ActionChip variant="soft" label={showAll ? '접기' : '전체 보기'} onClick={() => setShowAll(!showAll)} />}
-        </HStack>
-        <VStack style={{overflowX: 'auto', maxWidth: '100%'}}>
-        <VStack gap={0} style={{minWidth: (5 + people.length * 4.8) + 'rem'}}>
-          <HStack gap={2} vAlign="center" paddingBlock={2} style={{background: 'var(--color-background-muted)'}}>
-            <Text size="sm" weight="bold" color="secondary" style={LABEL_CELL}>
-              조건
-            </Text>
-            {people.map((id) => (
-              <PersonHead key={id} id={id} />
-            ))}
-          </HStack>
-          <Divider />
-          {travel && (
-            <>
-              <HStack gap={2} vAlign="center" paddingBlock={3}>
-                <Text size="sm" weight="medium" style={LABEL_CELL}>
-                  이동 시간
-                </Text>
-                {people.map((id) => {
-                  const leg = travel.legs.find((l) => l.who === id);
-                  return (
-                    <VStack key={id} style={PERSON_CELL} hAlign="center" gap={0.5}>
-                      <Text size="sm" weight="bold">
-                        {leg ? `${leg.estimated ? '약 ' : ''}${leg.minutes}분` : '–'}
-                      </Text>
-                      {leg && (
-                        <Text size="xsm" weight="medium" color="secondary" maxLines={1}>
-                          {leg.mode === 'car' ? '자동차' : leg.transfers > 0 ? `환승 ${leg.transfers}번` : '바로 와요'}
-                        </Text>
-                      )}
-                    </VStack>
-                  );
-                })}
-              </HStack>
-              <VStack style={HAIRLINE} />
-            </>
-          )}
-          {rows.map((row) => (
-            <VStack key={row.key} gap={0}>
-              <HStack gap={2} vAlign="center" paddingBlock={3}>
-                <Text size="sm" weight="medium" style={LABEL_CELL}>
-                  {row.label}
-                </Text>
-                {people.map((id) => (
-                  <FitCell key={id} rowKey={row.key} items={evidence.filter((e) => e.owner === id && e.key === row.key)} />
-                ))}
-              </HStack>
-              <VStack style={HAIRLINE} />
-            </VStack>
-          ))}
-        </VStack>
-        </VStack>
-        <HStack gap={3} vAlign="center" wrap="wrap">
-          {(Object.keys(FIT_MARK) as Fit[]).map((key) => (
-            <HStack key={key} gap={1} vAlign="center">
-              <Icon icon={FIT_MARK[key].icon} size="sm" color={FIT_MARK[key].color} />
-              <Text size="xsm" color="secondary">
-                {FIT_MARK[key].word}
-              </Text>
-            </HStack>
-          ))}
-          <HStack gap={1} vAlign="center">
-            <Icon icon={Minus} size="sm" color="disabled" />
-            <Text size="xsm" color="secondary">
-              조건 없음
-            </Text>
-          </HStack>
-        </HStack>
-        <Text size="xsm" color="secondary">
-          친구가 숨긴 조건은 맞는지만 보여요.
-        </Text>
+      <VStack paddingInline={4}>
+        <ConditionWarnings evidence={found.item.evidence ?? []} />
       </VStack>
     </PlaceSheet>
   );

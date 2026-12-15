@@ -23,12 +23,11 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Check} from 'lucide-react';
 import {placeGalleryPhotos} from '../assets';
-import {Collapsible} from '@astryxdesign/core/Collapsible';
-import {InfoRow, BulletList, CardTitle, StatusBand} from '../components/cards';
+import {InfoRow, CardTitle, StatusBand} from '../components/cards';
 import {StatusChip} from '../components/chips';
-import {type UserId} from '../shared/people';
+import {ConditionWarnings} from './ConditionWarnings';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
-import {countWord, currentPlaces, nameOf, supporters, voters, type Room, type VoteCount} from '../shared/room';
+import {currentPlaces, nameOf, supporters, voters, type VoteCount} from '../shared/room';
 import {useChat} from '../state/room';
 import {CandidateMap, CompactCandidate, PlaceCandidate, PlaceMap, SmallPhoto} from './common';
 import {findRanked, legsFor} from './v2helpers';
@@ -39,11 +38,11 @@ import {placePhoto, useIsLatest} from './cardHelpers';
 function VoteToggle({place, isVoted, isDisabled}: {place: PlaceId; isVoted: boolean; isDisabled: boolean}) {
   const {send} = useChat();
   return (
-    <ActionChip
+    <Button
       size="sm"
       variant={isVoted ? 'primary' : 'soft'}
       label={isVoted ? '투표함' : '투표하기'}
-      width="100%"
+      style={{flex: 1}}
       isDisabled={isDisabled}
       onClick={() => send({type: 'toggleVote', place})}>
       {/* SEED Small 버튼: 아이콘과 글자 사이 4, 글자 14 Bold */}
@@ -53,7 +52,7 @@ function VoteToggle({place, isVoted, isDisabled}: {place: PlaceId; isVoted: bool
           {isVoted ? '투표함' : '투표하기'}
         </Text>
       </HStack>
-    </ActionChip>
+    </Button>
   );
 }
 
@@ -90,7 +89,7 @@ export function VotingCandidates() {
         />
       )}
       {person.voteDone && room.voting === 'open' && (
-        <ActionChip variant="outline" label="투표 바꾸기" width="100%" isDisabled={isSending} onClick={() => send({type: 'changeVote'})} />
+        <Button variant="outline" label="투표 바꾸기" width="100%" isDisabled={isSending} onClick={() => send({type: 'changeVote'})} />
       )}
     </VStack>
   );
@@ -115,7 +114,7 @@ export function VoteCard({entryId, places}: {entryId: number; places: Ranked[]})
             isVoted={isVoted}
             hasChange={false}
             action={
-              <ActionChip
+              <Button
                 size="sm"
                 variant={isVoted ? 'primary' : 'soft'}
                 label={isVoted ? '투표함' : '투표하기'}
@@ -128,7 +127,7 @@ export function VoteCard({entryId, places}: {entryId: number; places: Ranked[]})
                     {isVoted ? '투표함' : '투표하기'}
                   </Text>
                 </HStack>
-              </ActionChip>
+              </Button>
             }
           />
         );
@@ -138,6 +137,8 @@ export function VoteCard({entryId, places}: {entryId: number; places: Ranked[]})
 }
 
 const FOOTER: CSSProperties = {
+  flexShrink: 0,
+  paddingBlockEnd: 'max(var(--spacing-4), env(safe-area-inset-bottom))',
   borderBlockStart: 'var(--border-width) solid var(--color-border)',
   backgroundColor: 'var(--color-background-surface)',
 };
@@ -146,7 +147,8 @@ export function VoteFooter() {
   const {room, me, send, isSending} = useChat();
   const count = room.people[me].votes.length;
   return (
-    <VStack gap={2} hAlign="center" paddingInline={2} paddingBlockStart={3} paddingBlockEnd={4} style={FOOTER}>
+    <VStack gap={2} hAlign="center" paddingInline={4} paddingBlockStart={3} style={FOOTER}>
+      <Text size="sm" color="secondary">여러 곳을 고를 수 있어요</Text>
       <Button
         size="lg"
         variant="primary"
@@ -155,9 +157,6 @@ export function VoteFooter() {
         isDisabled={count === 0 || isSending}
         onClick={() => send({type: 'finishVote'})}
       />
-      <Text color="secondary">
-        여러 곳을 고를 수 있어요
-      </Text>
     </VStack>
   );
 }
@@ -239,31 +238,6 @@ function PhotoGallery({place}: {place: PlaceId}) {
 
 const FINAL_NAME: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', minWidth: 0, wordBreak: 'keep-all'};
 
-/** 확정 카드의 근거 줄입니다. 후보의 evidence에서 나에게 맞는 점과 맞지 않는 점을 나눕니다. */
-/** 친구가 숨긴 조건은 이름 없이 '숨긴 조건'으로만 말합니다. */
-const HIDDEN = 'hidden';
-
-function finalPoints(room: Room, me: UserId, place: PlaceId): {fits: string[]; misses: string[]} {
-  const evidence = findRanked(room, me, place)?.item.evidence ?? [];
-  const fits = evidence.filter((e) => e.owner === me && e.fit === 'ok').map((e) => e.label);
-  // 같은 조건에 걸린 사람을 한 줄로 묶습니다. 예: '회·해산물 · 나, 서연 님 조건과 달라요'
-  const groups = new Map<string, {who: string[]; partial: boolean}>();
-  for (const e of evidence) {
-    if (e.fit === 'ok') continue;
-    const what = e.hidden ? HIDDEN : e.label;
-    const group = groups.get(what) ?? {who: [], partial: true};
-    group.who.push(e.owner === me ? '나' : `${nameOf(room, e.owner)} 님`);
-    group.partial = group.partial && e.fit === 'partial';
-    groups.set(what, group);
-  }
-  const misses = [...groups].map(([what, g]) =>
-    what === HIDDEN
-      ? `${g.who.join(', ')}이 숨긴 조건이 ${g.partial ? '조금 달라요' : '맞지 않아요'}`
-      : `${what} · ${g.who.join(', ')} 조건과 ${g.partial ? '조금 달라요' : '달라요'}`,
-  );
-  return {fits, misses};
-}
-
 const BOOKING_LABEL = {draft: '예약 진행 중', requested: '예약 요청함', confirmed: '예약 확정'} as const;
 
 export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
@@ -272,13 +246,10 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
   const people = voters(room);
   const isLatest = useIsLatest(entryId, 'final');
   const travel = legsFor(room, me, info.hub);
-  const {fits, misses} = finalPoints(room, me, place);
+  const evidence = findRanked(room, me, place)?.item.evidence ?? [];
+  const fits = evidence.filter(e => e.owner === me && e.fit === 'ok').map(e => e.label);
+  const votes = supporters(room, place).length;
   const canBook = info.record.amenities.reservation !== false && (info.record.booking?.products.length ?? 0) > 0;
-  const reasons = [
-    ...(travel ? [`${travel.legs.length === people.length ? `${countWord(people.length)} 분 모두` : travel.legs.map((leg) => (leg.who === me ? '나' : `${nameOf(room, leg.who)} 님`)).join(', ') + '은'} ${travel.longest}분 안에 와요`] : []),
-    ...info.final.reasons,
-  ];
-
   return (
     <Card variant="final" width="100%">
       <VStack gap={4}>
@@ -293,27 +264,36 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
         </HStack>
         <PlaceMap place={place} />
         <VStack padding={3} gap={3} style={{background: 'var(--color-background-muted)', borderRadius: 'var(--pa-radius-notice)'}}>
-          <Text weight="bold">이곳을 선택한 이유</Text>
+          <Text weight="bold">선택 근거</Text>
           <VStack gap={1.5}>
-            <InfoRow label="투표" value={people.length + '명 중 ' + supporters(room, place).length + '명 선택'} />
+            <InfoRow label="투표" value={people.length + '명 중 ' + votes + '명 선택'} />
             <HStack gap={1} aria-hidden>
               {people.map((id, index) => (
-                <VStack key={id} height="var(--spacing-1)" style={{flex: 1, borderRadius: 'var(--pa-radius-full)', background: index < supporters(room, place).length ? 'var(--color-accent)' : 'var(--color-border)'}} />
+                <VStack key={id} height="var(--spacing-1)" style={{flex: 1, borderRadius: 'var(--pa-radius-full)', background: index < votes ? 'var(--color-accent)' : 'var(--color-border)'}} />
               ))}
             </HStack>
           </VStack>
           {travel && <InfoRow label="이동 시간" value={'최대 ' + travel.longest + '분'} />}
-          <InfoRow label="내 조건" value={fits.length + '개 충족'} />
-          <Collapsible trigger={<Text color="accent" weight="medium">선택 근거 자세히 보기</Text>} defaultIsOpen={false}>
-            <VStack gap={3} paddingBlockStart={3}>
-              <BulletList title="장소 특징" items={reasons} />
-              {fits.length > 0 && (
-                <BulletList title="내게 맞는 점" titleColor="var(--pa-color-fit-text)" color="fit" items={fits} />
-              )}
+          {fits.length > 0 && (
+            <VStack gap={2}>
+              <Text color="secondary">내게 맞는 조건</Text>
+              <HStack gap={1.5} wrap="wrap">
+                {fits.map(label => (
+                  <HStack key={label} paddingBlock={1} paddingInline={2} style={{background: 'var(--color-background-body)', borderRadius: 'var(--pa-radius-button-sm)'}}>
+                    <Text size="sm" weight="medium" style={{wordBreak: 'keep-all'}}>{label.replace(/ 빼기$/, ' 제외')}</Text>
+                  </HStack>
+                ))}
+              </HStack>
             </VStack>
-          </Collapsible>
+          )}
+          {info.final.reasons.filter(reason => !fits.some(label => label.replace(/\s/g, '') === reason.replace(/\s/g, ''))).slice(0, 2).map(reason => (
+            <HStack key={reason} gap={2} vAlign="start">
+              <Icon icon={Check} size="sm" color="success" />
+              <Text size="sm" style={{flex: 1, wordBreak: 'keep-all'}}>{reason}</Text>
+            </HStack>
+          ))}
         </VStack>
-        {misses.length > 0 && <BulletList title="미리 알아 둘 점" titleColor="var(--color-text-warning)" color="warning" items={misses} />}
+        <ConditionWarnings evidence={evidence} compact />
         {me !== host ? (
           <StatusBand
             title={room.reservation ? `${nameOf(room, host)} 님이 예약했어요` : `${nameOf(room, host)} 님이 예약을 진행해요`}

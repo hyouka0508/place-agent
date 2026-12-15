@@ -9,10 +9,18 @@
  */
 import {useSyncExternalStore} from 'react';
 import {CONDITION_KEYS, PEOPLE, TRANSPORT_LABEL, budgetText, type ConditionKey, type Conditions, type UserId} from '../shared/people';
-import type {PlaceId, Ranked} from '../shared/places';
+import {PLACES, type PlaceId, type Ranked} from '../shared/places';
 import {currentPlaces, fillNames, nameOf, type HubView, type Person, type Room} from '../shared/room';
-import {ORIGINS, isOriginId, type HubId} from '../shared/v2/travel';
+import {leg, ORIGINS, isOriginId, type HubId} from '../shared/v2/travel';
 import {hubViews} from '../shared/reducer';
+
+export function reminderRoute(place: PlaceId, conditions: Conditions) {
+  const {record, hub} = PLACES[place];
+  const route = leg(conditions.start, hub, conditions.transport);
+  const transit = route.mode === 'transit';
+  const walk = transit ? record.station.walkMinutes : undefined;
+  return {route, transit, walk, time: route.minutes + (walk ?? 0)};
+}
 
 /** 출발지 이름입니다. 끝의 '역'은 그대로 둡니다. 예: 잠실역 */
 export function originName(id: UserId, conditions?: Partial<Conditions>): string {

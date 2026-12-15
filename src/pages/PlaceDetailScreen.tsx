@@ -138,8 +138,8 @@ function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: Pl
             <TabContent key={tab.key}>
               <Content />
             </TabContent>
+            <PlaceFooter />
           </VStack>
-          <PlaceFooter />
         </VStack>
       </PhotoViewer>
     </DetailFrameContext>

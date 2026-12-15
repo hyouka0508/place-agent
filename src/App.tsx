@@ -21,7 +21,7 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
  */
 export default function App() {
   const user = new URLSearchParams(window.location.search).get('user');
-  if (user === 'admin') {
+  if (user === 'admin' || /^\/admin\/?$/.test(window.location.pathname)) {
     return (
       <VStack hAlign="center" minHeight="100dvh" style={{backgroundColor: 'var(--color-background-muted)'}}>
         <Suspense fallback={<Spinner label="진행자 화면 불러오는 중" />}>

@@ -1,15 +1,13 @@
-import {ActionChip} from '../components/ActionChip';
 import {Divider} from '@astryxdesign/core/Divider';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Bell, Car, TrainFront} from 'lucide-react';
 import {PLACES, type PlaceId} from '../shared/places';
+import {reminderRoute} from './v2helpers';
 import type {Booking} from '../shared/room';
-import {leg, ORIGINS} from '../shared/v2/travel';
+import {ORIGINS} from '../shared/v2/travel';
 import {useChat} from '../state/room';
-import {useStudy} from '../survey/studyContext';
-import {logEvent} from '../survey/log';
 
 function departure(time: string, duration: number) {
   const match = time.match(/(오전|오후)?\s*(\d{1,2}):(\d{2})/);
@@ -22,14 +20,10 @@ function departure(time: string, duration: number) {
 /** 가상 약속의 출발 전 알림. 실제 푸시나 위치 권한 없이 선택한 이동 수단과 예약 변경을 반영한다. */
 export default function DepartureReminder({place, booking}: {place: PlaceId; booking: Booking}) {
   const {room, me} = useChat();
-  const {enabled, finish} = useStudy();
   const conditions = room.people[me].conditions;
   if (!conditions) return null;
-  const {record, hub, name} = PLACES[place];
-  const route = leg(conditions.start, hub, conditions.transport);
-  const transit = route.mode === 'transit';
-  const walk = transit ? record.station.walkMinutes : undefined;
-  const time = route.minutes + (walk ?? 0);
+  const {record, name} = PLACES[place];
+  const {route, transit, walk, time} = reminderRoute(place, conditions);
   const start = ORIGINS[conditions.start].name;
   const address = record.address.road || record.address.jibun;
   return (
@@ -73,17 +67,6 @@ export default function DepartureReminder({place, booking}: {place: PlaceId; boo
             </Text>
           )}
         </VStack>
-        {enabled && (
-          <ActionChip
-            variant="primary"
-            width="100%"
-            label="알림 확인하고 설문 이어가기"
-            onClick={() => {
-              logEvent('reminder_viewed', {mode: route.mode, minutes: time});
-              finish();
-            }}
-          />
-        )}
       </VStack>
     </>
   );

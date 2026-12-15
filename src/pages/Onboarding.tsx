@@ -95,7 +95,7 @@ function EntryScreen({person, send, isSending}: StepProps) {
       <VStack style={ENTRY_GRADIENT} />
       <HStack height={52} paddingInline={4} hAlign="between" vAlign="center">
         <Text style={ENTRY_TITLE}>플레이스 에이전트</Text>
-        <Button variant="ghost" size="sm" label="시나리오" onClick={study.showScenario} />
+        <Button variant="outline" size="sm" label="시나리오" style={{borderRadius: 'var(--pa-radius-full)', background: 'var(--color-background-body)'}} onClick={study.showScenario} />
       </HStack>
       {isInvited ? (
         <VStack style={INVITED_BODY}>
@@ -133,7 +133,6 @@ function EntryScreen({person, send, isSending}: StepProps) {
               </Button>
             ))}
           </VStack>
-          {/* 대화 화면에서는 ChatLayout이 입력창 둘레에 12를 더 넣습니다. 첫 화면도 같은 자리(좌우 16, 아래 40)에 오도록 같은 값을 넣습니다. */}
           <VStack paddingInline={3} paddingBlockEnd={3}>
             {input}
           </VStack>
@@ -192,24 +191,25 @@ function IntroScreen({send, isSending}: StepProps) {
   return (
     <VStack height="100%" style={{position:'relative', overflow:'hidden'}}>
       <VStack style={{position:'relative', flex:'1 1 0', minHeight:0, overflowY:'auto'}}>
-        <VStack gap={5} paddingInline={5} style={{zIndex:1, paddingBlockStart:'clamp(var(--spacing-8), 10dvh, 6rem)', wordBreak:'keep-all', flexShrink:0}}>
-          <Text as="h1" weight="bold" style={{fontSize:'var(--pa-font-size-intro)', lineHeight:'var(--pa-line-height-intro)'}}>
-            플레이스 에이전트{enabled ? ' 조사' : ''}
-          </Text>
-          <Text size="lg" style={{lineHeight:1.55}}>
-            {enabled ? '안녕하세요. 국민대학교 테크노디자인전문대학원에서 약속을 정할 때 플레이스 에이전트를 어떻게 쓰는지 알아보고 있어요.' : '친구들과 만날 지역과 식당을 정하고 예약까지 해 보세요.'}
-          </Text>
-          <Text style={{lineHeight:1.55}}>
-            {enabled && '설문 답변과 이용 기록은 연구에만 쓰고, 개인을 알아볼 수 있는 형태로 공개하지 않아요. '}
-            네이버 기록과 친구의 답변은 가상이며 실제 예약은 이루어지지 않아요.
-          </Text>
-          {enabled && <Text weight="medium">참여에 동의하시면 시작하기를 눌러 주세요.</Text>}
-        </VStack>
-        <VStack style={{flex:'1 0 13rem', position:'relative'}}>
-          <img src={onboardingImages.intro} alt="" style={{position:'absolute', bottom:'-29%', height:'207%', width:'100%', objectFit:'contain', objectPosition:'center bottom', pointerEvents:'none', maskImage:'linear-gradient(transparent 10%, black 40% 76%, transparent 86%), linear-gradient(90deg, transparent, black 8% 92%, transparent)', maskComposite:'intersect'}} />
+        <VStack style={{position: 'relative', flex: '1 0 auto', minHeight: '100%'}}>
+          <img src={onboardingImages.intro} alt="" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 65%', pointerEvents: 'none'}} />
+          <VStack gap={3} paddingInline={5} style={{zIndex:1, paddingBlockStart:'clamp(var(--spacing-8), 6dvh, 4rem)', wordBreak:'keep-all', flexShrink:0, background: 'linear-gradient(var(--color-background-body) 60%, transparent)'}}>
+            <Text as="h1" weight="bold" style={{fontSize:'var(--pa-font-size-intro)', lineHeight:'var(--pa-line-height-intro)'}}>
+              플레이스 에이전트{enabled ? ' 조사' : ''}
+            </Text>
+            <Text size="lg" style={{lineHeight:1.55}}>
+              {enabled ? '안녕하세요. 국민대학교 테크노디자인전문대학원에서 약속을 정할 때 플레이스 에이전트를 어떻게 쓰는지 알아보고 있어요.' : '친구들과 만날 지역과 식당을 정하고 예약까지 해 보세요.'}
+            </Text>
+            <Text style={{lineHeight:1.55}}>
+              {enabled && '설문 답변과 이용 기록은 연구에만 쓰고, 개인을 알아볼 수 있는 형태로 공개하지 않아요. '}
+              네이버 기록과 친구의 답변은 가상이며 실제 예약은 이루어지지 않아요.
+            </Text>
+            {enabled && <Text weight="medium">참여에 동의하시면 시작하기를 눌러 주세요.</Text>}
+          </VStack>
+          <VStack style={{flex: '1 0 17rem'}} />
         </VStack>
       </VStack>
-      <VStack paddingInline={5} paddingBlockStart={4} paddingBlockEnd={10} style={{position:'relative'}}>
+      <VStack paddingInline={5} paddingBlockStart={3} style={{background: 'var(--color-background-muted)', paddingBlockEnd: 'max(var(--spacing-4), env(safe-area-inset-bottom))', flexShrink: 0}}>
         <Button variant="primary" size="lg" label="시작하기" width="100%" isDisabled={isSending}
           style={{borderRadius:'var(--pa-study-radius)'}} onClick={() => send({type:'goOnboarding', step:'connect'})} />
       </VStack>

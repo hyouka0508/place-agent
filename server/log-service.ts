@@ -482,6 +482,26 @@ export async function exportLog(
 ): Promise<ExportResult> {
   const denied = checkAdmin(auth, query.password);
   if (denied) return {status: denied.status, body: JSON.stringify(denied.body), contentType: 'application/json; charset=utf-8'};
+  if (query.kind === 'summary') {
+    // 최근 참여자의 현재 시도만 집계한다. 세션 주소와 원본 답변은 전달하지 않는다.
+    const metas = await backend.listMeta(100);
+    const rows = [];
+    for (let i = 0; i < metas.length; i += 10) {
+      const batch = await Promise.all(metas.slice(i, i + 10).map(async meta => {
+        const room = await readRoom(backend, meta.sid);
+        if (!room?.session) return null;
+        const {attempt} = room.session;
+        const answers = await store.readAnswers(meta.sid, attempt);
+        const count = [...studyItems, ...legacyItems].filter(item => answers[item.id]).length;
+        const stage = answers._completed_at ? '제출 완료' : count > 15 ? '사후 설문' :
+          room.reservation?.status === 'confirmed' ? '예약 완료' : room.finalPlace ? '장소 확정' :
+          room.voting !== 'none' ? '투표' : room.meeting ? '조건·장소 조율' : '시작 안내';
+        return {rid: ridLabel(meta.rid), attempt, startedAt: meta.startedAt, count, stage, completed: Boolean(answers._completed_at)};
+      }));
+      rows.push(...batch.filter(Boolean));
+    }
+    return {status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({rows})};
+  }
   const kind = query.kind as ExportKind;
   if (!EXPORT_KINDS.includes(kind)) return {status: 400, body: JSON.stringify({error: '내보낼 종류를 고르세요.', kinds: EXPORT_KINDS}), contentType: 'application/json; charset=utf-8'};
   if (kind === 'codebook') return {status: 200, body: codebookCsv(), contentType: 'text/csv; charset=utf-8', filename: 'CODEBOOK-V2.csv'};

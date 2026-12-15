@@ -17,13 +17,13 @@ const panel: CSSProperties = {
   width: '100%',
   maxHeight: '100%',
   flexShrink: 1,
-  borderRadius: 'var(--pa-study-radius)',
+  borderRadius: 'var(--radius-page) var(--radius-page) 0 0',
   background: 'var(--color-background-body)',
   boxShadow: 'var(--pa-study-shadow)',
   overflowY: 'auto',
   overscrollBehavior: 'contain',
 };
-const footer: CSSProperties = {borderRadius: 'var(--pa-study-radius)', fontSize: 'var(--font-size-base)'};
+const footer: CSSProperties = {borderRadius: 'var(--pa-radius-button-lg)', flex: '1 1 0', minWidth: 0};
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
 type Props = {
@@ -82,7 +82,7 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
       aria-modal={open}
       aria-label={title}
       vAlign="end"
-      paddingInline={post ? 0 : 3}
+      paddingInline={0}
       initial={{opacity: 0}}
       animate={{opacity: 1}}
       exit={{opacity: 0}}
@@ -93,7 +93,7 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
         zIndex: 20,
         pointerEvents: open ? 'auto' : 'none',
         paddingBlockStart: post ? 0 : 'var(--spacing-3)',
-        paddingBlockEnd: post ? 0 : 'max(var(--spacing-3), env(safe-area-inset-bottom))',
+        paddingBlockEnd: 0,
         overscrollBehavior: 'none',
       }}
     >
@@ -108,7 +108,7 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
       <Stack
         ref={sheet}
         tabIndex={-1}
-        style={{...panel, outline: 'none', pointerEvents: 'auto', ...(post && {height: '100%', borderRadius: 0, boxShadow: 'none', paddingBlockStart: 'max(min(2.5dvh, var(--spacing-6)), env(safe-area-inset-top))', paddingBlockEnd: 'max(min(2.5dvh, var(--spacing-6)), env(safe-area-inset-bottom))'})}}
+        style={{...panel, paddingBlockEnd: 'max(var(--spacing-4), env(safe-area-inset-bottom))', outline: 'none', pointerEvents: 'auto', ...(post && {height: '100%', borderRadius: 0, boxShadow: 'none', paddingBlockStart: 'max(min(2.5dvh, var(--spacing-6)), env(safe-area-inset-top))', paddingBlockEnd: 'max(min(2.5dvh, var(--spacing-6)), env(safe-area-inset-bottom))'})}}
         paddingInline={post ? 5 : 4}
         paddingBlock={4}
         initial={{y: reduced ? 0 : 32}}
@@ -164,7 +164,7 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
             animate={{opacity: 1, y: 0}}
             transition={{duration: ms, ease}}
           >
-            <Text as="h2" size={post ? "lg" : "base"} weight="bold" aria-live="polite" style={{wordBreak: 'keep-all', lineHeight: 1.5, textWrap: 'balance', overflowWrap: 'anywhere'}}>
+            <Text as="h2" size={post ? "xl" : "lg"} weight="bold" aria-live="polite" style={{wordBreak: 'keep-all', lineHeight: 1.5, textWrap: 'balance', overflowWrap: 'anywhere'}}>
               {item.ko}
             </Text>
           </Stack>
@@ -188,7 +188,7 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
                   placeholder="자유롭게 적어 주세요. 없다면 ‘없어요’라고 적어 주세요."
                 />
               ) : (
-                <VStack gap={2} width="100%" style={{maxWidth: 'calc(9 * var(--size-element-md))', marginInline: 'auto'}}>
+                <VStack gap={2} width="100%" style={{maxWidth: 'calc(9 * var(--size-element-md))', marginInline: 'auto', marginBlockStart: post ? 'auto' : undefined, paddingBlock: post ? 'var(--spacing-4)' : undefined}}>
                   <HStack role="group" aria-label={item.ko} hAlign="between" gap={1}>
                     {Array.from({length: points}, (_, i) => i + 1).map((number) => {
                       const chosen = value === String(number);
@@ -238,17 +238,17 @@ export default function StudyPanel({version, open, setOpen, section, page, answe
                   답변을 저장하지 못했어요. 연결을 확인하고 다시 제출해 주세요.
                 </Text>
               )}
-              <HStack gap={2} style={post ? {marginBlockStart: 'auto'} : undefined}>
+              <HStack gap={2} style={post && (item.type === 'multi' || item.type === 'open') ? {marginBlockStart: 'auto'} : undefined}>
                 {page > 0 && (
-                  <Button size="md" variant="secondary" label="이전" isDisabled={busy} style={footer} onClick={() => onBack(value)} />
+                  <Button size="lg" variant="secondary" label="이전" isDisabled={busy} style={footer} onClick={() => onBack(value)} />
                 )}
                 <Button
-                  size="md"
+                  size="lg"
                   variant="primary"
                   label={label}
                   isDisabled={!canAdvance || busy}
                   isLoading={busy}
-                  style={{...footer, flex: '1 1 0', ...(!canAdvance && {background: 'var(--pa-study-disabled)', opacity: 1})}}
+                  style={{...footer, ...(!canAdvance && {background: 'var(--pa-study-disabled)', opacity: 1})}}
                   onClick={() => onAdvance(value.trim())}
                 />
               </HStack>

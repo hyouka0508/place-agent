@@ -94,7 +94,7 @@ export default function CandidateCard({
           </VStack>
         </HStack>
         {actions && (
-          <HStack gap={2} vAlign="center" wrap="wrap">
+          <HStack gap={2} vAlign="center" style={{overflowX: 'auto', scrollbarWidth: 'none'}}>
             {actions}
           </HStack>
         )}

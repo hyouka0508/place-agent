@@ -9,6 +9,7 @@
  * - 새로 온 말은 하나씩 나타나고, 에이전트 말 앞에는 점 세 개가 잠깐 보이며, 글은 한 글자씩 써집니다(components/useReveal.ts, chatMotion.tsx, 2026-12-07 팀 요청).
  *   GPT 답은 스스로 '답을 쓰고 있어요'를 보여 주므로 점 세 개 없이 바로 나타납니다.
  */
+import {reminderRoute} from '../cards/v2helpers';
 import {ActionChip} from '../components/ActionChip';
 import {useEffect, useRef, type CSSProperties, type ReactNode} from 'react';
 import {useReducedMotion} from 'motion/react';
@@ -36,6 +37,7 @@ import {
   PeekCard,
   ReasonsSheet,
   RecommendCard,
+  VoteStartButton,
   RegionCard,
   RejectReasonCard,
   ResearchCard,
@@ -44,7 +46,7 @@ import {
 import {FinalCard, ReservedNoticeCard, VoteCard, VoteFooter, VoteResultCard, VoteWaitCard} from '../cards/VoteCards';
 import {BookingConfirmCard, BookingPickerCard, BookingStatusCard} from '../cards/BookingCards';
 import {FriendRequestCard} from '../cards/FriendCards';
-import {currentMascot, pendingReply, voteHostId, type AgentEntry, type Entry, type Person} from '../shared/room';
+import {currentMascot, currentPlaces, pendingReply, voteHostId, type AgentEntry, type Entry, type Person} from '../shared/room';
 import {useChat} from '../state/room';
 
 // 카드 아래 회색 글: SEED의 부가 정보 글(articleNote)과 같은 14/22, 굵기 400입니다(2026-12-07 팀 요청으로 12에서 바꿈).
@@ -169,7 +171,7 @@ function Suggestions({entryId, items}: {entryId: number; items: string[]}) {
   }, [isLatest, entryId]);
   if (!isLatest) return null;
   return (
-    <HStack gap={2} wrap="wrap">
+    <HStack gap={2} style={{overflowX: 'auto', scrollbarWidth: 'none'}}>
       {items.map((text) => (
         <ActionChip
           key={text}
@@ -280,7 +282,8 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   const pending = pendingReply(person);
   const streamedText = pending && streaming?.entryId === pending.id ? streaming.text : '';
   const isCovered = useChatCovered();
-  const {showScenario} = useStudy();
+  const {showScenario, enabled, finish} = useStudy();
+  const showSurvey = enabled && room.reservation?.status === 'confirmed';
 
   // 새로 온 말을 하나씩 보여 줍니다. 에이전트의 정해진 말 앞에는 점 세 개를 보여 줍니다.
   const visible = person.feed.filter((entry) => entry.from === 'user' || (!isHidden(person, entry) && !(room.regionFirst && entry.card?.kind === 'friendRequest')));
@@ -323,32 +326,57 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
     if (lastIsDone) scrollToEnd(endRef.current, 'smooth');
   }, [lastIsDone, lastId]);
 
+  const hostId = voteHostId(person);
+  const canStart = room.regionFirst && room.recommend === 'final' && room.voting === 'none'
+    && !person.voteStarted && hostId !== undefined && hostId <= shownId;
+  const messages = (
+    <ChatMessageList align="top" gap={3}>
+      {person.feed.length === 0 && <EmptyHint />}
+      {visible
+        .filter((entry) => entry.id <= shownId)
+        .map((entry) => (
+          <MotionEntry key={entry.id} isNew={entry.id > firstNewId} isUser={entry.from === 'user'}>
+            {entry.from === 'user' ? <UserMessage>{entry.text}</UserMessage> : <AgentEntryView entry={entry} isNew={entry.id > firstNewId} />}
+          </MotionEntry>
+        ))}
+      {isTyping && <TypingDots />}
+      <VStack ref={endRef} aria-hidden />
+    </ChatMessageList>
+  );
   return (
     <>
-      <AppHeader endButton={<Button variant="ghost" size="sm" label="시나리오" onClick={showScenario} />} mascotState={streamedText ? 'Talking' : currentMascot(person)} />
-      {/* 새 말이 오면 직접 맨 아래로 내리므로, Astryx의 영어 'New messages' 버튼은 끕니다. */}
-      <ChatLayout
-        scrollButton={null}
-        composer={
-          isVoting ? (
-            <VoteFooter />
-          ) : (
+      <AppHeader endButton={<Button variant="outline" size="sm" label="시나리오" style={{borderRadius: 'var(--pa-radius-full)', background: 'var(--color-background-body)'}} onClick={showScenario} />} mascotState={streamedText ? 'Talking' : currentMascot(person)} />
+      {isVoting || showSurvey ? (
+        <VStack paddingBlock={4} style={{flex: '1 1 0', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain'}}>
+          {messages}
+        </VStack>
+      ) : (
+        <ChatLayout scrollButton={null} composer={
+          <VStack>
+            {canStart && (
+              <VStack paddingInline={1} paddingBlockStart={2}>
+                <VoteStartButton count={currentPlaces(room).length} />
+              </VStack>
+            )}
             <ChatInput onSubmit={(text) => send({type: 'say', text})} isDisabled={isSending || pending !== undefined} />
-          )
+          </VStack>
         }>
-        <ChatMessageList align="top" gap={3}>
-          {person.feed.length === 0 && <EmptyHint />}
-          {visible
-            .filter((entry) => entry.id <= shownId)
-            .map((entry) => (
-              <MotionEntry key={entry.id} isNew={entry.id > firstNewId} isUser={entry.from === 'user'}>
-                {entry.from === 'user' ? <UserMessage>{entry.text}</UserMessage> : <AgentEntryView entry={entry} isNew={entry.id > firstNewId} />}
-              </MotionEntry>
-            ))}
-          {isTyping && <TypingDots />}
-          <VStack ref={endRef} aria-hidden />
-        </ChatMessageList>
-      </ChatLayout>
+          {messages}
+        </ChatLayout>
+      )}
+      {isVoting && <VoteFooter />}
+      {showSurvey && (
+        <VStack paddingInline={4} paddingBlockStart={3} style={{flexShrink: 0, paddingBlockEnd: 'max(var(--spacing-4), env(safe-area-inset-bottom))', background: 'var(--color-background-body)'}}>
+          <Button variant="primary" size="lg" width="100%" label="사후 설문 참여하기" onClick={() => {
+            const conditions = person.conditions;
+            if (room.finalPlace && conditions) {
+              const {route, time} = reminderRoute(room.finalPlace, conditions);
+              logEvent('reminder_viewed', {mode: route.mode, minutes: time});
+            }
+            finish();
+          }} />
+        </VStack>
+      )}
       <ReasonsSheet isOpen={isReasonsOpen} onOpenChange={onReasonsOpenChange} />
     </>
   );

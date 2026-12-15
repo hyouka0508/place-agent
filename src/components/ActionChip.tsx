@@ -16,6 +16,7 @@ export function ActionChip({style, variant, ...props}: ComponentProps<typeof But
         minHeight: 'var(--pa-button-sm-height)',
         height: 'auto',
         maxWidth: '100%',
+        flexShrink: 0,
         whiteSpace: 'normal',
         wordBreak: 'keep-all',
         ...style,

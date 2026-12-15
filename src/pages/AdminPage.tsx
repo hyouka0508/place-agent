@@ -1,5 +1,5 @@
 /**
- * 진행자 화면입니다(?user=admin). 세 참가자가 어디까지 왔는지 보고, UT 사이에 방을 처음 상태로 되돌립니다.
+ * /admin과 ?user=admin에서 참여 현황을 확인합니다. ?s=를 지정하면 기존 개별 진행 화면을 엽니다.
  * 휴대폰 틀이 아니라 넓은 화면에서 봅니다.
  *
  * 처음에 진행자 비밀번호(Vercel 환경 변수 ADMIN_PASSWORD)를 묻습니다. 비밀번호는 이 화면을 보는 동안만 메모리에 둡니다.
@@ -21,7 +21,7 @@ import {USER_IDS, participantLabel, userLink, type UserId} from '../shared/peopl
 import {PLACES} from '../shared/places';
 import {hostOf, isHostChosen, nameOf, type Person, type Room} from '../shared/room';
 import {SURVEY, answerText} from '../shared/survey';
-import {useQueryClient} from '@tanstack/react-query';
+import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {ChoiceChips, StatusChip} from '../components/chips';
 import {SURVEY_EXPORTS, downloadResults, downloadSurveyExport, feedbackState, type SurveyExportKind} from './utResults';
 import {COMMENT, RATINGS, ratingText} from '../shared/feedback';
@@ -83,16 +83,22 @@ function roomRows(room: Room) {
 
 /** 진행자 비밀번호를 묻는 화면입니다. */
 function PasswordGate({onPass}: {onPass: (password: string) => void}) {
-  const check = useRoomAction('admin');
+  const check = useMutation({
+    mutationFn: async (secret: string) => {
+      const response = await fetch('/api/session', {cache: 'no-store', headers: {'x-admin-password': secret}});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? '로그인할 수 없어요.');
+    },
+  });
   const [password, setPassword] = useState('');
   const submit = () => {
     if (!password || check.isPending) return;
-    check.mutate({action: {type: 'checkAdmin'}, password}, {onSuccess: () => onPass(password)});
+    check.mutate(password, {onSuccess: () => onPass(password)});
   };
 
   return (
-    <VStack gap={4} padding={6} width="100%" maxWidth={420}>
-      <Heading level={1}>진행자 화면</Heading>
+    <VStack gap={4} padding={6} width="100%" maxWidth={420} style={{marginBlock: 'auto'}}>
+      <Heading level={1}>플레이스 관리자</Heading>
       <Text color="secondary">진행자 비밀번호를 넣어 주세요.</Text>
       <TextInput
         type="password"
@@ -113,8 +119,9 @@ export default function AdminPage() {
   const client = useQueryClient();
   const [password, setPassword] = useState('');
   if (!password) return <PasswordGate onPass={setPassword} />;
+  const Screen = new URLSearchParams(window.location.search).has('s') ? AdminBody : Dashboard;
   return (
-    <AdminBody
+    <Screen
       password={password}
       onExit={() => {
         setPassword('');
@@ -359,7 +366,7 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
           <Text color="accent" weight="bold" size="sm">
             플레이스 에이전트 · 플로우 A
           </Text>
-          <Heading level={1}>진행자 화면</Heading>
+          <Heading level={1}>플레이스 관리자</Heading>
         </VStack>
         <HStack gap={3} vAlign="center" wrap="wrap">
           <StatusChip
@@ -561,6 +568,76 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
           </Card>
         </>
       )}
+    </VStack>
+  );
+}
+
+type SummaryRow = {rid: string; attempt: number; startedAt: number; count: number; stage: string; completed: boolean};
+
+function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
+  const [filter, setFilter] = useState('전체');
+  const summary = useQuery({
+    queryKey: ['admin-summary'],
+    queryFn: async ({signal}): Promise<SummaryRow[]> => {
+      const response = await fetch('/api/log?export=summary', {headers: {'x-admin-password': password}, cache: 'no-store', signal});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? '현황을 불러올 수 없어요.');
+      return data.rows;
+    },
+    retry: false,
+    staleTime: 30000,
+  });
+  const rows = summary.data ?? [];
+  const submitted = rows.filter(row => row.completed).length;
+  const filtered = rows.filter(row => filter === '전체' || row.completed === (filter === '제출 완료'));
+  return (
+    <VStack width="100%" maxWidth="64rem" padding={4} gap={4}>
+      <HStack wrap="wrap" vAlign="center" hAlign="between" gap={2}>
+        <VStack gap={1}>
+          <Text color="accent" weight="bold">플레이스 에이전트</Text>
+          <Heading level={1}>참여 현황</Heading>
+        </VStack>
+        <HStack gap={2}>
+          <Button label="새로고침" variant="outline" isLoading={summary.isFetching} onClick={() => void summary.refetch()} />
+          <Button label="나가기" variant="ghost" onClick={onExit} />
+        </HStack>
+      </HStack>
+      {summary.isError && <Banner status="error" title="현황을 불러올 수 없어요" description={summary.error.message} />}
+      <Card width="100%">
+        <VStack gap={4}>
+          <Text color="secondary" size="sm">최근 참여자 최대 100명 · 현재 시도 기준</Text>
+          <HStack hAlign="between" gap={2}>
+            {['전체', '진행 중', '제출 완료'].map((label, i) => (
+              <VStack key={label} gap={1} style={{flex: 1}}>
+                <Text color="secondary">{label}</Text>
+                <Text size="xl" weight="bold" color={i === 2 ? 'accent' : 'primary'}>
+                  {summary.data ? [rows.length, rows.length - submitted, submitted][i] + '명' : '–'}
+                </Text>
+              </VStack>
+            ))}
+          </HStack>
+          <ChoiceChips type="single" label="제출 상태" options={['전체', '진행 중', '제출 완료'].map(label => ({label, value: label}))}
+            value={filter} onChange={value => setFilter(value ?? '전체')} />
+          <VStack style={{maxHeight: '44dvh', overflowY: 'auto'}}>
+            {!filtered.length && <Text color="secondary">{summary.isFetching ? '불러오는 중' : '표시할 참여자가 없어요.'}</Text>}
+            {filtered.map(row => (
+              <HStack key={row.rid} vAlign="center" gap={2} hAlign="between" wrap="wrap" paddingBlock={3}
+                style={{borderBlockStart: 'thin solid var(--color-border)'}}>
+                <VStack gap={1}>
+                  <Text weight="bold">{row.rid} · {row.attempt}차</Text>
+                  <Text size="sm" color="secondary">{new Date(row.startedAt).toLocaleString('ko-KR', {dateStyle: 'short', timeStyle: 'short'})}</Text>
+                </VStack>
+                <HStack gap={2} vAlign="center">
+                  <Text size="sm">{row.count}/20</Text>
+                  <StatusChip kind={row.completed ? 'done' : 'waiting'} label={row.stage} />
+                </HStack>
+              </HStack>
+            ))}
+          </VStack>
+        </VStack>
+      </Card>
+      <SurveyExportCard password={password} />
+      <InterviewGuide />
     </VStack>
   );
 }

@@ -25,6 +25,7 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
       aria-modal="true"
       aria-labelledby="scenario-title"
       paddingInline={5}
+      onClick={event => { if (event.target === event.currentTarget) onConfirm(); }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') onConfirm();
       }}

@@ -23,9 +23,13 @@ export default function FeatureVote({value, onChange}: {value: string; onChange:
   const track = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const selected = value ? value.split(MULTI_SEPARATOR) : [];
+  const stride = (el: HTMLElement) => {
+    const [first, second] = Array.from(el.children) as HTMLElement[];
+    return second.offsetLeft - first.offsetLeft || el.clientWidth;
+  };
   const move = (i: number) => {
     const el = track.current;
-    if (el) el.scrollTo({left: el.clientWidth * i, behavior: reduced ? 'instant' : 'smooth'});
+    if (el) el.scrollTo({left: stride(el) * i, behavior: reduced ? 'instant' : 'smooth'});
   };
   return (
     <VStack gap={2}>
@@ -39,11 +43,11 @@ export default function FeatureVote({value, onChange}: {value: string; onChange:
           ))}
         </HStack>
       </HStack>
-      <HStack ref={track} role="region" aria-label="기능 예시" style={{overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none'}}
-        onScroll={({currentTarget: el}) => setIndex(Math.max(0, Math.min(features.length - 1, Math.round(el.scrollLeft / el.clientWidth))))}>
+      <HStack gap={3} ref={track} role="region" aria-label="기능 예시" style={{overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none'}}
+        onScroll={({currentTarget: el}) => setIndex(Math.max(0, Math.min(features.length - 1, Math.round(el.scrollLeft / stride(el)))))}>
         {examples.map(({icon, title, rows}, i) => (
-          <VStack key={title} gap={3} padding={4} aria-hidden={index !== i}
-            style={{flex: '0 0 100%', minWidth: 0, scrollSnapAlign: 'start', background: 'var(--color-background-muted)', borderRadius: 'var(--pa-study-radius)'}}>
+          <VStack key={title} gap={3} padding={3} aria-hidden={index !== i}
+            style={{flex: '0 0 calc(100% - var(--spacing-10))', minWidth: 0, scrollSnapAlign: 'start', background: 'var(--color-background-muted)', borderRadius: 'var(--pa-study-radius)'}}>
             <HStack gap={2} vAlign="center">
               <Icon icon={icon} color="accent" />
               <StatusChip label={features[i]} kind="done" />

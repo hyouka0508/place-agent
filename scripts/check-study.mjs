@@ -129,6 +129,15 @@ try {
   assert.equal(progress.completed, true);
   assert.equal(JSON.parse(progress.progress).phase, 'done');
   assert.deepEqual(progress.answers, answers);
+  const summary = password => logs.exportLog(backend, store, {kind: 'summary', password}, auth);
+  assert.equal((await summary('wrong')).status, 401);
+  const report = await summary(auth.password);
+  assert.equal(report.status, 200);
+  assert.ok(!report.body.includes(sid));
+  const [row] = JSON.parse(report.body).rows;
+  assert.equal(row.count, 20);
+  assert.equal(row.completed, true);
+  assert.equal(row.stage, '제출 완료');
   for (const kind of ['responses', 'codebook']) {
     const file = await logs.exportLog(backend, store, {kind, password: auth.password}, auth);
     assert.equal(file.status, 200);

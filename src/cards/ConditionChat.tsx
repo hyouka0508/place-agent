@@ -137,7 +137,7 @@ export default function ConditionChat() {
     <>
       <AppHeader
         mascotState={checking ? 'Thinking' : 'Talking'}
-        endButton={<Button variant="ghost" size="sm" label="시나리오" onClick={showScenario} />}
+        endButton={<Button variant="outline" size="sm" label="시나리오" style={{borderRadius: 'var(--pa-radius-full)', background: 'var(--color-background-body)'}} onClick={showScenario} />}
       />
       <ChatLayout
         scrollButton={null}
