@@ -287,10 +287,10 @@ function ThreadRow({summary, isNew, onClick}: {summary: ThreadSummary; isNew: bo
           <HStack style={SHRINK_0} paddingInlineEnd={0}>
             <SpeakerAvatar from="greeni" size="sm" />
             <HStack style={STACKED}>
-              <SpeakerAvatar from="minjiAgent" size="sm" />
+              <SpeakerAvatar from="minjiAgent" size="sm" hasAgentMark={false} />
             </HStack>
             <HStack style={STACKED}>
-              <SpeakerAvatar from="seoyeonAgent" size="sm" />
+              <SpeakerAvatar from="seoyeonAgent" size="sm" hasAgentMark={false} />
             </HStack>
           </HStack>
         ) : (

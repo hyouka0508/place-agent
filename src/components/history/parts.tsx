@@ -17,7 +17,7 @@ import {clockText, speakerColor, speakerName, type HistoryMessage} from './model
 type AvatarSize = 'sm' | 'md' | 32;
 
 /** 말한 사람의 아바타입니다. 그린이는 캐릭터 그림, 사람과 친구 에이전트는 이름 첫 글자입니다. */
-export function SpeakerAvatar({from, size = 32}: {from: TalkFrom; size?: AvatarSize}) {
+export function SpeakerAvatar({from, size = 32, hasAgentMark = true}: {from: TalkFrom; size?: AvatarSize; hasAgentMark?: boolean}) {
   const color = speakerColor(from);
   if (color === 'greeni') {
     return (
@@ -32,7 +32,7 @@ export function SpeakerAvatar({from, size = 32}: {from: TalkFrom; size?: AvatarS
     '--pa-avatar-bg': `var(--pa-color-person-${color}-bg)`,
     '--pa-avatar-text': `var(--pa-color-person-${color}-text)`,
   } as CSSProperties;
-  const isAgent = from === 'minjiAgent' || from === 'seoyeonAgent';
+  const isAgent = hasAgentMark && (from === 'minjiAgent' || from === 'seoyeonAgent');
   return (
     <HStack style={isAgent ? {...colors, ...AGENT_AVATAR} : colors}>
       <Avatar name={name} size={size} tooltip={false} />
@@ -49,8 +49,8 @@ export function SpeakerAvatar({from, size = 32}: {from: TalkFrom; size?: AvatarS
 const AGENT_AVATAR: CSSProperties = {position: 'relative', flexShrink: 0};
 const AGENT_MARK: CSSProperties = {
   position: 'absolute',
-  insetBlockEnd: 'calc(var(--spacing-0-5) * -1)',
-  insetInlineEnd: 'calc(var(--spacing-0-5) * -1)',
+  insetBlockEnd: 'calc(var(--spacing-1) * -1)',
+  insetInlineEnd: 'calc(var(--spacing-1) * -1)',
   borderRadius: 'var(--pa-radius-full)',
   backgroundColor: 'var(--color-accent-muted)',
   border: 'var(--spacing-0-5) solid var(--color-background-body)',
