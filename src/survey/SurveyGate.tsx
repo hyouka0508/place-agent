@@ -41,17 +41,32 @@ export default function SurveyGate({children}: {children: ReactNode}) {
   const query = useRoomQuery('me');
   const room = query.data;
   const sid = currentSid();
-  // ?survey=off: 설문 없이 앱만 봅니다(팀 검수·시연 연습용). 기록은 그대로 남습니다.
-  if (new URLSearchParams(window.location.search).get('survey') === 'off') return <>{children}</>;
   // 1판 방이나 아직 불러오는 중이면 앱(불러오는 화면)을 그대로 둡니다.
   if (!room?.session || !sid) return <>{children}</>;
   const {attempt, cell} = room.session;
+  // ?survey=off: 설문 없이 앱만 봅니다(팀 검수·시연 연습용). 화면 기록은 그대로 서버에 남깁니다.
+  if (new URLSearchParams(window.location.search).get('survey') === 'off') {
+    return (
+      <LogOnly key={`${sid}:${attempt}`} attempt={attempt}>
+        {children}
+      </LogOnly>
+    );
+  }
   const order: SurveyOrder = {evFirst: cell.evFirst, cnFirst: cell.cnFirst, rgFirst: cell.rgFirst, flLeft: cell.flLeft};
   return (
     <Gate key={`${sid}:${attempt}`} sid={sid} attempt={attempt} order={order} room={room}>
       {children}
     </Gate>
   );
+}
+
+/** 설문 없이 기록만 켭니다. 시도 번호가 있어야 logEvent가 서버로 보냅니다. */
+function LogOnly({attempt, children}: {attempt: number; children: ReactNode}) {
+  useEffect(() => {
+    setLogAttempt(attempt);
+    return () => setLogAttempt(null);
+  }, [attempt]);
+  return <>{children}</>;
 }
 
 type GateProps = {sid: string; attempt: number; order: SurveyOrder; room: Room; children: ReactNode};
