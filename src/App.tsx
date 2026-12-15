@@ -2,6 +2,7 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {lazy, Suspense} from 'react';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import Participant from './pages/Participant';
+import SurveyGate from './survey/SurveyGate';
 
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 
@@ -44,7 +45,10 @@ export default function App() {
           backgroundColor: 'var(--color-background-body)',
           overflow: 'hidden',
         }}>
-        <Participant me="me" />
+        {/* 앱 안 설문(C6)이 응답자 화면을 감쌉니다. ?survey=off면 앱만 보입니다. */}
+        <SurveyGate>
+          <Participant me="me" />
+        </SurveyGate>
       </VStack>
     </VStack>
   );

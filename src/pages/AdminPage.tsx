@@ -23,7 +23,7 @@ import {hostOf, isHostChosen, nameOf, type Person, type Room} from '../shared/ro
 import {SURVEY, answerText} from '../shared/survey';
 import {useQueryClient} from '@tanstack/react-query';
 import {ChoiceChips, StatusChip} from '../components/chips';
-import {downloadResults, feedbackState} from './utResults';
+import {SURVEY_EXPORTS, downloadResults, downloadSurveyExport, feedbackState, type SurveyExportKind} from './utResults';
 import {COMMENT, RATINGS, ratingText} from '../shared/feedback';
 import {INTERVIEW} from '../shared/interview';
 import {useRoomAction, useRoomQuery} from '../state/room';
@@ -283,6 +283,54 @@ function InterviewGuide() {
   );
 }
 
+/** 2판 앱 안 설문 결과를 모든 응답자 기준으로 내려받습니다(C6). 파일은 survey/analysis.py에 그대로 넣습니다. */
+function SurveyExportCard({password}: {password: string}) {
+  const [busy, setBusy] = useState<SurveyExportKind>();
+  const [message, setMessage] = useState<{isError: boolean; text: string}>();
+  const save = async (kind: SurveyExportKind, label: string) => {
+    setBusy(kind);
+    setMessage(undefined);
+    try {
+      await downloadSurveyExport(kind, password);
+      setMessage({isError: false, text: `${label} 파일을 저장했어요.`});
+    } catch (error) {
+      setMessage({isError: true, text: `${label} 파일을 받지 못했어요. ${(error as Error).message}`});
+    } finally {
+      setBusy(undefined);
+    }
+  };
+  return (
+    <Card width="100%">
+      <VStack gap={3}>
+        <VStack gap={1}>
+          <Heading level={2}>앱 안 설문 결과</Heading>
+          <Text color="secondary">
+            모든 응답자의 답과 행동 기록이에요. 다섯 파일을 한 폴더에 받아 analysis.py에 넣으면 분석표가 나와요.
+          </Text>
+        </VStack>
+        <HStack gap={2} wrap="wrap">
+          {SURVEY_EXPORTS.map(({kind, label, description}) => (
+            <Button
+              key={kind}
+              variant={kind === 'responses' ? 'primary' : 'secondary'}
+              label={label}
+              tooltip={description}
+              isLoading={busy === kind}
+              isDisabled={busy !== undefined}
+              onClick={() => void save(kind, label)}
+            />
+          ))}
+        </HStack>
+        {message && (
+          <Text size="sm" color={message.isError ? 'primary' : 'secondary'} role="status">
+            {message.text}
+          </Text>
+        )}
+      </VStack>
+    </Card>
+  );
+}
+
 function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
   const query = useRoomQuery({password});
   const room = query.data;
@@ -336,6 +384,7 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
         />
       )}
       {action.isError && <Banner status="error" title="변경하지 못했어요" description={action.error.message} />}
+      <SurveyExportCard password={password} />
       {room && !disconnected && (
         <>
           <Card width="100%">
