@@ -59,7 +59,7 @@ npx tsc -p tsconfig.server.json --noEmit
 2. 응답자는 시나리오 한 화면 → 사전 문항 → 비교 화면 → 시연 → 사후 문항 순서로 간다. 시연이 끝나면(예약 신청 2.5초 뒤) "설문 이어 가기" 시트가 뜬다.
 3. 진행자는 `/?user=admin`에서 비밀번호를 넣고 '앱 안 설문 결과' 카드의 버튼으로 `responses`, `events`, `stages`, `codebook`, `key`를 내려받는다.
 4. 분석: `python3 survey/analysis.py --data place-agent-responses.csv --events place-agent-events.csv --key key.json --codebook CODEBOOK-V2.csv --out out`
-5. 진행자 화면에는 응답을 지우는 기능이 없다. '전체 초기화'는 현황판만 비우고 예전 답은 CSV에 그대로 남긴다. 그래서 링크를 보내기 직전에 마지막 시험 응답자 번호(rid)와 시각을 적어 두고, 분석할 때는 그보다 큰 rid만 쓴다. Vercel 미리보기 배포도 같은 Upstash 저장소를 쓰므로, 미리보기에서 시험한 응답도 진행자 CSV에 섞인다.
+5. 2026-12-16부터 진행자 화면의 '전체 초기화'는 모든 응답자의 설문 답, 화면 기록, 서버 기록을 영구히 지운다('전체 초기화'를 직접 입력해야 실행). 진행 중인 사람의 답도 지워지므로 링크를 보낸 뒤에는 쓰지 않고, 쓰기 전에 CSV를 내려받는다. 개별 초기화는 예전처럼 이전 시도를 남긴다. Vercel 미리보기 배포도 같은 Upstash 저장소를 쓰므로, 미리보기에서 시험한 응답도 진행자 CSV에 섞이고 전체 초기화로 함께 지워진다.
 6. 설문 없이 앱만 보여 줄 때는 `https://place-agent.vercel.app/?survey=off`를 쓴다. 이때도 화면 기록은 남는다.
 
 ## 4. 장소 사진 정책과 삭제 원칙

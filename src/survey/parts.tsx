@@ -70,7 +70,7 @@ export function SurveyFrame({section, ratio, onBack, footer, children}: SurveyFr
   };
   return (
     <VStack height="100%">
-      <HStack height={52} paddingInline={4} hAlign="between" vAlign="center">
+      <HStack height={52} paddingInline={4} hAlign="between" vAlign="center" style={{paddingBlockStart: 'env(safe-area-inset-top, 0px)', boxSizing: 'content-box'}}>
         {onBack ? (
           <Button variant="ghost" isIconOnly label="이전 질문" icon={<Icon icon={ChevronLeft} size="lg" />} onClick={onBack} />
         ) : (

@@ -27,7 +27,8 @@ import {PlaceFooter} from './placeDetail/parts';
 import {PhotoViewer} from './placeDetail/PhotoViewer';
 
 const SCROLL: CSSProperties = {flex: '1 1 0', minHeight: 0, overflowY: 'auto', backgroundColor: 'var(--color-background-surface)'};
-const TOP_BAR: CSSProperties = {height: 'var(--pa-header-height)', flexShrink: 0, backgroundColor: 'var(--color-background-surface)'};
+// 홈 화면에 추가해 열거나 상단이 가려지는 기기에서도 뒤로 가기 버튼이 상태 표시줄 아래에 오게 안전 영역만큼 띄웁니다(2026-12-16 검수).
+const TOP_BAR: CSSProperties = {height: 'var(--pa-header-height)', flexShrink: 0, paddingBlockStart: 'env(safe-area-inset-top, 0px)', boxSizing: 'content-box', backgroundColor: 'var(--color-background-surface)'};
 const TAB_BAR: CSSProperties = {
   position: 'sticky',
   insetBlockStart: 0,

@@ -416,7 +416,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
           <VStack>
             {canStart && (
               <VStack paddingInline={1} paddingBlockStart={2}>
-                <VoteStartButton count={currentPlaces(room).length} />
+                <VoteStartButton count={currentPlaces(room).length} isFixed />
               </VStack>
             )}
             <ChatInput onSubmit={(text) => send({type: 'say', text})} isDisabled={isSending || pending !== undefined} />

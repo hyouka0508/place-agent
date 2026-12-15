@@ -83,7 +83,7 @@ function EntryScreen({person, send, isSending}: StepProps) {
   return (
     <VStack height="100%" style={ENTRY_BODY}>
       <VStack style={ENTRY_GRADIENT} />
-      <HStack height={52} paddingInline={4} hAlign="between" vAlign="center">
+      <HStack height={52} paddingInline={4} hAlign="between" vAlign="center" style={{paddingBlockStart: 'env(safe-area-inset-top, 0px)', boxSizing: 'content-box'}}>
         <Text style={ENTRY_TITLE}>플레이스 에이전트</Text>
         <ActionChip label="시나리오" onClick={study.showScenario} />
       </HStack>

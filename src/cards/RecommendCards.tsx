@@ -205,14 +205,17 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
 /* ---------- D03, D04 추천 ---------- */
 
 /** '후보 N곳 비교하고 투표하기' 버튼입니다. 세 사람 조건이 모두 모인 뒤에만 보입니다. */
-export function VoteStartButton({count}: {count: number}) {
+/**
+ * 대화 안에서는 카드 버튼과 같은 md(40, 14 Bold)로, 입력창 자리에 고정해 둘 때만 lg(52)로 그립니다(2026-12-16 검수: 대화 안의 lg가 너무 커 보였음).
+ */
+export function VoteStartButton({count, isFixed = false}: {count: number; isFixed?: boolean}) {
   const {room, me, send, isSending} = useChat();
   const person = room.people[me];
   const isWaitingWiden = room.rejected !== undefined && room.widened === undefined;
   const isWaitingRequest = !room.regionFirst && room.request?.state === 'shown';
   // 서연 조건을 기다리는 동안에는 버튼을 끄고 안내 한 줄만 둡니다. 눌러서 같은 안내 말이 두 번 쌓이지 않게 합니다(V1 검토 8).
   const isWaitingLast = room.recommend === 'provisional' && room.voting === 'none';
-  const isDisabled = person.voteStarted || room.voting === 'revote' || room.voting === 'done' || isWaitingWiden || isWaitingLast || isSending;
+  const isDisabled = person.voteStarted || room.voting === 'revote' || room.voting === 'done' || isWaitingWiden || isWaitingLast;
   return (
     <VStack gap={2}>
       {room.voting === 'open' && !person.voteStarted && (
@@ -229,11 +232,12 @@ export function VoteStartButton({count}: {count: number}) {
         </Text>
       )}
       <Button
-        size="lg"
+        size={isFixed ? 'lg' : 'md'}
         variant="primary"
         label={`후보 ${count}곳 비교하고 투표하기`}
         width="100%"
         isDisabled={isDisabled || isWaitingRequest}
+        isLoading={isSending && !isDisabled && !isWaitingRequest}
         onClick={() => send({type: 'startVote'})}
       />
     </VStack>

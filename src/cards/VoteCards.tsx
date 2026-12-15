@@ -37,22 +37,18 @@ import {placePhoto, useIsLatest} from './cardHelpers';
 
 function VoteToggle({place, isVoted, isDisabled}: {place: PlaceId; isVoted: boolean; isDisabled: boolean}) {
   const {send} = useChat();
+  // 옆의 '상세보기'와 같이 width 100%로 두어 줄을 반씩 나눕니다. 예전에는 flex 1(기준 너비 0)이라
+  // 상세보기만 남고 이 버튼은 28px로 찌그러졌습니다(2026-12-16 검수). 글자 크기와 굵기는 테마의 size sm(14 Bold)을 그대로 씁니다.
   return (
     <Button
       size="sm"
       variant={isVoted ? 'primary' : 'soft'}
       label={isVoted ? '투표함' : '투표하기'}
-      style={{flex: 1}}
+      width="100%"
+      icon={isVoted ? <Icon icon={Check} size="sm" color="inherit" /> : undefined}
       isDisabled={isDisabled}
-      onClick={() => send({type: 'toggleVote', place})}>
-      {/* SEED Small 버튼: 아이콘과 글자 사이 4, 글자 14 Bold */}
-      <HStack gap={1} vAlign="center">
-        {isVoted && <Icon icon={Check} size="sm" color="inherit" />}
-        <Text type="label" size="base" weight="bold" color="inherit">
-          {isVoted ? '투표함' : '투표하기'}
-        </Text>
-      </HStack>
-    </Button>
+      onClick={() => send({type: 'toggleVote', place})}
+    />
   );
 }
 
@@ -61,7 +57,8 @@ export function VotingCandidates() {
   const {room, me, send, isSending} = useChat();
   const person = room.people[me];
   const places = currentPlaces(room);
-  const canVote = room.voting === 'open' && !person.voteDone && !isSending;
+  // 보내는 동안 모든 투표 버튼이 흐려지지 않도록 isSending은 넣지 않습니다. 같은 행동이 겹치면 reducer가 막습니다.
+  const canVote = room.voting === 'open' && !person.voteDone;
   const people = voters(room);
   const done = people.filter((id) => room.people[id].voteDone);
   const waiting = people.filter((id) => !room.people[id].voteDone);
@@ -78,7 +75,7 @@ export function VotingCandidates() {
             rank={index + 1}
             isVoted={isVoted}
             hasChange={false}
-            action={<VoteToggle place={item.place} isVoted={isVoted} isDisabled={!canVote} />}
+            action={person.voteDone ? undefined : <VoteToggle place={item.place} isVoted={isVoted} isDisabled={!canVote} />}
           />
         );
       })}
@@ -88,7 +85,8 @@ export function VotingCandidates() {
           end={waiting.length > 0 ? `${waiting.map((id) => nameOf(room, id)).join(', ')} 대기 중` : '모두 완료'}
         />
       )}
-      {person.voteDone && room.voting === 'open' && (
+      {/* 결과가 이미 나왔으면 reducer가 바꾸기를 받지 않으므로 버튼도 숨깁니다. */}
+      {person.voteDone && room.voting === 'open' && !room.voteResult && (
         <CardButton variant="outline" label="투표 바꾸기" isDisabled={isSending} onClick={() => send({type: 'changeVote'})} />
       )}
     </VStack>

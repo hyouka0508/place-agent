@@ -205,8 +205,9 @@ export function createModel(env: ModelEnv, extra: ExtraSettings = {}): ModelSetu
     // Gemini는 생각하는 토큰도 출력 한도에 셉니다. medium에서 답이 잘리지 않도록 넉넉히 둡니다.
     maxOutputTokens: 6000,
     // medium 생각 단계는 첫 글자가 늦게 옵니다. 너무 빨리 끊으면 규칙 답(답을 만들지 못했어요)으로 떨어집니다.
-    intentTimeoutMs: 15_000,
-    answerTimeoutMs: 30_000,
+    // 2026-12-16: 실제 서비스는 flash-lite(minimal)로 대개 1~2초지만 가끔 20초가 걸립니다. 오래 기다리기보다 OpenAI로 넘기도록 12초에 끊습니다.
+    intentTimeoutMs: 12_000,
+    answerTimeoutMs: 25_000,
   };
 }
 

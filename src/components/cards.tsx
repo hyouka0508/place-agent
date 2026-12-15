@@ -116,7 +116,7 @@ export function StatusBand({title, description, end}: {title: string; descriptio
   if (end) {
     return (
       <Card variant="band" width="100%">
-        <HStack hAlign="between" vAlign="center" gap={2}>
+        <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap" style={{wordBreak: 'keep-all'}}>
           <Text weight="bold" color="primary">
             {title}
           </Text>

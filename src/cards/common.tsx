@@ -79,7 +79,7 @@ export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: 
               <HStack gap={1} vAlign="center">
                 {sources.slice(0, 3).map(key => <Icon key={key} icon={evidenceIcons[key]} size="sm" color="inherit" />)}
                 {sources.length > 3 && <Text size="sm" color="inherit">외 {sources.length - 3}개</Text>}
-                <Text color="inherit" weight="bold" size="sm">추천 근거</Text>
+                <Text color="inherit" weight="bold" size="base">추천 근거</Text>
               </HStack>
             </CardButton>
           )}
