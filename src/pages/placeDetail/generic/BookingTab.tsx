@@ -62,7 +62,7 @@ export default function BookingTab() {
       <VStack paddingInline={4}>
         <NoteBox>
           <Text size="sm" weight="bold" style={tone.text}>
-            예약 시 확인해 주세요!
+            예약 전에 확인해 주세요
           </Text>
           <Text size="sm" style={tone.mid}>
             {record.booking?.confirmType === 'instant'
