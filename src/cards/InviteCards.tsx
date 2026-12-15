@@ -6,7 +6,7 @@
  * - InvitationCard (B03 초대 수락, 동행자): 수락하기와 거절하기
  * - InviteStatusCard (B04 초대 현황, 주최자): 동행자가 응답하면 바로 바뀝니다.
  */
-import {ActionChip} from '../components/ActionChip';
+import {CardButton} from '../components/ActionChip';
 import {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -62,7 +62,7 @@ export function MeetingSummaryCard() {
       <VStack gap={5}>
         <CardTitle title="만남 요약" description="동행자 두 분을 초대하면 각자 조건을 보낼 수 있어요." />
         <MeetingRows />
-        <ActionChip variant="primary" label="초대하기" width="100%" onClick={() => setIsSheetOpen(true)}>
+        <CardButton variant="primary" label="초대하기" width="100%" onClick={() => setIsSheetOpen(true)}>
           {/* SEED Medium 버튼: 아이콘 16, 아이콘과 글자 사이 6, 글자 14 Bold */}
           <HStack gap={1.5} vAlign="center">
             <img src={uiImages.userPlus} alt="" width={16} height={16} />
@@ -70,7 +70,7 @@ export function MeetingSummaryCard() {
               초대하기
             </Text>
           </HStack>
-        </ActionChip>
+        </CardButton>
       </VStack>
       <InviteSheet isOpen={isSheetOpen} onOpenChange={setIsSheetOpen} />
     </Card>
@@ -158,14 +158,14 @@ export function InvitationCard() {
         {isPending && confirmDecline && <Text>거절하면 모임에서 빠져요. 추천이 시작되기 전까지 다시 참여할 수 있어요.</Text>}
         {isPending ? (
           <ButtonRow>
-            <ActionChip
+            <CardButton
               variant="secondary"
               label={confirmDecline ? '거절 확정' : '거절하기'}
               width="100%"
               isDisabled={isSending}
               onClick={() => confirmDecline ? send({type: 'respondInvite', accept: false}) : setConfirmDecline(true)}
             />
-            <ActionChip
+            <CardButton
               variant="primary"
               label={confirmDecline ? '돌아가기' : '수락하기'}
               width="100%"
@@ -174,10 +174,10 @@ export function InvitationCard() {
             />
           </ButtonRow>
         ) : invite === 'declined' && room.recommend === 'none' ? (
-          <ActionChip variant="secondary" label="다시 참여하기" width="100%" isDisabled={isSending}
+          <CardButton variant="secondary" label="다시 참여하기" width="100%" isDisabled={isSending}
             onClick={() => send({type: 'respondInvite', accept: true})} />
         ) : (
-          <ActionChip variant="secondary" label={invite === 'declined' ? '거절했어요' : '수락했어요'} width="100%" isDisabled />
+          <CardButton variant="secondary" label={invite === 'declined' ? '거절했어요' : '수락했어요'} width="100%" isDisabled />
         )}
       </VStack>
     </Card>

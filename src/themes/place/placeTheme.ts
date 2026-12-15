@@ -294,6 +294,12 @@ export const placeTheme = defineTheme({
     '--pa-header-top': 'calc(var(--spacing-2) + env(safe-area-inset-top, 0px))',
     '--pa-chat-top': 'calc(113px + var(--pa-header-top))', // 대화가 시작하는 위치 (캐릭터와 이름표가 헤더 아래로 넘침)
     '--pa-composer-height': '104px', // 입력 영역 높이 (위 16, 입력창 48, 아래 40)
+    // 화면 아래 고정 버튼 영역의 아래 여백입니다(2026-12-16 설문 준비). 아이폰 홈 막대 자리(안전 영역)가 16보다 크면 그만큼, 아니면 16을 둡니다.
+    // 대화 입력창, 투표 완료, 사후 설문, 예약 내역, 시트 버튼이 모두 이 값을 씁니다. 여백을 따로 더하지 않습니다.
+    '--pa-cta-bottom': 'max(var(--spacing-4), env(safe-area-inset-bottom, 0px))',
+    // 대화 밖 제안 칩(추가 후보 받기, 추천 문장): 네이버 플레이스 필터 칩처럼 흰 바탕에 1px 선, 높이 34, 글자 14 Medium.
+    // 카드 안 버튼(모서리 8, 높이 40)과 모양으로 구분합니다(2026-12-16 설문 준비).
+    '--pa-chip-height': '34px',
   },
 
   adaptations: {
@@ -479,6 +485,21 @@ export const placeTheme = defineTheme({
         color: 'var(--color-text-accent)',
         fontSize: 'var(--font-size-sm)',
         fontWeight: 'var(--font-weight-bold)',
+      },
+      // 대화 밖 제안 칩 (추가 후보 받기, 추천 문장): 알약 모양, 높이 34, 흰 바탕에 1px 선, 글자 14 Medium(2026-12-16).
+      // 카드 안에서 카드 내용에 대해 하는 일은 모서리 8의 버튼(sm·md)으로, 대화를 이어 가는 선택은 이 칩으로 씁니다.
+      // 늘 작은 크기(sm)로 씁니다(ActionChip). 크기 값은 크기와 겹치는 규칙에 둡니다.
+      'size:sm+variant:suggest': {
+        height: 'var(--pa-chip-height)',
+        paddingInline: '14px',
+        borderRadius: 'var(--pa-radius-full)',
+        backgroundColor: 'var(--color-background-surface)',
+        borderColor: 'var(--color-border)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        color: 'var(--color-text-primary)',
+        fontSize: 'var(--font-size-base)',
+        fontWeight: 'var(--font-weight-medium)',
       },
       // 헤더의 원형 유리 버튼 (메뉴): 지름 48. 유리 모양은 위의 --pa-glass-* 값입니다(2026-12-07 팀 요청).
       'variant:float': {
@@ -690,6 +711,11 @@ export const placeTheme = defineTheme({
         borderTopLeftRadius: 'var(--radius-page)',
         borderTopRightRadius: 'var(--radius-page)',
         maxWidth: 'var(--pa-sheet-max-width)',
+        // 시트는 화면 틀 밖(문서 맨 끝)에 그려지므로 틀의 규칙(아래 stack)을 받지 못합니다. 시트는 응답자 화면에만 있어 바로 숨깁니다.
+        scrollbarWidth: 'none',
+        ':is(*) *': {scrollbarWidth: 'none'},
+        ':is(*)::-webkit-scrollbar': {display: 'none'},
+        ':is(*) *::-webkit-scrollbar': {display: 'none'},
       },
     },
 
@@ -704,7 +730,13 @@ export const placeTheme = defineTheme({
 
     // 음식점 상세 화면의 누를 수 있는 줄, 카드, 칩(Pressable)입니다. data-astryx-pressable이 붙은 Stack에만 겁니다.
     stack: {
-      base: {':is([data-astryx-press], :active):is([data-astryx-pressable]):not(:disabled)': {transform: 'scale(var(--pa-press-scale-card))'}},
+      base: {
+        // 넘기는 영역의 스크롤 막대: 응답자 화면 틀(src/App.tsx의 data-pa-frame) 안에서는 막대를 숨기고 넘기기는 그대로 둡니다.
+        // 데스크톱 브라우저에서 600px 틀 안에 회색 막대가 보이던 문제(2026-12-16). 진행자 화면은 틀 밖이라 막대가 보입니다.
+        ':is([data-pa-frame]) *': {scrollbarWidth: 'none'},
+        ':is([data-pa-frame]) *::-webkit-scrollbar': {display: 'none'},
+        ':is([data-astryx-press], :active):is([data-astryx-pressable]):not(:disabled)': {transform: 'scale(var(--pa-press-scale-card))'},
+      },
     },
 
     // 음식점 상세 화면의 탭 줄(이 앱에서 TabList는 이 화면에만 씁니다). 캡처 속 네이버 플레이스 탭과 같은 모양입니다.

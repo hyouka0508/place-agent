@@ -8,7 +8,7 @@
  */
 import {Icon} from '@astryxdesign/core/Icon';
 import {Ban, Car, LockKeyhole, MapPin, TrainFront, Utensils, Wallet} from 'lucide-react';
-import {ActionChip} from '../components/ActionChip';
+import {CardButton} from '../components/ActionChip';
 import type {CSSProperties, ReactNode} from 'react';
 import {Card} from '@astryxdesign/core/Card';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -32,7 +32,7 @@ export function DetailButton({place}: {place: PlaceId}) {
   const {openDetail} = useChat();
   // 2판(C5)부터 모든 가게가 상세를 엽니다. 상세 화면(getPlaceDetail)이 가게를 고르고, 없는 가게면 안내를 보여 줍니다.
   return (
-    <ActionChip size="sm" variant="outline" label="상세보기" width="100%" onClick={() => openDetail(place as PlaceDetailKey)} />
+    <CardButton size="sm" variant="outline" label="상세보기" onClick={() => openDetail(place as PlaceDetailKey)} />
   );
 }
 
@@ -45,6 +45,9 @@ type PlaceCandidateProps = {
   /** 순위 변화 칩을 보여 줄지 정합니다. */
   hasChange?: boolean;
 };
+
+// '추천 근거' 버튼은 아이콘 수만큼 길어지므로 글자 너비 그대로 두고, '상세보기'가 남은 너비를 채웁니다.
+const NO_SHRINK: CSSProperties = {flexShrink: 0};
 
 const evidenceIcons = {start: MapPin, transport: TrainFront, budget: Wallet, foods: Utensils, avoid: Ban, parking: Car, hidden: LockKeyhole};
 
@@ -72,13 +75,13 @@ export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: 
         <>
           <DetailButton place={item.place} />
           {action ?? (
-            <ActionChip variant="soft" label="추천 근거" onClick={showReasons}>
+            <CardButton size="sm" variant="soft" label="추천 근거" width="fit-content" style={NO_SHRINK} onClick={showReasons}>
               <HStack gap={1} vAlign="center">
                 {sources.slice(0, 3).map(key => <Icon key={key} icon={evidenceIcons[key]} size="sm" color="inherit" />)}
                 {sources.length > 3 && <Text size="sm" color="inherit">외 {sources.length - 3}개</Text>}
                 <Text color="inherit" weight="bold" size="sm">추천 근거</Text>
               </HStack>
-            </ActionChip>
+            </CardButton>
           )}
         </>
       }

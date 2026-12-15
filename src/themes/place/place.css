@@ -433,6 +433,8 @@
     --pa-header-top: calc(var(--spacing-2) + env(safe-area-inset-top, 0px));
     --pa-chat-top: calc(113px + var(--pa-header-top));
     --pa-composer-height: 104px;
+    --pa-cta-bottom: max(var(--spacing-4), env(safe-area-inset-bottom, 0px));
+    --pa-chip-height: 34px;
   }
 
   :scope {
@@ -645,6 +647,20 @@
     color: var(--color-text-accent);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
+  }
+
+  .astryx-button[data-size="sm"][data-variant="suggest"] {
+    height: var(--pa-chip-height);
+    padding-inline: 14px;
+    border-radius: var(--pa-radius-full);
+    background-color: var(--color-background-surface);
+    border-color: var(--color-border);
+    border-width: 1px;
+    border-style: solid;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    --_button-radius: var(--pa-radius-full);
   }
 
   .astryx-button[data-variant="float"] {
@@ -1209,11 +1225,32 @@
     border-top-left-radius: var(--radius-page);
     border-top-right-radius: var(--radius-page);
     max-width: var(--pa-sheet-max-width);
+    scrollbar-width: none;
+  }
+
+  .astryx-bottom-sheet:is(*) * {
+    scrollbar-width: none;
+  }
+
+  .astryx-bottom-sheet:is(*)::-webkit-scrollbar {
+    display: none;
+  }
+
+  .astryx-bottom-sheet:is(*) *::-webkit-scrollbar {
+    display: none;
   }
 
   .astryx-chat-message-list {
     padding-block-start: calc(var(--pa-chat-top) - var(--spacing-4));
     padding-inline: 0;
+  }
+
+  .astryx-stack:is([data-pa-frame]) * {
+    scrollbar-width: none;
+  }
+
+  .astryx-stack:is([data-pa-frame]) *::-webkit-scrollbar {
+    display: none;
   }
 
   @media not all and (pointer: coarse) {

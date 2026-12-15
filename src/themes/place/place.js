@@ -348,7 +348,9 @@ export const placeTheme = {
     "--pa-sheet-max-width": "var(--pa-frame-width)",
     "--pa-header-top": "calc(var(--spacing-2) + env(safe-area-inset-top, 0px))",
     "--pa-chat-top": "calc(113px + var(--pa-header-top))",
-    "--pa-composer-height": "104px"
+    "--pa-composer-height": "104px",
+    "--pa-cta-bottom": "max(var(--spacing-4), env(safe-area-inset-bottom, 0px))",
+    "--pa-chip-height": "34px"
   },
   __localTokenOwners: {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral",
@@ -474,7 +476,9 @@ export const placeTheme = {
     "--pa-sheet-max-width": "place",
     "--pa-header-top": "place",
     "--pa-chat-top": "place",
-    "--pa-composer-height": "place"
+    "--pa-composer-height": "place",
+    "--pa-cta-bottom": "place",
+    "--pa-chip-height": "place"
   },
   __localTokenLineage: ["neutral","place"],
   components: {
@@ -662,6 +666,18 @@ export const placeTheme = {
         "color": "var(--color-text-accent)",
         "fontSize": "var(--font-size-sm)",
         "fontWeight": "var(--font-weight-bold)"
+      },
+      "size:sm+variant:suggest": {
+        "height": "var(--pa-chip-height)",
+        "paddingInline": "14px",
+        "borderRadius": "var(--pa-radius-full)",
+        "backgroundColor": "var(--color-background-surface)",
+        "borderColor": "var(--color-border)",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "color": "var(--color-text-primary)",
+        "fontSize": "var(--font-size-base)",
+        "fontWeight": "var(--font-weight-medium)"
       },
       "variant:float": {
         "backgroundColor": "var(--pa-glass-bg)",
@@ -1104,7 +1120,17 @@ export const placeTheme = {
       "base": {
         "borderTopLeftRadius": "var(--radius-page)",
         "borderTopRightRadius": "var(--radius-page)",
-        "maxWidth": "var(--pa-sheet-max-width)"
+        "maxWidth": "var(--pa-sheet-max-width)",
+        "scrollbarWidth": "none",
+        ":is(*) *": {
+          "scrollbarWidth": "none"
+        },
+        ":is(*)::-webkit-scrollbar": {
+          "display": "none"
+        },
+        ":is(*) *::-webkit-scrollbar": {
+          "display": "none"
+        }
       }
     },
     "chat-message-list": {
@@ -1115,6 +1141,12 @@ export const placeTheme = {
     },
     "stack": {
       "base": {
+        ":is([data-pa-frame]) *": {
+          "scrollbarWidth": "none"
+        },
+        ":is([data-pa-frame]) *::-webkit-scrollbar": {
+          "display": "none"
+        },
         ":is([data-astryx-press], :active):is([data-astryx-pressable]):not(:disabled)": {
           "transform": "scale(var(--pa-press-scale-card))"
         }

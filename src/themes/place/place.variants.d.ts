@@ -15,6 +15,7 @@ declare module '@astryxdesign/core/Button' {
     'soft': true;
     'chip': true;
     'more': true;
+    'suggest': true;
     'float': true;
     'send': true;
   }

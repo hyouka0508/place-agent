@@ -62,10 +62,39 @@ export function InfoRow({label, value, size = 'md', weight = 'bold', isValueMute
   );
 }
 
-/** 버튼마다 width="100%"를 주면 줄 안에서 같은 너비로 나뉩니다. */
+/*
+ * 화면 맨 아래 버튼 띠입니다. 휴대폰 틀 흐름의 마지막 줄로 두어 틀 바닥에 딱 붙고(창에 고정하지 않음),
+ * 아래 여백은 --pa-cta-bottom 하나로 맞춥니다: 홈 막대가 없으면 16, 있으면 그 높이(아이폰 34)만큼만 띄웁니다.
+ * 사파리에서 버튼이 바닥에서 떠 보이던 문제를 막으려고 모든 하단 버튼이 이 띠를 씁니다(2026-12-16 설문 전 정리 1).
+ */
+const BOTTOM_CTA: CSSProperties = {
+  flexShrink: 0,
+  paddingBlockEnd: 'var(--pa-cta-bottom)',
+  backgroundColor: 'var(--color-background-body)',
+};
+const BOTTOM_CTA_DIVIDER: CSSProperties = {...BOTTOM_CTA, borderBlockStart: 'var(--border-width) solid var(--color-border)'};
+
+/** 안에는 Button size="lg" width="100%"를 둡니다. hint는 버튼 위 한 줄 안내입니다. */
+export function BottomCTA({children, hint, hasDivider = false}: {children: ReactNode; hint?: string; hasDivider?: boolean}) {
+  return (
+    <VStack gap={2} hAlign="center" paddingInline={4} paddingBlockStart={3} style={hasDivider ? BOTTOM_CTA_DIVIDER : BOTTOM_CTA}>
+      {hint && (
+        <Text size="sm" color="secondary">
+          {hint}
+        </Text>
+      )}
+      {children}
+    </VStack>
+  );
+}
+
+/**
+ * 버튼마다 width="100%"를 주면 줄 안에서 같은 너비로 나뉩니다. 버튼 글이 길면 말줄임으로 줄어들므로 줄을 넘기지 않습니다.
+ * 전에는 가로로 넘기는 영역(overflowX auto)이라, 카드 안에서 버튼 줄만 옆으로 밀리는 일이 있어 뺐습니다(2026-12-16 설문 전 정리 2).
+ */
 export function ButtonRow({children, gap = 2}: {children: ReactNode; gap?: 2 | 3}) {
   return (
-    <HStack gap={gap} vAlign="center" style={{overflowX: 'auto', scrollbarWidth: 'none'}}>
+    <HStack gap={gap} vAlign="center">
       {children}
     </HStack>
   );

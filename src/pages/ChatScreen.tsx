@@ -10,20 +10,19 @@
  *   GPT 답은 스스로 '답을 쓰고 있어요'를 보여 주므로 점 세 개 없이 바로 나타납니다.
  */
 import {reminderRoute} from '../cards/v2helpers';
-import {ActionChip} from '../components/ActionChip';
-import {useEffect, useRef, type CSSProperties, type ReactNode} from 'react';
+import {ActionChip, SuggestionRow} from '../components/ActionChip';
+import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {useReducedMotion} from 'motion/react';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
 import {Markdown} from '@astryxdesign/core/Markdown';
 import {Button} from '@astryxdesign/core/Button';
-import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {useStudy} from '../survey/studyContext';
 import AppHeader from '../components/AppHeader';
 import {logEvent} from '../survey/log';
 import ChatInput from '../components/ChatInput';
-import {NoticeBand} from '../components/cards';
+import {BottomCTA, NoticeBand} from '../components/cards';
 import {CardReveal, MotionEntry, MotionPart, TypedText, TypingDots} from '../components/chatMotion';
 import {cardRevealMs, typingMs, useReveal} from '../components/useReveal';
 import {useChatCovered} from '../components/chatCover';
@@ -161,8 +160,11 @@ const shownSuggestions = new Set<number>();
 
 function Suggestions({entryId, items}: {entryId: number; items: string[]}) {
   const {room, me, send, isSending} = useChat();
+  const {enabled} = useStudy();
   const feed = room.people[me].feed;
-  const isLatest = feed[feed.length - 1]?.id === entryId;
+  // 예약이 끝나 사후 설문 버튼이 나오면 다른 할 일을 권하지 않습니다(설문 버튼 하나만 남김, 2026-12-16 설문 전 정리 8).
+  const isOver = enabled && room.reservation?.status === 'confirmed';
+  const isLatest = feed[feed.length - 1]?.id === entryId && !isOver;
   useEffect(() => {
     // 에이전트가 먼저 건넨 제안(D6 보이기 조건)입니다. 한 말에 한 번만 남깁니다.
     if (!isLatest || shownSuggestions.has(entryId)) return;
@@ -171,12 +173,11 @@ function Suggestions({entryId, items}: {entryId: number; items: string[]}) {
   }, [isLatest, entryId]);
   if (!isLatest) return null;
   return (
-    <HStack gap={2} style={{overflowX: 'auto', scrollbarWidth: 'none'}}>
+    // 대화를 이어 가는 말이라 카드 밖 알약 칩으로 둡니다. 카드 안 버튼(CardButton)과 모양을 나눕니다(2026-12-16 설문 전 정리 4).
+    <SuggestionRow label="이어서 할 말">
       {items.map((text) => (
         <ActionChip
           key={text}
-          size="sm"
-          variant="chip"
           label={text}
           isDisabled={isSending}
           onClick={() => {
@@ -185,7 +186,7 @@ function Suggestions({entryId, items}: {entryId: number; items: string[]}) {
           }}
         />
       ))}
-    </HStack>
+    </SuggestionRow>
   );
 }
 
@@ -235,9 +236,14 @@ function AgentEntryView({entry, isNew}: {entry: AgentEntry; isNew: boolean}) {
  * 대화 목록을 맨 아래로 내립니다. scrollIntoView는 바깥 창까지 함께 움직여서
  * 화면이 휴대폰 틀보다 낮으면 끝까지 내려가지 않으므로, 가장 가까운 넘기는 영역만 움직입니다.
  */
-function scrollToEnd(element: HTMLElement | null, behavior: ScrollBehavior) {
+function scrollerOf(element: HTMLElement | null): HTMLElement | null {
   let node = element?.parentElement ?? null;
   while (node && !['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) node = node.parentElement;
+  return node;
+}
+
+function scrollToEnd(element: HTMLElement | null, behavior: ScrollBehavior) {
+  const node = scrollerOf(element);
   node?.scrollTo({top: node.scrollHeight, behavior});
 }
 
@@ -246,8 +252,7 @@ function scrollToEnd(element: HTMLElement | null, behavior: ScrollBehavior) {
  * 그린이 머리 아래에 가려지므로, 카드 위끝을 머리 바로 아래에 맞춰 멈춥니다(2026-12-15 V2 흐름 검수 4).
  */
 function scrollToNew(endElement: HTMLElement | null, behavior: ScrollBehavior) {
-  let node = endElement?.parentElement ?? null;
-  while (node && !['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) node = node.parentElement;
+  const node = scrollerOf(endElement);
   const target = endElement?.previousElementSibling;
   if (!node || !target) return scrollToEnd(endElement, behavior);
   const box = node.getBoundingClientRect();
@@ -260,6 +265,13 @@ function scrollToNew(endElement: HTMLElement | null, behavior: ScrollBehavior) {
   // 긴 목록은 Astryx의 자동 스크롤이 카드 아래로 다시 당기기 전에 첫 행에 고정합니다.
   node.scrollTo({top: node.scrollTop + rect.top - box.top - overlap - 12, behavior: 'instant'});
 }
+
+/**
+ * 대화 화면을 떠났다가(상세보기, 예약 내역) 돌아올 때 보던 자리입니다. 사람과 방마다 하나씩 둡니다.
+ * 대화 화면은 상세 화면과 자리를 바꿔 그려서 돌아오면 새로 그려집니다. 전에는 그때마다 맨 위에서 시작한 뒤
+ * 마지막 카드 위끝으로 뛰어서, 투표 중 셋째 후보의 상세보기를 보고 오면 첫 후보로 튀었습니다(2026-12-16 설문 전 정리 5).
+ */
+const savedScroll = new Map<string, {top: number; lastId: number}>();
 
 /** 아직 대화가 없을 때 보여 주는 안내입니다. */
 function EmptyHint() {
@@ -298,8 +310,12 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   // 새 말이 나타나거나 점 세 개가 보이면 맨 아래로 내립니다.
   const endRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const lastSeenRef = useRef(0);
-  const wasVoting = useRef(false);
+  const seenKey = `${me}:${room.createdAt}`;
+  // 돌아온 화면이면 떠날 때 본 말까지는 이미 본 것으로 두고, 그 뒤에 온 말만 따라 내립니다.
+  const [saved] = useState(() => savedScroll.get(seenKey));
+  const lastSeenRef = useRef(saved?.lastId ?? 0);
+  // 투표 중에 다시 그려진 화면은 '투표를 막 시작함'으로 보지 않습니다(돌아올 때 첫 후보로 튀던 원인).
+  const wasVoting = useRef(isVoting);
   const lastId = Math.min(shownId, person.feed[person.feed.length - 1]?.id ?? 0);
   useEffect(() => {
     const startedVote = isVoting && !wasVoting.current;
@@ -307,11 +323,44 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
     if (!startedVote && lastId === lastSeenRef.current) return;
     const isFirst = lastSeenRef.current === 0;
     lastSeenRef.current = lastId;
+    const entry = savedScroll.get(seenKey);
+    if (entry) entry.lastId = lastId;
     const behavior = isFirst || reduced ? 'instant' : 'smooth';
     // Astryx가 새 메시지 높이를 반영한 직후 긴 카드의 시작점에 맞춥니다.
     const timer = window.setTimeout(() => scrollToNew(endRef.current, behavior), reduced ? 40 : 250);
     return () => window.clearTimeout(timer);
-  }, [lastId, reduced, isVoting]);
+  }, [lastId, reduced, isVoting, seenKey]);
+
+  // 넘길 때마다 지금 자리를 적어 둡니다. 대화 목록을 넘기는 영역이 투표 중과 아닐 때 달라서 문서에서 한 번에 받습니다.
+  useEffect(() => {
+    const onScroll = (event: Event) => {
+      const node = scrollerOf(endRef.current);
+      if (node && event.target === node) savedScroll.set(seenKey, {top: node.scrollTop, lastId: lastSeenRef.current});
+    };
+    document.addEventListener('scroll', onScroll, {capture: true, passive: true});
+    return () => document.removeEventListener('scroll', onScroll, {capture: true});
+  }, [seenKey]);
+  // 돌아온 화면은 보던 자리로 바로 옮깁니다. Astryx 대화 틀은 처음 그릴 때 맨 아래로 한 번 내리므로, 손대기 전까지 몇 번 더 맞춥니다.
+  useLayoutEffect(() => {
+    const node = scrollerOf(endRef.current);
+    if (!saved || !node) return;
+    let isTouched = false;
+    const stop = () => { isTouched = true; };
+    const restore = () => { if (!isTouched) node.scrollTop = saved.top; };
+    restore();
+    node.addEventListener('pointerdown', stop, {passive: true});
+    node.addEventListener('wheel', stop, {passive: true});
+    node.addEventListener('touchstart', stop, {passive: true});
+    const frame = requestAnimationFrame(restore);
+    const timers = [60, 200].map((ms) => window.setTimeout(restore, ms));
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach((timer) => window.clearTimeout(timer));
+      node.removeEventListener('pointerdown', stop);
+      node.removeEventListener('wheel', stop);
+      node.removeEventListener('touchstart', stop);
+    };
+  }, [saved]);
   useEffect(() => {
     if (isTyping) scrollToEnd(endRef.current, 'smooth');
   }, [isTyping]);
@@ -322,10 +371,17 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   // GPT 답이 저장되면서 후보 카드가 붙으면 그만큼 더 내립니다.
   const lastEntry = person.feed[person.feed.length - 1];
   const lastIsDone = lastEntry?.from === 'agent' && lastEntry.gpt?.state === 'done';
+  // 돌아와서 다시 그릴 때 이미 끝나 있던 답으로는 내리지 않습니다(보던 자리를 지킴).
+  const doneIdRef = useRef(lastIsDone ? lastEntry.id : undefined);
   useEffect(() => {
-    if (lastIsDone) scrollToEnd(endRef.current, 'smooth');
-  }, [lastIsDone, lastId]);
+    if (!lastIsDone || doneIdRef.current === lastEntry.id) return;
+    doneIdRef.current = lastEntry.id;
+    scrollToEnd(endRef.current, 'smooth');
+  }, [lastIsDone, lastEntry?.id, lastId]);
 
+  // 대화 기록(햄버거 메뉴)은 여기까지 꺼내 보인 말과 같은 때까지만 보여 줍니다. 모두 보였으면 그 뒤 기록도 보입니다.
+  const lastVisibleId = visible.at(-1)?.id ?? 0;
+  const historyUntil = shownId >= lastVisibleId ? Infinity : shownId;
   const hostId = voteHostId(person);
   const canStart = room.regionFirst && room.recommend === 'final' && room.voting === 'none'
     && !person.voteStarted && hostId !== undefined && hostId <= shownId;
@@ -345,7 +401,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   );
   return (
     <>
-      <AppHeader endButton={<Button variant="outline" size="sm" label="시나리오" style={{borderRadius: 'var(--pa-radius-full)', background: 'var(--color-background-body)'}} onClick={showScenario} />} mascotState={streamedText ? 'Talking' : currentMascot(person)} />
+      <AppHeader historyUntil={historyUntil} endButton={<Button variant="outline" size="sm" label="시나리오" style={{borderRadius: 'var(--pa-radius-full)', background: 'var(--color-background-body)'}} onClick={showScenario} />} mascotState={streamedText ? 'Talking' : currentMascot(person)} />
       {isVoting || showSurvey ? (
         <VStack paddingBlock={4} style={{flex: '1 1 0', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain'}}>
           {messages}
@@ -366,7 +422,8 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
       )}
       {isVoting && <VoteFooter />}
       {showSurvey && (
-        <VStack paddingInline={4} paddingBlockStart={3} style={{flexShrink: 0, paddingBlockEnd: 'max(var(--spacing-4), env(safe-area-inset-bottom))', background: 'var(--color-background-body)'}}>
+        // 대화가 끝나면 화면 아래에는 이 버튼 하나만 둡니다. 입력창과 다른 칩은 숨깁니다(2026-12-16 설문 전 정리 8).
+        <BottomCTA hasDivider>
           <Button variant="primary" size="lg" width="100%" label="사후 설문 참여하기" onClick={() => {
             const conditions = person.conditions;
             if (room.finalPlace && conditions) {
@@ -375,7 +432,7 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
             }
             finish();
           }} />
-        </VStack>
+        </BottomCTA>
       )}
       <ReasonsSheet isOpen={isReasonsOpen} onOpenChange={onReasonsOpenChange} />
     </>

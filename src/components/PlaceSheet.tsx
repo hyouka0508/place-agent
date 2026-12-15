@@ -15,7 +15,8 @@ import {Text} from '@astryxdesign/core/Text';
 const FOOTER: CSSProperties = {
   position: 'sticky', bottom: 0, zIndex: 1, flexShrink: 0,
   background: 'var(--color-background-body)',
-  paddingBlockEnd: 'max(var(--spacing-2), env(safe-area-inset-bottom))',
+  // 시트 버튼도 화면 하단 버튼과 같은 아래 여백을 씁니다(2026-12-16 설문 전 정리 1).
+  paddingBlockEnd: 'var(--pa-cta-bottom)',
 };
 
 type PlaceSheetProps = {

@@ -25,7 +25,7 @@ import ChatInput from '../components/ChatInput';
 import {ChoiceChips} from '../components/chips';
 import {AgentMessage, UserMessage} from '../components/messages';
 import {ServiceIcon, SourceTag} from '../components/onboarding';
-import {ActionChip} from '../components/ActionChip';
+import {CardButton} from '../components/ActionChip';
 import {Pressable} from '../components/Pressable';
 import {
   AVOID_OPTIONS,
@@ -117,7 +117,12 @@ export default function ConditionChat() {
     return () => window.clearTimeout(timer);
   }, [index, checking]);
   useEffect(() => {
-    if (!checking) end.current?.scrollIntoView({block: 'nearest', behavior: reduced ? 'instant' : 'smooth'});
+    if (checking) return;
+    // scrollIntoView는 바깥 틀(overflow hidden인 휴대폰 틀)까지 밀어 올려 화면 전체가 위로 밀릴 수 있습니다(CLAUDE.md).
+    // 가장 가까운 넘기는 영역만 맨 아래로 내립니다(2026-12-16 설문 전 정리 2).
+    let node = end.current?.parentElement ?? null;
+    while (node && !['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) node = node.parentElement;
+    node?.scrollTo({top: node.scrollHeight, behavior: reduced ? 'instant' : 'smooth'});
   }, [checking, field, reply, reduced]);
 
   const message = (text: string) => {
@@ -262,7 +267,7 @@ export default function ConditionChat() {
                           </VStack>
                         );
                       })}
-                      <ActionChip
+                      <CardButton
                         variant="primary"
                         label={missing.length && field !== missing[0] ? CONDITION_LABEL[missing[0]] + ' 선택하기' : '공개 조건 보내기'}
                         width="100%"

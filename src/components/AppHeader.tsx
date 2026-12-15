@@ -47,7 +47,8 @@ import type {FriendId} from '../shared/people';
 import FriendReplyToast from './history/FriendReplyToast';
 import HistoryDrawer from './history/HistoryDrawer';
 import {makeHistoryLog} from './history/log';
-import {latestFriendReply, latestHistoryId, type HistoryThreadId} from './history/model';
+import {latestFriendReply, latestHistoryId, revealedRoom, type HistoryThreadId} from './history/model';
+import {setChatCovered} from './chatCover';
 import {NewDot} from './history/parts';
 import {useHistorySeen} from './history/useHistorySeen';
 import Mascot from './Mascot';
@@ -151,6 +152,11 @@ type AppHeaderProps = {
   onMenuClick?: () => void;
   /** 오른쪽에 둘 버튼입니다. 피그마에서는 기본으로 숨겨져 있습니다. */
   endButton?: ReactNode;
+  /**
+   * 대화 기록에 보여 줄 마지막 기록 번호입니다. 대화 화면이 지금까지 꺼내 보인 말 번호를 넘깁니다(모두 보였으면 Infinity).
+   * 넘기지 않으면 모두 보여 줍니다. 조건을 넣는 중이거나 온보딩 중이면 넘긴 값과 상관없이 아무 기록도 보여 주지 않습니다.
+   */
+  historyUntil?: number;
 };
 
 export default function AppHeader(props: AppHeaderProps) {
@@ -160,9 +166,18 @@ export default function AppHeader(props: AppHeaderProps) {
 }
 
 /** 대화 화면 안의 헤더입니다. 메뉴 버튼을 짧게 누르면 대화 기록 서랍을 엽니다. 친구가 답하면 잠깐 알림을 띄웁니다. */
-function HeaderWithHistory({chat, ...props}: AppHeaderProps & {chat: ChatContextValue}) {
-  const {room, send} = chat;
+function HeaderWithHistory({chat, historyUntil = Infinity, ...props}: AppHeaderProps & {chat: ChatContextValue}) {
+  const {send, me} = chat;
+  const person = chat.room.people[me];
+  // 이야기가 닿은 기록만 씁니다. 내 조건을 넣기 전(온보딩, 조건 대화)에는 친구·에이전트 기록이 하나도 없는 것으로 봅니다.
+  const isBeforeStory = !person || person.onboarding !== 'done' || person.cond === 'input';
+  const room = useMemo(() => revealedRoom(chat.room, isBeforeStory ? 0 : historyUntil), [chat.room, isBeforeStory, historyUntil]);
   const [isOpen, setIsOpen] = useState(false);
+  // 서랍이 열린 동안에는 대화 화면이 새 말을 꺼내지 않고 기다립니다(chatCover.ts에 적힌 쓰는 법). 서랍이 스스로 열리는 일은 없습니다.
+  useEffect(() => {
+    setChatCovered('history', isOpen);
+    return () => setChatCovered('history', false);
+  }, [isOpen]);
   const [thread, setThread] = useState<HistoryThreadId | null>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const seen = useHistorySeen(room);

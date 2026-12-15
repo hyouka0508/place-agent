@@ -9,7 +9,7 @@
  * - FinalCard (F03-1 최종 장소 확정): 선택 근거, 나에게 맞는 점, 맞지 않는 점은 그 후보의 근거(evidence)에서 씁니다.
  * - ReservedNoticeCard: 예전 방의 친구 대화를 그리기 위해 남겨 둡니다.
  */
-import {ActionChip} from '../components/ActionChip';
+import {CardButton} from '../components/ActionChip';
 import {type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -23,7 +23,7 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Check} from 'lucide-react';
 import {placeGalleryPhotos} from '../assets';
-import {InfoRow, CardTitle, StatusBand} from '../components/cards';
+import {BottomCTA, InfoRow, CardTitle, StatusBand} from '../components/cards';
 import {StatusChip} from '../components/chips';
 import {ConditionWarnings} from './ConditionWarnings';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
@@ -136,19 +136,12 @@ export function VoteCard({entryId, places}: {entryId: number; places: Ranked[]})
   );
 }
 
-const FOOTER: CSSProperties = {
-  flexShrink: 0,
-  paddingBlockEnd: 'max(var(--spacing-4), env(safe-area-inset-bottom))',
-  borderBlockStart: 'var(--border-width) solid var(--color-border)',
-  backgroundColor: 'var(--color-background-surface)',
-};
-
 export function VoteFooter() {
   const {room, me, send, isSending} = useChat();
   const count = room.people[me].votes.length;
   return (
-    <VStack gap={2} hAlign="center" paddingInline={4} paddingBlockStart={3} style={FOOTER}>
-      <Text size="sm" color="secondary">여러 곳을 고를 수 있어요</Text>
+    // 목록과 버튼 띠를 가는 선으로 나눠, 띠가 카드 위에 떠 보이지 않게 합니다.
+    <BottomCTA hint="여러 곳을 고를 수 있어요" hasDivider>
       <Button
         size="lg"
         variant="primary"
@@ -157,7 +150,7 @@ export function VoteFooter() {
         isDisabled={count === 0 || isSending}
         onClick={() => send({type: 'finishVote'})}
       />
-    </VStack>
+    </BottomCTA>
   );
 }
 
@@ -181,7 +174,7 @@ export function VoteWaitCard({entryId, places}: {entryId: number; places: Ranked
         end={waiting.length > 0 ? `${waiting.map((id) => nameOf(room, id)).join(', ')} 대기 중` : '모두 완료'}
       />
       {room.voting === 'open' && (
-        <ActionChip
+        <CardButton
           variant="outline"
           label="투표 바꾸기"
           width="100%"
@@ -300,7 +293,7 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
             description={room.reservation ? `${room.reservation.date} ${room.reservation.time} · ${room.reservation.people}명` : '예약을 마치면 알려 드릴게요.'}
           />
         ) : canBook ? (
-          <ActionChip
+          <CardButton
             variant="primary"
             label={room.reservation ? BOOKING_LABEL[room.reservation.status] : '예약하기'}
             width="100%"
@@ -351,8 +344,9 @@ export function VoteResultCard({entryId, counts, top}: {entryId: number; counts:
                 {isChosen ? (
                   <StatusChip label="결정" kind="rank" />
                 ) : (
-                  <ActionChip
+                  <CardButton
                     size="sm"
+                    width="fit-content"
                     variant={item.place === single ? 'primary' : 'outline'}
                     style={NO_SHRINK}
                     label="정하기"
@@ -374,5 +368,5 @@ export function VoteResultCard({entryId, counts, top}: {entryId: number; counts:
 /** 주최자가 예약하면 수락자 대화에 붙습니다. 누를 때마다 예약 확인 화면을 엽니다(2026-12-05 팀 요청). */
 export function ReservedNoticeCard() {
   const {openReserved} = useChat();
-  return <ActionChip variant="primary" label="예약 확인하기" width="100%" onClick={openReserved} />;
+  return <CardButton variant="primary" label="예약 확인하기" width="100%" onClick={openReserved} />;
 }

@@ -13,7 +13,7 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Check, Clock} from 'lucide-react';
 import {CheckCircle, PlaceMap} from '../cards/common';
-import {InfoRow} from '../components/cards';
+import {BottomCTA, InfoRow} from '../components/cards';
 import {PLACES} from '../shared/places';
 import {members, nameOf} from '../shared/room';
 import {useChat} from '../state/room';
@@ -29,7 +29,8 @@ const DONE_ICON: CSSProperties = {
 };
 const WAITING_ICON: CSSProperties = {...DONE_ICON, backgroundColor: 'var(--color-background-muted)'};
 const TITLE: CSSProperties = {fontSize: 'var(--pa-font-size-done)'};
-const SCROLL: CSSProperties = {flex: '1 1 0', minHeight: 0, overflowY: 'auto'};
+// 머리 막대가 없는 화면이라, 홈 화면에 추가해 열면 상태 표시줄 아래에서 시작하도록 위 안전 영역을 더합니다.
+const SCROLL: CSSProperties = {flex: '1 1 0', minHeight: 0, overflowY: 'auto', paddingBlockStart: 'calc(var(--spacing-10) + env(safe-area-inset-top, 0px))'};
 
 function DoneRow({title, description}: {title: string; description: string}) {
   return (
@@ -77,7 +78,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
 
   return (
     <VStack height="100%">
-      <VStack gap={4} paddingInline={4} paddingBlockStart={10} style={SCROLL}>
+      <VStack gap={4} paddingInline={4} paddingBlockEnd={4} style={SCROLL}>
         <HStack hAlign="center" vAlign="center" style={isConfirmed ? DONE_ICON : WAITING_ICON}>
           {isConfirmed ? (
             <Check aria-hidden size={34} strokeWidth={3} color="var(--color-on-accent)" />
@@ -111,9 +112,10 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
         <PlaceMap place={place} />
         {!isGuest && isConfirmed && <DoneRow title="동행자에게 알렸어요" description="친구들의 대화에 예약 내용을 보냈어요" />}
       </VStack>
-      <HStack gap={2} paddingInline={4} paddingBlockStart={4} paddingBlockEnd={10}>
+      {/* 아래 여백 40을 고정으로 두어 버튼이 바닥에서 떠 보였습니다. 다른 화면과 같은 하단 띠로 바닥에 붙입니다(2026-12-16 설문 전 정리 1). */}
+      <BottomCTA>
         <Button size="lg" variant="primary" label="채팅으로 돌아가기" width="100%" isDisabled={!isGuest && isSending} onClick={close} />
-      </HStack>
+      </BottomCTA>
     </VStack>
   );
 }

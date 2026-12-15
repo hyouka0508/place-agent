@@ -40,7 +40,9 @@ const INPUT_CONTROL = {
   '--color-text-secondary': 'var(--pa-composer-placeholder)',
 } as CSSProperties;
 
-const COMPOSER_AREA: CSSProperties = {paddingBlockEnd: 'max(var(--spacing-1), env(safe-area-inset-bottom))'};
+// ChatLayout 받침이 이미 아래 12를 두므로 그만큼 빼고 더합니다. 합이 --pa-cta-bottom(홈 막대 없으면 16, 있으면 그 높이)과 같아
+// 다른 화면의 하단 버튼과 바닥 여백이 맞습니다. 전에는 12 + 34 = 46이 되어 아이폰에서 입력창이 떠 보였습니다(2026-12-16 설문 전 정리 1).
+const COMPOSER_AREA: CSSProperties = {paddingBlockEnd: 'max(var(--spacing-1), calc(var(--pa-cta-bottom) - var(--spacing-3)))'};
 
 type ChatInputProps = {
   /** 보낼 글을 받습니다. 앞뒤 빈칸은 지운 글입니다. */

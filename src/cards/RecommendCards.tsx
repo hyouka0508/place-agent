@@ -7,7 +7,7 @@
  * - PeekCard, RejectReasonCard, AdjustCard, ResearchCard: 1판 방을 그리기 위해 남겨 둡니다.
  * - ReasonsSheet (D05 추천 근거): 후보별로 맞지 않는 조건만 묶습니다.
  */
-import {ActionChip} from '../components/ActionChip';
+import {ActionChip, CardButton, SuggestionRow} from '../components/ActionChip';
 import {useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -292,14 +292,15 @@ export function RecommendCard({entryId, card}: {entryId: number; card: Recommend
           ),
       )}
       {/* 기본 3곳, 더 원하면 2곳씩 더 받습니다(2026-12-15 사용자 요청). */}
+      {/* '후보를 더 받을래요'는 카드 안 내용을 다루는 버튼이 아니라 대화를 이어 가는 말이라, 후보 카드 밖의 칩으로 둡니다(2026-12-16 설문 전 정리 4). */}
       {showMore && (
-        <ActionChip
-          variant="outline"
-          label={hasMore ? '추가 후보 받기' : '더 찾을 후보가 없어요'}
-          width="100%"
-          isDisabled={!hasMore || isSending}
-          onClick={() => send({type: 'moreCandidates'})}
-        />
+        <SuggestionRow label="이어서 할 수 있는 일">
+          <ActionChip
+            label={hasMore ? '추가 후보 받기' : '더 찾을 후보가 없어요'}
+            isDisabled={!hasMore || isSending}
+            onClick={() => send({type: 'moreCandidates'})}
+          />
+        </SuggestionRow>
       )}
       {!room.regionFirst && isVoteHost && <VoteStartButton count={places.length} />}
     </VStack>
@@ -331,14 +332,14 @@ export function RejectReasonCard({entryId, place, reason}: {entryId: number; pla
           onChange={(value) => isActive && setReasons(value)}
         />
         <ButtonRow>
-          <ActionChip
+          <CardButton
             variant="secondary"
             label="취소"
             width="100%"
             isDisabled={!isActive || isSending}
             onClick={() => send({type: 'cancelReject', entryId})}
           />
-          <ActionChip
+          <CardButton
             variant="primary"
             label="이 후보 빼기"
             width="100%"
@@ -382,14 +383,14 @@ export function AdjustCard({entryId}: {entryId: number}) {
           ))}
         </VStack>
         <ButtonRow>
-          <ActionChip
+          <CardButton
             variant="secondary"
             label="그대로 두기"
             width="100%"
             isDisabled={!isActive || isSending}
             onClick={() => send({type: 'adjust', option: 'keep'})}
           />
-          <ActionChip
+          <CardButton
             variant="primary"
             label="다시 찾기"
             width="100%"

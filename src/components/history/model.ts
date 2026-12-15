@@ -179,6 +179,19 @@ export function latestHistoryId(room: Room): number {
   return Math.max(0, ...(['agents', ...FRIEND_THREADS] as HistoryThreadId[]).map((thread) => threadSummary(room, thread).lastId));
 }
 
+/**
+ * 대화 화면의 이야기가 아직 닿지 않은 기록을 뺀 방입니다(2026-12-16 설문 전 정리 6).
+ * 서버는 모임을 만들 때 에이전트끼리의 말(초대, 민지 조건, 서연 '고르는 중')을 미리 쌓아 두어서,
+ * 내 조건을 넣기도 전에 메뉴에 빨간 점이 뜨고 서랍에 기록이 보였습니다.
+ * until: 대화 화면에 지금까지 나타난 마지막 말 번호입니다. talk와 feed는 같은 번호 줄(room.nextId)을 써서 앞뒤를 견줄 수 있습니다.
+ * 대화 화면의 말이 모두 나타났으면 Infinity를 넘겨, 그 뒤에 친구 쪽에서 생긴 기록(투표, 답장)도 바로 보이게 합니다.
+ */
+export function revealedRoom(room: Room, until: number): Room {
+  const talk = room.talk ?? [];
+  const kept = talk.filter((event) => event.id <= until);
+  return kept.length === talk.length ? room : {...room, talk: kept};
+}
+
 /** 오후 7:05 모양의 시각입니다. 휴대폰 시계와 같은 한국 시간으로 씁니다. */
 export function clockText(at: number): string {
   return new Intl.DateTimeFormat('ko-KR', {hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Seoul'}).format(at);

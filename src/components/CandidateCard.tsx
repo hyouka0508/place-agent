@@ -94,7 +94,8 @@ export default function CandidateCard({
           </VStack>
         </HStack>
         {actions && (
-          <HStack gap={2} vAlign="center" style={{overflowX: 'auto', scrollbarWidth: 'none'}}>
+          // 넘기는 영역으로 두지 않습니다. 버튼은 말줄임으로 줄어들어 넘칠 일이 없고, 가로로 밀리는 칸만 생겼습니다(2026-12-16 설문 전 정리 2).
+          <HStack gap={2} vAlign="center">
             {actions}
           </HStack>
         )}

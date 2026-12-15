@@ -238,18 +238,19 @@ function ThreadList({room, seen, onOpenThread, onClose, closeRef}: ThreadListPro
 
         <VStack gap={1}>
           <SectionLabel>친구</SectionLabel>
-          {room.meeting ? (
-            friends.map((summary) => (
+          {/* 말이 생긴 친구만 줄로 보여 줍니다. 대화가 거기까지 가기 전에는 빈 줄 대신 안내 한 줄을 둡니다(2026-12-16 설문 전 정리 6). */}
+          {friends.some((summary) => summary.count > 0) ? (
+            friends.filter((summary) => summary.count > 0).map((summary) => (
               <ThreadRow key={summary.thread} summary={summary} isNew={isNew(summary)} onClick={() => onOpenThread(summary.thread)} />
             ))
           ) : (
-            <EmptyNote>모임을 만들면 민지 님, 서연 님과 나눈 말이 여기에 쌓여요.</EmptyNote>
+            <EmptyNote>대화가 이어지면 민지 님, 서연 님과 나눈 말이 여기에 쌓여요.</EmptyNote>
           )}
         </VStack>
 
         <VStack gap={1}>
           <SectionLabel>에이전트끼리 나눈 대화</SectionLabel>
-          {room.meeting ? (
+          {agents.count > 0 ? (
             <ThreadRow summary={agents} isNew={isNew(agents)} onClick={() => onOpenThread('agents')} />
           ) : (
             <EmptyNote>그린이가 친구 에이전트와 주고받은 말이 여기에 쌓여요.</EmptyNote>

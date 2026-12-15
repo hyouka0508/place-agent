@@ -39,8 +39,9 @@ const SHRINK_0: CSSProperties = {flexShrink: 0};
 const MARK: CSSProperties = {scrollMarginBlockStart: 'var(--spacing-4)'};
 const FOOTER: CSSProperties = {
   flexShrink: 0,
-  borderBlockStart: '1px solid var(--color-border)',
-  paddingBlockEnd: 'calc(var(--spacing-4) + env(safe-area-inset-bottom))',
+  borderBlockStart: 'var(--border-width) solid var(--color-border)',
+  // 16에 안전 영역을 더하면 아이폰에서 50이 되어 떠 보였습니다. 화면 하단 버튼과 같은 값으로 맞춥니다(2026-12-16 설문 전 정리 1).
+  paddingBlockEnd: 'var(--pa-cta-bottom)',
 };
 
 type ThreadViewProps = {
@@ -87,7 +88,9 @@ export default function ThreadView({room, thread, onBack, onClose, onSeen, seenB
     shownId.current = lastId;
     if (!box) return;
     if (isFirst && mark) {
-      newMarkRef.current?.scrollIntoView({block: 'start', behavior: 'instant'});
+      // scrollIntoView는 서랍 바깥 틀까지 밀어 올릴 수 있어(CLAUDE.md) 이 목록만 '새 기록' 줄까지 내립니다(2026-12-16 설문 전 정리 2).
+      const markTop = newMarkRef.current?.getBoundingClientRect().top;
+      if (markTop !== undefined) box.scrollTo({top: box.scrollTop + markTop - box.getBoundingClientRect().top, behavior: 'instant'});
       return;
     }
     // 처음 여는 대화는 맨 위부터 읽습니다.
