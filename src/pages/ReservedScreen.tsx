@@ -54,7 +54,8 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
   const place = room.finalPlace;
   if (!reservation || !place) return null;
   const companions = members(room).filter((id) => id !== host);
-  const isGuest = onClose !== undefined;
+  // 2판은 주최자 혼자라 닫기 버튼이 있어도 주최자 화면입니다. 친구 화면일 때만 "OO 님이 예약했어요"로 씁니다.
+  const isGuest = me !== host;
   const isConfirmed = reservation.status === 'confirmed';
   const close = onClose ?? (() => send({type: 'closeReserved'}));
   const others = members(room).filter((id) => id !== host && id !== me);
