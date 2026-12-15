@@ -82,16 +82,19 @@ export const placeTheme = defineTheme({
 
     // 글자
     '--color-text-primary': '#111111',
-    '--color-text-secondary': '#8A8F98',
+    // 2026-12-15(2판): 보조 글자가 흰 바탕에서 3.25:1이라 4.5:1 기준에 모자랐습니다. 흰 5.20, 회색 칸 #F5F6F8 4.81, 연파랑 #E8F1FF 4.57, 연주황 #FFF4E0 4.77로 맞췄습니다.
+    '--color-text-secondary': '#686D76',
     '--color-icon-primary': '#111111',
     '--color-icon-secondary': '#8A8F98',
 
     // 주 색 (기본 버튼, 선택한 칩의 글자)
-    '--color-accent': '#006EFF',
+    // 2026-12-15(2판): 네이버 지도 앱 캡처(naver-05·07·28)의 주 파랑 #006CFF로 맞췄습니다. 흰 글자 대비 4.49 → 4.58.
+    '--color-accent': '#006CFF',
     '--color-on-accent': '#FFFFFF',
     '--color-accent-muted': '#E8F1FF',
-    '--color-text-accent': '#006EFF',
-    '--color-icon-accent': '#006EFF',
+    // 파란 글자: 연파랑 #E8F1FF 위(추천 근거 버튼, 고른 칩)에서 4.5:1을 넘도록 주 파랑보다 조금 진하게 둡니다(3.95 → 4.84, 2026-12-15).
+    '--color-text-accent': '#0060E6',
+    '--color-icon-accent': '#006CFF', // --color-accent와 같은 값
 
     // 배경
     '--color-background-body': '#FFFFFF',
@@ -106,9 +109,10 @@ export const placeTheme = defineTheme({
     '--border-width': '1.5px', // 카드와 선택 칩의 선 두께
 
     // 주의
-    '--color-text-warning': '#B26A00',
+    // 2026-12-15(2판): 알림 띠 글자가 연주황 바탕에서 3.89:1이라 조금 진하게 했습니다(4.93).
+    '--color-text-warning': '#9A5C00',
     '--color-warning-muted': '#FFF4E0',
-    '--color-on-warning-muted': '#B26A00',
+    '--color-on-warning-muted': '#9A5C00', // --color-text-warning과 같은 값
 
     // 모서리
     '--radius-element': '16px', // 큰 버튼
@@ -134,12 +138,13 @@ export const placeTheme = defineTheme({
     '--pa-chat-text-size': 'var(--font-size-lg)', // 16 (SEED t5)
     '--pa-chat-text-leading': '1.5', // 24 (SEED line-height t6)
     '--pa-note-leading': '1.5714', // 22: 카드 아래 회색 글 14/22 (SEED articleNote, 2026-12-07)
-    '--pa-color-selected-border': '#2B7BF7', // 선택 테두리, 1순위 칩 배경
-    '--pa-color-chip-text': '#2B7BF7', // 상태 칩 글자
+    // 2026-12-15(2판): 파랑을 주 파랑 하나로 모았습니다. 1순위 칩의 흰 글자 대비 3.98 → 4.58.
+    '--pa-color-selected-border': '#006CFF', // 선택 테두리, 1순위 칩 배경 (--color-accent와 같은 값)
+    '--pa-color-chip-text': '#0060E6', // 상태 칩 글자 (--color-text-accent와 같은 값, 연파랑 위 3.50 → 4.84)
     '--pa-color-outline-border': '#CFCFCF', // 후보 카드 안 외곽선 버튼의 선
     '--pa-color-outline-text': '#484848', // 후보 카드 안 외곽선 버튼의 글자
     '--pa-color-button-neutral': '#F3F4F6', // 회색 버튼 (기다리기, 취소, 고치기)
-    '--pa-color-map-center': '#00BC46', // 지도 중심
+    '--pa-color-map-center': '#00873A', // 지도 중심 이름표 바탕, 예약 완료 원. 흰 글자 대비 2.54 → 4.64(2026-12-15)
 
     // 음식점 상세(네이버 플레이스 캡처) 위에 겹치는 탭 줄. 캡처 속 탭과 같은 색과 크기입니다.
     '--pa-color-place-tab': '#707070', // 고르지 않은 탭 글자
@@ -186,11 +191,12 @@ export const placeTheme = defineTheme({
 
     // 참가자 아바타 색 (D01 조건 취합 현황)
     '--pa-color-person-blue-bg': '#E8F1FF',
-    '--pa-color-person-blue-text': '#2B7BF7',
+    // 2026-12-15(2판): 아바타 이름 글자가 바탕 위에서 4.5:1을 넘도록 진하게 했습니다(파랑 3.50 → 4.84, 초록 3.08 → 4.82, 주황 2.68 → 4.97).
+    '--pa-color-person-blue-text': '#0060E6',
     '--pa-color-person-green-bg': '#E6F6EC',
-    '--pa-color-person-green-text': '#1E9E57',
+    '--pa-color-person-green-text': '#137A43',
     '--pa-color-person-orange-bg': '#FFF0E0',
-    '--pa-color-person-orange-text': '#E07B00',
+    '--pa-color-person-orange-text': '#9E5600',
 
     '--pa-radius-photo': '12px', // 후보 카드 사진
     // 버튼 크기는 SEED Action Button(rootage action-button.yaml)과 같습니다(2026-12-07 팀 요청).
@@ -256,7 +262,7 @@ export const placeTheme = defineTheme({
     '--pa-color-radio-border': '#C3C8D1', // 고르지 않은 동그라미 선택 표시의 선
     '--pa-color-photo-count-bg': 'rgba(0, 0, 0, 0.5)', // 최종 확정 카드 사진 위 '1 / 5' 바탕
     '--pa-color-photo-empty': '#ECEEF2', // 사진이 없는 후보의 회색 칸
-    '--pa-color-fit-text': '#00A63E', // '나에게 맞는 점' 제목
+    '--pa-color-fit-text': '#00873A', // '나에게 맞는 점' 제목. 3.22 → 4.64(2026-12-15)
     '--pa-entry-gradient': 'linear-gradient(to bottom, rgba(255, 255, 255, 0), #CCDEFF)', // 서비스 진입(A01) 아래 그러데이션 (높이 380)
     // 글자 크기 단계에 없는 피그마 크기입니다.
     '--pa-font-size-intro': '2rem', // 32: 서비스 소개(A02) 제목
