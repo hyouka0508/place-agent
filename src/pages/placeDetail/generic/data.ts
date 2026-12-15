@@ -191,6 +191,29 @@ export function bookingDates(before = 2, after = 4): BookingDate[] {
   return dates;
 }
 
+/**
+ * 상세 화면의 날짜 칩 글자입니다(예: '12. 15. (오늘)', '12. 16. (수)'). 오늘부터 모임 날짜 뒤 하루까지 이어 보여 주고,
+ * 모임 날짜 칸의 번호를 돌려줍니다. 첫 칸이 오늘이면 흐리게(예약 못 하는 날) 그립니다.
+ * 1판 3곳은 캡처를 찍은 날(12월 5일)의 날짜가 박혀 있어 모임 날짜가 안 보였습니다(V2 흐름 검수 §3). 같은 함수로 바꿨습니다.
+ */
+export function chipDates(now = new Date()): {labels: string[]; meetingIndex: number} {
+  const meeting = new Date(BOOKING_YEAR, MEETING_DAY.month - 1, MEETING_DAY.day);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const isBefore = today < meeting;
+  const start = isBefore ? today : new Date(BOOKING_YEAR, MEETING_DAY.month - 1, MEETING_DAY.day - 2);
+  const labels: string[] = [];
+  let meetingIndex = 0;
+  for (let index = 0; index < 12; index += 1) {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    if (date.getTime() === meeting.getTime()) meetingIndex = index;
+    const isToday = isBefore && index === 0;
+    labels.push(`${date.getMonth() + 1}. ${date.getDate()}. (${isToday ? '오늘' : DAYS[date.getDay()]})`);
+    if (date > meeting && labels.length >= 5) break;
+  }
+  return {labels, meetingIndex};
+}
+
 /* ---------- 메뉴, 사진 묶음 ---------- */
 
 /** 대표 메뉴를 앞에 두고 메뉴 줄로 바꿉니다. */

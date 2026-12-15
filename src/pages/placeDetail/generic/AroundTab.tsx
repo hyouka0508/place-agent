@@ -6,7 +6,7 @@ import type {CSSProperties} from 'react';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {ImageOff, Star} from 'lucide-react';
+import {Star} from 'lucide-react';
 import {Pressable} from '../../../components/Pressable';
 import {PLACES} from '../../../shared/places';
 import {useChat} from '../../../state/room';
@@ -18,7 +18,6 @@ import {distanceMeters, distanceText, formatCount, photosOf} from './data';
 import {EmptyNote} from './parts';
 
 const THUMB = 76;
-const THUMB_EMPTY: CSSProperties = {width: `${THUMB}px`, height: `${THUMB}px`, flexShrink: 0, borderRadius: 'var(--pa-place-radius)', backgroundColor: 'var(--pa-place-box)'};
 const STAR: CSSProperties = {...tone.star, fill: 'currentColor'};
 const ROW: CSSProperties = {width: '100%', paddingBlock: 'var(--spacing-1)'};
 
@@ -42,13 +41,7 @@ export default function AroundTab() {
               <VStack key={place.id} gap={3}>
                 {index > 0 && <Line />}
                 <Pressable isRow gap={3} vAlign="center" label={`${place.name} 상세 보기`} onClick={() => openDetail(place.id)} style={ROW}>
-                  {photo ? (
-                    <PlacePhoto photo={photo} width={THUMB} height={THUMB} isStatic />
-                  ) : (
-                    <HStack hAlign="center" vAlign="center" style={THUMB_EMPTY}>
-                      <Icon icon={ImageOff} size="sm" style={tone.weak} />
-                    </HStack>
-                  )}
+                  {photo && <PlacePhoto photo={photo} width={THUMB} height={THUMB} isStatic />}
                   <VStack gap={0.5} style={{flex: 1, minWidth: 0}}>
                     <HStack gap={1.5} vAlign="center">
                       <Text size="base" weight="bold" style={tone.link}>

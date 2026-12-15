@@ -7,14 +7,13 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Clock, Phone, Store, TrainFront, Wallet} from 'lucide-react';
 import {useDetailFrame, useDetailRecord} from '../detailContext';
-import {GapBand, Line, MoreButton, PlaceSection} from '../parts';
+import {Line, MoreButton, PlaceSection} from '../parts';
 import {MenuSection} from '../sections/menu';
-import {BookingProduct} from '../sections/news';
-import {CopyLink, Dot, HomeHeaderView, InfoRow} from '../sections/home';
+import {BookingSection, CopyLink, Dot, HomeHeaderView, InfoRow} from '../sections/home';
 import {tone} from '../tone';
 import {
-  bookingDates,
   capacityOf,
+  chipDates,
   confirmLabel,
   hoursStatus,
   isReservable,
@@ -24,7 +23,7 @@ import {
   reviewLine,
   stationLine,
 } from './data';
-import {EmptyNote, PhotoPlaceholder, PlaceMapSection, ReviewItem} from './parts';
+import {EmptyNote, PlaceMapSection, ReviewItem} from './parts';
 
 /** 머리 사진 줄에 넣는 사진 수입니다. */
 const HEADER_PHOTOS = 5;
@@ -48,11 +47,6 @@ export function HomeHeader() {
         }}
         onReserve={() => goTab('booking')}
       />
-      {photos.length === 0 && (
-        <VStack paddingBlockEnd={4}>
-          <PhotoPlaceholder />
-        </VStack>
-      )}
     </VStack>
   );
 }
@@ -112,30 +106,20 @@ function InfoLines() {
   );
 }
 
+/** 네이버 예약 구역입니다. 1판 3곳과 같은 회색 바탕 구역(BookingSection)을 씁니다. 모임 날짜를 골라 둡니다. */
 function BookingPreview() {
   const record = useDetailRecord();
-  const {goTab} = useDetailFrame();
-  const product = record.booking?.products[0];
-  if (!product || !isReservable(record)) return null;
-  const dates = bookingDates(2, 2);
+  const products = record.booking?.products ?? [];
+  if (!products.length || !isReservable(record)) return null;
+  const {labels, meetingIndex} = chipDates();
+  const photo = photosOf(record, ['interior', 'food', 'exterior'])[0];
   return (
-    <PlaceSection title="네이버 예약" count={record.booking?.products.length} isFlush>
-      <VStack gap={3}>
-        <BookingProduct
-          product={{
-            badge: confirmLabel(record),
-            title: product.title,
-            capacity: capacityOf(product),
-            description: product.description ?? '',
-            dates: dates.map((date) => `${date.month}. ${date.day}. (${date.weekday})`),
-            selectedDate: dates.findIndex((date) => date.isMeeting),
-          }}
-        />
-        <HStack hAlign="center">
-          <MoreButton label="예약 더보기" onClick={() => goTab('booking')} />
-        </HStack>
-      </VStack>
-    </PlaceSection>
+    <BookingSection
+      count={String(products.length)}
+      items={products.map((product) => ({photo, title: product.title, meta: `${capacityOf(product)} · ${confirmLabel(record)}`}))}
+      dates={labels}
+      selectedDate={meetingIndex}
+    />
   );
 }
 
@@ -182,7 +166,6 @@ export default function HomeTab() {
   return (
     <VStack>
       <BookingPreview />
-      {isReservable(record) && <GapBand />}
       <InfoLines />
       {menu.length > 0 ? (
         <VStack>

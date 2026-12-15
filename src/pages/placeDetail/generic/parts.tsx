@@ -4,10 +4,9 @@
  */
 import type {CSSProperties, ReactNode} from 'react';
 import {Button} from '@astryxdesign/core/Button';
-import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {ImageOff, MapPin} from 'lucide-react';
+import {MapPin} from 'lucide-react';
 import NaverMapView from '../../../components/NaverMapView';
 import type {PlaceRecord} from '../../../shared/v2/placeSchema';
 import {Line, PlacePhoto, PlaceSection, type PlacePhotoData} from '../parts';
@@ -18,12 +17,6 @@ import {useDetailBooking} from './useDetailBooking';
 
 const EMPTY: CSSProperties = {minHeight: '120px', paddingInline: 'var(--spacing-4)'};
 const NOTE_BOX: CSSProperties = {borderRadius: 'var(--pa-place-radius)', backgroundColor: 'var(--pa-place-box)'};
-const PHOTO_PLACEHOLDER: CSSProperties = {
-  flexShrink: 0,
-  borderRadius: '14px',
-  backgroundColor: 'var(--pa-place-box)',
-};
-const MAP_FALLBACK: CSSProperties = {height: 'var(--pa-map-height)', borderRadius: 'var(--pa-place-radius)', backgroundColor: 'var(--pa-place-box)'};
 const KEYWORD_CHIP: CSSProperties = {
   height: '24px',
   paddingInline: 'var(--spacing-2)',
@@ -51,21 +44,7 @@ export function NoteBox({children}: {children: ReactNode}) {
   );
 }
 
-/** 사진이 아직 없는 가게의 머리 사진 자리입니다. */
-export function PhotoPlaceholder({height = 196}: {height?: number}) {
-  return (
-    <HStack paddingInline={4}>
-      <VStack gap={1} hAlign="center" vAlign="center" width="100%" style={{...PHOTO_PLACEHOLDER, height: `${height}px`}}>
-        <Icon icon={ImageOff} size="md" style={tone.weak} />
-        <Text size="sm" style={tone.weak}>
-          사진을 준비하고 있어요
-        </Text>
-      </VStack>
-    </HStack>
-  );
-}
-
-/** 지도와 주소 줄입니다(홈 탭, 정보 탭). 지도 키가 없으면 회색 칸을 둡니다. */
+/** 지도와 주소 줄입니다(홈 탭, 정보 탭). 지도 키가 없으면 지도 칸 없이 주소만 둡니다. */
 export function PlaceMapSection({record, hasBand = true}: {record: PlaceRecord; hasBand?: boolean}) {
   return (
     <VStack data-home-map="">
@@ -74,7 +53,6 @@ export function PlaceMapSection({record, hasBand = true}: {record: PlaceRecord; 
           <NaverMapView
             label={`${record.name} 위치 지도`}
             markers={[{key: 'place', position: record.coord, label: record.name, isCenter: true, hasDot: true}]}
-            fallback={<VStack style={MAP_FALLBACK} />}
           />
           <InfoRow icon={MapPin}>
             <Text size="base" style={tone.text}>

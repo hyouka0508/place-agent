@@ -50,7 +50,6 @@ function useBooking(entryId: number) {
 
 const SUMMARY: CSSProperties = {borderRadius: '12px', backgroundColor: 'var(--color-background-muted)'};
 const THUMB: CSSProperties = {width: '56px', height: '56px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0, display: 'block'};
-const THUMB_EMPTY: CSSProperties = {width: '56px', height: '56px', borderRadius: '8px', flexShrink: 0, backgroundColor: 'var(--pa-color-photo-empty)'};
 const ROW_ICON: CSSProperties = {flexShrink: 0, color: 'var(--color-icon-secondary)'};
 const LINK: CSSProperties = {
   appearance: 'none',
@@ -105,7 +104,7 @@ function PlaceThumb({place}: {place: PlaceId}) {
   const record = PLACES[place]?.record;
   const legacyKey = record?.slug as keyof typeof placePhotos | undefined;
   const src = (record && photosOf(record, ['food', 'interior', 'exterior'])[0]?.src) ?? (legacyKey && legacyKey in placePhotos ? placePhotos[legacyKey] : undefined);
-  if (!src) return <VStack style={THUMB_EMPTY} aria-hidden />;
+  if (!src) return null;
   return <img src={src} alt="" style={THUMB} />;
 }
 

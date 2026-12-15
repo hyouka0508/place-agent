@@ -1,6 +1,6 @@
 /**
  * 공통 상세 화면의 예약 탭입니다(네이버 예약 모양). 예약 상품마다 확정 방식, 이름, 인원, 설명, 날짜 칩을 그립니다.
- * 날짜 칩은 모임 날짜(12월 19일 토요일)를 앞뒤로 보여 주고 모임 날짜를 골라 둡니다. 첫 칸은 오늘이라 흐리게 둡니다.
+ * 날짜 칩은 오늘부터 모임 날짜(12월 19일 토요일) 뒤까지 보여 주고 모임 날짜를 골라 둡니다. 첫 칸은 오늘이라 흐리게 둡니다.
  * 실제 예약은 대화에서 이어집니다(BOOKING-SPEC). 아래 '예약하기'는 모임 장소로 정해진 가게에서만 눌립니다.
  */
 import {Fragment} from 'react';
@@ -10,7 +10,7 @@ import {useDetailRecord} from '../detailContext';
 import {Line, PlaceChip, PlaceSection} from '../parts';
 import {BookingProduct, BookingTitle, TabBody} from '../sections/news';
 import {tone} from '../tone';
-import {DEFAULT_TIME_SLOTS, bookingDates, capacityOf, confirmLabel, isReservable, timeLabel} from './data';
+import {DEFAULT_TIME_SLOTS, capacityOf, chipDates, confirmLabel, isReservable, timeLabel} from './data';
 import {EmptyNote, NoteBox, ReserveButton} from './parts';
 
 export default function BookingTab() {
@@ -23,9 +23,7 @@ export default function BookingTab() {
     );
   }
   const products = record.booking?.products ?? [];
-  const dates = bookingDates(3, 3);
-  const meetingIndex = dates.findIndex((date) => date.isMeeting);
-  const chips = ['오늘', ...dates.slice(1).map((date) => `${date.month}. ${date.day}. (${date.weekday})`)];
+  const {labels: chips, meetingIndex} = chipDates();
   const slots = record.booking?.timeSlots?.length ? record.booking.timeSlots : DEFAULT_TIME_SLOTS;
   return (
     <TabBody gap={5}>

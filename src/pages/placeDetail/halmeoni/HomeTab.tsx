@@ -7,6 +7,7 @@
  * 아직 만들지 않은 것: AI 브리핑 아래(클립, 방문자 사진, 리뷰, 블로그 리뷰, 지도, 비슷한 맛집 등).
  * 피그마의 선명한 캡처가 AI 브리핑까지만 있어서, 팀이 아래쪽 캡처를 다시 넣으면 이어서 만듭니다(2026-12-07).
  */
+import {chipDates} from '../generic/data';
 import {VStack} from '@astryxdesign/core/Stack';
 import {homePhotos as p} from '../../../assets/places/halmeoni/photos/home';
 import {
@@ -37,7 +38,8 @@ const HEADER: HomeHeaderData = {
   ],
 };
 
-const DATES = ['12. 7. (오늘)', '12. 8. (화)', '12. 9. (수)', '12. 10. (목)', '12. 11. (금)'];
+// 날짜 칩은 오늘부터 모임 날짜(12월 19일)까지 이어 보여 주고 모임 날짜를 골라 둡니다(2026-12-15 C5).
+const {labels: DATES, meetingIndex: MEETING_INDEX} = chipDates();
 
 const INFO: InfoData = {
   address: '서울 서초구 강남대로 359 대우도씨에빛2 1층 112, 113호',
@@ -84,7 +86,7 @@ export default function HomeTab() {
   return (
     <VStack>
       <CouponBox photo={p.coupon} label="알림받기한 고객님들께 드려요" title="들기름 계란후라이 쿠폰" />
-      <BookingSection items={[{photo: p.booking, title: '할머니의 부뚜막 강남역점', meta: '2~8명 · 리뷰 1'}]} dates={DATES} />
+      <BookingSection items={[{photo: p.booking, title: '할머니의 부뚜막 강남역점', meta: '2~8명 · 리뷰 1'}]} dates={DATES} selectedDate={MEETING_INDEX} />
       <InfoRows data={INFO} />
       <StatsSection data={STATS} />
       <MenuSection
