@@ -59,13 +59,14 @@ const measured = [];
 if (existsSync(travelFile)) {
   const travel = JSON.parse(readFileSync(travelFile, 'utf8'));
   for (const row of travel.rows ?? []) {
-    if (row.status !== 'measured' || typeof row.minutes !== 'number') continue;
+    // 'virtual'은 R2가 사용자 결정(12-15)으로 만든 가상값입니다. 잰 값이 아니므로 'estimated'로 옮겨 화면이 '약'을 붙이게 합니다.
+    if (!['measured', 'virtual'].includes(row.status) || typeof row.minutes !== 'number') continue;
     const hub = HUB_ALIAS[row.hub] ?? row.hub;
     measured.push({
       origin: row.origin,
       hub,
       mode: row.mode,
-      status: 'measured',
+      status: row.status === 'measured' ? 'measured' : 'estimated',
       minutes: row.minutes,
       ...(row.transfers !== undefined ? {transfers: row.transfers} : {}),
       ...(row.walk_minutes !== undefined ? {walk_minutes: row.walk_minutes} : {}),
@@ -76,14 +77,14 @@ if (existsSync(travelFile)) {
   }
 }
 const travelBody = `/**
- * R2가 잰 이동 시간입니다. scripts/import-data.mjs가 place-agent/data/travel/travel.json에서 만듭니다.
+ * R2 이동 시간입니다(잰 값은 measured, R2 가상값은 estimated). scripts/import-data.mjs가 place-agent/data/travel/travel.json에서 만듭니다.
  * 손으로 고치지 않습니다. 잰 값이 있으면 travel.ts의 어림 값 대신 씁니다.
  */
 import type {TravelRow} from './travel.js';
 
-export const MEASURED_SOURCE = '${measured.length > 0 ? `R2 import (${today}), ${measured.length}칸` : `none: 아직 잰 값 없음 (${today})`}';
+export const MEASURED_SOURCE = '${measured.length > 0 ? `R2 import (${today}), ${measured.length}칸 (잰 값 ${measured.filter((r) => r.status === 'measured').length}칸, 나머지는 R2 가상값)` : `none: 아직 잰 값 없음 (${today})`}';
 
 export const MEASURED_ROWS: TravelRow[] = ${JSON.stringify(measured, null, 1)};
 `;
 writeFileSync('src/shared/v2/data/travel-measured.ts', travelBody);
-console.log(`잰 이동 시간 ${measured.length}칸을 옮겼어요.`);
+console.log(`R2 이동 시간 ${measured.length}칸을 옮겼어요.`);
