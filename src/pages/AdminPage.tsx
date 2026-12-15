@@ -357,7 +357,7 @@ function AdminBody({password, onExit}: {password: string; onExit: () => void}) {
       <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3}>
         <VStack gap={1}>
           <Text color="accent" weight="bold" size="sm">
-            AI 플레이스 에이전트 · 3인 UT
+            플레이스 에이전트 · 2판 설문
           </Text>
           <Heading level={1}>진행자 화면</Heading>
         </VStack>
