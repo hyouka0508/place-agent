@@ -72,7 +72,7 @@
 **기술**
 - 라이브러리는 README의 '쓰는 라이브러리' 표대로 정했습니다.
 - 공유 상태는 Vercel 마켓플레이스의 Upstash Redis에 방 하나를 JSON으로 두고, 화면이 1초마다 불러옵니다(Supabase는 쓰지 않습니다).
-- 에이전트 모델은 2026-12-15 팀 요청으로 Vertex AI의 `gemini-4-neon`(생각 단계 medium, '네온 미디엄')이 기본입니다. 고르는 코드는 `server/model.ts`입니다. Vertex 키가 없거나 `AI_PROVIDER=openai`이면 OpenAI `gpt-6.2-sol`(reasoningEffort low)을 씁니다. Vercel과 `.env.local`의 `VERTEX_MODEL`, `VERTEX_THINKING_LEVEL`, `OPENAI_MODEL`이 코드 기본값보다 우선합니다. 답은 글자가 차례로 나타나게 보여 줍니다. 시험 질문은 `docs/agent-prompt-notes.md`, 키 없는 시험은 `npm run check:chat`입니다.
+- 에이전트 모델은 2026-12-15 팀 요청으로 Vertex AI의 `gemini-4-neon`(생각 단계 medium, '네온 미디엄')이 기본입니다. 고르는 코드는 `server/model.ts`입니다. 2026-12-16 팀 요청으로 실제 서비스(Vercel Production)는 답이 느려서 `VERTEX_MODEL=gemini-3.5-flash-lite`, `VERTEX_THINKING_LEVEL=minimal`로 바꿨습니다. 같은 키로 시험했을 때 Flash Lite는 대개 1~2초(가끔 20초), Neon high는 7~8초였고, 그날 Neon은 Vertex가 'Resource exhausted(429)'로 거절하기도 했습니다. 되돌릴 때는 Vercel에서 두 값만 바꾸고 다시 배포합니다(환경 변수는 다시 배포해야 적용됩니다). 코드 기본값은 Neon medium 그대로입니다. Vertex 키가 없거나 `AI_PROVIDER=openai`이면 OpenAI `gpt-6.2-sol`(reasoningEffort low)을 씁니다. Vercel과 `.env.local`의 `VERTEX_MODEL`, `VERTEX_THINKING_LEVEL`, `OPENAI_MODEL`이 코드 기본값보다 우선합니다. 답은 글자가 차례로 나타나게 보여 줍니다. 시험 질문은 `docs/agent-prompt-notes.md`, 키 없는 시험은 `npm run check:chat`입니다.
 - 배포는 Vercel 무료(Hobby) 요금제이고, 주소는 https://place-agent.vercel.app 입니다. 코드는 비공개 GitHub 저장소 `hyouka0508/place-agent`에 두고, `main`에 올리면 자동으로 배포됩니다. 팀원은 GitHub 협업자로 함께 고칩니다. Vercel 대시보드는 저장소 주인만 봅니다.
 
 **아직 팀에게 물어볼 것**
