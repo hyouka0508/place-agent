@@ -72,7 +72,7 @@
 **기술**
 - 라이브러리는 README의 '쓰는 라이브러리' 표대로 정했습니다.
 - 공유 상태는 Vercel 마켓플레이스의 Upstash Redis에 방 하나를 JSON으로 두고, 화면이 1초마다 불러옵니다(Supabase는 쓰지 않습니다).
-- GPT 모델은 `gpt-6.2-sol`입니다(2026-12-05에 gpt-6-luna에서 올림). 이 모델은 생각하는 단계를 끌 수 없어서 `reasoningEffort: 'low'`로 부릅니다. Vercel과 `.env.local`의 `OPENAI_MODEL`이 코드 기본값보다 우선합니다. 답은 글자가 차례로 나타나게 보여 줍니다. GPT는 참가자가 이미 본 후보에 대해서만 답 아래에 후보 카드를 붙입니다.
+- 에이전트 모델은 2026-12-15 팀 요청으로 Vertex AI의 `gemini-4-neon`(생각 단계 medium, '네온 미디엄')이 기본입니다. 고르는 코드는 `server/model.ts`입니다. Vertex 키가 없거나 `AI_PROVIDER=openai`이면 OpenAI `gpt-6.2-sol`(reasoningEffort low)을 씁니다. Vercel과 `.env.local`의 `VERTEX_MODEL`, `VERTEX_THINKING_LEVEL`, `OPENAI_MODEL`이 코드 기본값보다 우선합니다. 답은 글자가 차례로 나타나게 보여 줍니다. 시험 질문은 `docs/agent-prompt-notes.md`, 키 없는 시험은 `npm run check:chat`입니다.
 - 배포는 Vercel 무료(Hobby) 요금제이고, 주소는 https://place-agent.vercel.app 입니다. 코드는 비공개 GitHub 저장소 `hyouka0508/place-agent`에 두고, `main`에 올리면 자동으로 배포됩니다. 팀원은 GitHub 협업자로 함께 고칩니다. Vercel 대시보드는 저장소 주인만 봅니다.
 
 **아직 팀에게 물어볼 것**
@@ -126,6 +126,12 @@
 - Astryx 부품의 안내 글(사진 보기의 '닫기' 등)이 한국어로 나오도록 `main.tsx`에서 `InternationalizationProvider`에 `ko-KR` 글을 넣었습니다.
 - 이 프로젝트에는 Prettier 설정이 없습니다. `npx prettier --write`를 실행하면 따옴표와 괄호 모양이 바뀌므로 쓰지 않습니다.
 - ChatLayout은 영어 'New messages' 버튼을 띄웁니다. 대화 화면은 직접 맨 아래로 내리므로 `scrollButton={null}`로 껐습니다. Link `isExternalLink`도 영어 안내가 붙으므로 `newTabLabel`을 적습니다.
+- Upstash Redis를 `automaticDeserialization: false`로 만들면 `hgetall`이 객체가 아니라 [필드, 값, …] 배열로 옵니다. `server/log-service.ts`의 `hashFields`로 바꿔 읽습니다. 메모리 저장소(개발 서버, 검사)에서는 이 차이가 드러나지 않습니다(2026-12-15 '제출 완료'가 안 뜨던 원인).
+- 응답자 화면의 바깥 틀은 `position: fixed; inset: 0`입니다(App.tsx). iOS 26 Safari가 100dvh를 실제보다 작게 계산해 아래 버튼이 떠 보였기 때문입니다. 화면 아래 고정 버튼 띠의 아래 여백은 모두 `--pa-cta-bottom` 토큰이고, 공통 띠는 `src/components/cards.tsx`의 `BottomCTA`입니다.
+- 카드 안의 결정 버튼은 `CardButton`(Button md, 모서리 8), 대화를 잇는 제안은 카드 밖 `ActionChip`(variant `suggest`, 높이 34 알약)과 `SuggestionRow`입니다(`src/components/ActionChip.tsx`).
+- 대화 기록 서랍은 대화 화면에 꺼내 보인 말까지만 보여 줍니다(`history/model.ts`의 `revealedRoom`). 서버는 모임을 만들 때 talk를 미리 쌓습니다.
+- 네이버 연동 화면은 피그마 907:336의 6줄 아코디언입니다(`src/components/connect/ServiceAccordion.tsx`, 내용은 `src/assets/services/naverServices.ts`의 takes·usage·skips). '미리 알아둘 점' 아이콘은 토스페이스(`src/components/Tossface.tsx`, index.html의 jsDelivr CSS)이고, 라이선스 출처 문구는 첫 화면 아래에 있습니다.
+- 사후 설문은 2쪽입니다(1번 기능 고르기 / 2~5번). 화면 기록 이름은 `survey:post:1`, `survey:post:2`입니다.
 - 공유 상태의 모양과 바뀌는 규칙은 `src/shared/`에 있습니다. 화면은 행동(action)만 보내고, 서버가 `reducer.ts`로 적용합니다. 카드와 버튼의 흐름을 바꿀 때는 reducer를 고칩니다.
 - 진행자 화면(`?user=admin`)의 '처음으로 되돌리기'로 방을 처음 상태로 돌립니다. 화면을 거치지 않고 흐름을 시험하려면 `/api/room`에 `{"user":"ara","action":{...}}` 형식으로 POST합니다.
 - 브라우저 화면 너비를 768 미만으로 바꾸면 터치 휴대폰으로 인식되어 시트가 화면 너비를 채웁니다. 데스크톱 틀과 비교하려면 너비를 768 이상으로 둡니다.
