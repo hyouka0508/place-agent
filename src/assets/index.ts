@@ -46,7 +46,6 @@ import halmeoniReview01 from './places/halmeoni/photos/review-01.webp';
 import halmeoniReview06 from './places/halmeoni/photos/review-06.webp';
 import halmeoniReview07 from './places/halmeoni/photos/review-07.webp';
 import halmeoniReview09 from './places/halmeoni/photos/review-09.webp';
-import introImage from './onboarding/intro.webp';
 
 import chevronMoreIcon from './ui/chevron-more.svg';
 import regionMapImage from './ui/region-map.svg';
@@ -137,9 +136,8 @@ export const naverServiceIcons = {
  * places/<가게>/photos/<탭>.ts에서 바로 불러옵니다. 사진 수가 많아서 여기에 모으지 않았습니다.
  */
 
-/** 첫 화면(A01)의 추천 줄 아이콘과 서비스 소개 화면(A02)의 큰 그림입니다. */
+/** 첫 화면(A01)의 추천 줄 아이콘입니다. */
 export const onboardingImages = {
-  intro: introImage,
   mapPinIcon,
   coffeeIcon,
 } as const;
