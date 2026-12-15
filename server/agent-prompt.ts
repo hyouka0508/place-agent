@@ -29,6 +29,7 @@ import {
 } from '../src/shared/room.js';
 import {HUB_IDS, HUBS, ORIGINS, isHubId} from '../src/shared/v2/travel.js';
 import {INTENT_GUIDE, INTENT_KINDS} from '../src/shared/v2/intent.js';
+import {CHAT_BUTTON_IDS, chatButtonLines} from '../src/shared/v2/chatButtons.js';
 
 /** 모델이 고를 수 있는 캐릭터 상태입니다. */
 export const REPLY_MASCOTS = ['Talking', 'Noticing', 'Thinking', 'Enjoying', 'Default'] as const;
@@ -39,9 +40,11 @@ export const REPLY_MASCOTS = ['Talking', 'Noticing', 'Thinking', 'Enjoying', 'De
  */
 export const replySchema = z.object({
   intent: z.enum(INTENT_KINDS).describe('사용자 말의 의도'),
+  button: z.enum(CHAT_BUTTON_IDS).nullable().describe("press에서 고른 버튼 id('지금 누를 수 있는 버튼'에 있는 것만). 없으면 null"),
+  ranks: z.array(z.number().int().min(1).max(20)).max(10).nullable().describe('press의 vote, chooseFinal에서 말한 후보 순서. 없으면 null'),
   hub: z.enum(HUB_IDS).nullable().describe('otherRegion에서 말한 지역. 없으면 null'),
   rank: z.number().int().min(1).max(20).nullable().describe('exclude에서 말한 순위. 없으면 null'),
-  placeName: z.string().max(40).nullable().describe('exclude에서 말한 가게 이름 일부. 없으면 null'),
+  placeName: z.string().max(40).nullable().describe('exclude, press(vote, chooseFinal)에서 말한 가게 이름 일부. 없으면 null'),
   budget: z.enum(BUDGET_OPTIONS).nullable().describe('editConditions에서 바꿀 1인 예산. 없으면 null'),
   foods: z.array(z.enum(FOOD_OPTIONS)).max(10).nullable().describe('editConditions에서 바꾼 뒤의 먹고 싶은 것 전체. 없으면 null'),
   avoid: z.array(z.enum(AVOID_OPTIONS)).max(10).nullable().describe('editConditions에서 바꾼 뒤의 빼고 싶은 것 전체. 없으면 null'),
@@ -148,6 +151,7 @@ ${INTENT_GUIDE}
 - 장소 찾기와 상관없는 말(날씨, 잡담, 일반 상식)도 ask로 받아 짧게 답하고 지금 단계로 돌아오게 돕는다.
 - 뜻을 알 수 없는 글자(예: "ㅁㄴㅇㄹ")만 unclear다.
 - ask일 때 너는 아무것도 실행하지 않는다. "바꿨어요", "전했어요", "예약했어요", "뺐어요"처럼 이미 한 일처럼 말하지 않는다. 실행을 부탁하는 말이면 ask가 아니라 그 의도를 고른다.
+- 카드 버튼이 하는 일을 하겠다고 말하면(예: 지역 카드 앞에서 "사당으로 할게") ask로 '버튼을 눌러 주세요'라고 답하지 말고 press를 고른다. 버튼은 '지금 누를 수 있는 버튼'에 적힌 것만 고를 수 있다. 목록에 없는 일이면 ask로 지금 할 수 있는 일을 알려 준다.
 - ask가 아니면 text는 빈 글로 둔다. 쓰지 않는 칸은 null로 둔다.
 
 # 답 쓰는 법 (ask일 때)
@@ -424,6 +428,8 @@ function contextText(room: Room): string {
     [`${MEETING.title}: ${MEETING.dateTime}, ${MEETING.size}명(나, 민지 님, 서연 님), ${MEETING.purpose}. 민지 님과 서연 님은 초대를 받아들였다.`],
   ]);
   sections.push(['지금 단계와 다음 할 일', [stageText(room)]]);
+  const buttons = chatButtonLines(room);
+  sections.push(['지금 누를 수 있는 버튼(press의 button id)', buttons.length ? buttons : ['지금은 채팅으로 누를 수 있는 버튼이 없다.']]);
   sections.push([
     '조건',
     [

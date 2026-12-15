@@ -27,6 +27,7 @@ import {
   type VoteCount,
 } from './room.js';
 import type {Intent} from './v2/intent.js';
+import {chatButtons, placesInText} from './v2/chatButtons.js';
 import {
   BOOKING_APPROVE_DELAY,
   FRIEND_REPLY_DELAY,
@@ -42,7 +43,8 @@ import {
 import {HUBS, ORIGINS, rankHubs, type HubId} from './v2/travel.js';
 
 /** 한 번 바꾸는 동안 쓰는 방과 시각입니다. */
-type Ctx = {room: Room; now: number};
+/** quiet이면 행동이 응답자 말풍선을 따로 붙이지 않습니다(응답자가 이미 입력창에 쓴 말로 버튼을 누른 경우). */
+type Ctx = {room: Room; now: number; quiet?: boolean};
 
 const ME: UserId = 'me';
 const EVERYONE: UserId[] = ['me', ...FRIEND_IDS];
@@ -58,6 +60,7 @@ function talk(c: Ctx, thread: TalkEvent['thread'], from: TalkEvent['from'], text
 }
 
 function say(c: Ctx, text: string) {
+  if (c.quiet) return;
   c.room.people.me.feed.push({id: c.room.nextId++, from: 'user', text});
 }
 
@@ -143,7 +146,7 @@ export function nextDueAt(room: Room): number | undefined {
  * 질문(ask)이면 아무것도 하지 않습니다(서버가 GPT 답을 채웁니다).
  * 나머지는 기다리는 말을 정해진 말로 채우거나, 지우고 카드를 붙입니다.
  */
-export function applyIntent(current: Room, entryId: number, intent: Intent, source: 'llm' | 'fallback', now = Date.now()): Room {
+export function applyIntent(current: Room, entryId: number, intent: Intent, source: 'llm' | 'fallback' | 'rule', now = Date.now()): Room {
   const base = settle(current, now);
   const entry = base.people.me.feed.find((item) => item.id === entryId);
   if (!entry || entry.from !== 'agent' || !entry.gpt || entry.gpt.state === 'done') return base;
@@ -948,6 +951,8 @@ export function suggestionsFor(room: Room): string[] {
 function runIntent(c: Ctx, intent: Intent): IntentReply | undefined {
   const room = c.room;
   switch (intent.kind) {
+    case 'press':
+      return pressButton(c, intent);
     case 'relay': {
       const targets: FriendId[] = intent.to === 'all' ? [...FRIEND_IDS] : [intent.to];
       for (const friend of targets) {
@@ -1042,6 +1047,54 @@ function runIntent(c: Ctx, intent: Intent): IntentReply | undefined {
       return {text: '무엇을 도와 드릴지 잘 모르겠어요. 이렇게 말해 보세요.', suggestions: suggestionsFor(room), mascot: 'Default'};
     case 'ask':
       return undefined;
+  }
+}
+
+/**
+ * 입력창에 쓴 말로 카드 버튼을 누릅니다(2026-12-16 사용자 요청: '사당으로 할게'에 '버튼을 누르라'고만 답하던 일).
+ * 버튼을 눌렀을 때와 같은 행동(apply)을 하되, 응답자가 이미 쓴 말이 있으므로 '사당으로 정할게' 같은 말풍선은 다시 붙이지 않습니다.
+ * 행동이 에이전트 말을 붙였으면 그 말로 답하고(undefined), 붙이지 않았으면 짧게 무엇을 했는지 답합니다.
+ */
+function pressButton(c: Ctx, intent: Extract<Intent, {kind: 'press'}>): IntentReply | undefined {
+  const room = c.room;
+  const button = chatButtons(room).find((item) => item.id === intent.button);
+  if (!button) return {text: '지금은 그 일을 할 수 없어요. 이렇게 말해 보세요.', suggestions: suggestionsFor(room), mascot: 'Default'};
+  const quiet: Ctx = {...c, quiet: true};
+  const before = room.people.me.feed.length;
+  const added = () => room.people.me.feed.slice(before).some((entry) => entry.from === 'agent');
+  log(c, 'chat_button', {button: button.id});
+
+  if (button.id === 'vote' || button.id === 'chooseFinal') {
+    const list = room.voting === 'none' ? currentPlaces(room).map((item) => item.place) : (room.ballot ?? []);
+    const byName = intent.name ? placesInText(intent.name, list).concat(list.filter((id) => PLACES[id].name.includes(intent.name!))) : [];
+    const byRank = (intent.ranks ?? []).map((rank) => list[rank - 1]).filter((id): id is PlaceId => Boolean(id));
+    const picked = [...new Set([...byName, ...byRank])];
+    if (!picked.length) return {text: `어느 곳인지 알려 주세요. 후보는 ${list.map((id, i) => `${i + 1}. ${placeName(id)}`).join(', ')}예요.`};
+    if (button.id === 'chooseFinal') {
+      if (picked.length > 1) return {text: `한 곳만 정할 수 있어요. ${picked.map(placeName).join(', ')} 중 어디로 할까요?`};
+      apply(quiet, {type: 'chooseFinal', place: picked[0]});
+      return added() ? undefined : {text: `${josa(placeName(picked[0]), '으로', '로')} 정했어요.`};
+    }
+    if (room.voting === 'none' && !apply(quiet, {type: 'startVote'})) return {text: '지금은 투표를 시작할 수 없어요.'};
+    if (room.voting !== 'open') return added() ? undefined : {text: '지금은 투표할 수 없어요.'};
+    const me = room.people.me;
+    for (const place of me.votes) if (!picked.includes(place)) apply(quiet, {type: 'toggleVote', place});
+    for (const place of picked) if (!me.votes.includes(place)) apply(quiet, {type: 'toggleVote', place});
+    if (!apply(quiet, {type: 'finishVote'})) return {text: '지금은 투표할 수 없어요.'};
+    return {text: `${picked.map(placeName).join(', ')}에 투표했어요.`, mascot: 'Enjoying'};
+  }
+
+  if (!button.action || !apply(quiet, button.action)) return {text: '지금은 그 일을 할 수 없어요. 이렇게 말해 보세요.', suggestions: suggestionsFor(room)};
+  if (added()) return undefined;
+  switch (button.id) {
+    case 'startVote':
+      return {text: '투표를 열었어요. 가고 싶은 곳을 고른 뒤 투표를 완료해 주세요.'};
+    case 'changeVote':
+      return {text: '투표를 다시 고를 수 있어요.'};
+    case 'finishVote':
+      return {text: `${room.people.me.votes.map(placeName).join(', ')}에 투표했어요.`, mascot: 'Enjoying'};
+    default:
+      return {text: `'${button.label}'를 눌렀어요.`};
   }
 }
 

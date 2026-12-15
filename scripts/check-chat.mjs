@@ -32,7 +32,7 @@ function check(name, ok, detail) {
 }
 
 const EMPTY_REPLY = {
-  hub: null, rank: null, placeName: null, budget: null, foods: null, avoid: null, transport: null,
+  button: null, ranks: null, hub: null, rank: null, placeName: null, budget: null, foods: null, avoid: null, transport: null,
   to: null, message: null, date: null, time: null, people: null, text: '', mascot: 'Default',
 };
 

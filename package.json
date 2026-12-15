@@ -13,7 +13,8 @@
     "check:v2": "node scripts/check-v2.mjs",
     "check:chat": "node scripts/check-chat.mjs",
     "check:study": "node scripts/check-study.mjs",
-    "check:survey": "node scripts/check-survey-v2.mjs"
+    "check:survey": "node scripts/check-survey-v2.mjs",
+    "check:press": "node scripts/check-press.mjs"
   },
   "dependencies": {
     "@ai-sdk/google-vertex": "^5.0.161",

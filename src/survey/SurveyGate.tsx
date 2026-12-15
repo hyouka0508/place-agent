@@ -64,8 +64,18 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
     };
   }, [progress, attempt, retry]);
 
+  // 채팅으로 버튼과 같은 일을 하면('사당으로 할게') 버튼 앞에서 열던 설문(intercept)을 거치지 않습니다.
+  // 그 단계가 이미 지났는데 설문에 답하지 않았으면 바로 이어서 엽니다(2026-12-16).
+  const late = enabled && progress && !progress.active && (progress.phase === 'pre' || progress.phase === 'demo') ? skippedSection(room, progress) : undefined;
+  const loggedLate = useRef<Section | undefined>(undefined);
+  useEffect(() => {
+    if (!late || loggedLate.current === late) return;
+    loggedLate.current = late;
+    logEvent('survey_after_chat', {section: late});
+  }, [late]);
+
   const connecting = enabled && step === 'conditions' && !answered('connect', progress?.answers ?? {}, progress?.version);
-  const active = enabled ? (progress?.active ?? (connecting ? 'connect' : undefined)) : undefined;
+  const active = enabled ? (progress?.active ?? late ?? (connecting ? 'connect' : undefined)) : undefined;
   const scenario = !active && (showGuide || (step === 'done' && !room.meeting && !progress?.seen.scenario));
   const loaded = Boolean(progress);
   const blocked = scenario || Boolean(active && (active === 'post' || !folded));
@@ -190,8 +200,9 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
     }
     update({answers, active: undefined, page: 0, region: undefined});
     if (active === 'region' && progress.region) action.mutate({type: 'chooseRegion', region: progress.region});
-    if (active === 'merge') action.mutate({type: 'requestRecommend'});
-    if (active === 'picks') action.mutate({type: 'startVote'});
+    // 채팅으로 이미 그 단계를 지났으면(skippedSection) 다시 보내지 않습니다.
+    if (active === 'merge' && room.recommend === 'none') action.mutate({type: 'requestRecommend'});
+    if (active === 'picks' && room.voting === 'none') action.mutate({type: 'startVote'});
   };
 
   return (
@@ -247,4 +258,14 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
       </AnimatePresence>
     </StudyContext>
   );
+}
+
+/** 채팅으로 지나간 단계 중 아직 답하지 않은 첫 설문입니다. 버튼으로 지나갈 때는 intercept가 먼저 열므로 여기 걸리지 않습니다. */
+function skippedSection(room: Room, progress: Progress): Section | undefined {
+  const passed: Partial<Record<Section, boolean>> = {
+    region: room.hub !== undefined,
+    merge: room.hub !== undefined && (room.recommend === 'provisional' || room.recommend === 'final' || room.voting !== 'none'),
+    picks: room.voting !== 'none',
+  };
+  return sequence.find((section) => passed[section] && !answered(section, progress.answers, progress.version));
 }

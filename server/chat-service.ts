@@ -12,12 +12,13 @@
  * 모델을 못 쓰면(키 없음, 시간 안에 의도를 못 고름, 오류) 규칙으로 의도를 고릅니다(intent.ts classify).
  * 이때 내부 기록에 llm_timeout, llm_error, fallback_used를 남깁니다(C6).
  */
-import {Output, streamText, type LanguageModel} from 'ai';
+import {Output, generateText, streamText, type LanguageModel} from 'ai';
 import {z} from 'zod';
 import {sidSchema} from '../src/shared/actions.js';
 import {applyIntent, settle, suggestionsFor} from '../src/shared/reducer.js';
 import type {AgentEntry, Room} from '../src/shared/room.js';
 import {classify, fromModel, type Intent} from '../src/shared/v2/intent.js';
+import {pressFromText} from '../src/shared/v2/chatButtons.js';
 import {buildPrompt, lastUserText, replySchema, type Reply} from './agent-prompt.js';
 import {createModel, describeChoice, type ModelEnv, type ModelSetup} from './model.js';
 import {update, type SessionBackend} from './room-service.js';
@@ -71,7 +72,7 @@ function setupFor(env: ChatEnv): ModelSetup | undefined {
 
 type Outcome = {
   intent: Intent;
-  source: 'llm' | 'fallback';
+  source: 'llm' | 'fallback' | 'rule';
   answer?: string;
   mascot?: Reply['mascot'];
   logs: {type: string; payload: Record<string, unknown>}[];
@@ -187,6 +188,10 @@ async function decide(
   push: (text: string) => void,
   sent: () => string,
 ): Promise<Outcome> {
+  // 카드 버튼을 고르는 말이 분명하면('사당으로 할게') 모델을 기다리지 않고 바로 버튼과 같은 일을 합니다(2026-12-16).
+  const quick = pressFromText(userText, room);
+  if (quick) return {intent: {kind: 'press', ...quick}, source: 'rule', logs: []};
+
   const fallback = (reason: string, extra: Outcome['logs'] = []): Outcome => {
     const intent = classify(userText);
     const logs = [...extra, {type: 'fallback_used', payload: {reason, intent: intent.kind}}];
@@ -281,7 +286,7 @@ async function callModel(
     });
     for await (const partial of result.partialOutputStream) {
       // 의도가 다 나오면(다음 칸이 시작되면) 의도는 정해진 것입니다.
-      if (partial?.intent && (partial.hub !== undefined || partial.text !== undefined)) intentKnown = true;
+      if (partial?.intent && (partial.button !== undefined || partial.hub !== undefined || partial.text !== undefined)) intentKnown = true;
       if (partial?.intent === 'ask' && typeof partial.text === 'string' && partial.text.startsWith(sent())) {
         push(partial.text.slice(sent().length));
       }
@@ -312,5 +317,49 @@ async function callModel(
   } finally {
     clearTimeout(intentTimer);
     clearTimeout(answerTimer);
+  }
+}
+
+/* ---------- 미리 데우기 (2026-12-16 사용자 요청: 첫 채팅만 느림) ---------- */
+
+/** 이 서버 함수가 모델을 마지막으로 데운 시각입니다. 함수가 살아 있는 동안만 기억합니다. */
+let warmedAt = 0;
+/** 이 시간 안에 다시 데우라고 하면 모델은 부르지 않고 함수만 깨웁니다(접근 토큰은 1시간 유효). */
+const WARM_MODEL_EVERY_MS = 10 * 60_000;
+
+export type WarmResult = {ok: boolean; provider: string; model: boolean; ms: number};
+
+/**
+ * 앱을 열 때 화면이 부릅니다(GET /api/chat?warm=1). 서버 함수를 깨우고, 모델 설정을 만들고,
+ * 아주 짧은 글 하나를 모델에 보내 인증 토큰과 연결을 미리 받아 둡니다. 그러면 첫 채팅도 두 번째부터처럼 빨리 답합니다.
+ * 방, 설문 답, 기록 저장소에는 아무것도 읽거나 쓰지 않습니다. 실패해도 조용히 넘어갑니다.
+ */
+export async function warmUp(env: ChatEnv): Promise<WarmResult> {
+  const started = Date.now();
+  let setup: ModelSetup | undefined;
+  try {
+    setup = setupFor(env);
+  } catch {
+    return {ok: false, provider: 'error', model: false, ms: Date.now() - started};
+  }
+  if (!setup) return {ok: false, provider: 'none', model: false, ms: Date.now() - started};
+  const provider = setup.choice.provider;
+  if (started - warmedAt < WARM_MODEL_EVERY_MS) return {ok: true, provider, model: false, ms: Date.now() - started};
+  warmedAt = started;
+  try {
+    await generateText({
+      model: setup.model,
+      prompt: '"네"라고만 답해.',
+      providerOptions: setup.providerOptions,
+      maxOutputTokens: setup.choice.provider === 'vertex' ? 200 : 50,
+      maxRetries: 0,
+      abortSignal: AbortSignal.timeout(10_000),
+    });
+    return {ok: true, provider, model: true, ms: Date.now() - started};
+  } catch (error) {
+    warmedAt = 0;
+    const status = (error as {statusCode?: number} | null)?.statusCode;
+    console.warn(`[chat] 미리 데우기 실패(${provider}${status ? `, ${status}` : ''})`);
+    return {ok: false, provider, model: false, ms: Date.now() - started};
   }
 }

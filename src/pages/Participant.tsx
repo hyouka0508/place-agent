@@ -10,6 +10,7 @@ import type {UserId} from '../shared/people';
 import {hostOf, isHostChosen, type Room} from '../shared/room';
 import {ChatContext, useAgentReply, useRoomAction, useRoomQuery, type ChatContextValue} from '../state/room';
 import {markChatSeen} from '../components/useReveal';
+import {useChatWarmup} from '../state/warmChat';
 import {useBackClose} from '../components/useBackClose';
 import ConditionChat from '../cards/ConditionChat';
 import ChatScreen from './ChatScreen';
@@ -22,6 +23,8 @@ import SurveyScreen, {FeedbackScreen} from './SurveyScreen';
 const PlaceDetailScreen = lazy(() => import('./PlaceDetailScreen'));
 
 export default function Participant({me}: {me: UserId}) {
+  // 첫 채팅 답이 늦지 않도록 화면을 열 때 대화 서버를 미리 깨워 둡니다.
+  useChatWarmup();
   const query = useRoomQuery(me);
   const room = query.data;
   if (!room) {

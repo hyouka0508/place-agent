@@ -77,6 +77,11 @@ function devApi(env: Record<string, string>): Plugin {
   async function handleChat(server: ViteDevServer, req: IncomingMessage, res: ServerResponse) {
     const {backend} = await load(server);
     const chat = (await server.ssrLoadModule('/server/chat-service.ts')) as Chat;
+    if (req.method === 'GET') {
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify(await chat.warmUp({vars: env})));
+      return;
+    }
     if (req.method !== 'POST') {
       res.statusCode = 405;
       res.end();

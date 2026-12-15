@@ -8,13 +8,19 @@
 import {z} from 'zod';
 import {AVOID_OPTIONS, BUDGET_OPTIONS, FOOD_OPTIONS, type FriendId} from '../people.js';
 import {HUBS, HUB_IDS, type HubId} from './travel.js';
+import {CHAT_BUTTON_IDS, isChatButtonId, type ChatButtonId} from './chatButtons.js';
 
-export const INTENT_KINDS = ['otherRegion', 'exclude', 'more', 'editConditions', 'relay', 'booking', 'ask', 'unclear'] as const;
+export const INTENT_KINDS = ['press', 'otherRegion', 'exclude', 'more', 'editConditions', 'relay', 'booking', 'ask', 'unclear'] as const;
 export type IntentKind = (typeof INTENT_KINDS)[number];
 
 export type ConditionPatch = {budget?: string; foods?: string[]; avoid?: string[]; transport?: 'transit' | 'car'};
 
 export type Intent =
+  /**
+   * 카드 버튼이 하는 일을 글로 말했을 때입니다(예: 지역 카드에서 '사당으로 할게'). 버튼을 누른 것과 같은 일을 합니다(2026-12-16 사용자 요청).
+   * 투표와 최종 장소는 name(가게 이름 일부)이나 ranks(후보 순서, 1부터)로 가게를 고릅니다.
+   */
+  | {kind: 'press'; button: ChatButtonId; name?: string; ranks?: number[]}
   | {kind: 'otherRegion'; hub?: HubId}
   /** rank는 지금 보이는 목록의 순위(1부터), name은 가게 이름 일부입니다. 둘 다 없으면 마지막 후보입니다. */
   | {kind: 'exclude'; rank?: number; name?: string}
@@ -28,6 +34,8 @@ export type Intent =
 /** GPT 구조화 답의 형식입니다. 값은 모두 선택이고, 서버가 Intent로 바꿉니다(fromModel). */
 export const modelIntentSchema = z.object({
   intent: z.enum(INTENT_KINDS),
+  button: z.enum(CHAT_BUTTON_IDS).nullable().optional(),
+  ranks: z.array(z.number().int().min(1).max(20)).max(10).nullable().optional(),
   hub: z.enum(HUB_IDS).nullable().optional(),
   rank: z.number().int().min(1).max(20).nullable().optional(),
   placeName: z.string().max(40).nullable().optional(),
@@ -45,6 +53,9 @@ export type ModelIntent = z.infer<typeof modelIntentSchema>;
 
 export function fromModel(m: ModelIntent, text: string): Intent {
   switch (m.intent) {
+    case 'press':
+      if (!isChatButtonId(m.button)) return classify(text);
+      return {kind: 'press', button: m.button, ...(m.placeName ? {name: m.placeName} : {}), ...(m.ranks?.length ? {ranks: m.ranks} : {})};
     case 'otherRegion':
       return {kind: 'otherRegion', ...(m.hub ? {hub: m.hub} : {})};
     case 'exclude':
@@ -193,7 +204,7 @@ export function classify(raw: string): Intent {
 
   // 다른 지역
   const hub = HUB_IDS.find((id) => text.includes(HUBS[id].area));
-  if (/(다른\s*(지역|동네|곳으로))|다른\s*데(?!\s*더)|말고.*(지역|동네|데)|지역.*(바꿔|바꾸)/.test(text) || (hub && /(으로|로)\s*(바꿔|가자|하자|해\s*줘)|에서\s*보자/.test(text))) {
+  if (/(다른\s*(지역|동네|곳으로))|다른\s*데(?!\s*더)|말고.*(지역|동네|데)|지역.*(바꿔|바꾸)/.test(text) || (hub && /(으로|로)\s*(바꿔|가자|하자|해\s*줘|할게|정할게|정하자|갈게)|에서\s*보자/.test(text))) {
     return {kind: 'otherRegion', ...(hub ? {hub} : {})};
   }
 
@@ -241,6 +252,7 @@ export function classify(raw: string): Intent {
 /** GPT에게 의도를 물을 때 쓰는 설명입니다(서버 프롬프트). */
 export const INTENT_GUIDE = `
 의도(intent)를 하나 고르세요.
+- press: 아래 '지금 누를 수 있는 버튼' 중 하나가 하는 일을 하겠다고 분명히 말했다(예: 지역 카드에서 "사당으로 할게", "거기로 정하자", 후보에서 "2번에 투표할게", "자매수산으로 정할게", 예약 확인에서 "이대로 예약해 줘"). button에 그 버튼의 id를 쓴다. 투표(vote)와 최종 장소(chooseFinal)는 placeName(가게 이름 일부)이나 ranks(후보 순서 숫자)를 채운다. 버튼을 누르라고 안내하지 말고 press를 고른다. 묻는 말("사당으로 할까?")은 press가 아니다.
 - otherRegion: 만날 지역을 바꾸고 싶다(예: "사당 말고", "교대로 바꿔"). hub는 sadang, gyodae, gangnam, isu, seoul, jongno3 중 하나(말했으면).
 - exclude: 후보 가게를 빼 달라(예: "2번째 빼 줘", "자매수산 빼"). rank는 순위, placeName은 가게 이름 일부.
 - more: 후보를 더 보고 싶다(예: "다른 데 더 없어?").
