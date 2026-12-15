@@ -61,7 +61,7 @@ function toInfo(record: PlaceRecord): PlaceInfo | undefined {
     foods,
     final: {
       area: `${HUBS[record.hub].name} 근처`,
-      reasons: [walkText(record), ...(record.budget ? [`1인 ${record.budget.label}`] : [])],
+      reasons: [walkText(record), ...(record.budget ? [budgetLabel(record.budget)] : [])],
       fits: {me: [], minji: [], seoyeon: []},
       misses: [],
     },
@@ -220,6 +220,11 @@ export type RankInput = {
 export function walkText(record: PlaceRecord): string {
   const {name, walkMinutes} = record.station;
   return walkMinutes === undefined ? `${name} 근처` : `${name}에서 걸어서 ${walkMinutes}분`;
+}
+
+/** 가게 예산 글입니다. R1 자료의 label은 이미 '1인 2~3만원'처럼 '1인'으로 시작하므로 한 번만 붙입니다. */
+export function budgetLabel(budget: {label: string}): string {
+  return budget.label.startsWith('1인') ? budget.label : `1인 ${budget.label}`;
 }
 
 export function isDemoted(r: PlaceRecord): boolean {

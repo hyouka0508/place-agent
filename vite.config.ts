@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import type {IncomingMessage, ServerResponse} from 'node:http';
+import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import {defineConfig, loadEnv, type Plugin, type ViteDevServer} from 'vite';
 
@@ -126,8 +128,60 @@ function devApi(env: Record<string, string>): Plugin {
   };
 }
 
+/**
+ * R1 가게 사진(data/places/<지역>/<NN>/photos/*.webp)을 /places/<지역>/<NN>/photos/로 내보냅니다.
+ * 개발 서버는 data/places에서 바로 주고, 빌드 때는 dist/places/로 복사합니다(public/에 복사하면 340MB가 겹칩니다).
+ * photos 폴더의 webp만 내보냅니다. 입력표(xlsx)와 JSON은 내보내지 않습니다.
+ */
+const PLACE_PHOTO = /^\/places\/([a-z0-9-]+)\/(\d+)\/photos\/(\d+\.webp)$/;
+
+function placePhotos(): Plugin {
+  const root = path.resolve(process.cwd(), 'data/places');
+  let outDir = 'dist';
+  let isBuild = false;
+  return {
+    name: 'place-agent-place-photos',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+      isBuild = config.command === 'build';
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const match = PLACE_PHOTO.exec(decodeURIComponent((req.url ?? '').split('?')[0]));
+        if (!match) return next();
+        const file = path.join(root, match[1], match[2], 'photos', match[3]);
+        if (!fs.existsSync(file)) return next();
+        res.setHeader('Content-Type', 'image/webp');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        fs.createReadStream(file).pipe(res);
+      });
+    },
+    closeBundle() {
+      // 개발 서버가 꺼질 때도 불리므로 빌드일 때만 복사합니다.
+      if (!isBuild || !fs.existsSync(root)) return;
+      let count = 0;
+      for (const hub of fs.readdirSync(root)) {
+        const hubDir = path.join(root, hub);
+        if (!/^[a-z0-9-]+$/.test(hub) || !fs.statSync(hubDir).isDirectory()) continue;
+        for (const slug of fs.readdirSync(hubDir)) {
+          const photoDir = path.join(hubDir, slug, 'photos');
+          if (!/^\d+$/.test(slug) || !fs.existsSync(photoDir)) continue;
+          const target = path.join(outDir, 'places', hub, slug, 'photos');
+          fs.mkdirSync(target, {recursive: true});
+          for (const name of fs.readdirSync(photoDir)) {
+            if (!/^\d+\.webp$/.test(name)) continue;
+            fs.copyFileSync(path.join(photoDir, name), path.join(target, name));
+            count += 1;
+          }
+        }
+      }
+      this.info(`가게 사진 ${count}장을 ${path.relative(process.cwd(), outDir)}/places/에 복사했습니다.`);
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig(({mode}) => ({
   // 세 번째 값 ''은 VITE_가 붙지 않은 값까지 읽는다는 뜻입니다. 이 값은 개발 서버 안에서만 쓰고 브라우저로 보내지 않습니다.
-  plugins: [react(), devApi(loadEnv(mode, process.cwd(), ''))],
+  plugins: [react(), devApi(loadEnv(mode, process.cwd(), '')), placePhotos()],
 }));

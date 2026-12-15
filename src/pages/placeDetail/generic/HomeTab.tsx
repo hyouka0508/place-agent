@@ -11,6 +11,7 @@ import {Line, MoreButton, PlaceSection} from '../parts';
 import {MenuSection} from '../sections/menu';
 import {BookingSection, CopyLink, Dot, HomeHeaderView, InfoRow} from '../sections/home';
 import {tone} from '../tone';
+import {budgetLabel} from '../../../shared/places';
 import {
   capacityOf,
   chipDates,
@@ -93,7 +94,7 @@ function InfoLines() {
       {record.budget && (
         <InfoRow icon={Wallet}>
           <Text size="base" style={tone.text}>
-            1인 {record.budget.label}
+            {budgetLabel(record.budget)}
           </Text>
         </InfoRow>
       )}

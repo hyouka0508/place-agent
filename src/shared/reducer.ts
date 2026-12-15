@@ -558,7 +558,7 @@ function showRegion(c: Ctx, isOther = false) {
   agent(c, {
     text: isOther
       ? `${josa(first.area, '은', '는')} 어때요? 가장 오래 걸리는 분이 ${first.longest}분이에요.`
-      : `${countWord(people.length)} 분 모두 ${first.longest}분 안에 올 수 있는 곳은 ${first.area}이에요.`,
+      : `${countWord(people.length)} 분 모두 ${first.longest}분 안에 올 수 있는 곳은 ${josa(first.area, '이에요', '예요')}.`,
     card: {kind: 'region', hubs, people},
     mascot: 'Thinking',
   });

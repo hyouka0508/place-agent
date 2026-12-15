@@ -8,7 +8,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Star} from 'lucide-react';
 import {Pressable} from '../../../components/Pressable';
-import {PLACES} from '../../../shared/places';
+import {PLACES, budgetLabel} from '../../../shared/places';
 import {useChat} from '../../../state/room';
 import {useDetailRecord} from '../detailContext';
 import {Line, PlacePhoto, PlaceSection} from '../parts';
@@ -79,7 +79,7 @@ export default function AroundTab() {
                     </HStack>
                     {place.record.budget && (
                       <Text size="sm" style={tone.sub}>
-                        1인 {place.record.budget.label}
+                        {budgetLabel(place.record.budget)}
                       </Text>
                     )}
                   </VStack>
