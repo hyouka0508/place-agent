@@ -2,9 +2,10 @@
  * 앱 안 설문(2판)입니다. 응답자 화면(Participant)을 감싸서 순서대로 보여 줍니다.
  *
  * 1. 시연 전(pre): 참여 조건 → 동의 → 시나리오 → 나에 대해 → 비교 화면(EV·CN·RG)
- * 2. 시연(demo): 앱을 그대로 씁니다. 단계가 끝나면 0.6초 뒤 아래에서 한 줄 질문(SEQ1~5)이 올라옵니다(넘길 수 없음).
+ * 2. 시연(demo): 앱을 그대로 씁니다. 짧은 판은 단계 질문이 없고, 예약 신청 2.5초 뒤 '설문 이어 가기' 시트가 올라옵니다.
+ *    (SEQ1~5를 다시 넣으면 단계가 끝나고 0.6초 뒤 한 줄 질문이 올라옵니다.)
  * 3. 시연 뒤(post): 화면에서 본 것(N) → A~F 의견 → 정하는 순서(FL)
- * 4. 찾기 질문(nav): 앱 위에 NAV1~3(NavTask)
+ * 4. 찾기 질문(nav): 앱 위에 NavTask(짧은 판은 NAV2 하나)
  * 5. 마지막(final): Kano → 자유 의견 → 평소 생각 → 마침(session_end, 응답 완료)
  *
  * 문항과 순서는 src/survey/items.ts(R4 items.json에서 만듦)와 core.ts의 buildPlan이 정합니다.
@@ -25,13 +26,19 @@ import NavTask, {type NavResult} from './NavTask';
 import {ItemView, Scale7, StimulusView, SurveyFrame, SurveyTitle} from './parts';
 import {START, fetchServerProgress, loadLocal, saveLocal, sendAnswers, type Phase, type Progress} from './progress';
 
+/** 예약 신청이 끝났는지입니다(SEQ5가 열리던 때). */
+const demoDone = (room: Room) => room.reservation?.status === 'requested' || room.reservation?.status === 'confirmed';
+
+/** 예약 신청 화면을 읽을 시간을 두고 안내 시트를 띄웁니다. */
+const DEMO_END_DELAY_MS = 2500;
+
 /** 시연 중 단계 질문이 열리는 조건입니다(items.json trigger.after_event와 같은 때). */
 const SEQ_READY: Record<string, (room: Room) => boolean> = {
   SEQ1: (room) => room.people.me.cond === 'submitted', // conditions_set
   SEQ2: (room) => room.people.seoyeon.cond === 'submitted', // friends_ready(서연 조건 도착)
   SEQ3: (room) => room.hub !== undefined, // region_confirmed
   SEQ4: (room) => room.finalPlace !== undefined, // final_place
-  SEQ5: (room) => room.reservation?.status === 'requested' || room.reservation?.status === 'confirmed', // reservation_submitted
+  SEQ5: (room) => demoDone(room), // reservation_submitted
 };
 
 /** 시연 중 이런 기록이 있었는지 적어 둡니다(D6 show_if, 찾기 질문 used_in_demo). */
@@ -138,12 +145,19 @@ function Gate({sid, attempt, order, room, children}: GateProps) {
     return (
       <>
         {children}
-        <SeqLayer room={room} plan={plan} progress={progress} onAnswer={(id, value) => {
-          const seqDone = [...progress.seqDone, id];
-          const isLast = plan.seq.every((seq) => seqDone.includes(seq));
-          if (isLast) logEvent('demo_end');
-          go({seqDone, answers: {...progress.answers, [id]: value}, ...(isLast ? {phase: 'post' as Phase, page: 0} : {})});
-        }} />
+        {plan.seq.length > 0 ? (
+          <SeqLayer room={room} plan={plan} progress={progress} onAnswer={(id, value) => {
+            const seqDone = [...progress.seqDone, id];
+            const isLast = plan.seq.every((seq) => seqDone.includes(seq));
+            if (isLast) logEvent('demo_end');
+            go({seqDone, answers: {...progress.answers, [id]: value}, ...(isLast ? {phase: 'post' as Phase, page: 0} : {})});
+          }} />
+        ) : (
+          <DemoEndSheet room={room} onContinue={() => {
+            logEvent('demo_end');
+            go({phase: 'post', page: 0});
+          }} />
+        )}
       </>
     );
   }
@@ -274,7 +288,7 @@ function PageScreen({page, order, answers, ratio, section, onBack, onNext}: Page
           onClick={next}
         />
       }>
-      <SurveyTitle title={page.title} />
+      <SurveyTitle title={page.title} description={page.description} />
       {page.stimulus && <StimulusView stimulus={page.stimulus} />}
       <VStack paddingInline={4} paddingBlockEnd={6}>
         {items.map((item) => (
@@ -342,6 +356,33 @@ function SeqLayer({room, plan, progress, onAnswer}: SeqLayerProps) {
             onAnswer(openId, value);
           }}
         />
+      </VStack>
+    </BottomSheet>
+  );
+}
+
+/** 짧은 판: 단계 질문 없이, 예약 신청 화면을 잠깐 보여 준 뒤 설문으로 넘어가는 안내 시트입니다. */
+function DemoEndSheet({room, onContinue}: {room: Room; onContinue: () => void}) {
+  const isDone = demoDone(room);
+  const [isOpen, setOpen] = useState(false);
+  useEffect(() => {
+    if (!isDone) return;
+    const timer = window.setTimeout(() => setOpen(true), DEMO_END_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [isDone]);
+  if (!isOpen) return null;
+  return (
+    <BottomSheet isOpen label="시연 마침" purpose="required" height="hug" padding={5} onOpenChange={() => undefined}>
+      <VStack gap={5} paddingBlockEnd={4}>
+        <VStack gap={2}>
+          <Text size="sm" weight="bold" color="accent">
+            시연을 마쳤어요
+          </Text>
+          <Text size="xl" weight="bold">
+            써 본 느낌을 몇 가지만 여쭤볼게요
+          </Text>
+        </VStack>
+        <Button variant="primary" size="lg" width="100%" label="설문 이어 가기" onClick={onContinue} />
       </VStack>
     </BottomSheet>
   );

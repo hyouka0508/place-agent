@@ -57,7 +57,7 @@ export function seededShuffle<T>(list: readonly T[], seed: number): T[] {
 }
 
 const KANO_SCREEN = screenDef('kano');
-/** 짧은 판 Kano 기능(짝 이름) 7개입니다. */
+/** Kano 기능(짝 이름)입니다. 짧은 판은 항목별 공개 범위(K9) 하나입니다. */
 export const KANO_PAIRS: string[] = [...new Set(KANO_SCREEN.items.map((id) => ITEM_BY_ID.get(id)?.pair).filter((p): p is string => Boolean(p)))];
 
 /** 이 응답자의 Kano 기능 순서입니다. 예: K4,K1,K9,... */
@@ -94,6 +94,7 @@ export type Page = {
   id: string;
   screen: string;
   title: string;
+  description?: string;
   items: string[];
   stimulus?: Stimulus;
   logEvent?: string;
@@ -103,11 +104,11 @@ export type Page = {
 export type SurveyPlan = {
   /** 시연 전 */
   pre: Page[];
-  /** 시연 중 단계 질문(SEQ1~5) */
+  /** 시연 중 단계 질문(SEQ1~5). 짧은 판은 비어 있고, 예약 신청 뒤 한 번 안내하고 넘어갑니다. */
   seq: string[];
   /** 시연 뒤, 찾기 질문 전 */
   post: Page[];
-  /** 찾기 질문(NAV1~3), 앱 위 시트 */
+  /** 찾기 질문(짧은 판은 NAV2 하나), 앱 위 시트 */
   nav: string[];
   /** 찾기 질문 뒤 */
   final: Page[];
@@ -124,6 +125,7 @@ function page(screen: SurveyScreenDef, extra: Partial<Page> = {}): Page {
     id: screen.id,
     screen: screen.id,
     title: screen.title,
+    description: screen.description,
     items: screen.items,
     logEvent: screen.log_event,
     endIf: screen.end_if,
@@ -177,7 +179,7 @@ export function buildPlan(order: SurveyOrder, sid: string): SurveyPlan {
     }
     if (screen.id === 'kano') {
       for (const pair of kanoOrder(sid)) target.push(page(screen, {id: `kano:${pair}`, items: [`${pair}f`, `${pair}d`]}));
-      target.push(page(screen, {id: 'kano:K_TOP', items: ['K_TOP']}));
+      if (ITEM_BY_ID.has('K_TOP')) target.push(page(screen, {id: 'kano:K_TOP', items: ['K_TOP']}));
       continue;
     }
     target.push(page(screen));

@@ -441,7 +441,7 @@ export function stagesCsv(attempts: Attempt[]): string {
   const header = ['rid', 'attempt_id', 'stage', 'start_ts', 'end_ts', 'ms', 'wait_ms', 'active_ms', 'transitions', 'backs', 'start_event', 'end_event', 'seq_item', 'seq_value'];
   const rows = attempts.flatMap((a) =>
     computeStages(a.events).map((s) => {
-      const seq = STAGE_SEQ[s.stage];
+      const seq = ITEM_BY_ID.has(STAGE_SEQ[s.stage] ?? '') ? STAGE_SEQ[s.stage] : null; // 짧은 판은 SEQ가 없어 빈칸
       return [a.rid, a.attemptId, s.stage, s.start, s.end, s.ms, s.waitMs, s.activeMs, s.transitions, s.backs, s.startEvent, s.endEvent, seq ?? '', seq ? (a.answers[seq] ?? '') : ''];
     }),
   );

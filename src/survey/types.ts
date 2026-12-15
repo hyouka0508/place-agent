@@ -33,6 +33,8 @@ export type SurveyScreenDef = {
   id: string;
   block: string;
   title: string;
+  /** 제목 아래 한 줄 안내입니다(짧은 판 첫 화면). */
+  description?: string;
   items: string[];
   end_if?: Record<string, string>;
   log_event?: string;

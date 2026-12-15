@@ -71,6 +71,7 @@ try {
   const service = await vite.ssrLoadModule('/server/room-service.ts');
   const logs = await vite.ssrLoadModule('/server/log-service.ts');
   const core = await vite.ssrLoadModule('/src/survey/core.ts');
+  const HAS_SEQ = core.ITEM_BY_ID.has('SEQ1');
   const script = await vite.ssrLoadModule('/src/shared/v2/script.ts');
   const placesLib = await vite.ssrLoadModule('/src/shared/places.ts');
 
@@ -169,8 +170,8 @@ try {
       }
     };
 
-    // 시연 전 설문(쪽마다 12초)
-    await answerPages(plan.pre, 12_000);
+    // 시연 전 설문(쪽마다 25초. 짧은 판은 쪽이 적어 전체가 6분 아래로 떨어지지 않게)
+    await answerPages(plan.pre, 25_000);
 
     // 시연 T1: 온보딩
     const expected = {};
@@ -194,11 +195,16 @@ try {
     expected.T1 = {ms: t - t1, transitions: 3};
     room = await post(sid, {type: 'finishOnboarding'});
     advance(1_000);
-    c.event('seq_shown', {item: 'SEQ1'});
-    advance(4_000);
-    answers.SEQ1 = String(4 + n);
-    c.event('seq_answered', {item: 'SEQ1', value: 4 + n});
-    await c.flush({answers: {SEQ1: answers.SEQ1}});
+    if (HAS_SEQ) {
+      c.event('seq_shown', {item: 'SEQ1'});
+      advance(4_000);
+      answers.SEQ1 = String(4 + n);
+      c.event('seq_answered', {item: 'SEQ1', value: 4 + n});
+      await c.flush({answers: {SEQ1: answers.SEQ1}});
+    } else {
+      advance(4_000);
+      await c.flush();
+    }
     c.event('screen_enter', {screen: 'chat'});
 
     // T2·T3: 만남 → 지역(서연 조건은 1분 뒤)
@@ -246,12 +252,17 @@ try {
     expected.T6 = {ms: t - t6};
     advance(script.BOOKING_APPROVE_DELAY + 1);
     room = await get(sid);
-    for (const id of ['SEQ2', 'SEQ3', 'SEQ4', 'SEQ5']) answers[id] = String(((n + id.length) % 7) + 1);
-    await c.flush({answers: Object.fromEntries(['SEQ2', 'SEQ3', 'SEQ4', 'SEQ5'].map((id) => [id, answers[id]]))});
+    if (HAS_SEQ) {
+      for (const id of ['SEQ2', 'SEQ3', 'SEQ4', 'SEQ5']) answers[id] = String(((n + id.length) % 7) + 1);
+      await c.flush({answers: Object.fromEntries(['SEQ2', 'SEQ3', 'SEQ4', 'SEQ5'].map((id) => [id, answers[id]]))});
+    } else {
+      // 짧은 판: 예약 신청 뒤 '설문 이어 가기' 시트(DemoEndSheet)
+      advance(2_500);
+    }
     c.event('demo_end');
 
     // 시연 뒤 → 찾기 질문 → 마지막
-    await answerPages(plan.post, 20_000);
+    await answerPages(plan.post, 30_000);
     for (const task of plan.nav) {
       c.event('nav_task_shown', {task});
       advance(3_000);
@@ -270,7 +281,7 @@ try {
 
     // 다른 브라우저에서 이어 받기
     const own = await logs.getOwnProgress(backend, store, sid);
-    check(`[${n}] 이어 받기`, own.status === 200 && own.body.completed && own.body.answers.ATT1 === '6', own.body);
+    check(`[${n}] 이어 받기`, own.status === 200 && own.body.completed && own.body.answers.A1 === answers.A1 && own.body.answers.K9d === answers.K9d, own.body);
 
     expectedStages.push({rid: room.session.rid, expected, answers, sid, t1, t2});
     return {sid, attempt};
@@ -282,9 +293,9 @@ try {
   people.push(await respondent(2, 3, 'split'));
 
   /* ---------- 막는 것 ---------- */
-  const bad = await logs.postLog(backend, store, {sid: people[0].sid, attempt: 1, answers: {ATT1: '9'}}, now);
+  const bad = await logs.postLog(backend, store, {sid: people[0].sid, attempt: 1, answers: {A1: '9'}}, now);
   check('형식이 틀린 답은 400', bad.status === 400, bad.body);
-  const stale = await logs.postLog(backend, store, {sid: people[0].sid, attempt: 2, answers: {ATT1: '6'}}, now);
+  const stale = await logs.postLog(backend, store, {sid: people[0].sid, attempt: 2, answers: {A1: '6'}}, now);
   check('다른 시도 번호는 409', stale.status === 409, stale.body);
   const unknown = await logs.postLog(backend, store, {sid: 'x'.repeat(22), attempt: 1}, now);
   check('없는 응답자는 404', unknown.status === 404, unknown.body);
@@ -345,7 +356,8 @@ try {
       if (want.transitions !== undefined) check(`${rid} ${stage} 화면 전환 ${want.transitions}번`, row && Number(row.transitions) === want.transitions, row);
     }
     const t1 = stages.find((s) => s.rid === rid && s.stage === 'T1');
-    check(`${rid} T1에 SEQ1 답`, t1?.seq_item === 'SEQ1' && t1.seq_value === person.answers.SEQ1, t1);
+    if (HAS_SEQ) check(`${rid} T1에 SEQ1 답`, t1?.seq_item === 'SEQ1' && t1.seq_value === person.answers.SEQ1, t1);
+    else check(`${rid} 짧은 판: 단계 행에 SEQ 칸이 비어 있음`, stages.filter((s) => s.rid === rid).every((s) => s.seq_item === '' && s.seq_value === ''), t1);
     const t2 = stages.find((s) => s.rid === rid && s.stage === 'T2');
     check(`${rid} T2 기다린 시간이 0보다 큼`, t2 && Number(t2.wait_ms) > 0 && Number(t2.wait_ms) <= Number(t2.ms), t2);
     const t4 = stages.find((s) => s.rid === rid && s.stage === 'T4');
