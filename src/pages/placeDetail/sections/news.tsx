@@ -428,17 +428,21 @@ export function BookingTitle({title, count}: {title: string; count: number}) {
 
 /** 예약 상품 하나입니다. dates의 첫 칸은 지난 날(오늘)이라 흐리게 그립니다. */
 export type BookingProductData = {
-  photo: PlacePhotoData;
-  photoHeight: number;
+  /** 상품 사진입니다. 없으면 사진 칸을 그리지 않습니다(공통 상세 화면, 2026-12-15). */
+  photo?: PlacePhotoData;
+  photoHeight?: number;
   /** 확정 방식 (바로확정, 신청후확정) */
   badge: string;
   title: string;
   capacity: string;
   /** 별점입니다. 없으면 별과 점수를 그리지 않습니다(할머니의 부뚜막 강남역점 예약 상품). */
   rating?: string;
-  reviews: number;
+  /** 리뷰 수입니다. 없으면 리뷰 글을 그리지 않습니다. */
+  reviews?: number;
   description: string;
   dates: string[];
+  /** 고른 날짜 칩의 순서입니다. 없으면 아무것도 고르지 않은 채로 시작합니다. */
+  selectedDate?: number;
 };
 
 function Dot() {
@@ -454,12 +458,12 @@ function Dot() {
  * 사진은 누르면 크게 봅니다. 상품 글은 누를 때 반응만 보입니다. 날짜 칩은 누른 날이 골라지고, 다시 누르면 풀립니다.
  */
 export function BookingProduct({product}: {product: BookingProductData}) {
-  const {photo, photoHeight, badge, title, capacity, rating, reviews, description, dates} = product;
-  const [selectedDate, setSelectedDate] = useState<number | null>(null);
+  const {photo, photoHeight = 200, badge, title, capacity, rating, reviews, description, dates} = product;
+  const [selectedDate, setSelectedDate] = useState<number | null>(product.selectedDate ?? null);
   return (
     <VStack gap={3}>
       <VStack paddingInline={4} gap={3}>
-        <PlacePhoto photo={photo} width="100%" height={photoHeight} radius={PHOTO_RADIUS} />
+        {photo && <PlacePhoto photo={photo} width="100%" height={photoHeight} radius={PHOTO_RADIUS} />}
         <Pressable gap={2}>
           <VStack gap={1}>
             <HStack vAlign="center" style={BOOKING_BADGE}>
@@ -487,14 +491,20 @@ export function BookingProduct({product}: {product: BookingProductData}) {
                   </HStack>
                 </>
               )}
-              <Dot />
-              <Text size="base" style={tone.text}>
-                리뷰 {reviews}
-              </Text>
+              {reviews !== undefined && (
+                <>
+                  <Dot />
+                  <Text size="base" style={tone.text}>
+                    리뷰 {reviews}
+                  </Text>
+                </>
+              )}
             </HStack>
-            <Text size="base" style={tone.text}>
-              {description}
-            </Text>
+            {description && (
+              <Text size="base" style={tone.text}>
+                {description}
+              </Text>
+            )}
           </VStack>
         </Pressable>
       </VStack>

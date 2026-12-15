@@ -75,7 +75,7 @@ const TEAL = 'var(--color-data-teal-4)';
 const ORANGE = 'var(--color-data-categorical-orange)';
 
 /** 글자 사이의 작은 점(·)입니다. */
-function Dot() {
+export function Dot() {
   return (
     <Text size="base" style={{...tone.weak, marginInline: '4px'}}>
       ·
@@ -102,7 +102,7 @@ export function InitialAvatar({name, size = 28}: {name: string; size?: number}) 
 }
 
 /** 사진 자리에 두는 회색 칸입니다(사람 얼굴이 보이는 사진 대신). */
-function GrayBox({width, height, radius = 'var(--pa-place-radius)', children}: {width: number | string; height: number | string; radius?: string; children?: ReactNode}) {
+export function GrayBox({width, height, radius = 'var(--pa-place-radius)', children}: {width: number | string; height: number | string; radius?: string; children?: ReactNode}) {
   return (
     <VStack vAlign="end" style={{width, height, borderRadius: radius, backgroundColor: 'var(--pa-place-box)', flexShrink: 0, overflow: 'hidden'}}>
       {children}
@@ -144,7 +144,7 @@ function copyText(text: string) {
 }
 
 /** '복사' 글자입니다. 누르면 text를 복사하고 글자가 '복사됨'으로 바뀝니다. */
-function CopyLink({text, what, isInline = false, style}: {text: string; what: string; isInline?: boolean; style?: CSSProperties}) {
+export function CopyLink({text, what, isInline = false, style}: {text: string; what: string; isInline?: boolean; style?: CSSProperties}) {
   const [isCopied, setCopied] = useState(false);
   return (
     <Pressable
@@ -182,6 +182,8 @@ export type HomeHeaderData = {
   /** 거리와 지역 줄입니다(예: 13km · 서울 서초구 ⌄). 할머니의 부뚜막 캡처에만 있습니다. */
   distance?: {value: string; area: string};
   photos: HeaderPhoto[];
+  /** 이름 위 place+ 표시입니다. 없으면 붙입니다(손작업 세 곳). 공통 상세 화면은 데이터에 없으므로 끕니다. */
+  hasPlusBadge?: boolean;
 };
 
 const PLUS_BADGE: CSSProperties = {
@@ -241,17 +243,19 @@ function ActionButton({
 }
 
 /** 탭 줄 위에 놓는 가게 머리 부분입니다. '알림'을 누르면 '알림받는중'으로 바뀌고, 다시 누르면 돌아옵니다. */
-export function HomeHeaderView({data}: {data: HomeHeaderData}) {
+export function HomeHeaderView({data, onReserve}: {data: HomeHeaderData; onReserve?: () => void}) {
   const [isAlarmOn, setAlarmOn] = useState(false);
   const headerPhotos = data.photos.map((item) => item.photo);
   return (
     <VStack gap={4} paddingBlockStart={1} paddingBlockEnd={4}>
       <VStack gap={1} paddingInline={4}>
-        <HStack vAlign="center" style={PLUS_BADGE}>
-          <Text size="sm" weight="bold" style={WHITE}>
-            place+
-          </Text>
-        </HStack>
+        {data.hasPlusBadge !== false && (
+          <HStack vAlign="center" style={PLUS_BADGE}>
+            <Text size="sm" weight="bold" style={WHITE}>
+              place+
+            </Text>
+          </HStack>
+        )}
         <HStack gap={1.5} vAlign="center" wrap="wrap">
           <Text size="xl" weight="bold" style={tone.text}>
             {data.name}
@@ -340,7 +344,7 @@ export function HomeHeaderView({data}: {data: HomeHeaderData}) {
       <HScroll gap={1}>
         <ActionButton label="출발" kind="soft" />
         <ActionButton label="도착" kind="strong" />
-        <ActionButton label="예약" icon={CalendarDays} kind="soft" />
+        <ActionButton label="예약" icon={CalendarDays} kind="soft" onClick={onReserve} />
         <ActionButton label="공유" icon={Share} kind="line" />
         <ActionButton label="전화" icon={Phone} kind="line" />
         <ActionButton
@@ -618,7 +622,7 @@ function SubwayRow({subway}: {subway: SubwayData}) {
   );
 }
 
-function InfoRow({icon, children}: {icon: LucideIcon; children: ReactNode}) {
+export function InfoRow({icon, children}: {icon: LucideIcon; children: ReactNode}) {
   return (
     <HStack gap={2} vAlign="start">
       <Icon icon={icon} size="sm" style={INFO_ICON} />
