@@ -366,6 +366,9 @@
     --pa-color-person-orange-bg: #FFF0E0;
     --pa-color-person-orange-text: #9E5600;
     --pa-radius-photo: 12px;
+    --pa-cite-bg: #F0F1F3;
+    --pa-cite-text: #5C6068;
+    --pa-service-tile-bg: #F5F6F8;
     --pa-button-sm-height: 36px;
     --pa-button-sm-padding: 14px;
     --pa-radius-button-sm: 8px;
@@ -1053,6 +1056,23 @@
   .astryx-token[data-size="sm"][data-color="pref"] {
     height: 22px;
     padding-inline: 10px;
+  }
+
+  .astryx-token[data-color="source"] {
+    background-color: var(--pa-cite-bg);
+    color: var(--pa-cite-text);
+    font-weight: var(--font-weight-medium);
+    padding-inline: var(--spacing-2);
+  }
+
+  .astryx-token[data-color="sourceOff"] {
+    background-color: transparent;
+    border-color: var(--color-border-emphasized);
+    border-width: var(--border-width);
+    border-style: dashed;
+    color: var(--pa-cite-text);
+    font-weight: var(--font-weight-medium);
+    padding-inline: var(--spacing-2);
   }
 
   .astryx-token[data-size="md"][data-color="outline"] {

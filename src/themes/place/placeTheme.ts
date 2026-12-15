@@ -199,6 +199,11 @@ export const placeTheme = defineTheme({
     '--pa-color-person-orange-text': '#9E5600',
 
     '--pa-radius-photo': '12px', // 후보 카드 사진
+    // 근거·출처 칩(2판 C4, C2·C5도 씀): 네이버 'LACHA +1' 칩처럼 회색 알약, 굵지 않은 글자. 글자 대비 5.58(V3 TOKEN-CHECK §5)
+    '--pa-cite-bg': '#F0F1F3',
+    '--pa-cite-text': '#5C6068',
+    // 서비스 아이콘 받침(2판 C4 연결 화면): 아이콘 모양이 달라도 같은 크기 둥근 사각에 담습니다.
+    '--pa-service-tile-bg': '#F5F6F8',
     // 버튼 크기는 SEED Action Button(rootage action-button.yaml)과 같습니다(2026-12-07 팀 요청).
     // small: 높이 36, 좌우 14, 모서리 8, 글자 14/19 · medium: 높이 40, 좌우 16, 모서리 8, 글자 14/19
     // large: 높이 52, 좌우 20, 모서리 12, 글자 18/24 · 굵기는 모두 700, 아이콘과 글자 사이 4 / 6 / 8
@@ -547,6 +552,23 @@ export const placeTheme = defineTheme({
       // 불러온 내 취향 (조용한 곳, 견과류 제외): 연한 파랑, 글자 11 Bold, 높이 22(2026-12-07 간격 QA로 맞춤, 피그마는 25)
       'color:pref': {backgroundColor: 'var(--color-accent-muted)', color: 'var(--pa-color-chip-text)'},
       'size:sm+color:pref': {height: '22px', paddingInline: '10px'},
+      // 근거·출처 칩(2판): 회색 알약, 높이 22, 글자 12 Medium, 좌우 8. 서비스 아이콘 14를 icon으로 넣습니다.
+      'color:source': {
+        backgroundColor: 'var(--pa-cite-bg)',
+        color: 'var(--pa-cite-text)',
+        fontWeight: 'var(--font-weight-medium)',
+        paddingInline: 'var(--spacing-2)',
+      },
+      // 꺼 둔 서비스의 근거 칩: 바탕 없이 점선
+      'color:sourceOff': {
+        backgroundColor: 'transparent',
+        borderColor: 'var(--color-border-emphasized)',
+        borderWidth: 'var(--border-width)',
+        borderStyle: 'dashed',
+        color: 'var(--pa-cite-text)',
+        fontWeight: 'var(--font-weight-medium)',
+        paddingInline: 'var(--spacing-2)',
+      },
       // 조건 충족 칩: 선까지 합쳐서 높이 22(2026-12-07 간격 QA로 상태 칩과 맞춤, 피그마는 25)
       'size:md+color:outline': {height: '22px'},
       // 지도 위 이름표 (재연, 아라): 흰 바탕에 파란 선과 그림자, 글자 12 Bold #111, 높이 24
