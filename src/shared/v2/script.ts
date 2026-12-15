@@ -54,20 +54,20 @@ export function cellFromOverride(cb: number, vote: VoteScript, coins: {rg: boole
 /* ---------- 투표 대본 ---------- */
 
 /**
- * 친구의 투표를 정합니다. 동점 흐름은 없고, 어떤 대본이든 마지막은 주최자가 정합니다.
- * - split(갈림): 민지는 주최자 1순위가 아닌 곳, 서연은 주최자·민지와 다른 곳 → 1:1:1
+ * 친구의 투표를 정합니다. 동점 흐름은 없고(2026-12-15 결정), 어떤 대본이든 1위는 한 곳이며 마지막은 주최자가 정합니다.
+ * - split(엇갈림): 서연은 주최자 1순위, 민지는 주최자가 고르지 않은 곳 → 주최자 1순위 2표 대 1표
  * - herd(몰림): 민지와 서연이 같은 곳 X(주최자 1순위가 아닌 곳) → X 2표
+ * 주최자가 모든 후보에 투표했으면 split의 민지도 주최자 1순위에 표를 줘서 1위가 갈리지 않게 합니다.
  * ballot은 순위 순서입니다. hostVotes[0]이 주최자 1순위입니다.
  */
-export function friendVote(script: VoteScript, friend: FriendId, ballot: readonly string[], hostVotes: readonly string[], minjiVote?: string): string {
+export function friendVote(script: VoteScript, friend: FriendId, ballot: readonly string[], hostVotes: readonly string[], _minjiVote?: string): string {
   const hostFirst = hostVotes[0] ?? ballot[0];
   const notHost = ballot.filter((p) => !hostVotes.includes(p));
   const notFirst = ballot.filter((p) => p !== hostFirst);
   const x = notHost[0] ?? notFirst[0] ?? ballot[0];
-  if (script === 'herd' || friend === 'minji') return x;
-  // split의 서연: 주최자 표와 민지 표가 모두 아닌 곳
-  const free = ballot.filter((p) => !hostVotes.includes(p) && p !== minjiVote);
-  return free[0] ?? notFirst.find((p) => p !== minjiVote) ?? ballot.find((p) => p !== minjiVote) ?? ballot[0];
+  if (script === 'herd') return x;
+  if (friend === 'seoyeon') return hostFirst;
+  return notHost[0] ?? hostFirst;
 }
 
 /* ---------- 서연 요청(T4) ---------- */

@@ -3,7 +3,7 @@
  *
  * - conditionParts: 한 사람의 조건을 위계 순서(출발지 → 이동 수단 → 예산 → 먹고 싶은 것 → 빼고 싶은 것)로 짧게 씁니다.
  *   친구가 숨긴 항목은 값이 오지 않으므로 '비공개 N개'로만 셉니다.
- * - legsFor: 지역 카드(HubView)에 저장된 사람별 이동을 찾습니다. 근거 시트와 확정 카드가 씁니다.
+ * - legsFor: 지금 조건을 낸 사람 모두의 이동을 다시 셉니다(서연 조건이 늦게 와도 세 사람 기준). 근거 시트와 확정 카드가 씁니다.
  * - useReasonsPlace: 근거 시트가 어느 후보를 보여 줄지 정합니다. 시트를 여는 함수(openReasons)는 어떤 후보인지 받지 않아서
  *   카드에서 고른 후보를 여기에 적어 둔 뒤 시트를 엽니다.
  */
@@ -12,6 +12,7 @@ import {CONDITION_KEYS, PEOPLE, TRANSPORT_LABEL, budgetText, type ConditionKey, 
 import type {PlaceId, Ranked} from '../shared/places';
 import {currentPlaces, fillNames, nameOf, type HubView, type Person, type Room} from '../shared/room';
 import {ORIGINS, isOriginId, type HubId} from '../shared/v2/travel';
+import {hubViews} from '../shared/reducer';
 
 /** 출발지 이름입니다. 끝의 '역'은 그대로 둡니다. 예: 잠실역 */
 export function originName(id: UserId, conditions?: Partial<Conditions>): string {
@@ -46,6 +47,9 @@ export function conditionLine(person: Person, id: UserId, viewer: UserId): strin
 /** 대화에 남은 지역 카드에서 그 지역의 이동 줄을 찾습니다. 가장 최근 카드부터 봅니다. */
 export function legsFor(room: Room, viewer: UserId, hub: HubId | undefined): HubView | undefined {
   if (!hub) return undefined;
+  // 지역 카드는 그때 조건을 낸 사람만 담고 있어서, 늦게 온 사람까지 넣어 지금 값으로 다시 셉니다.
+  const live = hubViews(room).find((item) => item.hub === hub);
+  if (live) return live;
   const feed = room.people[viewer].feed;
   for (let i = feed.length - 1; i >= 0; i -= 1) {
     const entry = feed[i];

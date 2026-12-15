@@ -390,7 +390,7 @@ function apply(c: Ctx, action: Action): boolean {
       return startBooking(c, action.where ?? 'final_card');
     case 'openBookingPicker': {
       if (!room.reservation || room.reservation.status !== 'draft') return false;
-      agent(c, {card: {kind: 'bookingPicker'}, mascot: 'Typing'});
+      agent(c, {text: '예약할 날짜와 시간, 인원을 골라 주세요.', card: {kind: 'bookingPicker'}, mascot: 'Typing'});
       log(c, 'booking_change_open');
       return true;
     }
@@ -400,7 +400,7 @@ function apply(c: Ctx, action: Action): boolean {
       if (!productOf(room.finalPlace, action.productId)) return false;
       Object.assign(booking, {date: action.date, time: action.time, people: action.people, productId: action.productId});
       if (action.request !== undefined) booking.request = action.request.trim() || undefined;
-      agent(c, {text: '예약 내용을 바꿨어요. 확인해 주세요.', card: {kind: 'bookingConfirm'}, mascot: 'Paying'});
+      agent(c, {text: bookingConfirmText(room.finalPlace, booking), card: {kind: 'bookingConfirm'}, mascot: 'Paying'});
       log(c, 'booking_picker_submit', {date: action.date, time: action.time, people: action.people, productId: action.productId});
       return true;
     }
@@ -754,13 +754,21 @@ function productOf(place: PlaceId, productId: string) {
   return products.find((p, index) => productIdOf(p, index) === productId);
 }
 
+/** B2 그린이 글입니다(BOOKING-SPEC §4 B2-1, 네이버 보도자료 문구). */
+function bookingConfirmText(place: PlaceId, booking: Booking): string {
+  const when = `${booking.date} ${booking.time} ${booking.people}명`;
+  return booking.confirmType === 'instant'
+    ? `${placeName(place)} ${josa(when, '으로', '로')} 예약할게요. 예약은 바로 확정돼요.`
+    : `${placeName(place)} ${josa(when, '으로', '로')} 예약을 신청할게요. 사장님 승인 후 네이버앱 알림으로 알려 드릴게요.`;
+}
+
 function startBooking(c: Ctx, where: 'final_card' | 'text' | 'place_card', slots: Partial<Pick<Booking, 'date' | 'time' | 'people'>> = {}): boolean {
   const room = c.room;
   if (!room.finalPlace) return false;
   if (room.reservation && room.reservation.status !== 'draft') return false;
   const record = PLACES[room.finalPlace].record;
   if (record.amenities.reservation === false || !record.booking?.products.length) {
-    agent(c, {text: `${josa(placeName(room.finalPlace), '은', '는')} 네이버 예약을 받지 않아요. 가게에 직접 연락해 주세요.`, mascot: 'Tired'});
+    agent(c, {text: `${josa(placeName(room.finalPlace), '은', '는')} 네이버 예약을 받지 않아요. 전화로 예약할 수 있어요.`, mascot: 'Tired'});
     return true;
   }
   const people = slots.people ?? room.reservation?.people ?? MEETING.size;
@@ -778,7 +786,9 @@ function startBooking(c: Ctx, where: 'final_card' | 'text' | 'place_card', slots
   Object.assign(booking, slots);
   room.reservation = booking;
   log(c, 'booking_start', {where});
-  agent(c, {text: `${placeName(room.finalPlace)} 예약 내용을 확인해 주세요.`, card: {kind: 'bookingConfirm'}, mascot: 'Paying'});
+  // B1: 카드 버튼에서 왔으면 네이버처럼 내 말풍선 한 줄을 남깁니다(입력창에서 왔으면 친 문장이 이미 있음).
+  if (where !== 'text') say(c, where === 'place_card' ? `${placeName(room.finalPlace)} 예약해줘` : `토요일 저녁 7시에 ${placeName(room.finalPlace)} ${booking.people}명 예약해줘`);
+  agent(c, {text: bookingConfirmText(room.finalPlace, booking), card: {kind: 'bookingConfirm'}, mascot: 'Paying'});
   log(c, 'booking_confirm_shown');
   return true;
 }
@@ -795,7 +805,7 @@ function agreeBooking(c: Ctx, request?: string): boolean {
     return true;
   }
   booking.status = 'requested';
-  agent(c, {text: '예약을 요청했어요. 가게가 확정하면 알려 드릴게요.', card: {kind: 'bookingStatus'}, mascot: 'Paying'});
+  agent(c, {text: '예약을 신청했어요. 사장님이 확인하면 네이버앱 알림으로 알려 드릴게요.', card: {kind: 'bookingStatus'}, mascot: 'Paying'});
   enqueue(c, BOOKING_APPROVE_DELAY, {type: 'bookingApproved'});
   return true;
 }
@@ -808,7 +818,7 @@ function confirmBooking(c: Ctx) {
   booking.confirmedAt = c.now;
   const name = placeName(room.finalPlace);
   agent(c, {
-    text: `${josa(name, '이', '가')} 예약을 확정했어요. ${booking.date} ${booking.time}, ${booking.people}명이에요. 민지 님과 서연 님에게도 알렸어요.`,
+    text: `${name} 예약이 확정됐어요. 민지, 서연 님에게도 알렸어요.`,
     card: {kind: 'bookingStatus'},
     mascot: 'Enjoying',
   });
@@ -900,7 +910,9 @@ function runIntent(c: Ctx, intent: Intent): IntentReply | undefined {
       }
       log(c, 'relay_sent', {to: intent.to, length: intent.message.length});
       const who = targets.map((id) => friendName(id)).join('과 ');
-      return {text: `${who}에게 전했어요. "${intent.message}"`, mascot: 'Calling'};
+      const quote = intent.message.trim().replace(/[.。]+$/u, '');
+      const asked = /[?？]$/u.test(quote);
+      return {text: `${who}에게 "${quote}"라고 ${asked ? '물어봤어요' : '전했어요'}. 답이 오면 알려 드릴게요.`, mascot: 'Calling'};
     }
     case 'otherRegion': {
       log(c, 'region_change_request', {source: 'text', hub: intent.hub ?? null});
@@ -964,10 +976,10 @@ function runIntent(c: Ctx, intent: Intent): IntentReply | undefined {
       if (intent.time) slots.time = intent.time;
       if (intent.people) slots.people = intent.people;
       if (!room.finalPlace) return {text: '장소를 정한 뒤에 예약할 수 있어요.'};
-      if (room.reservation && room.reservation.status !== 'draft') return {text: '이미 예약을 요청했어요. 바꾸려면 가게에 직접 연락해 주세요.'};
+      if (room.reservation && room.reservation.status !== 'draft') return {text: '이미 예약을 신청했어요. 바꾸려면 가게에 전화로 알려 주세요.'};
       if (room.reservation && Object.keys(slots).length) {
         Object.assign(room.reservation, slots);
-        agent(c, {text: '예약 내용을 바꿨어요. 확인해 주세요.', card: {kind: 'bookingConfirm'}, mascot: 'Paying'});
+        agent(c, {text: bookingConfirmText(room.finalPlace, room.reservation), card: {kind: 'bookingConfirm'}, mascot: 'Paying'});
         log(c, 'booking_picker_submit', {source: 'text', ...slots});
         return undefined;
       }

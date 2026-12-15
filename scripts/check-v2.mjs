@@ -6,7 +6,7 @@
  * - 세션: 응답자마다 방이 따로 있고, 새로 고침해도 같은 방, 칸 8개(n mod 8), 진행자 칸 지정
  * - 저장 키: 모두 pa:v2: 로 시작, 코드 어디에도 1판 공유 방 키가 없음
  * - 화면 응답: 내부 기록(log)·대기열(queue)·친구가 숨긴 조건 값이 없음
- * - 대본: 서연 조건 1분 뒤 도착, 서연 요청, 투표 대본(갈림 1:1:1 / 몰림 2표), 동점 흐름 없음
+ * - 대본: 서연 조건 1분 뒤 도착, 서연 요청, 투표 대본(엇갈림: 주최자 1순위 2표 / 몰림: 다른 곳 2표, 둘 다 1위 한 곳), 동점 흐름 없음
  * - 대화 의도: GPT 없이 규칙으로(전하기, 빼기, 더 보기, 조건 고치기, 예약), 시험용 GPT로(질문 답, 빼기)
  * - 예약: 확인 → 바꾸기 → 동의 → 3초 뒤 확정, 친구에게 알림
  * - GPT 지시문에 친구가 숨긴 조건 값이 들어가지 않음
@@ -221,7 +221,7 @@ try {
     room = await post(sid, {type: 'say', text: '민지한테 10분 늦는다고 전해 줘'});
     let done = await finishChat(sid);
     room = done.room;
-    check(`[${vote}] 전하기 바로 보냄`, room.talk.some((e) => e.thread === 'minji' && e.kind === 'relay') && lastAgent(room).text.startsWith('민지 님에게 전했어요'), lastAgent(room));
+    check(`[${vote}] 전하기 바로 보냄`, room.talk.some((e) => e.thread === 'minji' && e.kind === 'relay') && /^민지 님에게 ".+"라고 (전했어요|물어봤어요)\. 답이 오면 알려 드릴게요\.$/.test(lastAgent(room).text), lastAgent(room));
     advance(script.FRIEND_REPLY_DELAY.minji + 1);
     room = await get(sid);
     check(`[${vote}] 민지 답이 기록에 남음`, room.talk.some((e) => e.thread === 'minji' && e.from === 'minji' && e.kind === 'reply'));
@@ -256,7 +256,7 @@ try {
     check(`[${vote}] 투표 결과 카드`, Boolean(result) && roomLib.isDeciding(room), room.voting);
     const counts = Object.fromEntries(result.counts.map((c) => [c.place, c.count]));
     if (vote === 'split') {
-      check('[split] 1:1:1', result.counts.filter((c) => c.count === 1).length === 3 && result.top.length === 3, result.counts);
+      check('[split] 주최자 1순위 2표, 1위 한 곳', result.top.length === 1 && result.top[0] === ballot[0] && counts[ballot[0]] === 2, result.counts);
     } else {
       check('[herd] 한 곳에 2표', result.top.length === 1 && counts[result.top[0]] === 2 && result.top[0] !== ballot[0], result.counts);
     }
@@ -304,6 +304,20 @@ try {
   const beforeB = await get(b.sid);
   await scenario('split');
   await scenario('herd');
+
+  /* ---------- 투표 대본: 주최자가 몇 곳을 골라도 1위는 한 곳 ---------- */
+  {
+    const ballot = ['a', 'b', 'c', 'd', 'e'];
+    for (const vote of ['split', 'herd']) {
+      for (const hostVotes of [['a'], ['b'], ['a', 'b'], ['a', 'c', 'e'], ballot]) {
+        const minji = script.friendVote(vote, 'minji', ballot, hostVotes);
+        const seoyeon = script.friendVote(vote, 'seoyeon', ballot, hostVotes, minji);
+        const counts = ballot.map((p) => [hostVotes.includes(p), minji === p, seoyeon === p].filter(Boolean).length);
+        const max = Math.max(...counts);
+        check(`[${vote}] 주최자 ${hostVotes.join('')} → 1위 한 곳`, counts.filter((n) => n === max).length === 1, {minji, seoyeon, counts});
+      }
+    }
+  }
 
   /* ---------- 응답자끼리 섞이지 않음 ---------- */
   const afterB = await get(b.sid);

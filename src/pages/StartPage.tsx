@@ -3,7 +3,7 @@
  *
  * - 예전 링크 화면(P1·P2·P3)과 역할 이해 확인 문항(SCN_CHECK)은 뺐습니다(사용자 2026-12-15 "다음 이해 확인은 없어도 될 것 같아").
  * - 세 사람을 앱 안과 같은 색·첫 글자(나·민·서)로 보여 줍니다.
- * - 친구가 미리 정한 대로 움직인다는 말과 시연이라는 말은 여기서 한 번만 합니다.
+ * - 친구가 미리 정한 대로 움직인다는 말은 여기서 한 번만 합니다. '시연용' 문구는 앱 화면에 두지 않고 설문 시작 안내에서만 말합니다(2판 결정 '시연용 띠 없애기').
  * - 버튼은 '확인했어요' 하나입니다. 누르면 이 방(sid와 방 만든 시각)에서는 다시 보이지 않습니다(새로고침해도 이어짐).
  *
  * Participant가 온보딩 첫 단계(entry)에서 아직 확인하지 않았으면 이 화면을 먼저 보여 줍니다.
@@ -57,7 +57,7 @@ export function ScenarioStart({onConfirm, isSending = false}: ScenarioStartProps
             <VStack gap={1}>
               <Text weight="bold">오늘 해 볼 일</Text>
               <Text size="sm" color="secondary">
-                모임을 연 사람은 나예요. 민지·서연 님은 이미 초대돼 들어와 있어요.
+                내가 모임을 열었어요. 민지·서연 님은 이미 초대돼 들어와 있어요.
               </Text>
             </VStack>
             <VStack gap={3}>
@@ -81,9 +81,6 @@ export function ScenarioStart({onConfirm, isSending = false}: ScenarioStartProps
         <VStack gap={1} padding={4} style={NOTICE}>
           <Text size="sm" color="secondary">
             민지·서연 님과 두 분의 에이전트는 미리 정한 대로 움직여요.
-          </Text>
-          <Text size="sm" color="secondary">
-            시연용 화면이에요. 실제로 예약·결제되지 않아요.
           </Text>
         </VStack>
       </VStack>
