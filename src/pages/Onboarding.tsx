@@ -224,10 +224,7 @@ function IntroScreen({send, isSending}: StepProps) {
               </HStack>
             ))}
           </VStack>
-          {/* 토스페이스 라이선스가 요구하는 출처 표시입니다(투표 카드의 '미리 알아둘 점' 등에서 씀). 응답자가 한 번은 보는 첫 화면 아래에 작게 둡니다. */}
-          <Text size="sm" color="secondary" style={{wordBreak: 'keep-all'}}>
-            이 페이지에는 토스팀에서 제공한 토스페이스가 적용되어 있습니다.
-          </Text>
+          {/* 토스페이스 출처 문구는 2026-12-16 팀 요청으로 첫 화면에서 뺐습니다. */}
         </VStack>
       </VStack>
       {/* 아래 고정 버튼은 다른 화면과 같게 좌우 16, Button lg 모양 그대로 둡니다(전에는 모서리 16, 좌우 20으로 따로 정했음). */}

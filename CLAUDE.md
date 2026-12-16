@@ -130,7 +130,7 @@
 - 응답자 화면의 바깥 틀은 `position: fixed; inset: 0`입니다(App.tsx). iOS 26 Safari가 100dvh를 실제보다 작게 계산해 아래 버튼이 떠 보였기 때문입니다. 화면 아래 고정 버튼 띠의 아래 여백은 모두 `--pa-cta-bottom` 토큰이고, 공통 띠는 `src/components/cards.tsx`의 `BottomCTA`입니다.
 - 카드 안의 결정 버튼은 `CardButton`(Button md, 모서리 8), 대화를 잇는 제안은 카드 밖 `ActionChip`(variant `suggest`, 높이 34 알약)과 `SuggestionRow`입니다(`src/components/ActionChip.tsx`).
 - 대화 기록 서랍은 대화 화면에 꺼내 보인 말까지만 보여 줍니다(`history/model.ts`의 `revealedRoom`). 서버는 모임을 만들 때 talk를 미리 쌓습니다.
-- 네이버 연동 화면은 피그마 907:336의 6줄 아코디언입니다(`src/components/connect/ServiceAccordion.tsx`, 내용은 `src/assets/services/naverServices.ts`의 takes·usage·skips). '미리 알아둘 점' 아이콘은 토스페이스(`src/components/Tossface.tsx`, index.html의 jsDelivr CSS)이고, 라이선스 출처 문구는 첫 화면 아래에 있습니다.
+- 네이버 연동 화면은 피그마 907:336의 6줄 아코디언입니다(`src/components/connect/ServiceAccordion.tsx`, 내용은 `src/assets/services/naverServices.ts`의 takes·usage·skips). '미리 알아둘 점' 아이콘은 토스페이스(`src/components/Tossface.tsx`, index.html의 jsDelivr CSS)이고, 첫 화면 아래의 라이선스 출처 문구는 2026-12-16 팀 요청으로 뺐습니다.
 - 사후 설문은 2쪽입니다(1번 기능 고르기 / 2~5번). 화면 기록 이름은 `survey:post:1`, `survey:post:2`입니다.
 - 공유 상태의 모양과 바뀌는 규칙은 `src/shared/`에 있습니다. 화면은 행동(action)만 보내고, 서버가 `reducer.ts`로 적용합니다. 카드와 버튼의 흐름을 바꿀 때는 reducer를 고칩니다.
 - 진행자 화면(`?user=admin`)의 '처음으로 되돌리기'로 방을 처음 상태로 돌립니다. 화면을 거치지 않고 흐름을 시험하려면 `/api/room`에 `{"user":"ara","action":{...}}` 형식으로 POST합니다.
