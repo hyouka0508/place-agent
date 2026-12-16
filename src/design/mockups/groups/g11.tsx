@@ -66,7 +66,7 @@ function Frame({children, stage, noPhoto, name}: {children: ReactNode; stage: St
 function Rating() {
   return (
     <Row gap="text" style={{flexWrap: 'wrap'}}>
-      <Row gap="tight"><AppIcon name="star" size="xs" tone="accent" isFilled /><T role="caption" weight="bold">{REC.rating?.toFixed(1)}</T></Row>
+      <Row gap="tight"><AppIcon name="star" size="xs" tone="primary" isFilled /><T role="caption" weight="bold">{REC.rating?.toFixed(1)}</T></Row>
       <T role="caption" tone="secondary">방문자 리뷰 {REC.visitorReviewCount}</T>
     </Row>
   );
@@ -123,7 +123,6 @@ function FitStrip() {
 }
 
 function HomeTab({isEmpty}: {isEmpty?: boolean}) {
-  const none = '정보가 없어요';
   return (
     <Col gap="block" style={{padding: SP.gutter, paddingTop: SP.block}}>
       {!isEmpty && PRODUCT && (
@@ -136,12 +135,20 @@ function HomeTab({isEmpty}: {isEmpty?: boolean}) {
           <Row gap="chips" style={{flexWrap: 'wrap'}}>{SLOTS.map((s) => <Chip key={s} label={s} isSelected={s === '오후 7:00'} />)}</Row>
         </Col>
       )}
-      <Col gap="chips">
-        <InfoRow icon="pin" label="주소" value={isEmpty ? none : `교대역 ${REC.station.exit} ${REC.station.meters}m`} />
-        <InfoRow icon="clock" label="영업시간" value={isEmpty ? none : `토 ${SAT?.open}~${SAT?.close}`} />
-        <InfoRow icon="car" label="주차" value={isEmpty ? none : '건물 안 무료'} />
-        <InfoRow icon="phone" label="전화" value={isEmpty ? none : REC.phone} isPressable={!isEmpty} />
-      </Col>
+      {isEmpty ? (
+        <Col gap="text" style={{alignItems: 'center', paddingBlock: SP.section}}>
+          <AppIcon name="info" size="lg" tone="secondary" />
+          <T role="label" weight="bold">가게 정보를 아직 모으지 못했어요</T>
+          <T role="body" tone="secondary">위치와 메뉴는 네이버 지도에서 볼 수 있어요</T>
+        </Col>
+      ) : (
+        <Col gap="chips">
+          <InfoRow icon="pin" label="주소" value={`교대역 ${REC.station.exit} ${REC.station.meters}m`} />
+          <InfoRow icon="clock" label="영업시간" value={`토 ${SAT?.open}~${SAT?.close}`} />
+          <InfoRow icon="car" label="주차" value="건물 안 무료" />
+          <InfoRow icon="phone" label="전화" value={REC.phone} isPressable />
+        </Col>
+      )}
     </Col>
   );
 }
@@ -302,7 +309,7 @@ export const group: Group = {
   details: [
     '탭 8개(홈·소식·메뉴·예약·리뷰·사진·주변·정보) → 6개(홈·메뉴·예약·리뷰·사진·정보), 같은 너비(flex 1)로 320px에서도 한 줄',
     '탭 글자 16/21.7 → label 16/22, 고른 탭 굵게·밑줄 2, 높이 44',
-    '"★5.0" 글 속 별 → SEED star 12(채움, 파랑) + "5.0" 13/18 굵게 + "방문자 리뷰 4" 13/18',
+    '"★5.0" 글 속 별 → SEED star 12(채움, 기본 글자색. 파랑은 고른 것에만) + "5.0" 13/18 굵게 + "방문자 리뷰 4" 13/18',
     '"영업 전 · 11:00에 영업 시작" → 초록 점 6 + "토요일 영업" + "11:00~22:00 · 쉬는 시간 15:00~17:00"(모이는 날 기준)',
     '분류를 이름 위 13/18로 올리고 이름 20/27 한 줄, 긴 이름은 두 줄로 줄바꿈(말줄임 없음)',
     '행동 칩 6개(출발·도착·예약·공유·전화·알림) → 4개(전화·길찾기·예약·공유), 아이콘 20 + 12/16 글, 칸 높이 56',
@@ -311,7 +318,7 @@ export const group: Group = {
     '네이버 예약 칸: "방문예약 2~6명 · 신청후확정" → "방문 예약 · 2~6명 · 12월 19일(토)" + 이름표 "가게 확인 후 확정" + 시간 칩(오후 5:00~9:00, 실제 칸)',
     '정보 줄: pin·clock·car·phone 16 + 14 라벨 + 14 굵은 값, 전화만 눌러서 걸기(chevronRightSmall)',
     '아래 고정 버튼 새로: 투표 중 "이곳에 투표하기", 정한 뒤 "예약 신청하기"(lg 52, 위 선 1px)',
-    '정보 없음: 빈칸 대신 줄마다 "정보가 없어요", 예약 칸은 숨김',
+    '정보 없음: 같은 "정보가 없어요" 네 줄 대신 빈 상태 하나(info 24 + "가게 정보를 아직 모으지 못했어요" + 갈 곳 한 줄), 예약 칸은 숨김',
   ],
   remaining: [
     '손으로 만든 상세(할머니의 부뚜막, 탭 7개)는 이 시안에 넣지 않았어요. 일반 상세와 탭 수를 맞출지 팀이 정해야 해요',

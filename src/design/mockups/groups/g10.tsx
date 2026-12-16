@@ -360,7 +360,7 @@ export const group: Group = {
       render: () => <Chat placeholder={PH}><Turn>{ask}<ConfirmB agreed /></Turn></Chat>,
       states: [
         {label: '동의 전(버튼 꺼짐)', render: () => <Chat placeholder={PH}><Turn>{ask}<ConfirmB /></Turn></Chat>},
-        {label: '동의 내용 펼침(제공받는 곳)', render: () => <Chat placeholder={PH} anchor="top"><ConfirmB open /></Chat>},
+        {label: '동의 내용 펼침(제공받는 곳)', render: () => <Chat placeholder={PH}><ConfirmB open /></Chat>},
         {label: '바꾸기 시트', render: () => <Chat placeholder={PH} overlay={<PickerSheet />}><ConfirmB /></Chat>},
         {label: '인원 최대 · 요청 100자', render: () => <Chat placeholder={PH} overlay={<PickerSheet people={6} request={LONG_REQ} />}><ConfirmB /></Chat>},
         {label: '요청 사항 적은 뒤', render: () => <Chat placeholder={PH}><ConfirmB agreed request={LONG_REQ} /></Chat>},

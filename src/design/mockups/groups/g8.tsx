@@ -6,7 +6,7 @@
 import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
 import {CANDIDATES, photo, type Candidate} from '../_fixtures/data';
-import {NewTag, josa, meta} from '../_shared/candidate';
+import {NewTag, josa} from '../_shared/candidate';
 import {AgentSays, Avatar, Btn, Chip, Col, Hairline, Mark, MockCard, Photo, RankDot, Row, SP, StatusBand, T, TextBtn, Toast, type Who} from '../_shared/parts';
 import type {Group} from '../types';
 import {Chat, LargeText} from './_polish';
@@ -20,6 +20,8 @@ const PPL: {who: Who; name: string; letter: string}[] = [
 const ID = {yu: 'gyodae-05', da: 'gyodae-09'} as const;
 const MY: string[] = [ID.yu, ID.da];
 type Tally = {c: Candidate; who: string[]};
+/** 투표 줄 메타: 모두 교대역이라 역 이름을 빼고 한 줄에 들어가게("역에서 2분 · 1인 2~3만 원"). */
+const rowMeta = (c: Candidate) => `역에서 ${c.walk}분 · ${c.price}`;
 /** 결과: 유성옥 2표(재원·민지), 다선칼국수 1표(서연), 나머지 0표. 동점: 다선칼국수에 민지 님도 골라 2표. */
 const RESULT: Tally[] = CANDIDATES.map((c) => ({c, who: c.id === ID.yu ? ['재원', '민지'] : c.id === ID.da ? ['서연'] : []}));
 const TIE: Tally[] = CANDIDATES.map((c) => ({c, who: c.id === ID.yu ? ['재원', '민지'] : c.id === ID.da ? ['민지', '서연'] : []}));
@@ -53,7 +55,7 @@ function People({done}: {done: string[]}) {
 /* =================== B 추천: 한 카드가 투표 → 기다림 → 결과로 바뀌어요 =================== */
 
 /** 후보 한 줄: 왼쪽 고르기(44), 가운데 정보(누르면 상세), 오른쪽 화살표. 줄 높이 72. */
-function BallotRow({c, rank, isOn, isLocked}: {c: Candidate; rank: number; isOn: boolean; isLocked?: boolean}) {
+function BallotRow({c, rank, isOn, isLocked, isLarge}: {c: Candidate; rank: number; isOn: boolean; isLocked?: boolean; isLarge?: boolean}) {
   return (
     <Row gap="chips" style={{minHeight: 72}}>
       <span
@@ -65,13 +67,15 @@ function BallotRow({c, rank, isOn, isLocked}: {c: Candidate; rank: number; isOn:
         {isLocked ? (isOn ? <AppIcon name="checkCircle" size="lg" tone="accent" isFilled /> : null) : <Mark isOn={isOn} />}
       </span>
       <div role="button" aria-label={`${c.name} 자세히 보기`} style={{flex: 1, minWidth: 0, minHeight: 'var(--pa-touch-target)', display: 'flex', alignItems: 'center', gap: SP.component}}>
-        <Photo src={photo(c.id)} alt={`${c.name} 사진`} size={56} radius="12px">
-          <RankDot n={rank} style={{position: 'absolute', left: 4, top: 4}} />
-        </Photo>
+        {!isLarge && (
+          <Photo src={photo(c.id)} alt={`${c.name} 사진`} size={56} radius="12px">
+            <RankDot n={rank} style={{position: 'absolute', left: 4, top: 4}} />
+          </Photo>
+        )}
         <Col gap="tight" style={{flex: 1}}>
-          <Row gap="text" style={{flexWrap: 'wrap'}}>{c.isNew && <NewTag />}<T role="caption" weight="medium" tone="accent">{c.reason}</T></Row>
-          <T role="label" weight="bold">{c.short}</T>
-          <T role="caption" tone="secondary">{meta(c)}</T>
+          <T role="caption" weight="medium" tone="accent">{c.reason}</T>
+          <Row gap="text" style={{flexWrap: 'wrap'}}><T role="label" weight="bold">{c.short}</T>{c.isNew && <NewTag />}</Row>
+          <T role="caption" tone="secondary">{rowMeta(c)}</T>
         </Col>
         <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
       </div>
@@ -79,7 +83,7 @@ function BallotRow({c, rank, isOn, isLocked}: {c: Candidate; rank: number; isOn:
   );
 }
 
-function BallotB({picked, done = [], isLocked, foot}: {picked: string[]; done?: string[]; isLocked?: boolean; foot?: ReactNode}) {
+function BallotB({picked, done = [], isLocked, foot, isLarge}: {picked: string[]; done?: string[]; isLocked?: boolean; foot?: ReactNode; isLarge?: boolean}) {
   const left = PPL.filter((p) => !done.includes(p.name)).map((p) => p.name);
   const title = isLocked ? `3명 중 ${done.length}명이 투표했어요` : '가고 싶은 곳을 모두 골라 주세요';
   const guide = !isLocked ? undefined : left.length === 1 ? `${left[0]} 님만 남았어요. 투표하면 바로 결과를 보여 드릴게요` : `${left.join('·')} 님이 투표하면 결과를 보여 드릴게요`;
@@ -102,7 +106,7 @@ function BallotB({picked, done = [], isLocked, foot}: {picked: string[]; done?: 
           {CANDIDATES.map((c, i) => (
             <Col key={c.id}>
               {i > 0 && <Hairline style={{marginInlineStart: 'calc(var(--pa-touch-target) + var(--pa-space-between-chips))'}} />}
-              <BallotRow c={c} rank={i + 1} isOn={picked.includes(c.id)} isLocked={isLocked} />
+              <BallotRow c={c} rank={i + 1} isOn={picked.includes(c.id)} isLocked={isLocked} isLarge={isLarge} />
             </Col>
           ))}
         </Col>
@@ -286,7 +290,7 @@ export const group: Group = {
         {label: '결과(0표 3곳 접음)', render: () => <Chat placeholder="정한 곳을 말해도 돼요"><ResultB rows={RESULT} /></Chat>},
         {label: '동점(두 버튼 같은 무게)', render: () => <Chat placeholder="정한 곳을 말해도 돼요"><ResultB rows={TIE} /></Chat>},
         {label: '동행자 화면(정하기 없음)', render: () => <Chat><ResultB rows={RESULT} isGuest /></Chat>},
-        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: SP.gutter}}><BallotB picked={MY} /></div></LargeText>},
+        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: SP.gutter}}><BallotB picked={MY} isLarge /></div></LargeText>},
       ],
     },
     {
@@ -301,7 +305,8 @@ export const group: Group = {
   details: [
     '투표 카드 3장(투표·기다림·결과) → 한 카드가 상태를 바꿔요. 화면 높이 약 1.8장 → 1장',
     '줄마다 "상세보기"·"투표하기" 두 버튼 → 왼쪽 고르기 원(Mark 24, 누르는 영역 44×44) + 사진·글·chevronRightSmall 16 전체가 상세 열기(줄 높이 72)',
-    '후보 사진 → 56(모서리 12) + 순위 원 20, 추가로 찾은 2곳은 "새로 찾은 곳" 이름표(높이 22)',
+    '후보 사진 → 56(모서리 12) + 순위 원 20, 추가로 찾은 2곳은 이름 옆 "새로 찾은 곳" 이름표(높이 22)',
+    '메타 "교대역 6번 출구 2분 · 1인 2~3만 원"(두 줄로 넘침) → "역에서 2분 · 1인 2~3만 원" 13/18 한 줄, 출구는 상세에서',
     '후보 이름 긴 정식 이름 → 짧은 이름(유성옥) 16/22 label, 정식 이름은 상세에서',
     '줄 사이 선을 고르기 원 오른쪽부터 들여 그어 5곳이 한 무리로 읽혀요',
     '아래 고정 영역: 안내 13/18 caption + lg 52 버튼, 위 선 1px, 안쪽 위 12·옆 16·아래 24',
@@ -315,6 +320,7 @@ export const group: Group = {
     '0표 3곳은 "표를 받지 않은 3곳 보기"(chevronDown 16)로 접어요',
     '동점: "유성옥과 다선칼국수가 2표씩 같아요" + 같은 무게 secondary 버튼 둘(조사는 받침에 맞춰요)',
     '동행자 화면: 정하기 버튼 없이 "재원 님이 정하면 알려 드릴게요"',
+    '글자 크게(200%)에서는 후보 사진 56을 빼고 글에 자리를 줘요(넘침 없음)',
     '토스트: 어두운 유리 알약 44, voted 16 + "2곳에 투표했어요"',
   ],
   remaining: [
