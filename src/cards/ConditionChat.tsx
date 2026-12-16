@@ -35,7 +35,7 @@ import {AgentMessage, AgentText, UserMessage} from '../components/messages';
 import PlaceSheet from '../components/PlaceSheet';
 import {Pressable} from '../components/Pressable';
 import {ManualScroll, endOf, glideTo, headerOverlap, scrollerOf} from '../components/smoothScroll';
-import {AppIcon} from '../design';
+import {AppIcon, type AppIconName} from '../design';
 import {Expand} from '../design/motion';
 import {Col, Hairline, Row, SP, Switch, T} from '../design/parts';
 import type {Action} from '../shared/actions';
@@ -60,7 +60,8 @@ import {useStudy} from '../survey/studyContext';
 import {TextButton} from './pieces';
 
 const Stack = motion.create(VStack);
-const FIRST_STATIONS = 3;
+/** 조건마다 칸 이름 앞에 두는 아이콘입니다. */
+const ICON: Record<ConditionKey, AppIconName> = {start: 'pin', transport: 'subway', budget: 'won', foods: 'restaurant', avoid: 'close'};
 /** 이 조건 칸을 펼쳤는지 정하는 값입니다. */
 const OTHER = 'other';
 const NONE = 'none';
@@ -91,11 +92,14 @@ function openTop(node: HTMLElement, key: ConditionKey): number {
   return below > 0 ? node.scrollTop + Math.min(below, Math.max(0, above)) : node.scrollTop;
 }
 
-function Field({field, logos = [], children}: {field: ConditionKey; logos?: ServiceId[]; children: ReactNode}) {
+/** 조건 한 칸입니다. 이름은 왼쪽에 또렷하게, 찾은 기록의 로고나 '골라 주세요'는 오른쪽 끝에 둡니다. */
+function Field({field, logos = [], isMissing, children}: {field: ConditionKey; logos?: ServiceId[]; isMissing?: boolean; children: ReactNode}) {
   return (
     <Col gap="chips" data-condition={field}>
       <Row gap="text">
-        <T role="caption" weight="bold" tone="secondary" as="h3">{LABEL[field]}</T>
+        <AppIcon name={ICON[field]} size="sm" tone="secondary" isFilled={false} />
+        <T weight="bold" as="h3" style={{flex: 1}}>{LABEL[field]}</T>
+        {isMissing && <T role="caption" weight="bold" tone="accent">골라 주세요</T>}
         {logos.length > 0 && (
           <Row role="img" aria-label={`${logos.map((id) => SERVICE_BY_ID[id].name).join(', ')} 기록에서 찾음`} gap="tight">
             {logos.map((id) => <ServiceLogo key={id} id={id} size={16} />)}
@@ -130,25 +134,12 @@ function Choices({field, draft, onChange}: Pick<FieldProps, 'field' | 'draft' | 
   return <ChoiceChips label={label} type="multiple" options={optionsOf(field === 'foods' ? FOOD_OPTIONS : AVOID_OPTIONS)} value={draft[field]} onChange={(items) => set({[field]: items})} />;
 }
 
-function StartField({draft, isOpen, onChange, onOpen}: FieldProps) {
-  const stations = HOST_ORIGINS.map((id) => ({value: id as string, label: ORIGINS[id].name}));
-  const first = stations.slice(0, FIRST_STATIONS);
-  const rest = stations.slice(FIRST_STATIONS);
-  const isRest = rest.some((item) => item.value === draft.start);
-  const pick = (value: string | null) => {
-    if (value && isOriginId(value)) onChange(changeDraft(draft, 'start', {start: value}));
-  };
+/** 출발지입니다. 역 여섯 곳을 처음부터 모두 보여 줍니다. */
+function StartField({draft, onChange}: Pick<FieldProps, 'draft' | 'onChange'>) {
   return (
-    <Field field="start">
-      <ChoiceChips label={LABEL.start} type="single" options={[...first, {value: OTHER, label: '다른 역'}]} value={isRest || isOpen ? OTHER : draft.start}
-        onChange={(value) => {
-          if (value === OTHER || value === null) return onOpen(value === OTHER ? true : !isOpen && isRest);
-          onOpen(false);
-          pick(value);
-        }} />
-      <More isOpen={isOpen || isRest}>
-        <ChoiceChips label="다른 역" type="single" options={rest} value={isRest ? draft.start : null} onChange={pick} />
-      </More>
+    <Field field="start" isMissing={!draft.start}>
+      <ChoiceChips label={LABEL.start} type="single" options={HOST_ORIGINS.map((id) => ({value: id, label: ORIGINS[id].name}))} value={draft.start ?? null}
+        onChange={(value) => value && isOriginId(value) && onChange(changeDraft(draft, 'start', {start: value}))} />
     </Field>
   );
 }
@@ -292,7 +283,7 @@ export default function ConditionChat() {
 
   const hasFound = found.from.length > 0;
   const guide = hasFound
-    ? `기록에서 찾은 조건이 맞는지 골라 주세요.${missing.length === 1 && missing[0] === 'start' ? ' 출발지만 새로 알려 주시면 돼요.' : ''}`
+    ? `네이버 기록으로 채웠어요. ${missing.length === 1 && missing[0] === 'start' ? '출발지만 골라 주세요.' : missing.length ? '빈칸만 골라 주세요.' : '맞으면 보내 주세요.'}`
     : '세 가지만 알려 주시면 보낼 수 있어요. 나머지는 건너뛰어도 괜찮아요.';
   const isFound = (key: ConditionKey) => found.from.includes(key);
   const fieldOf = (key: ConditionKey) => {
@@ -307,9 +298,9 @@ export default function ConditionChat() {
         setLastOpen(isOpen ? key : null);
       },
     };
-    if (key === 'start') return <StartField key={key} {...props} />;
+    if (key === 'start') return <StartField key={key} draft={draft} onChange={props.onChange} />;
     if (isFound(key)) return <FoundField key={key} {...props} />;
-    return <Field key={key} field={key}><Choices field={key} draft={draft} onChange={props.onChange} /></Field>;
+    return <Field key={key} field={key} isMissing={missing.includes(key)}><Choices field={key} draft={draft} onChange={props.onChange} /></Field>;
   };
   // 꼭 고르지 않아도 되는 칸은 기록이 없을 때 접어 둡니다.
   const optional = (['foods', 'avoid'] as ConditionKey[]).filter((key) => !isFound(key));
@@ -344,13 +335,16 @@ export default function ConditionChat() {
                     <Text size="lg" aria-live="polite">토요일 저녁 7시, 세 분이 만날 식당을 찾아볼게요.</Text>
                   </AgentText>
                   <Card width="100%">
-                    <Col gap="gutter">
-                      <T role="article" isMultiline as="p">{guide}</T>
+                    <Col gap="block">
+                      <Col gap="tight">
+                        <T role="subtitle" weight="bold" as="h2">내 약속 조건</T>
+                        <T tone="secondary" isMultiline as="p">{guide}</T>
+                      </Col>
                       {CONDITION_KEYS.filter((key) => !optional.includes(key)).map(fieldOf)}
                       {optional.length > 0 && (
                         <Col>
                           {!hasExtra && <TextButton label={`${optional.map((key) => LABEL[key]).join('·')} 더하기`} icon="plus" isCentered={false} onClick={() => { setHasExtra(true); setLastOpen(optional[optional.length - 1]); }} />}
-                          <Expand open={hasExtra}><Col gap="gutter">{optional.map(fieldOf)}</Col></Expand>
+                          <Expand open={hasExtra}><Col gap="block">{optional.map(fieldOf)}</Col></Expand>
                         </Col>
                       )}
                       <Col gap="component">

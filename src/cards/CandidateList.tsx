@@ -75,7 +75,8 @@ export function CandidateRow({item, rank, isNew = false}: {item: Ranked; rank: n
         {isNew && <Row><Tag label="새로 찾은 곳" /></Row>}
         <ReasonLine room={room} item={item} />
         <T role="label" weight="bold" style={CLAMP_2}>{name}</T>
-        <Meta parts={metaParts(item.place)} />
+        {/* 카드 폭이 말풍선만큼 좁아서 한 줄에 들어가는 짧은 글을 씁니다. 몇 번 출구인지는 상세에서 봅니다. */}
+        <Meta parts={metaParts(item.place, {isShort: true})} />
       </Col>
       <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
     </Pressable>

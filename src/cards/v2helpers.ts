@@ -2,7 +2,6 @@
  * 2판 카드들이 함께 쓰는 계산입니다(C2).
  *
  * - conditionParts: 한 사람의 조건을 위계 순서(출발지 → 이동 수단 → 예산 → 먹고 싶은 것 → 빼고 싶은 것)로 짧게 씁니다.
- *   친구가 숨긴 항목은 값이 오지 않으므로 '비공개 N개'로만 셉니다.
  * - legsFor: 지금 조건을 낸 사람 모두의 이동을 다시 셉니다(서연 조건이 늦게 와도 세 사람 기준). 근거 시트와 확정 카드가 씁니다.
  * - useReasonsPlace: 근거 시트가 어느 후보를 보여 줄지 정합니다. 시트를 여는 함수(openReasons)는 어떤 후보인지 받지 않아서
  *   카드에서 고른 후보를 여기에 적어 둔 뒤 시트를 엽니다.
@@ -28,10 +27,10 @@ export function originName(id: UserId, conditions?: Partial<Conditions>): string
   return start && isOriginId(start) ? ORIGINS[start].name : PEOPLE[id].start;
 }
 
-/** 위계 순서로 쓴 조건 조각과 숨긴 항목 수입니다. */
-export function conditionParts(person: Person, id: UserId, viewer: UserId): {parts: string[]; hidden: number} {
+/** 위계 순서로 쓴 조건 조각입니다. 친구가 숨긴 조건은 뺍니다. 예: 안양역, 자동차, 국물, 날것 빼고 */
+export function conditionParts(person: Person, id: UserId, viewer: UserId): string[] {
   const c = person.conditions as Partial<Conditions> | undefined;
-  if (!c) return {parts: [], hidden: 0};
+  if (!c) return [];
   const hiddenKeys = id === viewer ? [] : (c.hidden ?? []);
   const parts: string[] = [];
   const isHidden = (key: ConditionKey) => hiddenKeys.includes(key);
@@ -43,13 +42,7 @@ export function conditionParts(person: Person, id: UserId, viewer: UserId): {par
     if (key === 'foods' && c.foods?.length) parts.push(c.foods.join('·'));
     if (key === 'avoid' && c.avoid?.length) parts.push(`${c.avoid.join('·')} 빼고`);
   }
-  return {parts, hidden: hiddenKeys.length};
-}
-
-/** 조건을 한 줄로 씁니다. 예: 안양역 · 자동차 · 국물 · 날것 빼고 · 비공개 1개 */
-export function conditionLine(person: Person, id: UserId, viewer: UserId): string {
-  const {parts, hidden} = conditionParts(person, id, viewer);
-  return [...parts, ...(hidden > 0 ? [`비공개 ${hidden}개`] : [])].join(' · ');
+  return parts;
 }
 
 /** 대화에 남은 지역 카드에서 그 지역의 이동 줄을 찾습니다. 가장 최근 카드부터 봅니다. */
