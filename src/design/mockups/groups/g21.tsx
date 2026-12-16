@@ -406,7 +406,7 @@ function DrawerB({progress, menu, children}: {progress: 0 | 0.5 | 1; menu: React
       <div aria-hidden style={{position: 'absolute', top: 0, bottom: 0, left: 0, width: 'calc(100% - 72px)', transform: `translateX(${-24 * half}px)`, opacity: 0.5 + 0.5 * half}}>
         <MenuPanel>{menu}</MenuPanel>
       </div>
-      <div style={{position: 'absolute', inset: 0, overflow: 'hidden', transformOrigin: '0% 50%', transform: `translateX(calc((100% - 72px) * ${half})) scale(${1 - 0.06 * half})`, borderRadius: 24 * half, boxShadow: 'var(--pa-shadow-2)', background: 'var(--color-background-body, #fff)'}}>
+      <div data-parked="true" style={{position: 'absolute', inset: 0, overflow: 'hidden', transformOrigin: '0% 50%', transform: `translateX(calc((100% - 72px) * ${half})) scale(${1 - 0.06 * half})`, borderRadius: 24 * half, boxShadow: 'var(--pa-shadow-2)', background: 'var(--color-background-body, #fff)'}}>
         <div inert style={{height: '100%'}}>{children}</div>
         <div aria-hidden style={{position: 'absolute', inset: 0, background: `rgba(0,0,0,${0.24 * half})`}} />
       </div>

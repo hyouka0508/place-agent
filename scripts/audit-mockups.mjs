@@ -47,7 +47,10 @@ const list = await page.evaluate(() => window.__MOCKUPS__);
 const report = [];
 for (const g of list) {
   if (g.wide) continue;
-  const variants = arg('all') ? g.variants : g.variants.filter((v) => v.key === g.pick);
+  // 기본은 재원 님이 고른 안(고르지 않았으면 추천안). --all이면 모든 안.
+  const sel = g.chosen && g.chosen !== 'now' ? g.chosen : g.pick;
+  if (g.chosen === 'now' && !arg('all')) continue;
+  const variants = arg('all') ? g.variants : g.variants.filter((v) => v.key === sel);
   for (const v of variants) {
     const frames = [[`${g.id}-${v.key}`, `#/${g.id}/${v.key}`], ...v.states.map((s, i) => [`${g.id}-${v.key}-${i + 1} ${s}`, `#/${g.id}/${v.key}/${i + 1}`])];
     for (const [name, hash] of frames) {
@@ -59,6 +62,8 @@ for (const g of list) {
         const ROLES = new Set(['26/35', '20/27', '18/24', '16/24', '16/22', '14/19', '14/22', '13/18', '12/16', '18/24', '17/22', '15/20']);
         const say = (kind, el, detail) => out.push({kind, detail, text: (el.innerText || el.getAttribute?.('aria-label') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40)});
         const root = document.querySelector('.mk-solo') ?? document.body;
+        // 서랍이 열려 밀려난 화면(data-parked, inert)이나 숨겨 둔 서랍 메뉴(aria-hidden)는 일부러 화면 밖·작게 있으니 재지 않습니다.
+        const parked = (el) => !!el.closest('[inert], [aria-hidden="true"], [data-parked="true"]');
         const seenFont = new Set();
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         while (walker.nextNode()) {
@@ -66,12 +71,15 @@ for (const g of list) {
           if (!el || !t.textContent.trim()) continue;
           const cs = getComputedStyle(el);
           if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+          // 좁은 폰(360 미만)의 입력창 자리 글은 일부러 15/22로 줄였어요(mockups.css .mk-composer-ph).
+          if (el.closest('.mk-composer-ph') && px(cs.fontSize) === 15) continue;
           const key = `${px(cs.fontSize)}/${cs.lineHeight === 'normal' ? 'normal' : px(cs.lineHeight)}`;
           if (!ROLES.has(key) && !seenFont.has(key + t.textContent.trim().slice(0, 10))) { seenFont.add(key + t.textContent.trim().slice(0, 10)); say('글자', el, key); }
           if (/(합니다|습니다|됩니다|십시오|하세요\.$)/.test(t.textContent) && !/습니다/.test('')) say('문구', el, '~습니다/하세요 끝맺음');
           if (/\p{Extended_Pictographic}/u.test(t.textContent)) say('이모지', el, '글 속 이모지');
         }
         for (const el of root.querySelectorAll('button, a, [role="button"], [role="radio"], [role="checkbox"], input, label[for]')) {
+          if (parked(el)) continue;
           const r = el.getBoundingClientRect();
           if (!r.width || !r.height) continue;
           // 보이지 않게 늘린 누르는 영역(.mk-hit, ::after)이 있으면 그 높이로 잽니다.
@@ -82,12 +90,15 @@ for (const g of list) {
         }
         // 가로로 넘기게 만든 줄(overflow-x auto/scroll) 안은 화면 밖으로 이어지는 게 의도라 넘침으로 세지 않습니다.
         const inScroller = (el) => { for (let p = el.parentElement; p && p !== root; p = p.parentElement) { if (['auto', 'scroll'].includes(getComputedStyle(p).overflowX)) return true; } return false; };
+        // 서랍이 열려 밀려난 화면(inert)이나 보이지 않게 둔 층(aria-hidden 서랍 메뉴)은 일부러 화면 밖에 있으니 넘침으로 세지 않습니다.
         for (const el of root.querySelectorAll('*')) {
+          if (parked(el)) continue;
           const r = el.getBoundingClientRect();
           if (r.width && r.right > vw + 1 && getComputedStyle(el).position !== 'fixed' && !inScroller(el)) { say('넘침', el, `오른쪽 ${Math.round(r.right - vw)}px 나감`); }
           if (el.children.length === 0 && el.scrollWidth > el.clientWidth + 1 && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX) && el.innerText) say('잘림', el, `${el.scrollWidth}>${el.clientWidth}`);
         }
         for (const svg of root.querySelectorAll('svg')) {
+          if (parked(svg)) continue;
           const r = svg.getBoundingClientRect();
           if (!r.width || r.width > 40) continue;
           // 글자 크게(zoom) 화면은 확대된 크기라, 확대 배율로 나눈 원래 크기로 봅니다.

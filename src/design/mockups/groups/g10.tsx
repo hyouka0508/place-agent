@@ -7,7 +7,7 @@ import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
 import {BOOKING, FINAL, photo} from '../_fixtures/data';
 import {josa} from '../_shared/candidate';
-import {AgentSays, Btn, Chip, Col, Face, Hairline, InfoRow, Mark, MockCard, Photo, Row, SP, SheetFrame, T, TextBtn} from '../_shared/parts';
+import {AgentSays, Btn, Chip, Col, Hairline, InfoRow, Mark, MockCard, Photo, Row, SP, SheetFrame, T, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
 import {Chat, LargeText, Screen, Turn} from './_polish';
 
@@ -253,13 +253,13 @@ function PickerSheet({people = 3, request}: {people?: number; request?: string})
   );
 }
 
-/** 완료 화면(확정). 그림 자리 하나(🎉)만 이모지. */
+/** 완료 화면(확정). 축하 그림 대신 초록 체크 원(정한 것 14 '모두 맞음' 색, 정한 것 15 '축하 그림 없음'). */
 function Reserved() {
   return (
     <Screen top="var(--pa-space-section)" footer={<Btn label="채팅으로 돌아가기" size="lg" />}>
       <Col gap="block">
         <Col gap="component">
-          <Face emoji="🎉" size={48} label="축하" />
+          <span aria-hidden style={{width: 56, height: 56, borderRadius: 56, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--pa-color-person-green-bg)'}}><AppIcon name="checkCircle" size="lg" tone="positive" /></span>
           <Col gap="tight">
             <T role="title" weight="bold" as="h1">{`토요일 저녁 7시,\n${S}에서 만나요`}</T>
             <T role="body" tone="secondary">예약이 확정됐어요. 민지·서연 님에게도 알렸어요.</T>
@@ -422,7 +422,7 @@ export const group: Group = {
     '새 실패 상태: error 20 빨강 + "오후 7:00 자리가 마감됐어요" → "예약은 신청되지 않았고, 다른 것도 바뀌지 않았어요. 다른 시간을 고르면 다시 신청할게요." → 남은 시간 칩 + "오후 6:00으로 다시 신청하기"',
     '바꾸기 시트(불투명, 86%): 날짜 칩 "19일(토)" 5개 → 시간 칩 3열(오후 5:00~9:00, 실제 칸) → 인원 44 원 버튼(2명·6명에서 꺼짐) → 요청 사항 칸 + 0/100',
     '인원 안내 "2~6명까지 선택 가능" → "2~6명", 최대면 파랑 "6명까지 예약할 수 있어요"',
-    '완료 화면: 초록 체크 64 + "예약이 확정됐어요" → 🎉 48(그림 자리 하나) + "토요일 저녁 7시,\\n유성옥에서 만나요" 20/27 + 출발 시각 20/27 굵게(26은 소개·설문 끝 제목에만) + 출발 30분 전 알림 스위치 줄(누르는 영역 44)',
+    '완료 화면: 초록 체크 64 + "예약이 확정됐어요" → 초록 체크 원 56(통합: 🎉는 정한 것 15 "축하 그림 없음"에 맞춰 뺌) + "토요일 저녁 7시,\\n유성옥에서 만나요" 20/27 + 출발 시각 20/27 굵게(26은 소개·설문 끝 제목에만) + 출발 30분 전 알림 스위치 줄(누르는 영역 44)',
     '시간 표기: 말 속 "토요일 저녁 7시", 줄·칩·버튼 값 "오후 7:00", 날짜 "12월 19일(토)"',
   ],
   remaining: [

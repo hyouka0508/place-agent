@@ -150,7 +150,8 @@ export function MockupGallery() {
   if (group && key) {
     const variant = group.variants.find((v) => v.key === key);
     const frame = state ? variant?.states?.[Number(state) - 1]?.render() : variant?.render();
-    return <div className={`mk-solo${group.wide ? ' is-wide' : ''}`}>{frame ?? <p>없는 시안이에요.</p>}</div>;
+    // key: 한 장마다 새로 그려야 움직임 부품이 앞 장의 상태에서 이어 움직이지 않아요(찍기·점검이 움직이는 중간을 재지 않게).
+    return <div key={`${id}/${key}/${state ?? ''}`} className={`mk-solo${group.wide ? ' is-wide' : ''}`}>{frame ?? <p>없는 시안이에요.</p>}</div>;
   }
   return <div className="mk-page">{group ? <GroupPage group={group} /> : <Index />}</div>;
 }

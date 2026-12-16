@@ -93,9 +93,10 @@ function FinalCardB({noBooking, allOk, noPhoto, isGuest}: Opts) {
   return (
     <MockCard>
       <Col gap="block">
-        <Row gap="component">
+        <Row gap="component" style={{flexWrap: 'wrap', rowGap: SP.component}}>
           <Photo src={noPhoto ? undefined : photo(FINAL.id)} alt={`${FINAL.name} 대표 사진`} size={64} radius="8px" />
-          <Col gap="tight" style={{flex: 1}}>
+          {/* 큰 글자·좁은 폭에서 글 칸이 140보다 좁아지면 사진 아래로 내려가요(글이 한 글자씩 세로로 서지 않게). */}
+          <Col gap="tight" style={{flex: '1 1 140px'}}>
             <T role="caption" weight="bold" tone="accent">정한 곳</T>
             <T role="subtitle" weight="bold" as="h3">{FINAL.name}</T>
             <T role="caption" tone="secondary">{META}</T>

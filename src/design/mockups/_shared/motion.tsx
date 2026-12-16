@@ -261,7 +261,7 @@ function useEsc(active: boolean, onClose: () => void) {
 
 /**
  * 대화 기록 서랍. 메뉴는 화면 뒤에 깔려 있고, 열면 대화 화면이 오른쪽으로 밀리며 메뉴가 드러나요(네이버 버드 18 참고, 재원 님 2026-12-16).
- * - 열림: 대화 화면이 오른쪽으로 (폭 - peek)만큼 밀리고, 0.94배로 줄며, 모서리가 24로 둥글어지고, 24% 어두워져요. 300ms 등장 곡선.
+ * - 열림: 대화 화면이 오른쪽으로 (폭 - 남김)만큼 밀리고(남김 = 폭의 20%, 44~72: 402면 72, 320이면 64), 0.94배로 줄며, 모서리가 24로 둥글어지고, 24% 어두워져요. 300ms 등장 곡선.
  * - 메뉴: 왼쪽에서 24px 덜 와 있다가 화면과 함께 제자리로 오고 옅은 데서 또렷해져요(뒤에서 따라오는 느낌, 겹쳐 움직이는 깊이).
  * - 닫힘: 밀린 화면을 누르거나, 왼쪽으로 끌거나(80px 또는 휙), Esc. 250ms 퇴장 곡선. 손을 놓으면 스프링으로 제자리.
  * - 열기: 메뉴 버튼, 또는 화면 왼쪽 가장자리 20px에서 오른쪽으로 끌기.
@@ -284,7 +284,9 @@ export function PushDrawer({open, onOpen, onClose, menu, children, peek = 72, me
   useEffect(() => {
     if (open) menuRef.current?.focus();
   }, [open]);
-  const shift = w - peek;
+  // 남기는 폭은 화면 폭의 20%(44~72). 좁은 폭·큰 글자에서 메뉴 칸이 너무 좁아지지 않게 하고, 남은 부분은 누르는 영역 44를 지켜요.
+  const keep = Math.max(44, Math.min(peek, Math.round(w * 0.2)));
+  const shift = w - keep;
   const go: Transition = isReduced ? {duration: t(DUR.quick)} : {duration: t(open ? DUR.large : DUR.medium), ease: open ? EASE.enter : EASE.exit};
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (open && (info.offset.x < -GESTURE.drawerClosePx || info.velocity.x < -GESTURE.flickSpeed)) onClose();
@@ -312,6 +314,7 @@ export function PushDrawer({open, onOpen, onClose, menu, children, peek = 72, me
         dragConstraints={{left: 0, right: 0}}
         dragElastic={{left: 0.6, right: 0.05}}
         onDragEnd={onDragEnd}
+        data-parked={open ? 'true' : undefined}
         style={{position: 'absolute', inset: 0, overflow: 'hidden', transformOrigin: '0% 50%', boxShadow: open ? 'var(--pa-shadow-2)' : 'none', background: 'var(--color-background-body, #fff)'}}>
         <div inert={open} style={{height: '100%'}}>{children}</div>
         <AnimatePresence initial={false}>

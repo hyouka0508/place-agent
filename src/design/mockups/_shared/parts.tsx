@@ -474,7 +474,7 @@ export function Composer({placeholder, value, bottom = 'calc(var(--pa-space-gutt
   return (
     <div style={{position: 'absolute', insetInline: SP.gutter, bottom, zIndex: 3}}>
       <LiquidGlass tone="regular" shape="pill" elevation="floating" isRow vAlign="center" paddingInline={4} height={48} style={{paddingInlineEnd: 2}}>
-        <span style={{flex: 1, minWidth: 0, paddingInline: 'var(--spacing-2)', color: value ? 'var(--pa-color-input-text)' : 'var(--pa-composer-placeholder)', fontSize: 'var(--pa-text-label-size)', lineHeight: 'var(--pa-text-label-leading)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{value || placeholder}</span>
+        <span className={value ? undefined : 'mk-composer-ph'} style={{flex: 1, minWidth: 0, paddingInline: 'var(--spacing-2)', color: value ? 'var(--pa-color-input-text)' : 'var(--pa-composer-placeholder)', fontSize: 'var(--pa-text-label-size)', lineHeight: 'var(--pa-text-label-leading)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{value || placeholder}</span>
         <span role="button" aria-label="보내기" aria-disabled={!value} style={{width: 'var(--pa-touch-target)', height: 'var(--pa-touch-target)', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}>
           <img src={value ? uiImages.sendActive : uiImages.sendIdle} alt="" width={32} height={32} />
         </span>
