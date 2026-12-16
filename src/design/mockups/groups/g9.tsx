@@ -17,10 +17,6 @@ const S = FINAL.short;
 const META = `${FINAL.category} · ${HUB.station} ${FINAL.exit} 걸어서 ${FINAL.walk}분`;
 const WHEN = `${BOOKING.date} ${BOOKING.time} · ${BOOKING.people}명`;
 const PHONE = '0507-1373-8325';
-const TOTAL = FINAL.ok + FINAL.check + FINAL.no;
-/** 앱 기존 글(places.ts "조건 N개 중 M개 충족", ConditionWarnings "미리 알아둘 점")을 이어 붙인 요약 한 줄. */
-const SUMMARY = `조건 ${TOTAL}개 중 ${FINAL.ok}개 충족 · 미리 알아둘 점 ${FINAL.diffs.length}개`;
-const SUMMARY_OK = `조건 ${TOTAL}개 모두 충족해요`;
 const SAID = `${S}${josa(S, '으로', '로')} 정했어요. 민지·서연 님에게도 알렸어요.`;
 const PH = '날짜나 인원을 바꿔 말해도 돼요';
 
@@ -42,14 +38,34 @@ function NextLine({n, title, sub, isNow}: {n: number; title: string; sub?: strin
   );
 }
 
+
+/** 조건 점수 한 줄: "조건 7/9"(기본 글자색, 숫자 tabular). 모두 맞으면 "조건 9/9" 뒤에 초록 체크(채움).
+ *  알아둘 점은 주황 느낌표 삼각 + "미리 알아둘 점 2개". 색만으로 나누지 않게 아이콘이 서로 달라요.
+ *  대비는 회색 면(#F5F6F8) 위 초록 4.7:1, 주황 5.0:1. 파랑은 선택에만 써서 피해요. */
+function Score({allOk, small}: {allOk?: boolean; small?: boolean}) {
+  const role = small ? 'caption' : 'body';
+  const total = FINAL.ok + FINAL.check + FINAL.no;
+  return (
+    <Row gap="component" style={{flexWrap: 'wrap', rowGap: 4}}>
+      <span style={{display: 'inline-flex', alignItems: 'center', gap: 4, fontVariantNumeric: 'tabular-nums'}}>
+        <T role={role} weight="bold">{`조건 ${allOk ? total : FINAL.ok}/${total}`}</T>
+        {allOk && <span style={{color: 'var(--color-text-success)', display: 'inline-flex'}}><AppIcon name="checkCircle" size="sm" isFilled label="모두 충족" /></span>}
+      </span>
+      {!allOk && (
+        <span style={{color: 'var(--color-text-warning)', display: 'inline-flex', alignItems: 'center', gap: 4}}>
+          <AppIcon name="warning" size="sm" />
+          <T role={role} weight="bold" style={{color: 'inherit'}}>{`미리 알아둘 점 ${FINAL.diffs.length}개`}</T>
+        </span>
+      )}
+    </Row>
+  );
+}
+
 /** 조건 요약 + 미리 알아둘 점. 요약은 굵은 한 줄, 알아둘 점은 다른 화면 안내 행과 같은 모양(info 16 + 본문). */
 function Notice({allOk}: {allOk?: boolean}) {
   return (
     <Col gap="chips" style={{padding: SP.component, borderRadius: 12, backgroundColor: 'var(--color-background-muted)'}}>
-      <Row gap="chips" align="flex-start">
-        <AppIcon name="checkCircle" size="sm" tone="positive" style={{marginTop: 3, flexShrink: 0}} />
-        <T role="body" weight="bold" isMultiline as="p">{allOk ? SUMMARY_OK : SUMMARY}</T>
-      </Row>
+      <Score allOk={allOk} />
       {!allOk && FINAL.diffs.map((d) => <IconLine key={d} icon="info">{d}</IconLine>)}
     </Col>
   );
@@ -191,7 +207,7 @@ function C({isStopped}: {isStopped?: boolean}) {
     <Chat placeholder={PH} overlay={<PinC />}>
       <Col gap="chips" style={{paddingTop: 64}}>
         <Bubble><T role="article" as="p"><b>유성옥으로 정했어요.</b> 3명 중 2명이 골랐고, 가장 먼 서연 님도 44분이면 와요.</T></Bubble>
-        <Bubble><T role="body" isMultiline as="p">{'투표: 유성옥 2표(재원, 민지), 다선칼국수 1표(서연)\n이동: 재원 22분 · 민지 차로 32분 · 서연 44분\n조건: 9개 중 7개 충족'}</T></Bubble>
+        <Bubble><T role="body" isMultiline as="p">{'투표: 유성옥 2표(재원, 민지), 다선칼국수 1표(서연)\n이동: 재원 22분 · 민지 차로 32분 · 서연 44분\n조건: 7/9'}</T></Bubble>
         <Bubble><T role="article" as="p"><b>그래서 지금은 예약만 신청하면 돼요.</b> 토요일 저녁 7시, 3명으로 신청할까요?</T></Bubble>
         <Bubble><T role="body" tone="secondary" isMultiline as="p">서연 님 비공개 조건 1개는 확인하지 못했어요. 가게 자료는 12월 15일 기준이에요.</T></Bubble>
         {isStopped ? (
@@ -224,13 +240,13 @@ export const group: Group = {
     },
     {
       key: 'B',
-      idea: '정한 곳(사진 64·이름) → 조건 요약 "조건 9개 중 7개 충족 · 미리 알아둘 점 2개"와 알아둘 점 2줄 → 다음 할 일 3줄 → 예약 신청하기 → 근거 한 줄(누르면 시트)',
+      idea: '정한 곳(사진 64·이름) → 조건 점수 "조건 7/9" + 주황 "미리 알아둘 점 2개"와 알아둘 점 2줄 → 다음 할 일 3줄 → 예약 신청하기 → 근거 한 줄(누르면 시트)',
       refs: 'R17 R29 R34 W03, 네이버 버드 제안 카드(제목 + 할 일 3줄 + 꽉 찬 버튼, 참고만)',
       risk: '큰 사진이 작아져 "어떤 곳인지" 느낌이 줄어요. 사진은 상세에서 보여요',
       render: () => <B />,
       states: [
         {label: '네이버 예약 없음(전화)', render: () => <B noBooking />},
-        {label: '조건 모두 충족(알아둘 점 없음)', render: () => <B allOk />},
+        {label: '조건 9/9(초록 체크, 알아둘 점 없음)', render: () => <B allOk />},
         {label: '사진 없음', render: () => <B noPhoto />},
         {label: '동행자 화면(버튼 없음)', render: () => <B isGuest />},
         {label: '근거 시트', render: () => <Chat placeholder={PH} overlay={<WhySheet />}><FinalCardB /></Chat>},
@@ -248,11 +264,11 @@ export const group: Group = {
   ],
   details: [
     '큰 사진(16:9, 카드 폭 가득) → 왼쪽 썸네일 64(모서리 8, 예약 확인 카드·가게 상세 B와 같은 크기) + "정한 곳" 13/18 파랑 + 정식 이름 18/24 + 메타 13/18',
-    '근거 상자(투표 바·이동 시간·조건 칩·근거 글) → 이름 바로 아래 회색 상자 하나: checkCircle 16 초록 + "조건 9개 중 7개 충족 · 미리 알아둘 점 2개" 16 굵게, 그 아래 알아둘 점 2줄(info 16 + 14/22, 다른 화면 안내 행과 같은 IconLine). 맞아요·확인 필요·안 맞아요 건수 점은 없앰(재원 님)',
+    '근거 상자(투표 바·이동 시간·조건 칩·근거 글) → 이름 바로 아래 회색 상자 하나: 점수 줄 "조건 7/9"(14 굵게, 기본 글자색, 숫자 tabular) + 주황 warning 16 "미리 알아둘 점 2개"(--color-text-warning, 5.0:1). 모두 맞으면 "조건 9/9" 뒤에 초록 채운 checkCircle 16(--color-text-success, 4.7:1)만(재원 님), 그 아래 알아둘 점 2줄(info 16 + 14/22, 다른 화면 안내 행과 같은 IconLine). 맞아요·확인 필요·안 맞아요 건수 점은 없앰(재원 님)',
     '카드 맨 아래 한 줄 "왜 여기로 정했나요" + "2표 · 가장 먼 분 44분"(13/18), chevronRightSmall 16, 높이 44. 조건은 위 상자에 있어 여기서 다시 말하지 않아요',
     '근거 자세히는 불투명 시트(78%): 투표 2줄 · 교대역까지 3명(subway/car 16) · 세 분 조건(카드와 같은 요약 상자를 그대로)',
     '새 묶음 "다음 할 일" 3줄: 번호 원 20(지금 할 일만 파랑) + 16/22 제목 + 13/18 보조',
-    '"미리 알아둘 점" 목록(이모지 + 흰 칸) → 요약 상자 안 안내 행 2줄: "서연 님은 회·해산물을 원했어요. 이곳은 돼지국밥집이에요." / "서연 님 비공개 조건 1개는 확인이 필요해요." 모두 충족이면 "조건 9개 모두 충족해요" 한 줄만(재원 님)',
+    '"미리 알아둘 점" 목록(이모지 + 흰 칸) → 요약 상자 안 안내 행 2줄: "서연 님은 회·해산물을 원했어요. 이곳은 돼지국밥집이에요." / "서연 님 비공개 조건 1개는 확인이 필요해요." 모두 맞으면 점수 줄 "조건 9/9 ✓"만',
     '"예약하기" → "예약 신청하기"(가게가 확인한 뒤 확정되는 곳이라 신청이 맞아요)',
     '네이버 예약 없음: 막다른 띠 "가게에 직접 연락해 주세요" → 주 버튼 "가게에 전화하기"(phone 16) + 번호 13/18, 할 일 3줄도 전화 흐름으로',
     '동행자 화면: 버튼 없이 할 일 1번이 "재원 님이 예약을 신청해요"',
@@ -263,7 +279,7 @@ export const group: Group = {
     '"출발 30분 전에 알려 드릴게요"는 지금 앱이 예약 확정 뒤에만 출발 알림을 보여 줘요. 예약 전에 약속해도 되는지 확인이 필요해요',
     '320 너비 글자 크게(200%)에서 "예약 신청하기" 버튼 글이 잘려요. 큰 글자에서 버튼 두 줄 허용을 공통 Btn에서 정해야 해요',
     '근거 시트는 G6 추천 근거 시트와 합칠지 팀이 정해야 해요',
-    '일부만 맞을 때 줄 "조건 9개 중 7개 충족 · 미리 알아둘 점 2개"는 고른 글 그대로예요. 모두 맞을 때("…모두 충족해요")와 말끝을 맞출지 후보를 올렸어요',
+    '점수 줄 "조건 7/9"는 앱 칩 "조건 9개 중 7개 충족"(places.ts)과 표기가 달라요. 앱에 넣으려면 칩 글도 같이 바꿔야 해요',
     '버튼은 "예약 신청하기"(시안). 앱은 "예약하기"(VoteCards, chatButtons.ts, placeDetail)라 바꾸려면 버튼 목록과 서버 말을 같이 바꿔야 해요',
   ],
 };
