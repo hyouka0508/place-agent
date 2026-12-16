@@ -5,13 +5,12 @@
  */
 import type {ReactNode} from 'react';
 import {AppIcon, GlassIconButton, LiquidGlass} from '../../index';
-import {photo} from '../_fixtures/data';
-import {AgentSays, Btn, Col, Hairline, MockCard, Photo, RankDot, Row, SheetFrame, T, TextBtn} from '../_shared/parts';
+import {AgentSays, Btn, Col, Hairline, MockCard, RankDot, Row, SheetFrame, T, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
-import {Chat, Turn} from './_polish';
+import {Chat, IconLine, Turn} from './_polish';
 import {CANDIDATES, PIN_XY, type Candidate} from './places/data';
 import {PlacesMap, type MapPin} from './places/map';
-import {FitLine, PressRow, clamp1, clamp2, metaShort} from './places/ui';
+import {FitLine, PressRow, Thumb, clamp1, clamp2, metaLine, metaShort} from './places/ui';
 
 const top3 = CANDIDATES.slice(0, 3);
 const pins = (on?: number, withSub?: boolean, skip?: string): MapPin[] =>
@@ -29,7 +28,7 @@ function TopBar({title, back}: {title: string; back?: boolean}) {
     <Row style={{position: 'absolute', top: 'var(--pa-space-component)', insetInline: 'var(--pa-space-gutter)', justifyContent: 'space-between', zIndex: 3}}>
       <GlassIconButton icon={back ? 'back' : 'close'} label={back ? '대화로 돌아가기' : '지도 닫기'} tone="strong" elevation="floating" />
       <LiquidGlass tone="strong" shape="pill" elevation="floating" isRow vAlign="center" height={44} paddingInline={4}>
-        <T role="body" weight="bold" style={{whiteSpace: 'nowrap'}}>{title}</T>
+        <T role="label" weight="bold" style={{whiteSpace: 'nowrap'}}>{title}</T>
       </LiquidGlass>
       <span style={{width: 'var(--pa-touch-target)'}} aria-hidden />
     </Row>
@@ -114,25 +113,19 @@ function ScreenB() {
 
 function PinCard({c, rank, noCoord}: {c: Candidate; rank: number; noCoord?: boolean}) {
   return (
-    <div style={{flex: 1, minWidth: 0, borderRadius: 'var(--radius-page, 16px)', backgroundColor: 'var(--color-background-surface, #fff)', boxShadow: 'var(--pa-shadow-2)', padding: 'var(--pa-space-gutter)', display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-component)'}}>
+    <div style={{flex: 1, minWidth: 0, borderRadius: 'var(--radius-page, 16px)', backgroundColor: 'var(--color-background-surface, #fff)', boxShadow: 'var(--pa-shadow-3)', padding: 'var(--pa-space-gutter)', display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-component)'}}>
       <Row gap="component" align="flex-start">
-        <Photo src={photo(c.id)} alt={`${c.name} 사진`} size={72}>
-          <RankDot n={rank} style={{position: 'absolute', left: 6, top: 6}} />
-        </Photo>
-        <Col gap="tight" style={{flex: 1}}>
+        <Thumb c={c} rank={rank} />
+        <Col gap="tight" style={{flex: 1, minWidth: 0}}>
           <T role="caption" weight="medium" tone="accent">{c.reason}</T>
-          <T role="label" weight="bold" style={clamp2}>{c.name}</T>
-          <T role="caption" tone="secondary">{`${c.category} · ${metaShort(c)}`}</T>
+          <T role="subtitle" weight="bold" as="h2" style={clamp2}>{c.name}</T>
+          <T role="caption" tone="secondary">{`${c.category} · ${metaLine(c)}`}</T>
         </Col>
       </Row>
-      {noCoord ? (
-        <Row gap="text"><AppIcon name="info" size="sm" tone="secondary" /><T role="body" tone="secondary">정확한 위치가 없어 지도에는 안 보여요.</T></Row>
-      ) : (
-        <FitLine c={c} />
-      )}
+      {noCoord ? <IconLine icon="info">정확한 위치가 없어 지도에는 안 보여요.</IconLine> : <FitLine c={c} />}
       <Row gap="chips">
-        <div style={{flex: 1}}><Btn label="이유 보기" kind="secondary" size="md" /></div>
-        <div style={{flex: 1}}><Btn label="자세히 보기" size="md" /></div>
+        <div style={{flex: 1}}><Btn label="추천 근거" kind="secondary" size="md" /></div>
+        <div style={{flex: 1}}><Btn label="상세보기" size="md" /></div>
       </Row>
     </div>
   );
@@ -161,12 +154,13 @@ function ScreenC({at = 0, noCoord, mapFailed}: {at?: number; noCoord?: boolean; 
         <PlacesMap mode="places" height="100%" radius={0} label="교대역과 후보 3곳 위치" pins={pins(at + 1, false, noCoord ? c.id : undefined)} />
       )}
       <TopBar title="교대역 근처 후보 3곳" />
-      {!mapFailed && (
-        <div style={{position: 'absolute', right: 'var(--pa-space-gutter)', bottom: 292, zIndex: 3}}>
-          <GlassIconButton icon="subway" label="교대역으로 가운데 맞추기" tone="strong" elevation="floating" iconSize="md" />
-        </div>
-      )}
       <div style={{position: 'absolute', insetInline: 0, bottom: 'calc(var(--pa-space-gutter) + 24px)', zIndex: 3, display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-component)'}}>
+        {/* 지도 위 유리 버튼: 지역 카드 C의 '지도 크게 보기'와 같이 오른쪽 아래, 가게 카드 위 12. */}
+        {!mapFailed && (
+          <div style={{alignSelf: 'flex-end', marginInlineEnd: 'var(--pa-space-gutter)'}}>
+            <GlassIconButton icon="subway" label="교대역으로 가운데 맞추기" tone="strong" elevation="floating" iconSize="md" />
+          </div>
+        )}
         <Row gap="chips" align="stretch" style={{paddingInlineStart: at > 0 ? 0 : 'var(--pa-space-gutter)', paddingInlineEnd: at < 2 ? 0 : 'var(--pa-space-gutter)'}}>
           {at > 0 && <SidePeek side="left" />}
           <PinCard c={c} rank={at + 1} noCoord={noCoord} />

@@ -41,7 +41,7 @@ export function PersonTime({leg, hub, max, hasBar = true}: {leg: Leg; hub: Hub; 
         <Col gap="tight" style={{flex: 1}}>
           <T role="label" weight="bold">{leg.name}</T>
           <Row gap="text">
-            <AppIcon name={leg.mode === 'car' ? 'car' : 'subway'} size="xs" tone="secondary" />
+            <AppIcon name={leg.mode === 'car' ? 'car' : 'subway'} size="sm" tone="secondary" />
             <T role="caption" tone="secondary">{`${leg.origin} · ${legDetail(leg)}`}</T>
           </Row>
         </Col>
@@ -51,7 +51,7 @@ export function PersonTime({leg, hub, max, hasBar = true}: {leg: Leg; hub: Hub; 
         </Col>
       </Row>
       {hasBar && (
-        <div aria-hidden style={{height: 4, borderRadius: 4, backgroundColor: 'var(--color-background-muted)', marginInlineStart: 40}}>
+        <div aria-hidden style={{height: 4, borderRadius: 4, backgroundColor: 'var(--color-background-muted)', marginInlineStart: 'calc(28px + var(--pa-space-component))'}}>
           <div style={{width: `${Math.round((leg.minutes / max) * 100)}%`, height: '100%', borderRadius: 4, backgroundColor: BAR[tone]}} />
         </div>
       )}
@@ -129,19 +129,41 @@ export function SnackBar({text, action, icon = 'checkCircle'}: {text: string; ac
 
 /* ---------- 후보 ---------- */
 
-/** 메타 한 줄: 역 출구·걷는 시간 → 1인 가격(명세 G7 B 순서). */
-export const metaLine = (c: Candidate) => `${c.exit} 걸어서 ${c.walk}분 · ${c.price}`;
-/** 좁은 줄용 메타(종류 빼고, "걸어서" 빼고). 줄이 넘치면 자르지 않고 두 줄로 내립니다. */
-export const metaShort = (c: Candidate) => `${c.exit} ${c.walk}분 · ${c.price}`;
+/**
+ * 가게 위치·가격 한 줄. 세 묶음(G5·G7·G14)이 같은 모양을 씁니다: "6번 출구에서 걸어서 2분 · 1인 2만~3만 원".
+ * 앱 글 walkText("교대역에서 걸어서 3분")와 같은 말투에 출구만 앞에 둡니다. 좁으면 자르지 않고 두 줄로 내립니다.
+ */
+export const walkLine = (c: Candidate) => `${c.exit}에서 걸어서 ${c.walk}분`;
+export const metaLine = (c: Candidate) => `${walkLine(c)} · ${c.price}`;
+/** 예전 이름(1차 시안). 지금은 metaLine과 같습니다. */
+export const metaShort = metaLine;
 
-/** 조건 맞음 줄: 체크 원 16 + "조건 9개 중 7개 맞아요" + 확인 필요 건수(있을 때만). */
-export function FitLine({c, role = 'body'}: {c: Candidate; role?: 'body' | 'caption'}) {
+/**
+ * 조건 충족 줄: 체크 원 + "조건 9개 중 7개 충족" + "· 미리 알아둘 점 2개"(있을 때만).
+ * 앱 글("조건 9개 중 7개 충족")과 최종 카드(G9, 재원 님이 고른 글)와 같은 모양입니다. 아이콘은 caption 옆 16, body 옆 20.
+ */
+export function FitLine({c, role = 'body', isStacked}: {c: Candidate; role?: 'body' | 'caption'; isStacked?: boolean}) {
   const all = c.ok + c.check + c.no;
+  const rest = all - c.ok;
+  const head = `조건 ${all}개 중 ${c.ok}개 충족`;
+  const tail = `미리 알아둘 점 ${rest}개`;
+  if (isStacked) {
+    // 넓지 않은 줄 안(추천 근거 줄): 두 줄로 나눠 가운뎃점이 줄 앞에 오지 않게 합니다.
+    return (
+      <Row gap="chips" align="flex-start">
+        <AppIcon name="checkCircle" size="md" tone="positive" isFilled style={{flexShrink: 0}} />
+        <Col gap="tight">
+          <T role="body" weight="medium">{head}</T>
+          {rest > 0 && <T role="caption" tone="secondary">{tail}</T>}
+        </Col>
+      </Row>
+    );
+  }
   return (
-    <Row gap="text" style={{flexWrap: 'wrap'}}>
-      <AppIcon name="checkCircle" size="sm" tone="positive" isFilled />
-      <T role={role} weight="medium">{`조건 ${all}개 중 ${c.ok}개 맞아요`}</T>
-      {c.check > 0 && <T role={role} tone="secondary">{`· 확인 필요 ${c.check}`}</T>}
+    <Row gap="text" style={{flexWrap: 'wrap', rowGap: 0}}>
+      <AppIcon name="checkCircle" size={role === 'body' ? 'md' : 'sm'} tone="positive" isFilled />
+      <T role={role} weight="medium">{head}</T>
+      {rest > 0 && <T role={role} tone="secondary">{`· ${tail}`}</T>}
     </Row>
   );
 }
@@ -150,23 +172,28 @@ export function FitLine({c, role = 'body'}: {c: Candidate; role?: 'body' | 'capt
 export const clamp2: CSSProperties = {display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', whiteSpace: 'normal'};
 export const clamp1: CSSProperties = {overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'};
 
-/** 2·3순위 줄(G7 B): 사진 72 + 이유/이름/메타 + 꺾쇠. 줄 전체가 상세로 갑니다. 높이 88(위아래 8). */
+/** 2·3순위 줄(G7 B): 썸네일 64(1:1, 모서리 8) + 이유/이름/메타 + 꺾쇠. 줄 전체가 상세로 갑니다. 높이 80(위아래 8). */
 export function CandRow({c, rank, noPhoto, name, badge}: {c: Candidate; rank: number; noPhoto?: boolean; name?: string; badge?: ReactNode}) {
   const n = name ?? c.name;
   return (
-    <PressRow label={`${rank}순위 ${n} 자세히 보기`} minHeight={88}>
-      <Photo src={noPhoto ? undefined : photo(c.id)} alt={`${n} 사진`} size={72} radius="var(--pa-radius-photo)">
-        <RankDot n={rank} style={{position: 'absolute', left: 6, top: 6}} />
-      </Photo>
+    <PressRow label={`${rank}순위 ${n} 상세보기`} minHeight={80} style={{alignItems: 'flex-start', paddingBlock: 'var(--pa-space-between-chips)'}}>
+      <Thumb c={c} rank={rank} noPhoto={noPhoto} name={n} />
       <Col gap="tight" style={{flex: 1}}>
         {badge ?? <T role="caption" weight="medium" tone="accent">{c.reason}</T>}
         <T role="label" weight="bold" style={clamp2}>{n}</T>
-        <T role="caption" tone="secondary">{metaShort(c)}</T>
+        <T role="caption" tone="secondary">{metaLine(c)}</T>
       </Col>
-      <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
+      <AppIcon name="chevronRightSmall" size="sm" tone="secondary" style={{alignSelf: 'center'}} />
     </PressRow>
   );
 }
+
+/** 썸네일 64(1:1, 모서리 8) + 순위 원 20. G7 B 줄과 G14 C 가게 카드가 같은 것을 씁니다. */
+export const Thumb = ({c, rank, noPhoto, name}: {c: Candidate; rank: number; noPhoto?: boolean; name?: string}) => (
+  <Photo src={noPhoto ? undefined : photo(c.id)} alt={`${name ?? c.name} 사진`} size={64} radius="var(--pa-place-radius)">
+    <RankDot n={rank} style={{position: 'absolute', left: 4, top: 4}} />
+  </Photo>
+);
 
 /** 새로 찾은 곳 이름표 + 이유(한 줄에). */
 export const NewBadge = ({c}: {c: Candidate}) => (

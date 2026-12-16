@@ -5,16 +5,16 @@
  */
 import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
-import {AgentProgressLine, AgentSays, Btn, Chip, Col, Hairline, MockCard, Photo, RankDot, Row, T, Tag, TextBtn} from '../_shared/parts';
+import {AgentProgressLine, AgentSays, Btn, Chip, Col, Hairline, MockCard, MySays, Photo, RankDot, Row, T, Tag} from '../_shared/parts';
 import type {Group} from '../types';
-import {Chat, Turn} from './_polish';
+import {Chat, ChatHeader, LargeText, Turn} from './_polish';
 import {CANDIDATES, LONG_NAME, PIN_XY, type Candidate} from './places/data';
 import {photo} from '../_fixtures/data';
 import {PlacesMap} from './places/map';
-import {CandRow, CardError, FOR_WHOM, FitLine, NewBadge, PageDots, PeekEdge, PhotoPill, PressRow, RankMoved, Skel, SnackBar, clamp2, metaLine} from './places/ui';
+import {CandRow, CardError, FOR_WHOM, FitLine, NewBadge, PageDots, PeekEdge, PhotoPill, PressRow, Skel, SnackBar, clamp2, metaLine} from './places/ui';
 
 const top3 = CANDIDATES.slice(0, 3);
-const [YU, DASEON, GATSU, MITABLE] = CANDIDATES;
+const [YU, , GATSU, MITABLE] = CANDIDATES;
 const PH = '더 조용한 곳처럼 말해도 돼요';
 const Frame = ({children, anchor, overlay}: {children: ReactNode; anchor?: 'top' | 'bottom'; overlay?: ReactNode}) => (
   <Chat placeholder={PH} anchor={anchor} overlay={overlay}><Turn>{children}</Turn></Chat>
@@ -69,24 +69,27 @@ function ListA({end}: {end?: boolean}) {
   );
 }
 
-/* ================= B: 1순위 크게 + 2·3순위 줄 ================= */
+/* ================= B: 1순위 크게 + 2·3순위 줄 (고른 안) ================= */
 
+/** 1순위: 대표 사진 3:2 → 이유 → 이름 → 종류·위치·가격 → 조건 충족 줄(누르면 추천 근거). 사진·이름을 누르면 상세보기. */
 function Big({c, noPhoto, name}: {c: Candidate; noPhoto?: boolean; name?: string}) {
   const n = name ?? c.name;
   return (
     <Col gap="component">
-      <Photo src={noPhoto ? undefined : photo(c.id)} alt={`${n} 사진`} ratio="5 / 2">
-        <RankDot n={1} style={{position: 'absolute', left: 12, top: 12}} />
-      </Photo>
-      <Col gap="tight">
-        <T role="caption" weight="medium" tone="accent">{c.reason}</T>
-        <T role="subtitle" weight="bold" as="h3" style={clamp2}>{n}</T>
-        <T role="body" tone="secondary">{`${c.category} · ${metaLine(c)}`}</T>
-      </Col>
-      <PressRow label={`${c.short} 추천한 이유 보기`} style={{justifyContent: 'space-between', minHeight: 44, paddingInline: 'var(--pa-space-component)', borderRadius: 'var(--pa-radius-photo)', backgroundColor: 'var(--color-background-muted)'}}>
-        <FitLine c={c} />
-        <Row gap="tight">
-          <T role="caption" tone="secondary">이유 보기</T>
+      <PressRow label={`1순위 ${n} 상세보기`} style={{display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 'var(--pa-space-component)'}}>
+        <Photo src={noPhoto ? undefined : photo(c.id)} alt={`${n} 사진`} ratio="3 / 2">
+          <RankDot n={1} style={{position: 'absolute', left: 12, top: 12}} />
+        </Photo>
+        <Col gap="tight">
+          <T role="caption" weight="medium" tone="accent">{c.reason}</T>
+          <T role="subtitle" weight="bold" as="h3" style={clamp2}>{n}</T>
+          <T role="body" tone="secondary" style={{marginTop: 'var(--pa-space-tight)'}}>{`${c.category} · ${metaLine(c)}`}</T>
+        </Col>
+      </PressRow>
+      <PressRow label={`${c.short} 추천 근거 보기`} style={{justifyContent: 'space-between', flexWrap: 'wrap', rowGap: 'var(--pa-space-tight)', minHeight: 'var(--pa-touch-target)', paddingInline: 'var(--pa-space-component)', paddingBlock: 'var(--pa-space-between-chips)', borderRadius: 'var(--pa-radius-notice)', backgroundColor: 'var(--color-background-muted)'}}>
+        <div style={{flex: '1 1 160px', minWidth: 0}}><FitLine c={c} isStacked /></div>
+        <Row gap="tight" style={{flexShrink: 0, marginInlineStart: 'auto', gap: 'var(--pa-icon-gap-sm)'}}>
+          <T role="body" tone="secondary">추천 근거</T>
           <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
         </Row>
       </PressRow>
@@ -94,70 +97,51 @@ function Big({c, noPhoto, name}: {c: Candidate; noPhoto?: boolean; name?: string
   );
 }
 
-type BProps = {list?: Candidate[]; noPhoto?: boolean; longName?: boolean; isExtra?: boolean; moved?: boolean; noMore?: boolean};
+type BProps = {list?: Candidate[]; noPhoto?: boolean; longName?: boolean; appendFrom?: number; isEmptyPhoto?: boolean};
 
-function ListB({list = top3, noPhoto, longName, isExtra, moved, noMore}: BProps) {
+function ListB({list = top3, noPhoto, longName, appendFrom = 0}: BProps) {
   const [first, ...rest] = list;
+  const rows = appendFrom ? list.slice(appendFrom) : rest;
+  const rankOf = (c: Candidate) => list.indexOf(c) + 1;
   return (
-    <>
-      {isExtra && <AgentSays>새로 2곳을 찾았어요. 앞의 3곳은 그대로예요.</AgentSays>}
-      {moved && <AgentSays>미테이블이 세 분 조건에 더 맞아 2순위로 올렸어요.</AgentSays>}
-      <MockCard style={{flexShrink: 0}}>
-        <Row gap="chips" style={{justifyContent: 'space-between', marginBottom: 'var(--pa-space-component)'}}>
-          <Col gap="tight">
-            <T role="label" weight="bold" as="h3">{`교대역 근처 후보 ${list.length}곳`}</T>
-            <T role="caption" tone="secondary">세 분 조건에 많이 맞는 순서예요</T>
-          </Col>
-          <div><TextBtn label="지도" icon="map" tone="secondary" center={false} /></div>
-        </Row>
-        <Big c={first} noPhoto={noPhoto} name={longName ? LONG_NAME : undefined} />
-        <Hairline style={{marginBlock: 'var(--pa-space-component) var(--pa-space-tight)'}} />
-        <Col gap="tight">
-          {rest.map((c, i) => (
-            <CandRow
-              key={c.id}
-              c={c}
-              rank={i + 2}
-              noPhoto={noPhoto && i === 0}
-              badge={c.isNew && isExtra ? <NewBadge c={c} /> : moved && c.id === DASEON.id ? <Row gap="text"><RankMoved down /><T role="caption" weight="medium" tone="accent">{c.reason}</T></Row> : undefined}
-            />
-          ))}
-        </Col>
-        <div style={{marginTop: 'var(--pa-space-component)'}}>
-          <Btn label={`후보 ${list.length}곳 비교하고 투표하기`} size="lg" />
-        </div>
-      </MockCard>
-      {noMore ? (
-        <Col gap="chips">
-          <T role="body" tone="secondary" isMultiline>교대역 근처에서 조건에 맞는 곳은 모두 보여 드렸어요. 조건을 넓히면 더 찾아볼게요.</T>
-          <Row gap="chips"><Chip label="지역 넓히기" /><Chip label="예산 넓히기" /></Row>
-        </Col>
-      ) : (
-        <Row gap="chips"><Chip label="후보 더 받기" /></Row>
-      )}
-    </>
+    <MockCard style={{flexShrink: 0}}>
+      {!appendFrom && <Big c={first} noPhoto={noPhoto} name={longName ? LONG_NAME : undefined} />}
+      {!appendFrom && <Hairline style={{marginTop: 'var(--pa-space-component)'}} />}
+      <Col gap="tight">
+        {rows.map((c, i) => (
+          <div key={c.id}>
+            {i > 0 && <Hairline />}
+            <CandRow c={c} rank={rankOf(c)} noPhoto={noPhoto && i === 0} badge={appendFrom ? <NewBadge c={c} /> : undefined} />
+          </div>
+        ))}
+      </Col>
+      <div style={{marginTop: 'var(--pa-space-component)'}}>
+        <Btn label={`후보 ${list.length}곳 비교하고 투표하기`} size="md" />
+      </div>
+    </MockCard>
   );
 }
+
+const saysB = (n = 3) => <AgentSays>{`교대에서 세 분 조건에 맞는 후보 ${n}곳을 찾았어요.`}</AgentSays>;
+/** 이어서 할 수 있는 일(카드 밖 칩): 지도로 보기(G14) + 추가 후보 받기(앱 글). */
+const MoreChip = ({more = true}: {more?: boolean}) => <Row gap="chips"><Chip label="지도로 보기" />{more && <Chip label="추가 후보 받기" />}</Row>;
 
 function LoadingB() {
   return (
     <>
       <AgentProgressLine text="교대역 근처 25곳에서 세 분 조건을 맞춰 보고 있어요" />
-      <MockCard>
-        <Col gap="tight" style={{marginBottom: 'var(--pa-space-component)'}}>
-          <Skel w={140} h={18} />
-          <Skel w={180} h={12} />
-        </Col>
-        <Skel h={135} r={12} />
+      <MockCard style={{flexShrink: 0}}>
+        <Skel w={180} h={14} style={{marginBottom: 'var(--pa-space-component)'}} />
+        <Skel h="auto" r={12} style={{aspectRatio: '3 / 2'}} />
         <Col gap="text" style={{marginTop: 'var(--pa-space-component)'}}>
           <Skel w="50%" h={12} />
           <Skel w="70%" h={20} />
           <Skel w="60%" h={14} />
         </Col>
-        <Hairline style={{marginBlock: 'var(--pa-space-gutter)'}} />
+        <Hairline style={{marginBlock: 'var(--pa-space-component)'}} />
         {[0, 1].map((i) => (
-          <Row key={i} gap="component" style={{minHeight: 88}}>
-            <Skel w={72} h={72} r={12} />
+          <Row key={i} gap="component" style={{minHeight: 80}}>
+            <Skel w={64} h={64} r={8} />
             <Col gap="text" style={{flex: 1}}>
               <Skel w="50%" h={12} />
               <Skel w="70%" />
@@ -260,15 +244,47 @@ export const group: Group = {
       idea: '한 카드 안에 묶음: 제목·정렬 기준 → 1순위 큰 카드(이유 → 이름 → 메타 → 맞음 줄) → 2·3순위 줄(사진 72) → 투표 버튼 하나. 지도는 머리의 "지도" 글 버튼으로(G14)',
       refs: 'R16 R17 R19 H03 H07 K01, 버드 제안 탭(회색 면 + 굵은 제목 + 회색 한 줄)',
       risk: '2·3순위 사진이 작아져요. 카드 안 지도가 빠져 위치는 한 번 눌러야 보여요',
-      render: () => <Frame><ListB /></Frame>,
+      render: () => <Frame>{saysB()}<ListB /><MoreChip /></Frame>,
       states: [
-        {label: '후보 더 받은 뒤(새로 찾은 곳 2곳)', render: () => <Frame><ListB list={CANDIDATES} isExtra /></Frame>},
-        {label: '순위가 바뀌었을 때', render: () => <Frame><ListB list={[YU, MITABLE, DASEON]} moved /></Frame>},
-        {label: '사진 없음 + 긴 이름', render: () => <Frame><ListB noPhoto longName /></Frame>},
-        {label: '후보를 뺀 뒤(되돌리기)', render: () => <Frame overlay={<SnackBar text="다선칼국수를 뺐어요" action="되돌리기" icon="delete" />}><ListB list={[YU, GATSU]} /><div style={{height: 56}} /></Frame>},
-        {label: '더 찾을 곳이 없을 때', render: () => <Frame><ListB list={CANDIDATES} noMore /></Frame>},
-        {label: '불러오는 중', render: () => <Frame><LoadingB /></Frame>},
+        {
+          label: '추가 후보 받은 뒤(새로 찾은 곳만)',
+          render: () => (
+            <Frame>
+              <AgentSays>후보 2곳을 더 찾았어요.</AgentSays>
+              <T role="body" tone="secondary">앞의 3곳은 그대로예요. 새로 찾은 곳만 보여 드릴게요.</T>
+              <ListB list={CANDIDATES} appendFrom={3} />
+              <MoreChip />
+            </Frame>
+          ),
+        },
+        {
+          label: '순위가 바뀌었을 때',
+          render: () => (
+            <Frame>
+              <AgentSays>다선칼국수를 뺐어요. 다음 후보를 넣었어요.</AgentSays>
+              <T role="body" tone="secondary">가츠오 순위가 내려갔어요.</T>
+              <ListB list={[YU, MITABLE, GATSU]} />
+              <MoreChip />
+            </Frame>
+          ),
+        },
+        {label: '사진 없음 + 긴 이름', render: () => <Frame>{saysB()}<ListB noPhoto longName /></Frame>},
+        {label: '후보를 뺀 뒤(되돌리기)', render: () => <Frame overlay={<SnackBar text="다선칼국수를 뺐어요" action="되돌리기" icon="delete" />}><AgentSays>다선칼국수를 뺐어요. 이 지역에는 더 넣을 후보가 없어요.</AgentSays><ListB list={[YU, GATSU]} /><div style={{height: 56}} /></Frame>},
+        {
+          label: '더 찾을 후보가 없을 때',
+          render: () => (
+            <Chat placeholder={PH}>
+              <Turn><MySays>후보 더 보여 줘</MySays></Turn>
+              <Turn>
+                <AgentSays>교대에서 조건에 맞는 곳은 여기까지예요. 다른 지역도 볼까요?</AgentSays>
+                <Row gap="chips"><Chip label="다른 지역도 보여 줘" /></Row>
+              </Turn>
+            </Chat>
+          ),
+        },
+        {label: '찾는 중', render: () => <Chat placeholder={PH} header={<ChatHeader status={{text: '생각 중이에요'}} isTyping />}><Turn><LoadingB /></Turn></Chat>},
         {label: '불러오지 못했을 때', render: () => <Frame><ErrorB /></Frame>},
+        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: 'var(--pa-space-gutter)'}}><ListB /></div></LargeText>},
       ],
     },
     {

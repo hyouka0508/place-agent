@@ -5,19 +5,19 @@
  */
 import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
-import {AgentProgressLine, AgentSays, B, Btn, Col, Hairline, InfoRow, MockCard, Row, T, Tag, TextBtn} from '../_shared/parts';
+import {AgentProgressLine, AgentSays, Avatar, B, Btn, Chip, Col, Hairline, InfoRow, MockCard, MySays, Row, T, Tag, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
-import {Chat, Turn} from './_polish';
+import {Chat, ChatHeader, IconLine, LargeText, Turn} from './_polish';
 import {EASY_HUB, GANGNAM, GYODAE, SADANG, diffLine, josa, type Hub, type Leg} from './places/data';
 import {PlacesMap, type MapHub} from './places/map';
-import {FailedPerson, PersonTime, PressRow, Skel, WaitingPerson} from './places/ui';
+import {CardError, FailedPerson, PageDots, PersonTime, PressRow, Skel, WaitingPerson} from './places/ui';
 
 const ID = (h: Hub) => h.id as MapHub['id'];
 const people = (n: number) => (n === 3 ? '세 분' : n === 2 ? '두 분' : `${n}명`);
 const transferTag = (h: Hub) => (h.transfers ? `환승 최대 ${h.transfers}회` : '환승 없이');
 const byFar = (legs: Leg[]) => [...legs].sort((a, b) => b.minutes - a.minutes);
 const toHub = (h: Hub) => `${h.name}${josa(h.name, '으로', '로')} 정하기`;
-const Frame = ({children, placeholder = '다른 지역이 좋으면 말해 주세요'}: {children: ReactNode; placeholder?: string}) => <Chat placeholder={placeholder}><Turn>{children}</Turn></Chat>;
+const Frame = ({children, placeholder = '다른 지역이 좋으면 말해 주세요', header}: {children: ReactNode; placeholder?: string; header?: ReactNode}) => <Chat placeholder={placeholder} header={header}><Turn>{children}</Turn></Chat>;
 
 /** 두 버튼을 반반으로(지금 ButtonRow). */
 const Pair = ({left, right}: {left: ReactNode; right: ReactNode}) => (
@@ -164,73 +164,167 @@ function CardBLoading() {
   );
 }
 
-/* ================= C: 지도를 크게, 지역은 옆으로 넘기기 ================= */
+/* ================= C: 지도를 크게, 지역은 옆으로 넘기기 (고른 안) ================= */
 
 const ALL: Hub[] = [GYODAE, SADANG, GANGNAM];
 /** 교대와 강남이 가까워 이름표가 겹치지 않게 방향을 나눕니다. */
-const LABEL_AT: Record<string, MapHub['labelAt']> = {gyodae: 'below', sadang: 'left', gangnam: 'above'};
+const LABEL_AT: Record<string, MapHub['labelAt']> = {gyodae: 'below', sadang: 'left', gangnam: 'above', isu: 'left'};
 
-function RegionMini({hub}: {hub: Hub}) {
-  const far = byFar(hub.legs)[0];
+/** 그린이 말(앱 reducer showRegion과 같은 글): "교대역 근처는 어때요? 대중교통을 타는 2명 중 1명은 환승 없이 올 수 있어요." */
+function regionSays(hub: Hub, isOther = false) {
+  const transit = hub.legs.filter((l) => l.mode !== 'car');
+  const direct = transit.filter((l) => !l.transfers).length;
+  const reason = !transit.length
+    ? `모두 차로 ${hub.longest}분 안에 올 수 있어요.`
+    : direct === transit.length
+      ? '대중교통을 타는 분은 모두 환승 없이 올 수 있어요.'
+      : direct > 0
+        ? `대중교통을 타는 ${transit.length}명 중 ${direct}명은 환승 없이 올 수 있어요.`
+        : `대중교통으로 최대 ${Math.max(...transit.map((l) => l.transfers))}번 갈아타면 돼요.`;
+  return `${isOther ? '그럼 ' : ''}${hub.station} 근처는 어때요? ${reason}`;
+}
+
+type Who3 = Leg['who'];
+type PanelProps = {hub: Hub; isOpen?: boolean; waiting?: Who3; failed?: Who3};
+
+/** 사람별 시간 한 줄: 얼굴 24 + 분(굵게, 고정폭). 먼 분이 왼쪽. 펼치지 않아도 누가 먼지 보여요. */
+function PeopleLine({legs, waiting, failed}: {legs: Leg[]; waiting?: {who: Who3; name: string}; failed?: {who: Who3; name: string}}) {
+  const item = (key: string, face: ReactNode, text: ReactNode, label: string) => (
+    <span key={key} role="listitem" aria-label={label} style={{display: 'inline-flex', alignItems: 'center', gap: 'var(--pa-icon-gap-md)'}}>
+      {face}
+      {text}
+    </span>
+  );
   return (
-    <button
-      type="button"
-      aria-pressed
-      aria-label={`${hub.station} 근처, 가장 먼 분 ${hub.longest}분`}
-      style={{flex: 1, minWidth: 0, minHeight: 96, textAlign: 'left', padding: 'var(--pa-space-component)', borderRadius: 'var(--pa-radius-photo)', border: '1.5px solid var(--color-accent)', backgroundColor: 'var(--color-background-surface, #fff)', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-tight)', boxSizing: 'border-box'}}
-    >
-      <Row gap="text" style={{justifyContent: 'space-between', width: '100%'}}>
-        <T role="label" weight="bold">{`${hub.station} 근처`}</T>
-        <Tag label={transferTag(hub)} />
-      </Row>
-      <T role="title" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{`가장 먼 분 ${hub.longest}분`}</T>
-      <T role="caption" tone="secondary">{`${far.name} 님 · ${far.origin} · 서로 ${hub.gap}분 차이`}</T>
-    </button>
+    <div role="list" style={{display: 'flex', flexWrap: 'wrap', columnGap: 'var(--pa-space-gutter)', rowGap: 'var(--pa-space-between-chips)'}}>
+      {legs.map((l) => item(l.who, <Avatar who={l.who} letter={l.name.slice(0, 1)} size={24} />, <T role="label" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{`${l.minutes}분`}</T>, `${l.name} 님 ${l.minutes}분`))}
+      {failed && item(failed.who, <Avatar who={failed.who} letter={failed.name.slice(0, 1)} size={24} />, <T role="label" weight="bold" tone="secondary">-</T>, `${failed.name} 님 시간 계산 못 함`)}
+      {waiting && item(waiting.who, <Avatar who={waiting.who} letter={waiting.name.slice(0, 1)} size={24} isWaiting />, <T role="caption" tone="secondary">고르는 중</T>, `${waiting.name} 님 조건 고르는 중`)}
+    </div>
   );
 }
 
-/** 옆 카드 끝자락(화면 안에서 끝나는 좁은 칸). */
-const MiniPeek = ({hub, side}: {hub: Hub; side: 'left' | 'right'}) => (
-  <div aria-hidden style={{flex: '0 0 auto', width: 56, minHeight: 96, borderRadius: side === 'right' ? '12px 0 0 12px' : '0 12px 12px 0', backgroundColor: 'var(--color-background-muted)', padding: 'var(--pa-space-component)', paddingInline: 'var(--pa-space-between-chips)', display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-tight)', boxSizing: 'border-box'}}>
-    <T role="label" weight="bold">{hub.name}</T>
-    <T role="caption" tone="secondary">{`${hub.longest}분`}</T>
-  </div>
+/** 고른 지역 칸(흰 면 + 강조 테두리 1.5, 모서리 12). 결론 → 사람별 시간 → 사람별 이동 보기. */
+function RegionPanel({hub, isOpen, waiting, failed}: PanelProps) {
+  const all = byFar(hub.legs);
+  const waitLeg = waiting ? all.find((l) => l.who === waiting) : undefined;
+  const failLeg = failed ? all.find((l) => l.who === failed) : undefined;
+  const legs = all.filter((l) => l.who !== waiting && l.who !== failed);
+  const longest = Math.max(...legs.map((l) => l.minutes));
+  const gap = longest - Math.min(...legs.map((l) => l.minutes));
+  const n = people(legs.length);
+  const title = failLeg ? `${n}은 ${longest}분 안에 와요` : `${n} 모두 ${longest}분 안에 와요`;
+  return (
+    <section
+      aria-roledescription="지역"
+      aria-label={`${hub.station} 근처`}
+      style={{flex: 1, minWidth: 0, padding: 'var(--pa-space-component)', paddingBottom: 0, borderRadius: 'var(--pa-radius-photo)', border: '1.5px solid var(--color-accent)', backgroundColor: 'var(--color-background-surface, #fff)', display: 'flex', flexDirection: 'column', boxSizing: 'border-box'}}
+    >
+      <Row gap="chips" style={{flexWrap: 'wrap', rowGap: 'var(--pa-space-tight)'}}>
+        <T role="label" weight="bold">{`${hub.station} 근처`}</T>
+        <Tag label={transferTag(hub)} />
+      </Row>
+      <T role="subtitle" weight="bold" as="h3" style={{marginTop: 'var(--pa-space-between-text)'}}>{title}</T>
+      {gap > 0 && <T role="body" tone="secondary" style={{marginTop: 'var(--pa-space-tight)'}}>{`서로 ${gap}분 차이`}</T>}
+      <div style={{marginTop: 'var(--pa-space-component)'}}>
+        <PeopleLine legs={legs} waiting={waitLeg} failed={failLeg} />
+      </div>
+      {failLeg && (
+        <Col gap="tight" style={{marginTop: 'var(--pa-space-component)'}}>
+          <IconLine icon="warning">{`${failLeg.origin}에서 오는 시간을 계산하지 못했어요. 두 분 시간은 그대로예요.`}</IconLine>
+          <div style={{alignSelf: 'flex-start', marginInlineStart: 'calc(16px + var(--pa-space-between-chips))'}}><TextBtn label="다시 계산하기" icon="refresh" center={false} /></div>
+        </Col>
+      )}
+      {waitLeg && <T role="caption" tone="secondary" style={{marginTop: 'var(--pa-space-component)'}}>{`${waitLeg.name} 님이 조건을 고르면 다시 계산해요.`}</T>}
+      <Hairline style={{marginTop: 'var(--pa-space-component)'}} />
+      <PressRow label={isOpen ? '사람별 이동 접기' : '사람별 이동 보기'} style={{justifyContent: 'space-between'}}>
+        <T role="body" weight="medium" tone="secondary">사람별 이동 보기</T>
+        <AppIcon name="chevronDown" size="sm" tone="secondary" style={isOpen ? {transform: 'rotate(180deg)'} : undefined} />
+      </PressRow>
+      {isOpen && (
+        <Col gap="tight" style={{paddingBottom: 'var(--pa-space-component)'}}>
+          {legs.map((l) => <PersonTime key={l.who} leg={l} hub={hub} max={longest} />)}
+          <T role="caption" tone="secondary" style={{marginTop: 'var(--pa-space-between-text)'}}>모두 거리와 노선으로 어림한 시간이에요.</T>
+        </Col>
+      )}
+    </section>
+  );
+}
+
+/** 옆 지역 끝자락(회색 면 20). 넘길 수 있다는 것만 알립니다. 이름과 시간은 지도 이름표에 있어요. */
+const EdgePeek = ({side}: {side: 'left' | 'right'}) => (
+  <div aria-hidden style={{flex: '0 0 auto', width: 20, borderRadius: side === 'right' ? '12px 0 0 12px' : '0 12px 12px 0', backgroundColor: 'var(--color-background-muted)'}} />
 );
 
-function CardC({at}: {at: number}) {
-  const hub = ALL[at];
-  const prev = ALL[at - 1];
-  const next = ALL[at + 1];
+/** 지도: 세 지역 모두 "이름 + 가장 먼 분 시간" 이름표. 고른 곳만 초록 점·초록 이름표·점선 경로. */
+function RegionMap({list, at, height = 200}: {list: Hub[]; at: number; height?: number}) {
+  const hub = list[at];
+  return (
+    <PlacesMap
+      mode="region"
+      height={height}
+      radius={0}
+      label={`세 분 출발지와 후보 지역 ${list.length}곳 지도. ${list.map((h) => `${h.name} ${h.longest}분`).join(', ')}`}
+      hubs={list.map((h) => ({id: ID(h.id === 'isu' ? SADANG : h), label: `${h.name} ${h.longest}분`, isOn: h === hub, labelAt: LABEL_AT[h.id]}))}
+      routesTo={ID(hub.id === 'isu' ? SADANG : hub)}
+      expandLabel="지도 크게 보기"
+    />
+  );
+}
+
+function CardC({at = 0, list = ALL, ...panel}: {at?: number; list?: Hub[]} & Omit<PanelProps, 'hub'>) {
+  const hub = list[at];
   const edge = 'calc(var(--pa-space-gutter) * -1)';
   return (
-    <MockCard padding={false}>
-      <PlacesMap
-        mode="region"
-        height={232}
-        radius={0}
-        label="세 분 출발지와 후보 지역 세 곳을 나타낸 지도"
-        hubs={ALL.map((h) => ({id: ID(h), label: h === hub ? `${h.name} ${h.longest}분` : h.name, isOn: h === hub, labelAt: LABEL_AT[h.id]}))}
-        routesTo={ID(hub)}
-        expandLabel="지도 크게 보기"
-      />
+    <MockCard padding={false} style={{flexShrink: 0}}>
+      <RegionMap list={list} at={at} />
       <Col gap="component" style={{padding: 'var(--pa-space-gutter)'}}>
-        <Row gap="chips" align="stretch" style={{marginInlineStart: prev ? edge : 0, marginInlineEnd: next ? edge : 0}}>
-          {prev && <MiniPeek hub={prev} side="left" />}
-          <RegionMini hub={hub} />
-          {next && <MiniPeek hub={next} side="right" />}
+        <Row gap="chips" align="stretch" style={{marginInlineStart: at > 0 ? edge : 0, marginInlineEnd: at < list.length - 1 ? edge : 0}}>
+          {at > 0 && <EdgePeek side="left" />}
+          <RegionPanel hub={hub} {...panel} />
+          {at < list.length - 1 && <EdgePeek side="right" />}
         </Row>
-        <Row style={{justifyContent: 'center', gap: 'var(--pa-icon-gap-sm)'}} aria-hidden>
-          {ALL.map((h, i) => (
-            <span key={h.id} style={{width: i === at ? 16 : 6, height: 6, borderRadius: 6, backgroundColor: i === at ? 'var(--color-text-primary)' : 'var(--pa-color-radio-border)'}} />
-          ))}
-        </Row>
-        <Btn label={toHub(hub)} size="lg" />
+        <PageDots count={list.length} at={at} />
+        <Btn label={toHub(hub)} size="md" />
       </Col>
     </MockCard>
   );
 }
 
-const introC = <AgentSays>옆으로 넘겨 세 지역을 비교해 보세요.</AgentSays>;
+function CardCLoading() {
+  return (
+    <>
+      <AgentProgressLine text="세 분 출발지에서 교대·사당·강남까지 걸리는 시간을 재고 있어요" />
+      <MockCard padding={false}>
+        <Skel h={200} r={0} />
+        <Col gap="component" style={{padding: 'var(--pa-space-gutter)'}}>
+          <Col gap="chips" style={{padding: 'var(--pa-space-component)', borderRadius: 'var(--pa-radius-photo)', border: '1px solid var(--color-border)'}}>
+            <Skel w={120} h={16} />
+            <Skel w="75%" h={22} />
+            <Row gap="gutter" style={{marginTop: 'var(--pa-space-tight)'}}>
+              {[0, 1, 2].map((i) => <Skel key={i} w={56} h={24} r={12} />)}
+            </Row>
+          </Col>
+          <Skel h={40} r={8} />
+        </Col>
+      </MockCard>
+    </>
+  );
+}
+
+function CardCError() {
+  return (
+    <MockCard>
+      <CardError title="만날 지역을 찾지 못했어요" body={'세 분 출발지에서 오는 시간을 계산하는 중에 연결이 끊겼어요.\n세 분 조건은 그대로예요.'} action="다시 찾기" />
+    </MockCard>
+  );
+}
+
+/** 시험값: 역 이름이 긴 지역(사당 자리에 이수 이름). 실제 흐름 값이 아닙니다. */
+const LONG_HUB: Hub = {...SADANG, id: 'isu', name: '이수', station: '총신대입구(이수)역'};
+
+const sayC = (hub: Hub, isOther?: boolean) => <AgentSays>{regionSays(hub, isOther)}</AgentSays>;
+const loadingHeader = <ChatHeader status={{text: '생각 중이에요'}} isTyping />;
 
 /* ================= 묶음 ================= */
 
@@ -269,13 +363,42 @@ export const group: Group = {
     },
     {
       key: 'C',
-      idea: '지도를 카드 위쪽 232로 크게 두고 세 지역을 한 번에 찍어요. 아래 지역 카드를 옆으로 넘기면 지도 초록 점과 경로가 따라 바뀌어요. “다른 지역 보기” 버튼이 없어져요',
+      idea: '지도를 카드 위쪽에 크게 두고 세 지역 이름표에 "교대 44분·사당 45분·강남 46분"을 한 번에 써요. 아래 고른 지역 칸을 옆으로 넘기면 초록 점과 경로가 따라 옮겨 가요. 결론(“세 분 모두 44분 안에 와요”) 아래 사람별 시간을 얼굴과 분으로 한 줄에 보여 주고, 자세한 이동은 접어 둬요',
       refs: 'R11 R12 H04, 네이버 지도 장소 넘기기, 버드 회색 면 카드',
-      risk: '넘기기를 모르는 사람이 있어요(점 표시로 보완). 사람별 시간은 가장 먼 분 한 명만 보여요. 지역 흐름이 바뀌어 UT 필수',
-      render: () => <Frame>{introC}<CardC at={0} /></Frame>,
+      risk: '넘기기를 모르는 사람이 있어요(끝자락·점·이름표로 보완, 말로 "다른 지역도 보여 줘"도 그대로 돼요). 지역 흐름이 바뀌어 UT 필수',
+      render: () => <Frame>{sayC(GYODAE)}<CardC at={0} /></Frame>,
       states: [
-        {label: '사당으로 넘긴 뒤', render: () => <Frame><CardC at={1} /></Frame>},
-        {label: '강남(마지막)', render: () => <Frame><CardC at={2} /></Frame>},
+        {label: '사람별 이동 펼침', render: () => <Frame>{sayC(GYODAE)}<CardC at={0} isOpen /></Frame>},
+        {label: '사당으로 넘긴 뒤', render: () => <Frame>{sayC(GYODAE)}<CardC at={1} /></Frame>},
+        {label: '강남(마지막)', render: () => <Frame>{sayC(GYODAE)}<CardC at={2} /></Frame>},
+        {
+          label: '다른 지역 요청(말로)',
+          render: () => (
+            <Chat placeholder="다른 지역이 좋으면 말해 주세요">
+              <Turn><MySays>다른 지역도 보여 줘</MySays></Turn>
+              <Turn>{sayC(SADANG, true)}<CardC at={1} /></Turn>
+            </Chat>
+          ),
+        },
+        {
+          label: '찾아 둔 가게가 없는 지역 요청',
+          render: () => (
+            <Chat placeholder="다른 지역이 좋으면 말해 주세요">
+              <Turn>{sayC(GYODAE)}<CardC at={0} /></Turn>
+              <Turn><MySays>이수 쪽은 안 돼?</MySays></Turn>
+              <Turn>
+                <AgentSays>이수에는 아직 찾아 둔 가게가 없어요. 사당, 교대, 강남 중에서 고를 수 있어요.</AgentSays>
+                <Row gap="chips" style={{flexWrap: 'wrap'}}>{ALL.map((h) => <Chip key={h.id} label={`${h.name}${josa(h.name, '으로', '로')} 바꿔 줘`} />)}</Row>
+              </Turn>
+            </Chat>
+          ),
+        },
+        {label: '찾는 중', render: () => <Frame header={loadingHeader}><CardCLoading /></Frame>},
+        {label: '지역 찾기 실패', render: () => <Frame><AgentSays>만날 지역을 계산하지 못했어요.</AgentSays><CardCError /></Frame>},
+        {label: '한 분 시간 계산 실패', render: () => <Frame>{sayC(GYODAE)}<CardC at={0} failed="seoyeon" /></Frame>},
+        {label: '두 분만 모였을 때(서연 님 대기)', render: () => <Frame>{sayC({...GYODAE, legs: GYODAE.legs.filter((l) => l.who !== 'seoyeon')})}<CardC at={0} waiting="seoyeon" /></Frame>},
+        {label: '긴 역 이름(시험값)', render: () => <Frame>{sayC(LONG_HUB)}<CardC at={1} list={[GYODAE, LONG_HUB, GANGNAM]} /></Frame>},
+        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: 'var(--pa-space-gutter)'}}><CardC at={0} /></div></LargeText>},
       ],
     },
   ],

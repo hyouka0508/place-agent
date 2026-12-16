@@ -93,7 +93,7 @@ function Pin({pin}: {pin: MapPin}) {
             borderRadius: '50%',
             backgroundColor: bg,
             border: '2px solid #fff',
-            boxShadow: pin.isOn ? 'var(--pa-shadow-2)' : 'var(--pa-shadow-1)',
+            boxShadow: 'var(--pa-shadow-1)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -179,7 +179,7 @@ export function PlacesMap({
       {mode === 'places' && ring && (
         <div aria-hidden style={{...at(STATION_XY), width: ring.r * 2, height: ring.r * 2, borderRadius: '50%', border: '1.5px dashed var(--pa-color-map-route)', backgroundColor: 'rgba(43,123,247,.06)'}}>
           <div style={{position: 'absolute', left: '50%', top: 0, transform: 'translate(-50%, -50%)'}}>
-            <MapLabel text={ring.label} icon="walk" />
+            <MapLabel text={ring.label} />
           </div>
         </div>
       )}
@@ -205,7 +205,7 @@ export function PlacesMap({
           p={STATION_XY}
           dot={
             <span aria-label="교대역" style={{width: 24, height: 24, borderRadius: '50%', backgroundColor: 'var(--pa-color-map-center)', border: '2px solid #fff', boxShadow: 'var(--pa-shadow-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxSizing: 'border-box'}}>
-              <AppIcon name="subway" size="xs" />
+              <AppIcon name="subway" size="sm" />
             </span>
           }
           label={<MapLabel text="교대역" tone="center" />}
@@ -214,8 +214,8 @@ export function PlacesMap({
       {mode === 'places' && pins.map((p) => <Pin key={p.n} pin={p} />)}
 
       {expandLabel && (
-        <div style={{position: 'absolute', right: 'var(--pa-space-between-chips)', bottom: 'var(--pa-space-between-chips)', zIndex: 2}}>
-          <GlassIconButton icon="map" label={expandLabel} tone="strong" iconSize="sm" />
+        <div style={{position: 'absolute', right: 'var(--pa-space-component)', bottom: 'var(--pa-space-component)', zIndex: 2}}>
+          <GlassIconButton icon="map" label={expandLabel} tone="strong" elevation="floating" iconSize="md" />
         </div>
       )}
       {children}
