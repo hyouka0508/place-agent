@@ -279,8 +279,9 @@ function Failed() {
         <StatusBand hasRule={false} icon="error" result="네이버 기록을 가져오지 못했어요" guide="조건은 비어 있는 그대로예요. 다시 불러오거나 아래에서 직접 골라 주세요." />
         <Btn label="기록 다시 불러오기" kind="secondary" icon="refresh" />
         <Hairline />
-        <Question q="어디서 출발해요?" options={C.start.options.slice(0, 4)} dashed="다른 역" />
-        <Question q="무엇을 타고 와요?" options={C.transport.options} />
+        <FieldC label="출발지">{['잠실역', '홍대입구역', '신림역'].map((o) => <Chip key={o} label={o} />)}<Chip label="다른 역" isDashed /></FieldC>
+        <FieldC label="이동 수단">{C.transport.options.map((o) => <Chip key={o} label={o} />)}</FieldC>
+        <FieldC label="1인 예산">{C.budget.options.map((o) => <Chip key={o} label={o.replace('1인 ', '')} />)}</FieldC>
         <Btn label="조건 보내기" isDisabled />
       </Col>
     </MockCard>
