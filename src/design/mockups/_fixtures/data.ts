@@ -81,5 +81,5 @@ export const total = (c: Candidate) => c.ok + c.check + c.no;
 /** 실제 흐름의 투표 결과: 유성옥 2표(재원·민지), 다선칼국수 1표(서연). 최종도 유성옥, 가장 먼 분(서연) 44분. */
 export const FINAL = CANDIDATES[0];
 export const VOTES = [{c: CANDIDATES[0], n: 2, who: '재원·민지'}, {c: CANDIDATES[1], n: 1, who: '서연'}, {c: CANDIDATES[2], n: 0, who: ''}];
-/** 예약과 출발 알림(지금 완료 화면 값: 오후 6:26 출발, 잠실역→교대역 약 24분). 즉시 확정 장소입니다. */
+/** 예약과 출발 알림(지금 완료 화면 값: 오후 6:26 출발, 잠실역→교대역 약 24분). 후보 다섯 곳 모두 가게가 확인한 뒤 확정되는 곳(confirmType approval)입니다. */
 export const BOOKING = {date: '12월 19일(토)', time: '오후 7:00', people: 3, product: '방문 예약', leaveAt: '오후 6:26', ride: '잠실역에서 2호선 약 22분', walk: 2};

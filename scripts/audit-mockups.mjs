@@ -90,7 +90,10 @@ for (const g of list) {
         for (const svg of root.querySelectorAll('svg')) {
           const r = svg.getBoundingClientRect();
           if (!r.width || r.width > 40) continue;
-          const s = Math.round(r.width);
+          // 글자 크게(zoom) 화면은 확대된 크기라, 확대 배율로 나눈 원래 크기로 봅니다.
+          let zoom = 1;
+          for (let p = svg.parentElement; p; p = p.parentElement) zoom *= parseFloat(getComputedStyle(p).zoom) || 1;
+          const s = Math.round(r.width / zoom);
           if (![12, 16, 20, 24].includes(s)) say('아이콘', svg.parentElement ?? svg, `${s}×${Math.round(r.height)}`);
         }
         return out;
