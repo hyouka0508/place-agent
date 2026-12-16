@@ -15,7 +15,7 @@
 
 ## 나눠 그리기(2026-12-16)
 - design/mockups: B 추천 6곳 G3 조건, G5 지역, G6 모인 조건, G7 후보, G8 투표, G10 예약 + 비교 페이지와 공통 파일
-- design/mockups-polish(design/mockups에서 갈라짐): A 추천 7곳 G1 소개, G2 연결, G4 채팅 틀, G9 최종, G11 가게 상세, G12 설문 패널, G13 진행자 화면. 끝나면 design/mockups로 합칩니다.
+- design/mockups-polish(design/mockups에서 갈라짐): A 추천 7곳 G1 소개, G2 연결, G4 채팅 틀, G9 최종, G11 가게 상세, G12 설문 패널, G13 진행자 화면. 2026-12-16에 design/mockups로 합쳤습니다(c847b52). 이제 모두 design/mockups에서 고칩니다.
 
 ## 지금 사진 이름
 g1-intro, g1-entry, g2-connect, g3-conditions, g4-chat, g5-region, g6-aggregate, g7-candidates, g7-candidates-final, g8-vote, g8-vote-wait, g8-vote-result, g9-final, g10-booking, g10-booking-status, g10-reserved, g11-detail, g12-survey, g13-admin
