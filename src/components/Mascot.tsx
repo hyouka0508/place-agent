@@ -7,8 +7,11 @@
  * - 움직임 파일은 두 가지입니다. 투명 영상(webm VP9)을 제대로 그리는 브라우저(크롬·안드로이드·파이어폭스)는
  *   가벼운 영상을, 사파리와 아이폰의 모든 브라우저는 투명 애니메이션 WebP를 씁니다.
  *   사파리는 VP9 영상의 투명을 그리지 못합니다.
- * - 움직임을 불러오는 동안에는 같은 상태의 정지 그림(움직임의 첫 장면과 같은 그림)을 보여 주고, 재생되면 서서히 바꿉니다.
- * - 상태가 바뀌면 새 상태가 살짝 커지며 나타나고(200ms, 등장 곡선), 이전 상태는 빨리 사라집니다(130ms, 퇴장 곡선).
+ * - 움직임을 불러오는 동안에는 같은 상태의 정지 그림(움직임의 첫 장면과 같은 그림)을 보여 주고,
+ *   움직임이 재생되는 순간 정지 그림을 숨깁니다. 배경이 투명이라 정지 그림을 남겨 두면 움직임 뒤로 비쳐 두 마리처럼 보입니다.
+ * - 상태가 바뀌면 이전 상태는 그 자리에서 바로 빠지고, 새 상태가 살짝 커지며 나타납니다(200ms, 등장 곡선).
+ *   두 상태를 겹쳐 흐리게 바꾸면 투명 배경에서 두 마리가 겹쳐 보여서, 겹치지 않게 바꿉니다.
+ *   새 상태의 정지 그림은 미리 받아 두어 빈자리가 생기지 않습니다.
  * - 휴대폰의 '동작 줄이기'가 켜져 있으면 움직임을 불러오지 않고 정지 그림만 바로 바꿉니다.
  * - 저전력 모드처럼 영상 자동 재생이 막힌 경우에도 정지 그림이 그대로 남습니다.
  *
@@ -17,7 +20,7 @@
  */
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {VStack} from '@astryxdesign/core/Stack';
-import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
+import {motion, useReducedMotion} from 'motion/react';
 import {mascotMedia, mascotStates, type MascotState} from '../assets';
 
 const FRAME: CSSProperties = {
@@ -45,9 +48,8 @@ const SHADOW: CSSProperties = {
   pointerEvents: 'none',
 };
 
-// 등장 곡선과 퇴장 곡선은 테마의 --pa-ease-enter, --pa-ease-exit와 같습니다(motion/react는 CSS 변수를 못 읽습니다).
+// 등장 곡선은 테마의 --pa-ease-enter와 같습니다(motion/react는 CSS 변수를 못 읽습니다).
 const EASE_ENTER = [0, 0, 0.15, 1] as const;
-const EASE_EXIT = [0.35, 0, 1, 1] as const;
 
 /** 투명 영상(VP9 알파)을 제대로 그리는 브라우저인지 봅니다. 사파리 계열(아이폰의 모든 브라우저 포함)은 아닙니다. */
 function canPlayAlphaVideo(): boolean {
@@ -84,26 +86,28 @@ export default function Mascot({state = 'Default'}: MascotProps) {
   return (
     <VStack width="var(--pa-mascot-size)" height="var(--pa-mascot-size)" style={FRAME}>
       <span style={SHADOW} aria-hidden />
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={state}
-          style={LAYER}
-          initial={isReducedMotion ? {opacity: 1} : {opacity: 0, scale: 0.94}}
-          animate={{opacity: 1, scale: 1, transition: {duration: isReducedMotion ? 0 : 0.2, ease: EASE_ENTER}}}
-          exit={{opacity: 0, transition: {duration: isReducedMotion ? 0 : 0.13, ease: EASE_EXIT}}}>
-          <img src={mascotMedia[state].image} alt="" style={LAYER} />
-          {!isReducedMotion && <MascotMotion state={state} useVideo={useVideo} />}
-        </motion.div>
-      </AnimatePresence>
+      {/* key가 바뀌면 이전 상태는 바로 빠지고 새 상태만 그려집니다(겹침 없음). */}
+      <motion.div
+        key={state}
+        style={LAYER}
+        initial={isReducedMotion ? false : {scale: 0.94}}
+        animate={{scale: 1, transition: {duration: isReducedMotion ? 0 : 0.2, ease: EASE_ENTER}}}>
+        <MascotLayer state={state} useVideo={useVideo} isReducedMotion={isReducedMotion} />
+      </motion.div>
     </VStack>
   );
 }
 
-/** 정지 그림 위에 움직임을 겹치고, 재생이 시작되면 서서히 보이게 합니다. */
-function MascotMotion({state, useVideo}: {state: MascotState; useVideo: boolean}) {
+/**
+ * 한 상태의 그림입니다. 정지 그림을 먼저 보여 주고, 움직임이 재생되면 정지 그림을 숨기고 움직임만 남깁니다.
+ * 움직임의 첫 장면이 정지 그림과 같아서 바로 바꿔도 티가 나지 않습니다.
+ * 동작 줄이기가 켜져 있거나 자동 재생이 막히면 정지 그림이 그대로 남습니다.
+ */
+function MascotLayer({state, useVideo, isReducedMotion}: {state: MascotState; useVideo: boolean; isReducedMotion: boolean}) {
   const media = mascotMedia[state];
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isReady, setIsReady] = useState(false);
+  const isMotionShown = !isReducedMotion && isReady;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -115,23 +119,28 @@ function MascotMotion({state, useVideo}: {state: MascotState; useVideo: boolean}
     });
   }, []);
 
-  const fade = {initial: {opacity: 0}, animate: {opacity: isReady ? 1 : 0}, transition: {duration: 0.15}};
+  const still = <img src={media.image} alt="" style={{...LAYER, opacity: isMotionShown ? 0 : 1}} />;
+  if (isReducedMotion) return still;
 
-  if (useVideo) {
-    return (
-      <motion.video
-        ref={videoRef}
-        src={media.video}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden
-        onPlaying={() => setIsReady(true)}
-        style={LAYER}
-        {...fade}
-      />
-    );
-  }
-  return <motion.img src={media.animated} alt="" aria-hidden onLoad={() => setIsReady(true)} style={LAYER} {...fade} />;
+  const motionStyle: CSSProperties = {...LAYER, opacity: isMotionShown ? 1 : 0};
+  return (
+    <>
+      {still}
+      {useVideo ? (
+        <video
+          ref={videoRef}
+          src={media.video}
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden
+          onPlaying={() => setIsReady(true)}
+          style={motionStyle}
+        />
+      ) : (
+        <img src={media.animated} alt="" aria-hidden onLoad={() => setIsReady(true)} style={motionStyle} />
+      )}
+    </>
+  );
 }
