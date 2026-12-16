@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
 
-export type VariantKey = 'A' | 'B' | 'C';
+export type VariantKey = 'A' | 'B' | 'C' | 'D';
 
 /** 한 장의 휴대폰 화면(402×874). */
 export type Frame = {label: string; render: () => ReactNode};

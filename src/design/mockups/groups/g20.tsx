@@ -3,8 +3,11 @@
  * 지금 앱: src/pages/Onboarding.tsx EntryScreen, src/pages/StartPage.tsx ScenarioStart.
  * 시나리오 글(“이번 주 토요일 저녁 7시, 민지와 서연을 만나요. …”)과 설문 안내 글은 연구 진행 문구라 세 안 모두 뜻을 바꾸지 않습니다.
  */
-import type {ReactNode} from 'react';
-import {AppIcon, type AppIconName} from '../../index';
+import {useEffect, useState, type ReactNode} from 'react';
+import {motion, type Transition} from 'motion/react';
+import {mascotMedia} from '../../../assets';
+import {AppIcon, GlassIconButton, LiquidGlass, type AppIconName} from '../../index';
+import {DUR, Dots, EASE, Press, Swap, useMotion} from '../_shared/motion';
 import {AgentProgressLine, AgentSays, Avatar, Btn, Col, Composer, Hairline, InfoRow, MockCard, MySays, Row, SheetFrame, SP, T, TextBtn} from '../_shared/parts';
 import {BOOKING, PEOPLE} from '../_fixtures/data';
 import type {Group} from '../types';
@@ -257,6 +260,194 @@ function EntryC({send = 'idle', sheet = 'open'}: {send?: SendState; sheet?: 'ope
   );
 }
 
+/* ======================================================================
+ * D(재원 님, 피그마 915-2101 버드 시작 화면 참고): 위쪽 빛이 대화 상태를 따라 움직여요.
+ * 대기에는 색이 없고, 말이 오가면 초록이 피어나고, 그린이가 일하는 동안 파랑이 섞여 흐르다,
+ * 끝나면 초록이 한 번 짙어졌다 가라앉아요. 대화는 회색 판(꽉 채우지 않음) 위에서 양옆으로 놓여요.
+ * 움직임 값은 _shared/motion.tsx의 DUR·EASE만 써요.
+ * ==================================================================== */
+type Aura = 'idle' | 'reply' | 'working' | 'done';
+/** 모임 단계마다 그린이 상태 글(버드처럼 일하는 동안 글이 바뀜). 내 말·그린이 끝맺음은 각 단계 화면의 지금 글에서 가져왔어요. */
+const STAGES_D = [
+  {me: '성수에서 지하철로 갈게. 2만~3만 원이면 좋겠어', work: '민지·서연 님 에이전트에게 묻는 중이에요', done: '조건을 다 모았어요', end: '세 분 조건이 모였어요. 이제 만날 지역을 골라 볼까요?'},
+  {me: '셋이 가기 편한 곳으로 골라 줘', work: '만날 지역 찾는 중이에요', done: '지역 후보를 찾았어요', end: '교대역과 강남역이 세 분 모두 30분 안이에요.'},
+  {me: '교대역 근처로 하자', work: '식당 후보 고르는 중이에요', done: '식당 후보 3곳을 골랐어요', end: '조건에 맞는 식당 3곳이에요. 친구들에게 투표를 보낼까요?'},
+  {me: '응 투표 보내 줘', work: '친구들 투표 모으는 중이에요', done: '투표가 끝났어요', end: '세 분 모두 한식당을 골랐어요.'},
+  {me: '여기로 예약해 줘', work: '예약 확인하는 중이에요', done: '예약 신청을 보냈어요', end: '12월 19일(토) 오후 7:00, 3명으로 예약 신청을 보냈어요.'},
+] as const;
+
+/** 위쪽 빛. 초록 층과 파랑 층을 따로 두고 투명도로 섞어요. 파랑은 일하는 동안에만 옆으로 천천히 흘러요(기다림 동안만 반복). */
+function AuraTop({mode}: {mode: Aura}) {
+  const {isReduced, t} = useMotion();
+  const green = mode === 'idle' ? 0 : mode === 'working' ? 0.7 : 1;
+  const blue = mode === 'working' ? 1 : 0;
+  const into = mode !== 'idle';
+  const fade: Transition = isReduced ? {duration: t(DUR.quick)} : {duration: t(into ? DUR.large : DUR.emphasis), ease: into ? EASE.enter : EASE.exit};
+  const layer = {position: 'absolute', insetInline: 0, top: 0, height: 360, pointerEvents: 'none'} as const;
+  return (
+    <div aria-hidden style={{...layer, zIndex: 0, overflow: 'hidden'}}>
+      <motion.div
+        initial={false}
+        animate={{opacity: green, scale: isReduced ? 1 : mode === 'done' ? 1.08 : 1}}
+        transition={fade}
+        style={{...layer, transformOrigin: '0% 0%', background: 'radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--pa-place-green) 34%, transparent), transparent 72%), radial-gradient(70% 55% at 55% 0%, color-mix(in srgb, var(--pa-place-green) 16%, transparent), transparent 70%)'}}
+      />
+      <motion.div
+        initial={false}
+        animate={{opacity: blue, backgroundPositionX: !isReduced && mode === 'working' ? ['0%', '100%', '0%'] : '50%'}}
+        transition={{opacity: fade, backgroundPositionX: {duration: t(DUR.large) * 20, ease: 'linear', repeat: mode === 'working' && !isReduced ? Infinity : 0}}}
+        style={{...layer, backgroundSize: '200% 100%', background: 'radial-gradient(75% 70% at 80% 0%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 72%), radial-gradient(50% 50% at 30% 0%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%)'}}
+      />
+      <div style={{...layer, top: 200, height: 160, background: 'linear-gradient(rgba(255,255,255,0), var(--color-background-body, #fff))'}} />
+    </div>
+  );
+}
+
+
+/** 머리: 유리 메뉴 48, 가운데 그린이(흰 원 64 + 이름 알약), 오른쪽 유리 '시나리오'. 상태 글은 이름 알약 자리에서 Swap. */
+function HeadD({mode, stage = 0}: {mode: Aura; stage?: number}) {
+  const st = STAGES_D[stage];
+  const status = mode === 'reply' ? '듣고 있어요' : mode === 'working' ? st.work : mode === 'done' ? st.done : null;
+  return (
+    <Row style={{position: 'absolute', top: 0, insetInline: 0, paddingInline: SP.gutter, paddingTop: 8, justifyContent: 'space-between', alignItems: 'flex-start', zIndex: 3}}>
+      <GlassIconButton icon="menu" label="대화 기록 열기" />
+      <Col style={{alignItems: 'center', gap: SP.chips}}>
+        <span style={{width: 64, height: 64, borderRadius: 64, display: 'grid', placeItems: 'center', backgroundColor: 'var(--color-background-body, #fff)', boxShadow: 'var(--pa-glass-shadow)'}}>
+          <img src={(mode === 'working' ? mascotMedia.Typing : mascotMedia.Default).image} alt="" width={48} height={48} />
+        </span>
+        <LiquidGlass tone="regular" shape="pill" elevation="resting" isRow vAlign="center" paddingInline={3} height={28}>
+          <Swap k={`${mode}-${stage}`}>
+            <Row gap="tight" aria-live="polite">
+              {mode === 'working' && <Spinner size={12} />}
+              {mode === 'done' && <AppIcon name="checkCircle" size="xs" tone="positive" />}
+              <T role="micro" weight="bold" tone={status ? 'secondary' : 'primary'}>{status ?? '그린이'}</T>
+            </Row>
+          </Swap>
+        </LiquidGlass>
+      </Col>
+      <GlassTextButton label="시나리오" />
+    </Row>
+  );
+}
+
+/** 시작 제안: 강조 카드 하나(선 1.5 파랑 = 누를 수 있는 첫 일) + 회색 카드 둘 + 칩. */
+function StartD() {
+  return (
+    <Col style={{position: 'relative', zIndex: 1, paddingInline: SP.gutter, paddingTop: 136, gap: SP.block}}>
+      <Col gap="text">
+        <T role="title" weight="bold" as="h1">토요일 모임, 어디서 만날까요?</T>
+        <T role="body" tone="secondary">조건을 알려 주면 세 사람이 만날 곳을 같이 찾아요.</T>
+      </Col>
+      <div>
+        <div style={{padding: SP.gutter, borderRadius: 16, border: '1.5px solid var(--color-accent)', backgroundColor: 'var(--color-background-body, #fff)', display: 'flex', flexDirection: 'column', gap: SP.component}}>
+          <span style={{alignSelf: 'flex-start', paddingInline: 8, paddingBlock: 2, borderRadius: 999, backgroundColor: 'color-mix(in srgb, var(--color-accent) 10%, transparent)'}}><T role="micro" weight="bold" tone="accent">이번 약속</T></span>
+          <Col gap="tight">
+            <T role="subtitle" weight="bold">12월 19일(토) 오후 7:00</T>
+            <T role="body" tone="secondary">민지·서연 님과 3명 · 장소 미정</T>
+          </Col>
+          <Row gap="chips">
+            <div style={{flex: 1}}><Btn label="만날 곳 정하기" size="md" full /></div>
+            <div style={{flex: 1}}><Btn label="시나리오 보기" kind="secondary" size="md" full /></div>
+          </Row>
+        </div>
+      </div>
+      <Row gap="component" align="stretch">
+        {[
+          ['네이버 캘린더', '토요일 저녁 7시 앞뒤로 비어 있어요'],
+          ['네이버 예약', '지난 예약에서 좋아한 음식을 찾아요'],
+        ].map(([from, text]) => (
+          <div key={from} style={{flex: 1, minWidth: 0, padding: SP.gutter, borderRadius: 16, backgroundColor: 'var(--color-background-muted)', display: 'flex', flexDirection: 'column', gap: SP.text}}>
+            <T role="caption" weight="bold" tone="accent">{from}</T>
+            <T role="body" weight="medium" isMultiline>{text}</T>
+          </div>
+        ))}
+      </Row>
+      <Col gap="chips">
+        <T role="caption" tone="secondary">이렇게 시작할 수 있어요</T>
+        <Row gap="chips" style={{flexWrap: 'wrap'}}>
+          {['내 조건 알려 주기', '식당 예약하기', '지난 만남 보기'].map((c) => (
+            <Press key={c} kind="button" label={c} style={{borderRadius: 999}}>
+              <span style={{display: 'inline-flex', alignItems: 'center', minHeight: 'var(--pa-touch-target)', paddingInline: SP.gutter, borderRadius: 999, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-background-body, #fff)'}}><T role="body" weight="medium">{c}</T></span>
+            </Press>
+          ))}
+        </Row>
+      </Col>
+    </Col>
+  );
+}
+
+/** 그린이 말: 왼쪽, 얼굴 28 + 흰 말풍선(모서리 20, 왼쪽 위 6). 내 말: 오른쪽, 초록 옅은 말풍선(오른쪽 위 6). */
+function AgentBubble({children, isTyping}: {children?: ReactNode; isTyping?: boolean}) {
+  return (
+    <Row gap="chips" style={{alignItems: 'flex-end', maxWidth: '86%'}}>
+      <img src={mascotMedia.Default.image} alt="그린이" width={28} height={28} style={{flexShrink: 0}} />
+      <div style={{padding: '10px 14px', borderRadius: '6px 20px 20px 20px', backgroundColor: 'var(--color-background-body, #fff)'}}>
+        {isTyping ? <Dots /> : <T role="article">{children}</T>}
+      </div>
+    </Row>
+  );
+}
+const MeBubble = ({children}: {children: ReactNode}) => (
+  <div style={{alignSelf: 'flex-end', maxWidth: '78%', padding: '10px 14px', borderRadius: '20px 6px 20px 20px', backgroundColor: 'var(--pa-place-green-soft)'}}>
+    <T role="article">{children}</T>
+  </div>
+);
+
+/** 회색 판: 옆 8만 띄우고(꽉 채우지 않음) 위는 머리 아래, 아래는 입력창 위까지. 모서리 24. */
+function ChatD({mode, stage = 0}: {mode: Aura; stage?: number}) {
+  const st = STAGES_D[stage];
+  return (
+    <div style={{position: 'absolute', insetInline: 8, top: 112, bottom: 96, zIndex: 1, borderRadius: 24, backgroundColor: 'color-mix(in srgb, var(--color-background-muted) 88%, transparent)', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: SP.component, padding: `${SP.gutter} 8px ${SP.gutter}`}}>
+      <AgentBubble>{stage === 0 ? '토요일 모임 장소를 같이 정해 볼게요. 출발지와 이동 수단을 알려 주세요.' : STAGES_D[stage - 1].end}</AgentBubble>
+      {mode !== 'idle' && <MeBubble>{st.me}</MeBubble>}
+      {(mode === 'reply' || mode === 'working') && <AgentBubble isTyping />}
+      {mode === 'done' && <AgentBubble>{st.end}</AgentBubble>}
+    </div>
+  );
+}
+
+function ScreenD({mode = 'idle', isChat, stage = 0}: {mode?: Aura; isChat?: boolean; stage?: number}) {
+  return (
+    <div style={{position: 'relative', height: '100%', overflow: 'hidden', backgroundColor: 'var(--color-background-body, #fff)'}}>
+      <AuraTop mode={mode} />
+      <HeadD mode={mode} stage={stage} />
+      {isChat ? <ChatD mode={mode} stage={stage} /> : <StartD />}
+      <Composer placeholder="그린이에게 물어보세요" value={mode === 'reply' && !isChat ? '토요일 모임 장소 정해 줘' : undefined} />
+    </div>
+  );
+}
+
+/** 눌러 보는 흐름: 보내기 → 반응(초록) 0.8초 → 작업 중(초록+파랑 흐름) 2.4초 → 끝남(초록 한 번 짙게) 1.2초 → 대기(색 없음). */
+function LiveD() {
+  const [mode, setMode] = useState<Aura>('idle');
+  const [stage, setStage] = useState(-1);
+  useEffect(() => {
+    const next: Partial<Record<Aura, [Aura, number]>> = {reply: ['working', 800], working: ['done', 2400], done: ['idle', 1200]};
+    const n = next[mode];
+    if (!n) return;
+    const id = setTimeout(() => setMode(n[0]), n[1]);
+    return () => clearTimeout(id);
+  }, [mode]);
+  const send = () => {
+    setStage((v) => (v + 1) % STAGES_D.length);
+    setMode('reply');
+  };
+  const shown = Math.max(0, stage);
+  const isStart = stage < 0;
+  return (
+    <div style={{position: 'relative', height: '100%'}}>
+      <ScreenD mode={mode} isChat={!isStart} stage={mode === 'idle' && !isStart ? (shown + 1) % STAGES_D.length : shown} />
+      <div style={{position: 'absolute', insetInline: SP.gutter, bottom: 168, zIndex: 4, display: 'flex', justifyContent: 'center'}}>
+        {mode === 'idle' && (
+          <Press kind="button" label="보내 보기" onPress={send} style={{borderRadius: 999}}>
+            <LiquidGlass tone="regular" shape="pill" elevation="floating" isRow vAlign="center" paddingInline={4} height={44}><T role="body" weight="bold">{isStart ? '보내 보기' : `다음 단계 보내 보기 (${((shown + 1) % STAGES_D.length) + 1}/${STAGES_D.length})`}</T></LiquidGlass>
+          </Press>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export const group: Group = {
   id: 'g20',
   title: '시작 화면(첫 채팅·시나리오)',
@@ -304,6 +495,20 @@ export const group: Group = {
         {label: '보내기 실패', render: () => <EntryC sheet="none" send="failed" />},
       ],
     },
+    {
+      key: 'D',
+      idea: '버드 시작 화면처럼: 위쪽 빛이 대화를 따라 움직임(대기 색 없음 → 말이 오가면 초록 → 일하는 동안 파랑이 섞여 흐름 → 끝나면 가라앉음). 대화는 회색 판 위 양옆 배치',
+      refs: '피그마 915-2101(버드 시작 화면), 버드 12·16 참고',
+      risk: '빛의 색이 늘 바뀌면 초록=성공, 파랑=누를 수 있음이라는 기존 뜻과 겹칠 수 있어요. 빛은 넓고 옅게, 글·버튼 색에는 쓰지 않아요',
+      render: () => <ScreenD />,
+      states: [
+        {label: '눌러 보기(보내기 → 반응 → 작업 중 → 끝남)', render: () => <LiveD />},
+        {label: '반응(초록이 피어남)', render: () => <ScreenD mode="reply" isChat />},
+        {label: '작업 중(초록 + 파랑 흐름)', render: () => <ScreenD mode="working" isChat />},
+        {label: '끝남(초록이 한 번 짙어졌다 가라앉음)', render: () => <ScreenD mode="done" isChat />},
+        {label: '대화 대기(색 없음)', render: () => <ScreenD isChat />},
+      ],
+    },
   ],
   details: [
     '시나리오가 첫 도착에 저절로 뜨는 창(어두운 카드 #333, 뒤 흐림 4px) → 저절로 뜨지 않고, 약속 카드의 "시나리오 자세히 보기"(44)로 여는 흰 시트(위 모서리 24, 뒤 어둡게 .32)',
@@ -320,6 +525,10 @@ export const group: Group = {
     '보내기 실패: 지금은 화면 위 빨간 띠("보내지 못했어요" + 서버 글) → 목록 바로 아래 세 마디 순서 "“만날 곳부터 정하기”를 보내지 못했어요. 약속 내용은 바뀌지 않았어요." + "다시 보내기"(글 버튼 44, refresh 16)',
     '시나리오 시트: 그림 3:2 → 높이 168로 잘라 글이 한 화면에 들어오게, 닫기 버튼 X만 → 아래 "대화 시작하기"(lg 52)로 읽고 닫는 일을 버튼 하나로',
     '움직임(정한 것 15, 지금 그대로 두되 공통 기준만): 시나리오 창(가운데 창)은 닫힐 때 200ms(exit). 나타날 때 값은 정한 것 15에 가운데 창이 없어 통합 담당에게 물어봤어요. 버튼 누름 0.97, 머리 유리 버튼 0.92(Press)',
+    '(D, 재원 님 요청 새 안) 위쪽 빛: 대기는 색 없음. 말을 보내거나 그린이가 반응하면 왼쪽 위에서 초록(place-green 34%)이 300ms enter로 피어나요. 그린이가 친구 에이전트에게 묻는 동안은 오른쪽 위에서 파랑(accent 30%)이 섞이고 6초 주기로 옆으로 천천히 흘러요(기다림 동안만 반복). 끝나면 초록이 1.08배로 한 번 짙어졌다 400ms exit로 가라앉아요. 움직임 줄이기면 흐름·커짐 없이 투명도만 150ms',
+    '(D) 머리: 유리 메뉴 48 · 가운데 그린이 흰 원 64(유리 그림자) + 유리 이름 알약 28, 상태가 바뀌면 알약 글이 Swap 200ms("듣고 있어요" → 돌아가는 표시 + "민지·서연 님 에이전트에게 묻는 중이에요" → 초록 체크 + "조건을 다 모았어요") · 오른쪽 유리 "시나리오"',
+    '(D) 시작 화면: 제목 title 20 "토요일 모임, 어디서 만날까요?" + body 설명, 강조 카드(파랑 선 1.5, 모서리 16: "이번 약속" 알약 + 12월 19일(토) 오후 7:00 + "민지·서연 님과 3명 · 장소 미정" + 만날 곳 정하기 / 시나리오 보기), 회색 카드 둘(네이버 캘린더·네이버 예약에서 찾은 것), 칩 셋. 칩 누름 0.97(Press), 카드 안 버튼은 Btn 누름',
+    '(D) 대화: 흰 바탕 위 회색 판(옆 8만 띄움, 모서리 24, 머리 아래부터 입력창 위까지). 그린이 말은 왼쪽(얼굴 28 + 흰 말풍선, 모서리 6/20), 내 말은 오른쪽(초록 옅은 말풍선). 그린이가 쓰는 중은 점 셋(Dots)',
   ],
   remaining: [
     '(고른 지금 그대로) 소개 G1 B의 "이번에 해 볼 약속" 카드(날짜 12월 19일(토) 오후 7:00, 함께 민지·서연 님 3명, 정할 것)와 지금 시나리오 창("이번 주 토요일 저녁 7시, 민지와 서연을 만나요. 채팅에서 내 조건을 알려 주고…")이 날짜·사람을 두 번 보여 줘요. 소개 → 네이버 연결 → 시작 화면 사이가 화면 두 장이라 겹침이 짧게 이어져요. 둘 다 두면 시나리오 창은 연구 진행 글이라 그대로 두고, 소개 카드에서 "정할 것" 줄만 남기는 방법이 있어요(팀 결정).',

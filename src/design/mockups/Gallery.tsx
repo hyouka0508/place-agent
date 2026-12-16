@@ -10,7 +10,7 @@ import type {Group, VariantKey} from './types';
 const nowShots = import.meta.glob<string>('./now/*.webp', {eager: true, query: '?url', import: 'default'});
 const nowSrc = (name: string) => nowShots[`./now/${name}.webp`];
 
-const NAME: Record<VariantKey, string> = {A: 'A 다듬기', B: 'B 구조 재편', C: 'C 대담'};
+const NAME: Record<VariantKey, string> = {A: 'A 다듬기', B: 'B 구조 재편', C: 'C 대담', D: 'D 새 안'};
 
 function useHash() {
   const [hash, setHash] = useState(() => window.location.hash);
