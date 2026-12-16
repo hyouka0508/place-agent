@@ -6,6 +6,7 @@
 import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
 import {AgentProgressLine, AgentSays, Btn, Chip, Col, Hairline, MockCard, MySays, Photo, RankDot, Row, T, Tag} from '../_shared/parts';
+import {Chevron, Expand} from '../_shared/motion';
 import type {Group} from '../types';
 import {Chat, ChatHeader, LargeText, Turn} from './_polish';
 import {CANDIDATES, LONG_NAME, PIN_XY, type Candidate} from './places/data';
@@ -182,9 +183,9 @@ function CardC({c, rank, isOpen}: {c: Candidate; rank: number; isOpen?: boolean}
         <Hairline />
         <PressRow label={isOpen ? '추천한 이유 접기' : '추천한 이유 펼치기'} style={{justifyContent: 'space-between'}}>
           <FitLine c={c} />
-          <AppIcon name="chevronDown" size="sm" tone="secondary" style={isOpen ? {transform: 'rotate(180deg)'} : undefined} />
+          <Chevron open={!!isOpen} />
         </PressRow>
-        {isOpen && (
+        <Expand open={!!isOpen}>
           <Col gap="chips">
             {c.diffs.map((d) => (
               <Row key={d} gap="chips" align="flex-start">
@@ -194,7 +195,7 @@ function CardC({c, rank, isOpen}: {c: Candidate; rank: number; isOpen?: boolean}
             ))}
             <T role="caption" tone="secondary">{`나머지 ${c.ok}개 조건은 맞아요. 비공개 조건은 내용을 보여 주지 않아요.`}</T>
           </Col>
-        )}
+        </Expand>
       </Col>
     </div>
   );
@@ -236,20 +237,20 @@ export const group: Group = {
       idea: '지금 배치 그대로: 후보 지도 → 같은 무게 카드 3장(사진 왼쪽) → 투표 버튼 → 후보 더 받기. 이유 문장·맞음 표시·버튼 이름만 다듬음',
       refs: 'R16 R19',
       risk: '카드마다 같은 무게라 비교하려면 위아래로 오가야 하고, 투표 버튼이 화면 밖으로 밀려요',
-      render: () => <Frame anchor="top"><ListA /></Frame>,
-      states: [{label: '아래로 내린 모습', render: () => <Frame><ListA end /></Frame>}],
+      render: () => <Frame key="s1" anchor="top"><ListA /></Frame>,
+      states: [{label: '아래로 내린 모습', render: () => <Frame key="s2"><ListA end /></Frame>}],
     },
     {
       key: 'B',
       idea: '한 카드 안에 묶음: 1순위 큰 카드(대표 사진 3:2 → 이유 → 이름 → 종류·위치·가격 → 조건 줄 + 추천 근거) → 2·3순위 줄(썸네일 64) → 투표 버튼 하나. 지도는 카드 밖 칩 "지도로 보기"로(G14)',
       refs: 'R16 R17 R19 H03 H07 K01, 버드 제안 탭(회색 면 + 굵은 제목 + 회색 한 줄)',
       risk: '2·3순위 사진이 작아져요. 카드 안 지도가 빠져 위치는 한 번 눌러야 보여요',
-      render: () => <Frame>{saysB()}<ListB /><MoreChip /></Frame>,
+      render: () => <Frame key="s3">{saysB()}<ListB /><MoreChip /></Frame>,
       states: [
         {
           label: '추가 후보 받은 뒤(새로 찾은 곳만)',
           render: () => (
-            <Frame>
+            <Frame key="m101">
               <AgentSays>후보 2곳을 더 찾았어요.</AgentSays>
               <T role="body" tone="secondary">앞의 3곳은 그대로예요. 새로 찾은 곳만 보여 드릴게요.</T>
               <ListB list={CANDIDATES} appendFrom={3} />
@@ -260,7 +261,7 @@ export const group: Group = {
         {
           label: '순위가 바뀌었을 때',
           render: () => (
-            <Frame>
+            <Frame key="m102">
               <AgentSays>다선칼국수를 뺐어요. 다음 후보를 넣었어요.</AgentSays>
               <T role="body" tone="secondary">가츠오 순위가 내려갔어요.</T>
               <ListB list={[YU, MITABLE, GATSU]} />
@@ -268,12 +269,12 @@ export const group: Group = {
             </Frame>
           ),
         },
-        {label: '사진 없음 + 긴 이름', render: () => <Frame>{saysB()}<ListB noPhoto longName /></Frame>},
-        {label: '후보를 뺀 뒤(되돌리기)', render: () => <Frame overlay={<SnackBar text="다선칼국수를 뺐어요" action="되돌리기" icon="delete" />}><AgentSays>다선칼국수를 뺐어요. 이 지역에는 더 넣을 후보가 없어요.</AgentSays><ListB list={[YU, GATSU]} /><div style={{height: 56}} /></Frame>},
+        {label: '사진 없음 + 긴 이름', render: () => <Frame key="s4">{saysB()}<ListB noPhoto longName /></Frame>},
+        {label: '후보를 뺀 뒤(되돌리기)', render: () => <Frame key="s5" overlay={<SnackBar text="다선칼국수를 뺐어요" action="되돌리기" icon="delete" />}><AgentSays>다선칼국수를 뺐어요. 이 지역에는 더 넣을 후보가 없어요.</AgentSays><ListB list={[YU, GATSU]} /><div style={{height: 56}} /></Frame>},
         {
           label: '더 찾을 후보가 없을 때',
           render: () => (
-            <Chat placeholder={PH}>
+            <Chat key="m103" placeholder={PH}>
               <Turn><MySays>후보 더 보여 줘</MySays></Turn>
               <Turn>
                 <AgentSays>교대에서 조건에 맞는 곳은 여기까지예요. 다른 지역도 볼까요?</AgentSays>
@@ -282,9 +283,9 @@ export const group: Group = {
             </Chat>
           ),
         },
-        {label: '찾는 중', render: () => <Chat placeholder={PH} header={<ChatHeader status={{text: '생각 중이에요'}} isTyping />}><Turn><LoadingB /></Turn></Chat>},
-        {label: '불러오지 못했을 때', render: () => <Frame><ErrorB /></Frame>},
-        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: 'var(--pa-space-gutter)'}}><ListB /></div></LargeText>},
+        {label: '찾는 중', render: () => <Chat key="s6" placeholder={PH} header={<ChatHeader status={{text: '생각 중이에요'}} isTyping />}><Turn><LoadingB /></Turn></Chat>},
+        {label: '불러오지 못했을 때', render: () => <Frame key="s7"><ErrorB /></Frame>},
+        {label: '글자 크게(200%)', render: () => <LargeText key="s8"><div style={{padding: 'var(--pa-space-gutter)'}}><ListB /></div></LargeText>},
       ],
     },
     {
@@ -292,10 +293,10 @@ export const group: Group = {
       idea: '후보를 한 장씩 크게 옆으로 넘겨요(다음 카드 끝자락이 보임). 추천한 이유는 시트를 열지 않고 카드 안에서 펼쳐져요. 투표 버튼은 카드 밖 하나',
       refs: 'R12 H04, 토스 카드 넘기기, 네이버 지도 장소 카드',
       risk: '세 곳을 한눈에 못 봐요. 넘기기를 모르면 1순위만 보고 끝날 수 있어요. 카드 높이가 펼침에 따라 바뀌어요',
-      render: () => <Frame><ListC /></Frame>,
+      render: () => <Frame key="s9"><ListC /></Frame>,
       states: [
-        {label: '추천한 이유 펼침', render: () => <Frame><ListC isOpen /></Frame>},
-        {label: '2순위로 넘긴 뒤', render: () => <Frame><ListC at={1} /></Frame>},
+        {label: '추천한 이유 펼침', render: () => <Frame key="s10"><ListC isOpen /></Frame>},
+        {label: '2순위로 넘긴 뒤', render: () => <Frame key="s11"><ListC at={1} /></Frame>},
       ],
     },
   ],
@@ -321,6 +322,10 @@ export const group: Group = {
     '[상태] 글자 크게(200%): 썸네일 옆 칸이 120보다 좁아지면 글 묶음이 사진 아래로 내려감. 버튼 글만 잘려 공통 버튼에 두 줄 허용을 요청함',
     '[A] 이유 문장 "나 · 한식·고기 / 민지 · 국물" → "재원 님 한식·고기, 민지 님 국물에 맞아요" 한 문장(고르지 않은 안, 기록으로 둠)',
     '[C] 카드 옆 넘기기 + 이유를 카드 안에서 펼치기(고르지 않은 안, 기록으로 둠)',
+    '[움직임] 1순위 사진·이름, 2·3순위 줄, "추천 근거" 줄 누름 → Press card(0.985), 칩 "지도로 보기"·"추가 후보 받기"는 Press button(0.97)',
+    '[움직임] 추가 후보 받은 뒤 → 새 줄이 아래에 Expand(250ms)로 들어오고, 투표 버튼 글 "후보 5곳"은 Swap 200ms',
+    '[움직임] 후보를 뺀 뒤 → 줄이 200ms(exit)로 빠지고 되돌리기 알림은 MotionToast(250ms 등장, 5초 뒤 200ms로 사라짐)',
+    '[움직임] 찾는 중 → 헤더 상태 줄 useWaitStage + 진행 줄, 결과가 오면 회색 막대가 카드로 바뀜(200ms)',
   ],
   remaining: [
     '"추천 근거" 줄이 여는 시트는 G11(가게 상세)·추천 이유 시트와 모양을 맞춰야 해요.',

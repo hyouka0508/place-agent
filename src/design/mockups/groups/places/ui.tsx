@@ -3,23 +3,21 @@
  * 규칙: 간격은 --pa-space-*, 글자는 T 역할, 아이콘은 SEED 12·16·20·24, 누르는 것은 44 이상, 유리는 떠 있는 것에만.
  */
 import type {CSSProperties, ReactNode} from 'react';
+import {motion} from 'motion/react';
 import {AppIcon, type AppIconName} from '../../../index';
 import {photo} from '../../_fixtures/data';
 import {Avatar, Col, ConditionCount, Photo, RankDot, Row, T, Tag, TextBtn} from '../../_shared/parts';
+import {DUR, Press, useMotion} from '../../_shared/motion';
 import {EASE_WORD, ease, legDetail, type Candidate, type Hub, type Leg} from './data';
 
 /* ---------- 누르는 줄 ---------- */
 
-/** 줄 전체가 눌리는 버튼(높이 44 이상). 모양 없이 내용만 감쌉니다. */
+/** 줄 전체가 눌리는 버튼(높이 44 이상). 모양 없이 내용만 감쌉니다. 누르면 Press(card 0.985)로 살짝 작아집니다. */
 export function PressRow({label, children, style, minHeight = 'var(--pa-touch-target)'}: {label?: string; children: ReactNode; style?: CSSProperties; minHeight?: number | string}) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      style={{display: 'flex', alignItems: 'center', gap: 'var(--pa-space-component)', width: '100%', minHeight, padding: 0, border: 0, background: 'none', textAlign: 'left', color: 'inherit', cursor: 'pointer', font: 'inherit', ...style}}
-    >
+    <Press kind="card" label={label} style={{display: 'flex', alignItems: 'center', gap: 'var(--pa-space-component)', width: '100%', minHeight, ...style}}>
       {children}
-    </button>
+    </Press>
   );
 }
 
@@ -250,12 +248,13 @@ export function PeekEdge({c, width = 20, height}: {c: Candidate; width?: number;
   );
 }
 
-/** 넘기기 위치 점(현재 하나만 길게). */
+/** 넘기기 위치 점(현재 하나만 길게). 넘기면 점 길이가 300ms(standard)로 옮겨 갑니다. */
 export function PageDots({count, at}: {count: number; at: number}) {
+  const {tr} = useMotion();
   return (
     <Row style={{justifyContent: 'center', gap: 'var(--pa-icon-gap-sm)'}} aria-hidden>
       {Array.from({length: count}, (_, i) => (
-        <span key={i} style={{width: i === at ? 16 : 6, height: 6, borderRadius: 6, backgroundColor: i === at ? 'var(--color-text-primary)' : 'var(--pa-color-radio-border)', transition: 'width var(--pa-duration-3) var(--pa-ease-standard)'}} />
+        <motion.span key={i} initial={false} animate={{width: i === at ? 16 : 6}} transition={tr.standard(DUR.large)} style={{height: 6, borderRadius: 6, backgroundColor: i === at ? 'var(--color-text-primary)' : 'var(--pa-color-radio-border)'}} />
       ))}
     </Row>
   );

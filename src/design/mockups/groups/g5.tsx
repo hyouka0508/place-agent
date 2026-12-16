@@ -6,6 +6,7 @@
 import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
 import {AgentProgressLine, AgentSays, Avatar, B, Btn, Chip, Col, Hairline, InfoRow, MockCard, MySays, Row, T, Tag, TextBtn} from '../_shared/parts';
+import {Chevron, Expand} from '../_shared/motion';
 import type {Group} from '../types';
 import {Chat, ChatHeader, IconLine, LargeText, Turn} from './_polish';
 import {EASY_HUB, GANGNAM, GYODAE, SADANG, diffLine, josa, type Hub, type Leg} from './places/data';
@@ -47,16 +48,16 @@ function CardA({hub, isOpen}: {hub: Hub; isOpen?: boolean}) {
       <Hairline style={{marginTop: 'var(--pa-space-component)'}} />
       <PressRow label={isOpen ? '사람별 이동 접기' : '사람별 이동 보기'} style={{justifyContent: 'space-between'}}>
         <T role="body" weight="medium">사람별 이동 보기</T>
-        <AppIcon name="chevronDown" size="sm" tone="secondary" style={isOpen ? {transform: 'rotate(180deg)'} : undefined} />
+        <Chevron open={!!isOpen} />
       </PressRow>
-      {isOpen && (
+      <Expand open={!!isOpen}>
         <Col gap="text" style={{paddingBottom: 'var(--pa-space-component)'}}>
           {byFar(hub.legs).map((l) => (
             <InfoRow key={l.who} icon={l.mode === 'car' ? 'car' : 'subway'} label={`${l.name} · ${l.origin}`} value={legLine(l)} />
           ))}
           <T role="caption" tone="secondary">'약'이 붙은 시간은 거리로 어림한 값이에요.</T>
         </Col>
-      )}
+      </Expand>
       <div style={{marginTop: 'var(--pa-space-tight)'}}>
         <Pair left={<Btn label="다른 지역 보기" kind="outline" size="md" />} right={<Btn label={toHub(hub)} size="md" />} />
       </div>
@@ -239,14 +240,14 @@ function RegionPanel({hub, isOpen, waiting, failed}: PanelProps) {
       <Hairline style={{marginTop: 'var(--pa-space-component)'}} />
       <PressRow label={isOpen ? '사람별 이동 접기' : '사람별 이동 보기'} style={{justifyContent: 'space-between'}}>
         <T role="body" weight="medium" tone="secondary">사람별 이동 보기</T>
-        <AppIcon name="chevronDown" size="sm" tone="secondary" style={isOpen ? {transform: 'rotate(180deg)'} : undefined} />
+        <Chevron open={!!isOpen} />
       </PressRow>
-      {isOpen && (
+      <Expand open={!!isOpen}>
         <Col gap="tight" style={{paddingBottom: 'var(--pa-space-component)'}}>
           {legs.map((l) => <PersonTime key={l.who} leg={l} hub={hub} max={longest} />)}
           <T role="caption" tone="secondary" style={{marginTop: 'var(--pa-space-between-text)'}}>모두 거리와 노선으로 어림한 시간이에요.</T>
         </Col>
-      )}
+      </Expand>
     </section>
   );
 }
@@ -343,22 +344,22 @@ export const group: Group = {
       idea: '지금 배치 그대로: 지도 → 제목·태그 → 결과 한 줄 → 접힌 사람별 이동 → 버튼 둘. 간격·글자·아이콘·지도 색만 맞춤',
       refs: 'R13 R15 K01',
       risk: '거의 없음. 누가 먼지는 여전히 펼쳐야 보여요',
-      render: () => <Frame placeholder="궁금한 걸 물어봐도 돼요">{introA}<CardA hub={GYODAE} /></Frame>,
-      states: [{label: '사람별 이동 펼침', render: () => <Frame placeholder="궁금한 걸 물어봐도 돼요"><CardA hub={GYODAE} isOpen /></Frame>}],
+      render: () => <Frame key="s1" placeholder="궁금한 걸 물어봐도 돼요">{introA}<CardA hub={GYODAE} /></Frame>,
+      states: [{label: '사람별 이동 펼침', render: () => <Frame key="s2" placeholder="궁금한 걸 물어봐도 돼요"><CardA hub={GYODAE} isOpen /></Frame>}],
     },
     {
       key: 'B',
       idea: '결론이 제목(“세 분 모두 44분 안에 와요”) → 사람 줄 셋을 펼친 채로(먼 분이 위, 막대로 길이 비교) → 가정 한 줄 → 다른 지역과 차이 한 문장 → 버튼 하나 + 다음 지역 글 버튼',
       refs: 'R11 R13 R14 R15 H01 K01, 네이버 버드 결과 순서(결론 → 항목 → 그래서 → 가정)',
       risk: '카드가 A보다 약 90px 길어요. 지도는 72 썸네일로 줄어 눌러야 크게 보여요(G14)',
-      render: () => <Frame><CardB hub={GYODAE} other={SADANG} next="사당 보기" /></Frame>,
+      render: () => <Frame key="s3"><CardB hub={GYODAE} other={SADANG} next="사당 보기" /></Frame>,
       states: [
-        {label: '사당 보기 뒤(환승 없음)', render: () => <Frame><CardB hub={SADANG} other={GYODAE} next="강남 보기" /></Frame>},
-        {label: '마지막 지역(강남)', render: () => <Frame><CardB hub={GANGNAM} other={GYODAE} next="교대 다시 보기" /></Frame>},
-        {label: '두 분만 모였을 때(서연 님 대기)', render: () => <Frame><CardB hub={{...GYODAE, longest: 32, gap: 10, legs: GYODAE.legs.filter((l) => l.who !== 'seoyeon')}} next="사당 보기" waiting={{who: 'seoyeon', name: '서연', origin: '수유역'}} /></Frame>},
-        {label: '모두 편할 때(시험값)', render: () => <Frame><CardB hub={EASY_HUB} next="교대 보기" isEasy /></Frame>},
-        {label: '한 분 시간 계산 실패', render: () => <Frame><CardB hub={GYODAE} next="사당 보기" failed="seoyeon" /></Frame>},
-        {label: '불러오는 중', render: () => <Frame><CardBLoading /></Frame>},
+        {label: '사당 보기 뒤(환승 없음)', render: () => <Frame key="s4"><CardB hub={SADANG} other={GYODAE} next="강남 보기" /></Frame>},
+        {label: '마지막 지역(강남)', render: () => <Frame key="s5"><CardB hub={GANGNAM} other={GYODAE} next="교대 다시 보기" /></Frame>},
+        {label: '두 분만 모였을 때(서연 님 대기)', render: () => <Frame key="s6"><CardB hub={{...GYODAE, longest: 32, gap: 10, legs: GYODAE.legs.filter((l) => l.who !== 'seoyeon')}} next="사당 보기" waiting={{who: 'seoyeon', name: '서연', origin: '수유역'}} /></Frame>},
+        {label: '모두 편할 때(시험값)', render: () => <Frame key="s7"><CardB hub={EASY_HUB} next="교대 보기" isEasy /></Frame>},
+        {label: '한 분 시간 계산 실패', render: () => <Frame key="s8"><CardB hub={GYODAE} next="사당 보기" failed="seoyeon" /></Frame>},
+        {label: '불러오는 중', render: () => <Frame key="s9"><CardBLoading /></Frame>},
       ],
     },
     {
@@ -366,15 +367,15 @@ export const group: Group = {
       idea: '지도를 카드 위쪽에 크게 두고 세 지역 이름표에 "교대 44분·사당 45분·강남 46분"을 한 번에 써요. 아래 고른 지역 칸을 옆으로 넘기면 초록 점과 경로가 따라 옮겨 가요. 결론(“세 분 모두 44분 안에 와요”) 아래 사람별 시간을 얼굴과 분으로 한 줄에 보여 주고, 자세한 이동은 접어 둬요',
       refs: 'R11 R12 H04, 네이버 지도 장소 넘기기, 버드 회색 면 카드',
       risk: '넘기기를 모르는 사람이 있어요(끝자락·점·이름표로 보완, 말로 "다른 지역도 보여 줘"도 그대로 돼요). 지역 흐름이 바뀌어 UT 필수',
-      render: () => <Frame>{sayC(GYODAE)}<CardC at={0} /></Frame>,
+      render: () => <Frame key="s10">{sayC(GYODAE)}<CardC at={0} /></Frame>,
       states: [
-        {label: '사람별 이동 펼침', render: () => <Frame>{sayC(GYODAE)}<CardC at={0} isOpen /></Frame>},
-        {label: '사당으로 넘긴 뒤', render: () => <Frame>{sayC(GYODAE)}<CardC at={1} /></Frame>},
-        {label: '강남(마지막)', render: () => <Frame>{sayC(GYODAE)}<CardC at={2} /></Frame>},
+        {label: '사람별 이동 펼침', render: () => <Frame key="s11">{sayC(GYODAE)}<CardC at={0} isOpen /></Frame>},
+        {label: '사당으로 넘긴 뒤', render: () => <Frame key="s12">{sayC(GYODAE)}<CardC at={1} /></Frame>},
+        {label: '강남(마지막)', render: () => <Frame key="s13">{sayC(GYODAE)}<CardC at={2} /></Frame>},
         {
           label: '다른 지역 요청(말로)',
           render: () => (
-            <Chat placeholder="다른 지역이 좋으면 말해 주세요">
+            <Chat key="m101" placeholder="다른 지역이 좋으면 말해 주세요">
               <Turn><MySays>다른 지역도 보여 줘</MySays></Turn>
               <Turn>{sayC(SADANG, true)}<CardC at={1} /></Turn>
             </Chat>
@@ -383,7 +384,7 @@ export const group: Group = {
         {
           label: '찾아 둔 가게가 없는 지역 요청',
           render: () => (
-            <Chat placeholder="다른 지역이 좋으면 말해 주세요">
+            <Chat key="m102" placeholder="다른 지역이 좋으면 말해 주세요">
               <Turn>{sayC(GYODAE)}<CardC at={0} /></Turn>
               <Turn><MySays>이수 쪽은 안 돼?</MySays></Turn>
               <Turn>
@@ -393,12 +394,12 @@ export const group: Group = {
             </Chat>
           ),
         },
-        {label: '찾는 중', render: () => <Frame header={loadingHeader}><CardCLoading /></Frame>},
-        {label: '지역 찾기 실패', render: () => <Frame><AgentSays>만날 지역을 계산하지 못했어요.</AgentSays><CardCError /></Frame>},
-        {label: '한 분 시간 계산 실패', render: () => <Frame>{sayC(GYODAE)}<CardC at={0} failed="seoyeon" /></Frame>},
-        {label: '두 분만 모였을 때(서연 님 대기)', render: () => <Frame>{sayC({...GYODAE, legs: GYODAE.legs.filter((l) => l.who !== 'seoyeon')})}<CardC at={0} waiting="seoyeon" /></Frame>},
-        {label: '긴 역 이름(시험값)', render: () => <Frame>{sayC(LONG_HUB)}<CardC at={1} list={[GYODAE, LONG_HUB, GANGNAM]} /></Frame>},
-        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: 'var(--pa-space-gutter)'}}><CardC at={0} /></div></LargeText>},
+        {label: '찾는 중', render: () => <Frame key="s14" header={loadingHeader}><CardCLoading /></Frame>},
+        {label: '지역 찾기 실패', render: () => <Frame key="s15"><AgentSays>만날 지역을 계산하지 못했어요.</AgentSays><CardCError /></Frame>},
+        {label: '한 분 시간 계산 실패', render: () => <Frame key="s16">{sayC(GYODAE)}<CardC at={0} failed="seoyeon" /></Frame>},
+        {label: '두 분만 모였을 때(서연 님 대기)', render: () => <Frame key="s17">{sayC({...GYODAE, legs: GYODAE.legs.filter((l) => l.who !== 'seoyeon')})}<CardC at={0} waiting="seoyeon" /></Frame>},
+        {label: '긴 역 이름(시험값)', render: () => <Frame key="s18">{sayC(LONG_HUB)}<CardC at={1} list={[GYODAE, LONG_HUB, GANGNAM]} /></Frame>},
+        {label: '글자 크게(200%)', render: () => <LargeText key="s19"><div style={{padding: 'var(--pa-space-gutter)'}}><CardC at={0} /></div></LargeText>},
       ],
     },
   ],
@@ -424,10 +425,14 @@ export const group: Group = {
     '[상태] 글자 크게(200%): 결론·이름표가 줄을 바꿔도 잘리지 않음. 버튼 글만 한 줄에서 잘려 공통 버튼에 두 줄 허용을 요청함',
     '[A·B·C] 조사 자동: 교대로·사당으로·강남으로(받침 ㄹ은 "로")',
     '[A·B·C] 지도 자리: 앱 데이터 좌표(ORIGINS, HUBS)로 수유(북)·잠실(동)·안양(남서) 방향이 실제와 같음. 한강 띠를 옅게 그림. 역 원 안 아이콘 12 → 16, 지도 이름표 안 아이콘은 뺌(정한 것 13: 12는 작은 꺾쇠만)',
+    '[움직임] 지역 칸·"사람별 이동 보기" 줄 누름 → Press card(0.985, 100ms 누름 · 150ms 풀림)',
+    '[움직임] "사람별 이동 보기" 펼침 → Expand(높이 250ms, 글 50ms 늦게) + Chevron 180도 200ms, 접을 때 200ms',
+    '[움직임] 옆 지역으로 넘김 → 지도 고른 점·경로·이름표가 300ms standard로 옮겨 감, 점 6 → 16 길이도 300ms(PageDots), 버튼 글 "사당으로 정하기"는 Swap 200ms',
+    '[움직임] 찾는 중 → 헤더 상태 줄 useWaitStage(300ms 안에 끝나면 안 보임, 6초 넘으면 "조금 오래 걸리고 있어요"), 움직임 줄이기면 부품이 알아서 투명도만 150ms',
   ],
   remaining: [
     'C를 실제 앱에 넣으려면 지역 카드가 세 지역을 한 번에 받아야 해요(지금 RegionCard는 hubs를 받지만 첫 지역만 그림). 넘길 때 "다른 지역 보기"와 같은 기록(region_change_request)을 남길지 팀이 정해야 해요.',
-    '넘기기는 정적 그림이에요. 손가락 넘김(scroll-snap)과 지도 점·경로가 옮겨 가는 움직임(--pa-duration-3, 동작 줄이기면 바로 바뀜)은 운영 구현 때 넣어야 해요.',
+    '넘기기는 정적 그림이에요. 손가락 넘김(scroll-snap)과 지도 점·경로가 옮겨 가는 움직임(motion.tsx DUR.large 300ms standard, 움직임 줄이기면 150ms 투명도)은 운영 구현 때 넣어야 해요.',
     '버튼 글 "교대로 정하기"가 200% 글자·320 폭에서 한 줄로 잘려요. 공통 Btn이 두 줄을 허용해야 해요(통합 담당에 요청).',
     '한 분 시간 계산 실패 때 지도에는 그 분 경로가 그대로 그려져 있어요. 실제 지도에서는 그 분 출발지 점을 회색으로 낮춰야 해요.',
     '막대 색 기준(10분·20분 차이)은 fixtures의 ease 값이에요. 팀이 기준을 바꾸면 막대 색도 같이 바뀌어요.',
