@@ -14,7 +14,7 @@ import {AppIcon, GlassIconButton, LiquidGlass, type AppIconName} from '../../ind
 
 export type Role = 'display' | 'title' | 'subtitle' | 'article' | 'label' | 'body' | 'caption' | 'micro';
 type Weight = 'normal' | 'medium' | 'semibold' | 'bold';
-type Tone = 'primary' | 'secondary' | 'accent' | 'critical' | 'positive' | 'onAccent';
+type Tone = 'primary' | 'secondary' | 'accent' | 'critical' | 'positive' | 'caution' | 'onAccent';
 
 const TONE: Record<Tone, string> = {
   primary: 'var(--color-text-primary)',
@@ -22,6 +22,7 @@ const TONE: Record<Tone, string> = {
   accent: 'var(--color-text-accent)',
   critical: 'var(--pa-color-critical)',
   positive: 'var(--pa-color-positive)',
+  caution: 'var(--color-text-warning)',
   onAccent: 'var(--color-on-accent)',
 };
 
@@ -200,12 +201,13 @@ export function Chip({label, isSelected, isDashed, full}: {label: string; isSele
 }
 
 /** 작은 이름표(높이 22). */
-export function Tag({label, tone = 'neutral'}: {label: string; tone?: 'neutral' | 'accent' | 'solid' | 'positive'}) {
+export function Tag({label, tone = 'neutral'}: {label: string; tone?: 'neutral' | 'accent' | 'solid' | 'positive' | 'caution'}) {
   const look = {
     neutral: {bg: 'var(--color-background-muted)', fg: 'var(--pa-color-text-tag)'},
     accent: {bg: 'var(--pa-color-person-blue-bg)', fg: 'var(--pa-color-chip-text)'},
     solid: {bg: 'var(--color-accent)', fg: 'var(--color-on-accent)'},
     positive: {bg: 'var(--pa-color-person-green-bg)', fg: 'var(--pa-color-person-green-text)'},
+    caution: {bg: 'var(--color-warning-muted)', fg: 'var(--color-text-warning)'},
   }[tone];
   return (
     <span
@@ -255,7 +257,7 @@ export function StatusBand({result, guide, isUrgent, icon, hasRule = true, child
 export type TallyItem = {label: string; count: number; tone: 'good' | 'check' | 'bad'};
 const DOT: Record<TallyItem['tone'], string> = {
   good: 'var(--pa-color-positive)',
-  check: 'var(--color-icon-secondary)',
+  check: 'var(--color-text-warning)',
   bad: 'var(--pa-color-critical)',
 };
 export const Dot = ({tone, size = 8}: {tone: TallyItem['tone']; size?: number}) => (
@@ -544,3 +546,28 @@ export function Toast({text, icon = 'voted'}: {text: string; icon?: AppIconName}
 export const Face = ({emoji, size = 64, label}: {emoji: string; size?: number; label?: string}) => (
   <span role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={{fontFamily: 'Tossface, sans-serif', fontSize: size, lineHeight: 1}}>{emoji}</span>
 );
+
+/**
+ * 조건 충족 표기(정한 것 14). 모든 화면이 같은 모양을 씁니다.
+ * 충족: 초록 체크 + "조건 7/9"(모두면 "조건 9/9 모두 충족해요"). 알아둘 점: 주황 느낌표 + "미리 알아둘 점 2개".
+ * 파랑은 고름·누르는 것에만 쓰므로 여기서는 쓰지 않아요. 색만으로 구분하지 않도록 아이콘 모양도 다릅니다.
+ */
+export function ConditionCount({ok, total, notes = 0, size = 'md'}: {ok: number; total: number; notes?: number; size?: 'md' | 'sm'}) {
+  const role = size === 'md' ? 'label' : 'caption';
+  const icon = size === 'md' ? 'sm' : 'xs';
+  const all = ok === total;
+  return (
+    <Row gap="component" style={{flexWrap: 'wrap', rowGap: SP.tight}}>
+      <Row gap="text">
+        <AppIcon name="checkCircle" size={icon} tone="positive" />
+        <T role={role} weight="bold" tone="positive">{all ? `조건 ${ok}/${total} 모두 충족해요` : `조건 ${ok}/${total} 충족`}</T>
+      </Row>
+      {notes > 0 && (
+        <Row gap="text">
+          <AppIcon name="warning" size={icon} tone="caution" />
+          <T role={role} weight="bold" tone="caution">{`미리 알아둘 점 ${notes}개`}</T>
+        </Row>
+      )}
+    </Row>
+  );
+}

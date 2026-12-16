@@ -344,7 +344,7 @@ export const placeTheme = defineTheme({
     '--pa-icon-gap-lg': '8px', // 24
     '--pa-touch-target': '44px', // 아이콘만 있는 버튼의 누를 수 있는 크기(최소 40)
     '--pa-color-critical': '#D92D20', // 오류, 지우기. 흰 바탕 글자 대비 4.8:1
-    '--pa-color-positive': '#0E8A4F', // 완료, 조건 맞음. 흰 바탕 4.6:1
+    '--pa-color-positive': '#0B7A45', // 완료, 조건 충족. 흰 바탕 5.4:1, 회색 면(#F2F4F6) 4.9:1
 
     // 그림자(SEED elevation). 1 카드가 떠야 할 때, 2 떠 있는 버튼·입력창, 3 시트·다이얼로그
     '--pa-shadow-1': '0 1px 4px rgba(0, 0, 0, 0.08)',

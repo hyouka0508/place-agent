@@ -26,7 +26,7 @@ import {AppIcon, GlassIconButton} from '../design';
 
 - 이름은 SEED 이름이 아니라 **하는 일 이름**(`appIcons` 등록부, `src/design/icons.ts`)입니다. 새 아이콘이 필요하면 등록부에 더하고, 미리보기 페이지(`/foundation.html`)에서 모양을 확인합니다.
 - 글 없이 아이콘만 있는 버튼은 `label`을 꼭 적습니다. 글 옆에 있는 아이콘은 `label` 없이 둡니다(화면 읽기에서 숨김).
-- 색은 `tone`으로만 바꿉니다: `inherit`(글 색 따라감), `primary`, `secondary`, `accent`, `critical`, `positive`, `onAccent`.
+- 색은 `tone`으로만 바꿉니다: `inherit`(글 색 따라감), `primary`, `secondary`, `accent`, `critical`, `positive`, `caution`(미리 알아둘 점), `onAccent`.
 
 ## 크기와 모양
 
