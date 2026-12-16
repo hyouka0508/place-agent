@@ -1,0 +1,93 @@
+/**
+ * 시안 세부 점검. 추천안과 그 상태마다 화면을 열어 아래를 잽니다(개발 서버 필요, 배포 사이트는 열지 않음).
+ *  - 글자: 크기·행간이 8단계 역할(--pa-text-*)과 버튼 글 크기 밖인 것
+ *  - 터치: 누를 수 있는데 44×44보다 작은 것(--pa-touch-target)
+ *  - 넘침: 화면 밖으로 나가거나 잘린 글
+ *  - 아이콘: 12·16·20·24 밖 크기의 svg(지도·그림 같은 큰 것은 뺌)
+ *  - 문구: ~습니다체, 이모지
+ *
+ *   node scripts/audit-mockups.mjs --out shots/audit.json [--width 320] [--all]
+ */
+import {writeFile} from 'node:fs/promises';
+import puppeteer from 'puppeteer-core';
+
+function arg(name, fallback) {
+  const i = process.argv.indexOf(`--${name}`);
+  if (i === -1) return fallback;
+  const next = process.argv[i + 1];
+  return next === undefined || next.startsWith('--') ? true : next;
+}
+const base = arg('base', 'http://localhost:5173');
+if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base)) throw new Error('로컬 개발 서버만 엽니다.');
+const width = Number(arg('width', 402));
+const height = width < 402 ? 568 : 874;
+const chrome = arg('chrome', process.env.CHROME_PATH);
+if (!chrome) throw new Error('CHROME_PATH 또는 --chrome 이 필요합니다.');
+
+const browser = await puppeteer.launch({executablePath: chrome, args: ['--no-sandbox']});
+const page = await browser.newPage();
+await page.setViewport({width, height, deviceScaleFactor: 1});
+await page.goto(`${base}/mockups.html#/`, {waitUntil: 'networkidle0'});
+await page.waitForFunction(() => window.__MOCKUPS__, {timeout: 20000});
+const list = await page.evaluate(() => window.__MOCKUPS__);
+
+const report = [];
+for (const g of list) {
+  if (g.wide) continue;
+  const variants = arg('all') ? g.variants : g.variants.filter((v) => v.key === g.pick);
+  for (const v of variants) {
+    const frames = [[`${g.id}-${v.key}`, `#/${g.id}/${v.key}`], ...v.states.map((s, i) => [`${g.id}-${v.key}-${i + 1} ${s}`, `#/${g.id}/${v.key}/${i + 1}`])];
+    for (const [name, hash] of frames) {
+      await page.goto(`${base}/mockups.html${hash}`, {waitUntil: 'networkidle0'});
+      await page.evaluate(() => document.fonts.ready);
+      const found = await page.evaluate((vw) => {
+        const out = [];
+        const px = (v) => Math.round(parseFloat(v) * 10) / 10;
+        const ROLES = new Set(['26/35', '20/27', '18/24', '16/24', '16/22', '14/19', '14/22', '13/18', '12/16', '18/24', '17/22', '15/20']);
+        const say = (kind, el, detail) => out.push({kind, detail, text: (el.innerText || el.getAttribute?.('aria-label') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40)});
+        const root = document.querySelector('.mk-solo') ?? document.body;
+        const seenFont = new Set();
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const t = walker.currentNode; const el = t.parentElement;
+          if (!el || !t.textContent.trim()) continue;
+          const cs = getComputedStyle(el);
+          if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+          const key = `${px(cs.fontSize)}/${cs.lineHeight === 'normal' ? 'normal' : px(cs.lineHeight)}`;
+          if (!ROLES.has(key) && !seenFont.has(key + t.textContent.trim().slice(0, 10))) { seenFont.add(key + t.textContent.trim().slice(0, 10)); say('글자', el, key); }
+          if (/(합니다|습니다|됩니다|십시오|하세요\.$)/.test(t.textContent) && !/습니다/.test('')) say('문구', el, '~습니다/하세요 끝맺음');
+          if (/\p{Extended_Pictographic}/u.test(t.textContent)) say('이모지', el, '글 속 이모지');
+        }
+        for (const el of root.querySelectorAll('button, a, [role="button"], [role="radio"], [role="checkbox"], input, label[for]')) {
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) continue;
+          // 보이지 않게 늘린 누르는 영역(.mk-hit, ::after)이 있으면 그 높이로 잽니다.
+          const hit = parseFloat(getComputedStyle(el, '::after').height);
+          if (getComputedStyle(el, '::after').content !== 'none' && hit >= 43.5) continue;
+          if (r.height < 43.5 && r.width < 200) say('터치', el, `${Math.round(r.width)}×${Math.round(r.height)}`);
+          else if (r.height < 43.5) say('터치', el, `높이 ${Math.round(r.height)}`);
+        }
+        for (const el of root.querySelectorAll('*')) {
+          const r = el.getBoundingClientRect();
+          if (r.width && r.right > vw + 1 && getComputedStyle(el).position !== 'fixed') { say('넘침', el, `오른쪽 ${Math.round(r.right - vw)}px 나감`); }
+          if (el.children.length === 0 && el.scrollWidth > el.clientWidth + 1 && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX) && el.innerText) say('잘림', el, `${el.scrollWidth}>${el.clientWidth}`);
+        }
+        for (const svg of root.querySelectorAll('svg')) {
+          const r = svg.getBoundingClientRect();
+          if (!r.width || r.width > 40) continue;
+          const s = Math.round(r.width);
+          if (![12, 16, 20, 24].includes(s)) say('아이콘', svg.parentElement ?? svg, `${s}×${Math.round(r.height)}`);
+        }
+        return out;
+      }, width);
+      // 같은 화면 안 같은 지적은 한 번만
+      const uniq = [...new Map(found.map((f) => [f.kind + f.detail + f.text, f])).values()];
+      if (uniq.length) report.push({frame: name, issues: uniq});
+    }
+  }
+}
+await browser.close();
+await writeFile(arg('out', 'shots/audit.json'), JSON.stringify(report, null, 1));
+const count = {};
+for (const r of report) for (const i of r.issues) count[i.kind] = (count[i.kind] ?? 0) + 1;
+console.log(`화면 ${report.length}곳, 지적`, count);

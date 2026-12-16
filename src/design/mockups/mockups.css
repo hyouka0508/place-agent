@@ -13,7 +13,7 @@
 .mk-caption { max-width: 402px; font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
 .mk-caption b { color: var(--color-text-primary); }
 .mk-badge { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--color-accent); color: var(--color-on-accent, #fff); font-size: 12px; line-height: 20px; font-weight: 700; }
-.mk-solo { width: 402px; height: 874px; position: relative; overflow: hidden; background: var(--color-background-body, #fff); }
+.mk-solo { width: min(402px, 100vw); height: max(568px, min(874px, 100vh)); position: relative; overflow: hidden; background: var(--color-background-body, #fff); }
 .mk-solo.is-wide { width: 1280px; height: 800px; }
 .mk-table { border-collapse: collapse; background: var(--color-background-body, #fff); font-size: 14px; line-height: 22px; }
 .mk-table th, .mk-table td { border-bottom: 1px solid var(--color-border); padding: 10px 14px; text-align: left; vertical-align: top; }
@@ -21,3 +21,7 @@
 .mk-shimmer { background: linear-gradient(90deg, var(--color-text-secondary) 0%, var(--color-text-primary) 50%, var(--color-text-secondary) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mk-shimmer var(--pa-duration-6, 600ms) linear infinite; }
 @keyframes mk-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .mk-shimmer { animation: none; color: var(--color-text-secondary); background: none; } }
+
+/* 누르는 영역 44: 눈에 보이는 크기(카드 버튼 40, 칩 34)는 두고, 위아래로 보이지 않는 영역을 늘립니다(명세 §2-8). */
+.mk-hit > button, .mk-hit-self { position: relative; }
+.mk-hit > button::after, .mk-hit-self::after { content: ''; position: absolute; inset-inline: 0; top: 50%; height: max(100%, var(--pa-touch-target)); transform: translateY(-50%); }

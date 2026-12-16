@@ -127,6 +127,7 @@ export function Btn({
   full?: boolean;
 }) {
   return (
+    <span className="mk-hit" style={{display: full ? 'block' : 'inline-block', width: full ? '100%' : undefined}}>
     <Button
       size={size}
       variant={kind}
@@ -135,6 +136,7 @@ export function Btn({
       width={full ? '100%' : undefined}
       icon={icon ? <AppIcon name={icon} size="sm" /> : undefined}
     />
+    </span>
   );
 }
 
@@ -172,6 +174,7 @@ export function Chip({label, isSelected, isDashed}: {label: string; isSelected?:
     <span
       role="button"
       aria-pressed={isSelected}
+      className="mk-hit-self"
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -326,6 +329,7 @@ export function Avatar({who, letter, size = 28, isWaiting, isDone}: {who: Who; l
         color: isWaiting ? 'var(--color-text-secondary)' : c.fg,
         border: isWaiting ? '1.5px dashed var(--pa-color-radio-border)' : undefined,
         fontSize: size >= 28 ? 'var(--pa-text-caption-size)' : 'var(--pa-text-micro-size)',
+        lineHeight: size >= 28 ? 'var(--pa-text-caption-leading)' : 'var(--pa-text-micro-leading)',
         fontWeight: 700,
       }}
     >
@@ -363,7 +367,7 @@ export function Mark({isOn}: {isOn: boolean}) {
 
 /** 순위 원(검정 20, 흰 숫자). */
 export const RankDot = ({n, style}: {n: number; style?: CSSProperties}) => (
-  <span aria-label={`${n}순위`} style={{width: 20, height: 20, borderRadius: 20, backgroundColor: n === 1 ? 'var(--color-accent)' : 'var(--color-text-primary)', color: '#fff', fontSize: 'var(--pa-text-micro-size)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, ...style}}>
+  <span aria-label={`${n}순위`} style={{width: 20, height: 20, borderRadius: 20, backgroundColor: n === 1 ? 'var(--color-accent)' : 'var(--color-text-primary)', color: '#fff', fontSize: 'var(--pa-text-micro-size)', lineHeight: 'var(--pa-text-micro-leading)', fontWeight: 700, fontVariantNumeric: 'tabular-nums', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, ...style}}>
     {n}
   </span>
 );
@@ -406,20 +410,20 @@ export function MapStandIn({points, height = 160, routes = true, label = '출발
         ))}
       </svg>
       {points.map((p) => (
-        <div key={p.label} style={{position: 'absolute', left: `${p.x * 100}%`, top: `${p.y * 100}%`, transform: 'translate(-50%, -50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4}}>
+        <div key={p.label} style={{position: 'absolute', left: `${p.x * 100}%`, top: `${p.y * 100}%`, transform: 'translate(-50%, -50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--pa-icon-gap-sm)'}}>
           {p.kind === 'rank' ? (
             <RankDot n={p.rank ?? 1} style={{boxShadow: 'var(--pa-shadow-1)'}} />
           ) : (
             <span style={{width: p.kind === 'hub' ? 14 : 10, height: p.kind === 'hub' ? 14 : 10, borderRadius: 14, border: '2px solid #fff', backgroundColor: p.kind === 'hub' ? 'var(--color-accent)' : 'var(--pa-color-map-route)', boxShadow: 'var(--pa-shadow-1)'}} />
           )}
           {p.kind !== 'rank' && (
-            <span style={{height: 24, paddingInline: 8, borderRadius: 'var(--pa-radius-full)', backgroundColor: p.kind === 'hub' ? 'var(--color-accent)' : '#fff', color: p.kind === 'hub' ? '#fff' : 'var(--color-text-primary)', fontSize: 'var(--pa-text-micro-size)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', boxShadow: 'var(--pa-shadow-1)', whiteSpace: 'nowrap'}}>
+            <span style={{height: 24, paddingInline: 'var(--pa-space-between-chips)', borderRadius: 'var(--pa-radius-full)', backgroundColor: p.kind === 'hub' ? 'var(--color-accent)' : '#fff', color: p.kind === 'hub' ? '#fff' : 'var(--color-text-primary)', fontSize: 'var(--pa-text-micro-size)', lineHeight: 'var(--pa-text-micro-leading)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', boxShadow: 'var(--pa-shadow-1)', whiteSpace: 'nowrap'}}>
               {p.label}
             </span>
           )}
         </div>
       ))}
-      <div style={{position: 'absolute', right: 8, bottom: 8}}>
+      <div style={{position: 'absolute', right: 'var(--pa-space-between-chips)', bottom: 'var(--pa-space-between-chips)'}}>
         <GlassIconButton icon="map" label="지도 크게 보기" tone="strong" iconSize="sm" />
       </div>
     </div>
@@ -459,7 +463,7 @@ export function Composer({placeholder}: {placeholder: string}) {
   return (
     <div style={{position: 'absolute', insetInline: SP.gutter, bottom: 'calc(var(--pa-space-gutter) + 24px)', zIndex: 3}}>
       <LiquidGlass tone="regular" shape="pill" elevation="floating" isRow vAlign="center" paddingInline={4} height={48} style={{paddingInlineEnd: 4}}>
-        <span style={{flex: 1, color: 'var(--pa-color-text-placeholder, #9AA0A9)', fontSize: 'var(--pa-text-article-size)'}}>{placeholder}</span>
+        <span style={{flex: 1, paddingInlineStart: 'var(--pa-space-component)', color: 'var(--pa-color-text-placeholder, #9AA0A9)', fontSize: 'var(--pa-text-label-size)', lineHeight: 'var(--pa-text-label-leading)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{placeholder}</span>
         <span style={{width: 40, height: 40, borderRadius: 40, backgroundColor: 'var(--pa-color-send-disabled, #B8D4FF)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}>
           <AppIcon name="sendUp" size="md" tone="onAccent" />
         </span>

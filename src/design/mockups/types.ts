@@ -32,6 +32,13 @@ export type Group = {
   variants: Variant[];
   /** 법무·운영에서 먼저 볼 것(있을 때만). */
   caution?: string;
+  /**
+   * 세부 변경: 지금 화면 대비 추천안에서 바꾼 것을 한 줄씩(무엇을, 몇 px·어떤 토큰·어떤 아이콘·어떤 문구로).
+   * 예: '카드 안 간격 20→12(--pa-space-component)', '지도 버튼 아이콘 map→SEED map 20px', '"추천받기"→"먼저 추천받을게요"'.
+   */
+  details?: string[];
+  /** 남은 문제: 못 고쳤거나 팀이 정해야 하는 세부(숨기지 않고 적기). */
+  remaining?: string[];
   /** 넓은 화면(진행자 화면 1280×800)일 때. */
   wide?: boolean;
 };

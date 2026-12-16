@@ -104,6 +104,18 @@ function GroupPage({group}: {group: Group}) {
             </div>
           </>
         )}
+        {!!group.details?.length && (
+          <div style={{maxWidth: 900}}>
+            <h2 style={{fontSize: 18, lineHeight: '24px', fontWeight: 700}}>세부 변경(지금 → 추천안 {group.pick})</h2>
+            <ul style={{fontSize: 14, lineHeight: '22px', paddingLeft: 20}}>{group.details.map((d) => <li key={d}>{d}</li>)}</ul>
+          </div>
+        )}
+        {!!group.remaining?.length && (
+          <div style={{maxWidth: 900}}>
+            <h2 style={{fontSize: 18, lineHeight: '24px', fontWeight: 700}}>남은 문제</h2>
+            <ul style={{fontSize: 14, lineHeight: '22px', paddingLeft: 20}}>{group.remaining.map((d) => <li key={d}>{d}</li>)}</ul>
+          </div>
+        )}
       </div>
     </>
   );
@@ -112,10 +124,18 @@ function GroupPage({group}: {group: Group}) {
 /** 찍기 스크립트(scripts/capture-mockups.mjs)가 읽는 목록입니다. */
 declare global {
   interface Window {
-    __MOCKUPS__?: {id: string; wide?: boolean; pick: VariantKey; variants: {key: VariantKey; states: string[]}[]}[];
+    __MOCKUPS__?: {
+      id: string; title: string; pick: VariantKey; why: string; caution?: string; wide?: boolean;
+      now: {name: string; url?: string}[]; nowNote?: string; details: string[]; remaining: string[];
+      variants: {key: VariantKey; idea: string; refs: string; risk: string; states: string[]}[];
+    }[];
   }
 }
-window.__MOCKUPS__ = GROUPS.map((g) => ({id: g.id, wide: g.wide, pick: g.pick, variants: g.variants.map((v) => ({key: v.key, states: (v.states ?? []).map((s) => s.label)}))}));
+window.__MOCKUPS__ = GROUPS.map((g) => ({
+  id: g.id, title: g.title, pick: g.pick, why: g.why, caution: g.caution, wide: g.wide, details: g.details ?? [], remaining: g.remaining ?? [],
+  now: g.now.map((name) => ({name, url: nowSrc(name)})), nowNote: g.nowNote,
+  variants: g.variants.map((v) => ({key: v.key, idea: v.idea, refs: v.refs, risk: v.risk, states: (v.states ?? []).map((s) => s.label)})),
+}));
 
 export function MockupGallery() {
   const [id, key, state] = useHash();
