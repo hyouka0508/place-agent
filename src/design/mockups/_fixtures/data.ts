@@ -49,7 +49,8 @@ export function ease(hub: Hub, leg: Leg): 'good' | 'check' | 'bad' {
   const over = leg.minutes - fastest;
   return over >= 20 ? 'bad' : over >= 10 ? 'check' : 'good';
 }
-export const avg = (hub: Hub) => Math.round(hub.legs.reduce((s, l) => s + l.minutes, 0) / hub.legs.length);
+/** 평균 이동 시간(반올림 전). 두 지역 차이는 반올림 전 값끼리 빼고 마지막에 반올림합니다. */
+export const avg = (hub: Hub) => hub.legs.reduce((s, l) => s + l.minutes, 0) / hub.legs.length;
 
 export type Candidate = {
   id: PlaceId; name: string; short: string; category: string; exit: string; walk: number; price: string;

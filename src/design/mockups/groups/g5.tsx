@@ -30,7 +30,7 @@ function tally(hub: Hub) {
 
 /** 차이 한 문장(명세 G5 B 6번). 식당 수가 같으면 뒤 문장을 뺍니다. */
 function diff(hub: Hub, other: Hub) {
-  const d = avg(other) - avg(hub);
+  const d = Math.round(avg(other) - avg(hub));
   const first = d > 0 ? `${other.name}보다 평균 ${d}분 덜 걸려요.` : d < 0 ? `${other.name}보다 평균 ${-d}분 더 걸려요.` : `${other.name}${josa(other.name, '과', '와')} 평균 시간이 같아요.`;
   const m = other.placeCount - hub.placeCount;
   return m === 0 ? `${first} 식당 수는 같아요.` : m > 0 ? `${first} 대신 식당은 ${other.name}${josa(other.name, '이', '가')} ${m}곳 더 많아요.` : `${first} 식당도 ${-m}곳 더 많아요.`;
