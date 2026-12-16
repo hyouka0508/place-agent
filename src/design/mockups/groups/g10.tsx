@@ -31,7 +31,7 @@ const ask = <AgentSays>{`${S}에 토요일 저녁 7시, 3명으로 예약을 신
 
 /** 조건 점수 한 줄: "조건 7/9"(기본 글자색, 숫자 tabular). 모두 맞으면 "조건 9/9" 뒤에 초록 체크(채움).
  *  알아둘 점은 주황 느낌표 삼각 + "미리 알아둘 점 2개". 색만으로 나누지 않게 아이콘이 서로 달라요.
- *  대비는 회색 면(#F5F6F8) 위 초록 4.7:1, 주황 5.0:1. 파랑은 선택에만 써서 피해요. */
+ *  대비는 회색 면(#F5F6F8) 위 초록(--pa-color-positive) 4.9:1, 주황(--color-text-warning) 4.9:1, 정한 것 14. 파랑은 선택에만 써서 피해요. */
 function Score({allOk, small}: {allOk?: boolean; small?: boolean}) {
   const role = small ? 'caption' : 'body';
   const total = FINAL.ok + FINAL.check + FINAL.no;
@@ -39,12 +39,12 @@ function Score({allOk, small}: {allOk?: boolean; small?: boolean}) {
     <Row gap="component" style={{flexWrap: 'wrap', rowGap: 4}}>
       <span style={{display: 'inline-flex', alignItems: 'center', gap: 4, fontVariantNumeric: 'tabular-nums'}}>
         <T role={role} weight="bold">{`조건 ${allOk ? total : FINAL.ok}/${total}`}</T>
-        {allOk && <span style={{color: 'var(--color-text-success)', display: 'inline-flex'}}><AppIcon name="checkCircle" size="sm" isFilled label="모두 충족" /></span>}
+        {allOk && <AppIcon name="checkCircle" size="sm" tone="positive" isFilled label="모두 충족" />}
       </span>
       {!allOk && (
-        <span style={{color: 'var(--color-text-warning)', display: 'inline-flex', alignItems: 'center', gap: 4}}>
-          <AppIcon name="warning" size="sm" />
-          <T role={role} weight="bold" style={{color: 'inherit'}}>{`미리 알아둘 점 ${FINAL.diffs.length}개`}</T>
+        <span style={{display: 'inline-flex', alignItems: 'center', gap: 4}}>
+          <AppIcon name="warning" size="sm" tone="caution" />
+          <T role={role} weight="bold" tone="caution">{`미리 알아둘 점 ${FINAL.diffs.length}개`}</T>
         </span>
       )}
     </Row>
