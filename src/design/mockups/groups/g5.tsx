@@ -5,19 +5,19 @@
  */
 import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
-import {AgentProgressLine, AgentSays, B, Btn, Col, Hairline, InfoRow, MockCard, Row, T, Tag, TextBtn} from '../_shared/parts';
+import {AgentProgressLine, AgentSays, Avatar, B, Btn, Chip, Col, Hairline, InfoRow, MockCard, MySays, Row, T, Tag, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
-import {Chat, Turn} from './_polish';
+import {Chat, ChatHeader, IconLine, LargeText, Turn} from './_polish';
 import {EASY_HUB, GANGNAM, GYODAE, SADANG, diffLine, josa, type Hub, type Leg} from './places/data';
 import {PlacesMap, type MapHub} from './places/map';
-import {FailedPerson, PersonTime, PressRow, Skel, WaitingPerson} from './places/ui';
+import {CardError, FailedPerson, PageDots, PersonTime, PressRow, Skel, WaitingPerson} from './places/ui';
 
 const ID = (h: Hub) => h.id as MapHub['id'];
 const people = (n: number) => (n === 3 ? '세 분' : n === 2 ? '두 분' : `${n}명`);
 const transferTag = (h: Hub) => (h.transfers ? `환승 최대 ${h.transfers}회` : '환승 없이');
 const byFar = (legs: Leg[]) => [...legs].sort((a, b) => b.minutes - a.minutes);
 const toHub = (h: Hub) => `${h.name}${josa(h.name, '으로', '로')} 정하기`;
-const Frame = ({children, placeholder = '다른 지역이 좋으면 말해 주세요'}: {children: ReactNode; placeholder?: string}) => <Chat placeholder={placeholder}><Turn>{children}</Turn></Chat>;
+const Frame = ({children, placeholder = '다른 지역이 좋으면 말해 주세요', header}: {children: ReactNode; placeholder?: string; header?: ReactNode}) => <Chat placeholder={placeholder} header={header}><Turn>{children}</Turn></Chat>;
 
 /** 두 버튼을 반반으로(지금 ButtonRow). */
 const Pair = ({left, right}: {left: ReactNode; right: ReactNode}) => (
@@ -164,73 +164,167 @@ function CardBLoading() {
   );
 }
 
-/* ================= C: 지도를 크게, 지역은 옆으로 넘기기 ================= */
+/* ================= C: 지도를 크게, 지역은 옆으로 넘기기 (고른 안) ================= */
 
 const ALL: Hub[] = [GYODAE, SADANG, GANGNAM];
 /** 교대와 강남이 가까워 이름표가 겹치지 않게 방향을 나눕니다. */
-const LABEL_AT: Record<string, MapHub['labelAt']> = {gyodae: 'below', sadang: 'left', gangnam: 'above'};
+const LABEL_AT: Record<string, MapHub['labelAt']> = {gyodae: 'below', sadang: 'left', gangnam: 'above', isu: 'left'};
 
-function RegionMini({hub}: {hub: Hub}) {
-  const far = byFar(hub.legs)[0];
+/** 그린이 말(앱 reducer showRegion과 같은 글): "교대역 근처는 어때요? 대중교통을 타는 2명 중 1명은 환승 없이 올 수 있어요." */
+function regionSays(hub: Hub, isOther = false) {
+  const transit = hub.legs.filter((l) => l.mode !== 'car');
+  const direct = transit.filter((l) => !l.transfers).length;
+  const reason = !transit.length
+    ? `모두 차로 ${hub.longest}분 안에 올 수 있어요.`
+    : direct === transit.length
+      ? '대중교통을 타는 분은 모두 환승 없이 올 수 있어요.'
+      : direct > 0
+        ? `대중교통을 타는 ${transit.length}명 중 ${direct}명은 환승 없이 올 수 있어요.`
+        : `대중교통으로 최대 ${Math.max(...transit.map((l) => l.transfers))}번 갈아타면 돼요.`;
+  return `${isOther ? '그럼 ' : ''}${hub.station} 근처는 어때요? ${reason}`;
+}
+
+type Who3 = Leg['who'];
+type PanelProps = {hub: Hub; isOpen?: boolean; waiting?: Who3; failed?: Who3};
+
+/** 사람별 시간 한 줄: 얼굴 24 + 분(굵게, 고정폭). 먼 분이 왼쪽. 펼치지 않아도 누가 먼지 보여요. */
+function PeopleLine({legs, waiting, failed}: {legs: Leg[]; waiting?: {who: Who3; name: string}; failed?: {who: Who3; name: string}}) {
+  const item = (key: string, face: ReactNode, text: ReactNode, label: string) => (
+    <span key={key} role="listitem" aria-label={label} style={{display: 'inline-flex', alignItems: 'center', gap: 'var(--pa-icon-gap-md)'}}>
+      {face}
+      {text}
+    </span>
+  );
   return (
-    <button
-      type="button"
-      aria-pressed
-      aria-label={`${hub.station} 근처, 가장 먼 분 ${hub.longest}분`}
-      style={{flex: 1, minWidth: 0, minHeight: 96, textAlign: 'left', padding: 'var(--pa-space-component)', borderRadius: 'var(--pa-radius-photo)', border: '1.5px solid var(--color-accent)', backgroundColor: 'var(--color-background-surface, #fff)', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-tight)', boxSizing: 'border-box'}}
-    >
-      <Row gap="text" style={{justifyContent: 'space-between', width: '100%'}}>
-        <T role="label" weight="bold">{`${hub.station} 근처`}</T>
-        <Tag label={transferTag(hub)} />
-      </Row>
-      <T role="title" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{`가장 먼 분 ${hub.longest}분`}</T>
-      <T role="caption" tone="secondary">{`${far.name} 님 · ${far.origin} · 서로 ${hub.gap}분 차이`}</T>
-    </button>
+    <div role="list" style={{display: 'flex', flexWrap: 'wrap', columnGap: 'var(--pa-space-gutter)', rowGap: 'var(--pa-space-between-chips)'}}>
+      {legs.map((l) => item(l.who, <Avatar who={l.who} letter={l.name.slice(0, 1)} size={24} />, <T role="label" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{`${l.minutes}분`}</T>, `${l.name} 님 ${l.minutes}분`))}
+      {failed && item(failed.who, <Avatar who={failed.who} letter={failed.name.slice(0, 1)} size={24} />, <T role="label" weight="bold" tone="secondary">-</T>, `${failed.name} 님 시간 계산 못 함`)}
+      {waiting && item(waiting.who, <Avatar who={waiting.who} letter={waiting.name.slice(0, 1)} size={24} isWaiting />, <T role="caption" tone="secondary">고르는 중</T>, `${waiting.name} 님 조건 고르는 중`)}
+    </div>
   );
 }
 
-/** 옆 카드 끝자락(화면 안에서 끝나는 좁은 칸). */
-const MiniPeek = ({hub, side}: {hub: Hub; side: 'left' | 'right'}) => (
-  <div aria-hidden style={{flex: '0 0 auto', width: 56, minHeight: 96, borderRadius: side === 'right' ? '12px 0 0 12px' : '0 12px 12px 0', backgroundColor: 'var(--color-background-muted)', padding: 'var(--pa-space-component)', paddingInline: 'var(--pa-space-between-chips)', display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-tight)', boxSizing: 'border-box'}}>
-    <T role="label" weight="bold">{hub.name}</T>
-    <T role="caption" tone="secondary">{`${hub.longest}분`}</T>
-  </div>
+/** 고른 지역 칸(흰 면 + 강조 테두리 1.5, 모서리 12). 결론 → 사람별 시간 → 사람별 이동 보기. */
+function RegionPanel({hub, isOpen, waiting, failed}: PanelProps) {
+  const all = byFar(hub.legs);
+  const waitLeg = waiting ? all.find((l) => l.who === waiting) : undefined;
+  const failLeg = failed ? all.find((l) => l.who === failed) : undefined;
+  const legs = all.filter((l) => l.who !== waiting && l.who !== failed);
+  const longest = Math.max(...legs.map((l) => l.minutes));
+  const gap = longest - Math.min(...legs.map((l) => l.minutes));
+  const n = people(legs.length);
+  const title = failLeg ? `${n}은 ${longest}분 안에 와요` : `${n} 모두 ${longest}분 안에 와요`;
+  return (
+    <section
+      aria-roledescription="지역"
+      aria-label={`${hub.station} 근처`}
+      style={{flex: 1, minWidth: 0, padding: 'var(--pa-space-component)', paddingBottom: 0, borderRadius: 'var(--pa-radius-photo)', border: '1.5px solid var(--color-accent)', backgroundColor: 'var(--color-background-surface, #fff)', display: 'flex', flexDirection: 'column', boxSizing: 'border-box'}}
+    >
+      <Row gap="chips" style={{flexWrap: 'wrap', rowGap: 'var(--pa-space-tight)'}}>
+        <T role="label" weight="bold">{`${hub.station} 근처`}</T>
+        <Tag label={transferTag(hub)} />
+      </Row>
+      <T role="subtitle" weight="bold" as="h3" style={{marginTop: 'var(--pa-space-between-text)'}}>{title}</T>
+      {gap > 0 && <T role="body" tone="secondary" style={{marginTop: 'var(--pa-space-tight)'}}>{`서로 ${gap}분 차이`}</T>}
+      <div style={{marginTop: 'var(--pa-space-component)'}}>
+        <PeopleLine legs={legs} waiting={waitLeg} failed={failLeg} />
+      </div>
+      {failLeg && (
+        <Col gap="tight" style={{marginTop: 'var(--pa-space-component)'}}>
+          <IconLine icon="warning">{`${failLeg.origin}에서 오는 시간을 계산하지 못했어요. 두 분 시간은 그대로예요.`}</IconLine>
+          <div style={{alignSelf: 'flex-start', marginInlineStart: 'calc(16px + var(--pa-space-between-chips))'}}><TextBtn label="다시 계산하기" icon="refresh" center={false} /></div>
+        </Col>
+      )}
+      {waitLeg && <T role="caption" tone="secondary" style={{marginTop: 'var(--pa-space-component)'}}>{`${waitLeg.name} 님이 조건을 고르면 다시 계산해요.`}</T>}
+      <Hairline style={{marginTop: 'var(--pa-space-component)'}} />
+      <PressRow label={isOpen ? '사람별 이동 접기' : '사람별 이동 보기'} style={{justifyContent: 'space-between'}}>
+        <T role="body" weight="medium" tone="secondary">사람별 이동 보기</T>
+        <AppIcon name="chevronDown" size="sm" tone="secondary" style={isOpen ? {transform: 'rotate(180deg)'} : undefined} />
+      </PressRow>
+      {isOpen && (
+        <Col gap="tight" style={{paddingBottom: 'var(--pa-space-component)'}}>
+          {legs.map((l) => <PersonTime key={l.who} leg={l} hub={hub} max={longest} />)}
+          <T role="caption" tone="secondary" style={{marginTop: 'var(--pa-space-between-text)'}}>모두 거리와 노선으로 어림한 시간이에요.</T>
+        </Col>
+      )}
+    </section>
+  );
+}
+
+/** 옆 지역 끝자락(회색 면 20). 넘길 수 있다는 것만 알립니다. 이름과 시간은 지도 이름표에 있어요. */
+const EdgePeek = ({side}: {side: 'left' | 'right'}) => (
+  <div aria-hidden style={{flex: '0 0 auto', width: 20, borderRadius: side === 'right' ? '12px 0 0 12px' : '0 12px 12px 0', backgroundColor: 'var(--color-background-muted)'}} />
 );
 
-function CardC({at}: {at: number}) {
-  const hub = ALL[at];
-  const prev = ALL[at - 1];
-  const next = ALL[at + 1];
+/** 지도: 세 지역 모두 "이름 + 가장 먼 분 시간" 이름표. 고른 곳만 초록 점·초록 이름표·점선 경로. */
+function RegionMap({list, at, height = 200}: {list: Hub[]; at: number; height?: number}) {
+  const hub = list[at];
+  return (
+    <PlacesMap
+      mode="region"
+      height={height}
+      radius={0}
+      label={`세 분 출발지와 후보 지역 ${list.length}곳 지도. ${list.map((h) => `${h.name} ${h.longest}분`).join(', ')}`}
+      hubs={list.map((h) => ({id: ID(h.id === 'isu' ? SADANG : h), label: `${h.name} ${h.longest}분`, isOn: h === hub, labelAt: LABEL_AT[h.id]}))}
+      routesTo={ID(hub.id === 'isu' ? SADANG : hub)}
+      expandLabel="지도 크게 보기"
+    />
+  );
+}
+
+function CardC({at = 0, list = ALL, ...panel}: {at?: number; list?: Hub[]} & Omit<PanelProps, 'hub'>) {
+  const hub = list[at];
   const edge = 'calc(var(--pa-space-gutter) * -1)';
   return (
-    <MockCard padding={false}>
-      <PlacesMap
-        mode="region"
-        height={232}
-        radius={0}
-        label="세 분 출발지와 후보 지역 세 곳을 나타낸 지도"
-        hubs={ALL.map((h) => ({id: ID(h), label: h === hub ? `${h.name} ${h.longest}분` : h.name, isOn: h === hub, labelAt: LABEL_AT[h.id]}))}
-        routesTo={ID(hub)}
-        expandLabel="지도 크게 보기"
-      />
+    <MockCard padding={false} style={{flexShrink: 0}}>
+      <RegionMap list={list} at={at} />
       <Col gap="component" style={{padding: 'var(--pa-space-gutter)'}}>
-        <Row gap="chips" align="stretch" style={{marginInlineStart: prev ? edge : 0, marginInlineEnd: next ? edge : 0}}>
-          {prev && <MiniPeek hub={prev} side="left" />}
-          <RegionMini hub={hub} />
-          {next && <MiniPeek hub={next} side="right" />}
+        <Row gap="chips" align="stretch" style={{marginInlineStart: at > 0 ? edge : 0, marginInlineEnd: at < list.length - 1 ? edge : 0}}>
+          {at > 0 && <EdgePeek side="left" />}
+          <RegionPanel hub={hub} {...panel} />
+          {at < list.length - 1 && <EdgePeek side="right" />}
         </Row>
-        <Row style={{justifyContent: 'center', gap: 'var(--pa-icon-gap-sm)'}} aria-hidden>
-          {ALL.map((h, i) => (
-            <span key={h.id} style={{width: i === at ? 16 : 6, height: 6, borderRadius: 6, backgroundColor: i === at ? 'var(--color-text-primary)' : 'var(--pa-color-radio-border)'}} />
-          ))}
-        </Row>
-        <Btn label={toHub(hub)} size="lg" />
+        <PageDots count={list.length} at={at} />
+        <Btn label={toHub(hub)} size="md" />
       </Col>
     </MockCard>
   );
 }
 
-const introC = <AgentSays>옆으로 넘겨 세 지역을 비교해 보세요.</AgentSays>;
+function CardCLoading() {
+  return (
+    <>
+      <AgentProgressLine text="세 분 출발지에서 교대·사당·강남까지 걸리는 시간을 재고 있어요" />
+      <MockCard padding={false}>
+        <Skel h={200} r={0} />
+        <Col gap="component" style={{padding: 'var(--pa-space-gutter)'}}>
+          <Col gap="chips" style={{padding: 'var(--pa-space-component)', borderRadius: 'var(--pa-radius-photo)', border: '1px solid var(--color-border)'}}>
+            <Skel w={120} h={16} />
+            <Skel w="75%" h={22} />
+            <Row gap="gutter" style={{marginTop: 'var(--pa-space-tight)'}}>
+              {[0, 1, 2].map((i) => <Skel key={i} w={56} h={24} r={12} />)}
+            </Row>
+          </Col>
+          <Skel h={40} r={8} />
+        </Col>
+      </MockCard>
+    </>
+  );
+}
+
+function CardCError() {
+  return (
+    <MockCard>
+      <CardError title="만날 지역을 찾지 못했어요" body={'세 분 출발지에서 오는 시간을 계산하는 중에 연결이 끊겼어요.\n세 분 조건은 그대로예요.'} action="다시 찾기" />
+    </MockCard>
+  );
+}
+
+/** 시험값: 역 이름이 긴 지역(사당 자리에 이수 이름). 실제 흐름 값이 아닙니다. */
+const LONG_HUB: Hub = {...SADANG, id: 'isu', name: '이수', station: '총신대입구(이수)역'};
+
+const sayC = (hub: Hub, isOther?: boolean) => <AgentSays>{regionSays(hub, isOther)}</AgentSays>;
+const loadingHeader = <ChatHeader status={{text: '생각 중이에요'}} isTyping />;
 
 /* ================= 묶음 ================= */
 
@@ -269,45 +363,74 @@ export const group: Group = {
     },
     {
       key: 'C',
-      idea: '지도를 카드 위쪽 232로 크게 두고 세 지역을 한 번에 찍어요. 아래 지역 카드를 옆으로 넘기면 지도 초록 점과 경로가 따라 바뀌어요. “다른 지역 보기” 버튼이 없어져요',
+      idea: '지도를 카드 위쪽에 크게 두고 세 지역 이름표에 "교대 44분·사당 45분·강남 46분"을 한 번에 써요. 아래 고른 지역 칸을 옆으로 넘기면 초록 점과 경로가 따라 옮겨 가요. 결론(“세 분 모두 44분 안에 와요”) 아래 사람별 시간을 얼굴과 분으로 한 줄에 보여 주고, 자세한 이동은 접어 둬요',
       refs: 'R11 R12 H04, 네이버 지도 장소 넘기기, 버드 회색 면 카드',
-      risk: '넘기기를 모르는 사람이 있어요(점 표시로 보완). 사람별 시간은 가장 먼 분 한 명만 보여요. 지역 흐름이 바뀌어 UT 필수',
-      render: () => <Frame>{introC}<CardC at={0} /></Frame>,
+      risk: '넘기기를 모르는 사람이 있어요(끝자락·점·이름표로 보완, 말로 "다른 지역도 보여 줘"도 그대로 돼요). 지역 흐름이 바뀌어 UT 필수',
+      render: () => <Frame>{sayC(GYODAE)}<CardC at={0} /></Frame>,
       states: [
-        {label: '사당으로 넘긴 뒤', render: () => <Frame><CardC at={1} /></Frame>},
-        {label: '강남(마지막)', render: () => <Frame><CardC at={2} /></Frame>},
+        {label: '사람별 이동 펼침', render: () => <Frame>{sayC(GYODAE)}<CardC at={0} isOpen /></Frame>},
+        {label: '사당으로 넘긴 뒤', render: () => <Frame>{sayC(GYODAE)}<CardC at={1} /></Frame>},
+        {label: '강남(마지막)', render: () => <Frame>{sayC(GYODAE)}<CardC at={2} /></Frame>},
+        {
+          label: '다른 지역 요청(말로)',
+          render: () => (
+            <Chat placeholder="다른 지역이 좋으면 말해 주세요">
+              <Turn><MySays>다른 지역도 보여 줘</MySays></Turn>
+              <Turn>{sayC(SADANG, true)}<CardC at={1} /></Turn>
+            </Chat>
+          ),
+        },
+        {
+          label: '찾아 둔 가게가 없는 지역 요청',
+          render: () => (
+            <Chat placeholder="다른 지역이 좋으면 말해 주세요">
+              <Turn>{sayC(GYODAE)}<CardC at={0} /></Turn>
+              <Turn><MySays>이수 쪽은 안 돼?</MySays></Turn>
+              <Turn>
+                <AgentSays>이수에는 아직 찾아 둔 가게가 없어요. 사당, 교대, 강남 중에서 고를 수 있어요.</AgentSays>
+                <Row gap="chips" style={{flexWrap: 'wrap'}}>{ALL.map((h) => <Chip key={h.id} label={`${h.name}${josa(h.name, '으로', '로')} 바꿔 줘`} />)}</Row>
+              </Turn>
+            </Chat>
+          ),
+        },
+        {label: '찾는 중', render: () => <Frame header={loadingHeader}><CardCLoading /></Frame>},
+        {label: '지역 찾기 실패', render: () => <Frame><AgentSays>만날 지역을 계산하지 못했어요.</AgentSays><CardCError /></Frame>},
+        {label: '한 분 시간 계산 실패', render: () => <Frame>{sayC(GYODAE)}<CardC at={0} failed="seoyeon" /></Frame>},
+        {label: '두 분만 모였을 때(서연 님 대기)', render: () => <Frame>{sayC({...GYODAE, legs: GYODAE.legs.filter((l) => l.who !== 'seoyeon')})}<CardC at={0} waiting="seoyeon" /></Frame>},
+        {label: '긴 역 이름(시험값)', render: () => <Frame>{sayC(LONG_HUB)}<CardC at={1} list={[GYODAE, LONG_HUB, GANGNAM]} /></Frame>},
+        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: 'var(--pa-space-gutter)'}}><CardC at={0} /></div></LargeText>},
       ],
     },
   ],
   details: [
-    '[B] 제목 역할 바꿈: 지금 "교대역 근처"(제목) + "3분 모두 44분 안에 와요"(본문 회색) → 지역 이름은 핀 아이콘 16(초록) + 라벨 16/22 굵게로 내리고, 결론 "세 분 모두 44분 안에 와요"를 title 20/27 굵게로 올림',
-    '[B] 사람 수 표기 "3분 모두"(사람 수와 분이 헷갈림) → "세 분 모두", 두 명이면 "두 분 모두"',
-    '[B] 사람별 이동을 접지 않음: 지금 "사람별 이동 보기"를 눌러야 보이던 3줄을 펼친 채로, 먼 분이 위(44 → 32 → 22분)',
-    '[B] 사람 줄: 얼굴 28(사람 색) + 이름 라벨 16/22 굵게 + 캡션 13/18 "수유역 · 지하철 환승 1회"(subway·car 아이콘 12) + 오른쪽 분 16/22 굵게 고정폭 숫자, 줄 높이 44 이상',
-    '[B] 막대 4px(가장 긴 시간 대비 길이) 추가: 편해요 파랑(--pa-color-map-route), 조금 멀어요 회색(--color-icon-secondary), 멀어요 빨강(--pa-color-critical). 이름 칸에 맞춰 왼쪽 40 들임',
-    '[B] "편해요" 글은 빼고 조금 멀어요·멀어요만 시간 아래 캡션으로(같은 말 반복 없앰)',
-    '[B] "약" 세 번 + 설명 → 가정 한 줄 "모두 거리와 노선으로 어림한 시간이에요."(캡션 13/18 회색)',
-    '[B] 다른 지역과 차이 한 문장 추가: 회색 면(--color-background-muted, 모서리 12, 안쪽 12) "사당보다 평균 2분 덜 걸려요. 식당 수는 같아요." 숫자만 굵게, 값은 코드로 계산',
-    '[B] 지도 160 → 72 썸네일(모서리 12, 오른쪽 위). 누르면 G14 큰 지도. 썸네일은 이름표 없이 점만 + 오른쪽 아래 흰 원 20 안 지도 아이콘 12',
-    '[B] 버튼 둘 반반 → 채움 "교대로 정하기" lg 52 하나 + 회색 글 버튼 "사당 보기"(44). "다른 지역 보기" 대신 다음 지역 이름을 바로 씀, 마지막이면 "교대 다시 보기"',
-    '[A·B·C] 조사 자동: 교대로·사당으로·강남으로(받침 ㄹ은 "로")',
-    '[A·B·C] 지도 모임 지역: 파랑 점 → 초록(--pa-color-map-center) 24 점 + 초록 이름표(팀 결정). 출발지는 파랑 16 점 + 흰 이름표 24, 점 테두리 흰 3(--pa-map-dot-border)',
-    '[A·B·C] 지도 자리: 고정 그림 좌표 → 앱 데이터 좌표(ORIGINS, HUBS)로 잡아 수유(북)·잠실(동)·안양(남서) 방향이 실제와 같음. 한강 띠를 옅게 그림',
-    '[A] 지도 높이 160 → --pa-map-height 170, 모서리 --pa-radius-photo 12, 크게 보기 유리 버튼(지도 위 떠 있는 것이라 유리 유지)',
-    '[A] 태그 "환승 없이"(StatusChip done + 체크 아이콘) → 회색 Tag 22 "환승 최대 1회"(완료 상태가 아니라 정보라 체크 뺌)',
-    '[A] 접는 줄 높이 40 → 44, 꺾쇠 chevronDown 16, 펼치면 180도 회전',
-    '[A] 펼친 줄 값에 노선 넣음: "지하철 약 44분" → "4호선→3호선 약 44분 · 환승 1회"',
-    '[C] 지역 카드 옆 넘기기: 고른 카드 흰 바탕 + 파랑 테두리 1.5, 옆 카드는 회색 면 끝자락 56. 넘기면 지도 초록 점과 점선 경로가 옮겨 감. 위치 점 6(현재 16 길게)',
+    '[C] 지금 → C: 지도 160(모서리 12, 카드 안 마진) → 카드 위쪽에 마진 밖까지 닿는 지도 200(모서리는 카드 16을 따름). 세 지역(교대·사당·강남)을 한 지도에 함께 찍음',
+    '[C] 지도 이름표: 지금은 고른 지역 하나만 "교대" → 세 지역 모두 "교대 44분·사당 45분·강남 47분"(가장 먼 분 시간). 고른 곳만 초록 점 24 + 초록 이름표 + 점선 경로, 나머지는 회색 점 + 흰 이름표',
     '[C] 교대·강남 점이 17px밖에 안 떨어져 이름표 방향을 나눔(교대 아래, 강남 위, 사당 왼쪽)',
-    '[상태] 불러오는 중: 진행 문구 "세 분 출발지에서 교대·사당·강남까지 걸리는 시간을 재고 있어요"(반짝임, 동작 줄이기면 멈춤) + 카드 모양 회색 막대',
-    '[상태] 시간 계산 실패: 그 사람 줄만 "수유역에서 오는 시간을 계산하지 못했어요." + "다시 계산하기"(refresh 16), 결론은 "두 분은 32분 안에 와요"로 나머지만 말함',
-    '[상태] 두 분만 모였을 때: 서연 님 줄을 점선 얼굴 + "조건을 고르고 있어요"로 두고, 가정 줄을 "서연 님이 조건을 고르면 다시 계산해요."로 바꿈',
+    '[C] 지도 위 유리 버튼: "지도 크게 보기"(map 20, 지름 44)를 지도 오른쪽 아래 안쪽 12에. 후보 지도(G14 C)의 "교대역으로 가운데 맞추기"도 오른쪽, 가게 카드 위 12에 둬서 자리를 맞춤',
+    '[C] 지금 제목 "교대역 근처"(lg 굵게) + StatusChip "환승 최대 1회"(체크) → 고른 지역 칸 안: "교대역 근처" 라벨 16 굵게 + 회색 Tag "환승 최대 1회"(체크 없음, 정보라서)',
+    '[C] 지금 회색 본문 "3분 모두 44분 안에 와요 · 서로 22분 차이" → 결론을 카드 제목 subtitle 18/24 굵게 "세 분 모두 44분 안에 와요", 아래 본문 14 회색 "서로 22분 차이"(같은 글을 둘로 나눔, "3분"은 "세 분"으로)',
+    '[C] 사람별 시간 한 줄 추가: 얼굴 24(사람 색) + "44분"(라벨 16 굵게, 고정폭 숫자), 먼 분이 왼쪽. 지금은 "사람별 이동 보기"를 펼쳐야 보였음. 2026-12-15 요청(처음엔 한 줄만)은 지키고 자세한 이동은 접어 둠',
+    '[C] "사람별 이동 보기"(지금 글 그대로) 줄 높이 44, 꺾쇠 16, 펼치면 사람 줄(얼굴 28 · 이름 · "수유역 · 지하철 환승 1회"(subway 16) · 오른쪽 분 · 4px 막대) + "모두 거리와 노선으로 어림한 시간이에요."',
+    '[C] 고른 지역 칸: 흰 면 + 강조 테두리 1.5(고름 표시, 정한 것 13), 모서리 12, 안쪽 12. 옆 지역은 회색 끝자락 20만 보여 넘길 수 있음을 알림(이름·시간은 지도 이름표에)',
+    '[C] 지금 버튼 둘 "다른 지역 보기"(테두리) + "교대로 정하기" → 넘기기와 점 6(현재 16 길게)으로 다른 지역을 보고, 버튼은 채움 md 40 "교대로 정하기" 하나(카드 안 버튼 md, 정한 것 13). 넘기면 "사당으로 정하기"로 바뀜',
+    '[C] 그린이 말은 앱 글 그대로: "교대역 근처는 어때요? 대중교통을 타는 2명 중 1명은 환승 없이 올 수 있어요."(reducer showRegion과 같은 계산)',
+    '[상태] 다른 지역 요청(말로): "다른 지역도 보여 줘" → "그럼 사당역 근처는 어때요? 대중교통을 타는 분은 모두 환승 없이 올 수 있어요." + 사당으로 넘긴 카드. 넘기기를 몰라도 지금처럼 말로 바꿀 수 있음',
+    '[상태] 찾아 둔 가게가 없는 지역(이수 등): 앱 글 그대로 "이수에는 아직 찾아 둔 가게가 없어요. 사당, 교대, 강남 중에서 고를 수 있어요." + 칩 "교대로 바꿔 줘"·"사당으로 바꿔 줘"·"강남으로 바꿔 줘"',
+    '[상태] 찾는 중: 헤더 상태 "생각 중이에요"(정한 것 11) + 진행 줄 "세 분 출발지에서 교대·사당·강남까지 걸리는 시간을 재고 있어요" + 같은 모양 회색 막대(지도 200, 칸, 버튼)',
+    '[상태] 지역 찾기 실패: 경고 24 + "만날 지역을 찾지 못했어요" + "세 분 출발지에서 오는 시간을 계산하는 중에 연결이 끊겼어요. 세 분 조건은 그대로예요." + "다시 찾기"(refresh). 실패 순서(안 된 것 → 바뀐 것 없음 → 다시 하는 방법)',
+    '[상태] 한 분 시간 계산 실패: 결론을 "두 분은 32분 안에 와요"로, 사람 줄에 서연 "-", 경고 16 + "수유역에서 오는 시간을 계산하지 못했어요. 두 분 시간은 그대로예요." + "다시 계산하기"',
+    '[상태] 두 분만 모였을 때: "두 분 모두 32분 안에 와요" + 서연 점선 얼굴 "고르는 중" + "서연 님이 조건을 고르면 다시 계산해요."',
+    '[상태] 긴 역 이름(시험값 "총신대입구(이수)역 근처"): 이름과 태그가 한 줄에 안 들어가면 태그가 아래 줄로 내려감(자르지 않음)',
+    '[상태] 글자 크게(200%): 결론·이름표가 줄을 바꿔도 잘리지 않음. 버튼 글만 한 줄에서 잘려 공통 버튼에 두 줄 허용을 요청함',
+    '[A·B·C] 조사 자동: 교대로·사당으로·강남으로(받침 ㄹ은 "로")',
+    '[A·B·C] 지도 자리: 앱 데이터 좌표(ORIGINS, HUBS)로 수유(북)·잠실(동)·안양(남서) 방향이 실제와 같음. 한강 띠를 옅게 그림. 역 원 안 아이콘 12 → 16, 지도 이름표 안 아이콘은 뺌(정한 것 13: 12는 작은 꺾쇠만)',
   ],
   remaining: [
-    '버튼 문구 "사당 보기"·"교대 다시 보기"는 chatButtons.ts와 agent-prompt.ts의 버튼 이름표(stageText)까지 바꿔야 실제 앱에 들어가요. 시안만 바꿨어요.',
+    'C를 실제 앱에 넣으려면 지역 카드가 세 지역을 한 번에 받아야 해요(지금 RegionCard는 hubs를 받지만 첫 지역만 그림). 넘길 때 "다른 지역 보기"와 같은 기록(region_change_request)을 남길지 팀이 정해야 해요.',
+    '넘기기는 정적 그림이에요. 손가락 넘김(scroll-snap)과 지도 점·경로가 옮겨 가는 움직임(--pa-duration-3, 동작 줄이기면 바로 바뀜)은 운영 구현 때 넣어야 해요.',
+    '버튼 글 "교대로 정하기"가 200% 글자·320 폭에서 한 줄로 잘려요. 공통 Btn이 두 줄을 허용해야 해요(통합 담당에 요청).',
+    '한 분 시간 계산 실패 때 지도에는 그 분 경로가 그대로 그려져 있어요. 실제 지도에서는 그 분 출발지 점을 회색으로 낮춰야 해요.',
     '막대 색 기준(10분·20분 차이)은 fixtures의 ease 값이에요. 팀이 기준을 바꾸면 막대 색도 같이 바뀌어요.',
-    'C의 넘기기는 정적 그림이에요. 손가락 넘김(scroll-snap)과 지도 점 이동 애니메이션은 운영 구현 때 넣어야 해요.',
-    '큰 글자: 토큰이 px라 시스템 글자 크기를 따라가지 않아요. 지금은 320px 화면에서만 줄바꿈을 확인했어요.',
     '한강 띠 색(#D6E4F5)은 토큰에 없어 시안 RAW 값으로 뒀어요. 실제 앱은 네이버 지도라 필요 없어요.',
   ],
 };
