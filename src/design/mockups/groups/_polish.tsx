@@ -95,7 +95,8 @@ export function Step({n, title, sub}: {n: number; title: string; sub?: string}) 
 }
 
 /** 글자 크게(200%) 흉내: 안쪽을 두 배로 확대해 한 줄에 들어가는 글자 수를 반으로 줄입니다. */
-export const LargeText = ({children}: {children: ReactNode}) => <div style={{zoom: 2, height: '50%'}}>{children}</div>;
+/** 높이는 휴대폰 틀(874)의 반이라야 확대 뒤 틀을 꼭 채웁니다(퍼센트 높이는 확대와 함께 계산이 어긋나 고정값을 씁니다). */
+export const LargeText = ({children}: {children: ReactNode}) => <div style={{zoom: 2, height: 437}}>{children}</div>;
 
 /** 목록 묶음(inset list): 바깥 선과 모서리만, 줄 사이는 선. */
 export function InsetList({children}: {children: ReactNode}) {
