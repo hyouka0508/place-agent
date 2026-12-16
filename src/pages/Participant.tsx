@@ -1,4 +1,5 @@
 import ConversationFrame from '../components/ConversationFrame';
+import ScreenSwap, {type ScreenId} from '../components/ScreenSwap';
 /**
  * 참가자 한 사람의 화면입니다(?user=p1, p2, p3. 예전 링크 ?user=ara 등도 열립니다).
  * 방을 1초마다 불러오고, 참가자 상태에 따라 사전설문, 온보딩, 예약 완료(주최자)나 예약 확인(수락자), 음식점 상세, 대화 화면 중 하나를 보여 줍니다.
@@ -17,11 +18,14 @@ import ConditionChat from '../cards/ConditionChat';
 import ChatScreen from './ChatScreen';
 import Onboarding from './Onboarding';
 import type {PlaceDetailKey} from './placeDetail';
+import {ReasonsSheet} from '../cards/RecommendCards';
+import PrivacyScreen from './PrivacyScreen';
 import ReservedScreen from './ReservedScreen';
 import {useStudy} from '../survey/studyContext';
 import SurveyScreen, {FeedbackScreen} from './SurveyScreen';
 
-const PlaceDetailScreen = lazy(() => import('./PlaceDetailScreen'));
+const loadDetail = () => import('./PlaceDetailScreen');
+const PlaceDetailScreen = lazy(loadDetail);
 
 export default function Participant({me}: {me: UserId}) {
   // 첫 채팅 답이 늦지 않도록 화면을 열 때 대화 서버를 미리 깨워 둡니다.
@@ -49,10 +53,22 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
   const [detail, setDetail] = useState<PlaceDetailKey | null>(null);
   const [isReasonsOpen, setIsReasonsOpen] = useState(false);
   const [isReservedOpen, setIsReservedOpen] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  // 동의는 이 방의 이 가게에만 해당합니다. 처음부터 다시 하거나 가게를 바꾸면 다시 묻습니다.
+  const consentKey = `${room.createdAt}:${room.finalPlace}`;
+  const [consentedKey, setConsentedKey] = useState<string>();
+  const isConsented = consentedKey === consentKey;
   const streaming = useAgentReply(me, room);
   // 휴대폰의 뒤로 가기는 앱을 나가지 않고 음식점 상세 화면, 예약 내역 화면을 닫습니다.
   useBackClose(detail !== null, () => setDetail(null));
   useBackClose(isReservedOpen, () => setIsReservedOpen(false));
+  useBackClose(isPrivacyOpen, () => setIsPrivacyOpen(false));
+
+  // 상세 화면 코드를 미리 받아 둡니다. 처음 열 때 빈 화면이 밀고 들어오지 않게 합니다.
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadDetail(), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // 온보딩 중에는 지금까지 온 말을 본 것으로 적어 둡니다. 온보딩을 마친 뒤 오는 말은 대화 화면에서 한 글자씩 써집니다.
   const mine = room.people[me];
@@ -86,34 +102,49 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
         setIsReservedOpen(true);
         if (!room.people[me].reservedSeen) action.mutate({type: 'viewReservation'});
       },
+      openPrivacy: () => setIsPrivacyOpen(true),
+      isConsented,
+      setConsented: (isOn) => setConsentedKey(isOn ? consentKey : undefined),
       streaming,
     }),
-    [room, me, action, streaming, disconnected, intercept],
+    [room, me, action, streaming, disconnected, intercept, isConsented, consentKey],
   );
 
   const person = room.people[me];
   let screen;
+  let id: ScreenId;
   if (room.feedbackOpen) {
+    id = 'feedback';
     screen = <FeedbackScreen />;
   } else if (!isHostChosen(room) || (room.hostPick?.state === 'done' && !person.hostNoticeSeen)) {
     // 실험 전 사전설문, 주최자를 고르는 동안 기다리는 화면, 주최자 안내입니다.
     // 사전설문을 넣기 전에 만든 방은 주최자가 아라로 정해져 있고 hostPick이 없어서 건너뜁니다.
+    id = 'survey';
     screen = <SurveyScreen />;
   } else if (person.onboarding !== 'done' || !room.meeting) {
+    // 연결 전과 연결을 마친 뒤(conditions)는 같은 화면이라 움직이지 않습니다.
+    id = person.onboarding === 'done' ? 'entry' : person.onboarding === 'entry' || person.onboarding === 'intro' ? 'intro' : 'connect';
     screen = <Onboarding me={me} person={person} send={value.send} isSending={value.isSending} />;
   } else if (person.cond === 'input' && room.regionFirst) {
+    id = 'condition';
     screen = <ConditionChat />;
   } else if (room.reservation && isReservedOpen) {
     // 예약 내역은 주최자도 '예약 내역 보기'(openReserved)로만 엽니다. 예약 확인 단계부터 화면이 바뀌지 않게 합니다(BOOKING-SPEC §9).
+    id = 'reserved';
     screen = <ReservedScreen onClose={() => setIsReservedOpen(false)} />;
+  } else if (isPrivacyOpen) {
+    id = 'privacy';
+    screen = <PrivacyScreen onClose={() => setIsPrivacyOpen(false)} />;
   } else if (detail) {
+    id = 'detail';
     screen = (
       <Suspense fallback={<Spinner label="음식점 정보 불러오는 중" />}>
         <PlaceDetailScreen place={detail} onClose={() => setDetail(null)} />
       </Suspense>
     );
   } else {
-    screen = <ChatScreen isReasonsOpen={isReasonsOpen} onReasonsOpenChange={setIsReasonsOpen} />;
+    id = 'chat';
+    screen = <ChatScreen />;
   }
 
   return (
@@ -122,7 +153,11 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
       {!disconnected && action.isError && (
         <Banner status="error" title="보내지 못했어요" description={action.error.message} isDismissable container="section" />
       )}
-      <ConversationFrame>{screen}</ConversationFrame>
+      <ConversationFrame>
+        <ScreenSwap id={id}>{screen}</ScreenSwap>
+        {/* 후보 카드와 가게 상세가 같은 시트를 엽니다. 상세에서 후보를 빼면 대화로 돌아갑니다. */}
+        <ReasonsSheet isOpen={isReasonsOpen} onOpenChange={setIsReasonsOpen} onExcluded={() => setDetail(null)} />
+      </ConversationFrame>
     </ChatContext>
   );
 }

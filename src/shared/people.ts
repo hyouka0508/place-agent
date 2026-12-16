@@ -259,10 +259,15 @@ export function inferredProfile(id: UserId, services: readonly string[]): Profil
   };
 }
 
-/** 예산 선택지를 화면 글로 바꿉니다. 예: 2~3만원 → 1인 2~3만 원 */
+/** 금액 범위를 맞춤법대로 씁니다(정한 것 12). 예: 2~3만원 → 2만~3만 원. 저장하는 값은 바꾸지 않습니다. */
+export function wonText(value: string): string {
+  return value.replace(/([\d.]+)~([\d.]+)만\s?원/, '$1만~$2만 원').replace(/([\d.]+)만원/, '$1만 원');
+}
+
+/** 예산 선택지를 화면 글로 바꿉니다. 예: 2~3만원 → 1인 2만~3만 원 */
 export function budgetText(budget: string): string {
   if (budget === '상관없어요') return '상관없어요';
-  return '1인 ' + budget.replace('만원', '만 원');
+  return '1인 ' + wonText(budget);
 }
 
 /** 받침이 있는지 보고 조사를 고릅니다. 예: josa('회', '을', '를') → '회를' */

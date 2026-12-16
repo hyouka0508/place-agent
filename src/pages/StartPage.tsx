@@ -20,8 +20,14 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
   useEffect(() => {
     const start = Date.now();
     logEvent('scenario_start_shown');
-    close.current?.focus({preventScroll: true});
-    return () => logEvent('scenario_viewed', {ms: Date.now() - start});
+    const focus = () => close.current?.focus({preventScroll: true});
+    focus();
+    // 앞의 시트가 닫히는 중이면 처음 옮긴 초점이 먹지 않으므로, 시트가 다 닫힌 때 한 번 더 옮깁니다.
+    document.addEventListener('close', focus, true);
+    return () => {
+      document.removeEventListener('close', focus, true);
+      logEvent('scenario_viewed', {ms: Date.now() - start});
+    };
   }, []);
   return (
     <VStack

@@ -9,8 +9,8 @@
  */
 import {useSyncExternalStore} from 'react';
 import {CONDITION_KEYS, PEOPLE, TRANSPORT_LABEL, budgetText, type ConditionKey, type Conditions, type UserId} from '../shared/people';
-import {PLACES, budgetLabel, type PlaceId, type Ranked} from '../shared/places';
-import {currentPlaces, fillNames, nameOf, type HubView, type Person, type Room} from '../shared/room';
+import {PLACES, type PlaceId, type Ranked} from '../shared/places';
+import {currentPlaces, type HubView, type Person, type Room} from '../shared/room';
 import {leg, ORIGINS, isOriginId, type HubId} from '../shared/v2/travel';
 import {hubViews} from '../shared/reducer';
 
@@ -117,92 +117,4 @@ export function useReasonsPlace(): PlaceId | null {
     () => reasonsPlace,
     () => null,
   );
-}
-
-/* ---------- 후보 카드 추천 이유(2026-12-15 V1 검토) ---------- */
-
-/** 일치한 조건을 묶되, 여러 사람이 함께 고른 것과 선호 메뉴를 먼저 보여 줍니다. */
-export function candidateReason(room: Room, item: Ranked): string {
-  const groups = new Map<string, {label: string; owners: UserId[]; priority: number}>();
-  for (const e of item.evidence ?? []) {
-    if (e.hidden || e.fit !== 'ok') continue;
-    const label = e.key === 'parking' ? '주차 가능' : e.label.replace(/ 빼기$/, ' 제외');
-    const priority = e.key === 'foods' ? 2 : e.key === 'avoid' ? 0 : 1;
-    const group = groups.get(label) ?? {label, owners: [], priority};
-    if (!group.owners.includes(e.owner)) group.owners.push(e.owner);
-    groups.set(label, group);
-  }
-  const best = [...groups.values()].sort((a, b) => b.owners.length - a.owners.length || b.priority - a.priority).slice(0, 2);
-  if (best.length === 0) return fillNames(room, item.reason);
-  return best.map(({owners, label}) => {
-    const who = owners.length === 3 ? '세 분 모두' : owners.map(id => id === 'me' ? '나' : nameOf(room, id)).join('·');
-    return `${who}  ·  ${label}`;
-  }).join('\n');
-}
-
-/** 정한 것 14 기준 조건 충족 요약입니다: 분수("조건 7/9"), 모두 충족 여부, 미리 알아둘 점 개수, 한 줄 요약. */
-export function conditionSummary(room: Room, item: Ranked): {
-  met: number;
-  total: number;
-  warnings: number;
-  allMet: boolean;
-  fraction: string;
-  highlight: string;
-  isCaution: boolean;
-} {
-  const evidence = item.evidence ?? [];
-  const total = evidence.length;
-  const met = evidence.filter((e) => e.fit === 'ok').length;
-  const warns = evidence.filter((e) => e.fit !== 'ok');
-  const allMet = total > 0 && met === total;
-  const fraction = total > 0 ? `조건 ${met}/${total}` : item.condition;
-  const firstPublicWarn = warns.find((e) => !e.hidden);
-  if (firstPublicWarn) {
-    const who = firstPublicWarn.owner === 'me' ? '내' : `${nameOf(room, firstPublicWarn.owner)} 님`;
-    const what = firstPublicWarn.key === 'parking' ? '주차 조건' : firstPublicWarn.label.replace(/ 빼기$/, ' 제외');
-    return {
-      met,
-      total,
-      warnings: warns.length,
-      allMet,
-      fraction,
-      highlight: `${who} ${what} 확인이 필요해요`,
-      isCaution: true,
-    };
-  }
-  if (warns.length > 0) {
-    return {
-      met,
-      total,
-      warnings: warns.length,
-      allMet,
-      fraction,
-      highlight: `미리 알아둘 점 ${warns.length}개가 있어요`,
-      isCaution: true,
-    };
-  }
-  const firstOk = candidateReason(room, item).split('\n')[0];
-  return {
-    met,
-    total,
-    warnings: 0,
-    allMet,
-    fraction,
-    highlight: allMet ? '세 분 조건에 모두 맞아요' : firstOk,
-    isCaution: false,
-  };
-}
-
-/** 가게의 한 줄 메타 정보입니다(분류 · 역 도보 · 1인 예산). */
-export function placeMetaLine(placeId: PlaceId): string {
-  const place = PLACES[placeId];
-  const rec = place.record;
-  const parts: string[] = [place.category];
-  if (rec.station.name && rec.station.walkMinutes) {
-    parts.push(`${rec.station.name} 도보 ${rec.station.walkMinutes}분`);
-  } else if (place.final.area) {
-    parts.push(place.final.area);
-  }
-  if (rec.budget) parts.push(budgetLabel(rec.budget));
-  return parts.join(' · ');
 }

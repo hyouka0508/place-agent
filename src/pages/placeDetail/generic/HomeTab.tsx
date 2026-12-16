@@ -3,14 +3,9 @@
  * 순서는 네이버 플레이스 홈 탭과 같습니다: 예약 → 정보 줄 → 메뉴 → 리뷰 → 지도.
  * 데이터에 없는 구역은 그리지 않습니다.
  */
-import {use} from 'react';
-import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {AlertTriangle, CheckCircle2, Clock, Phone, Store, TrainFront, Wallet} from 'lucide-react';
-import {ChatContext} from '../../../state/room';
-import {conditionSummary, findRanked} from '../../../cards/v2helpers';
-import type {PlaceId} from '../../../shared/places';
+import {Clock, Phone, Store, TrainFront, Wallet} from 'lucide-react';
 import {useDetailFrame, useDetailRecord} from '../detailContext';
 import {Line, MoreButton, PlaceSection} from '../parts';
 import {MenuSection} from '../sections/menu';
@@ -37,10 +32,7 @@ const HEADER_PHOTOS = 5;
 /** 탭 줄 위의 머리 부분입니다(이름, 분류·별점·리뷰, 영업 상태, 핵심 4액션, 모임 조건 요약). */
 export function HomeHeader() {
   const record = useDetailRecord();
-  const {goTab, placeId} = useDetailFrame();
-  const chat = use(ChatContext);
-  const ranked = chat ? findRanked(chat.room, chat.me, placeId as PlaceId)?.item : undefined;
-  const cond = chat && ranked ? conditionSummary(chat.room, ranked) : null;
+  const {goTab} = useDetailFrame();
   const photos = photosOf(record, ['food', 'interior', 'exterior']).slice(0, HEADER_PHOTOS);
   return (
     <VStack>
@@ -55,34 +47,6 @@ export function HomeHeader() {
           hasPlusBadge: false,
         }}
         onReserve={() => goTab('booking')}
-        contextBanner={
-          cond ? (
-            <VStack style={{paddingInline: 'var(--pa-page-inset)'}}>
-              <HStack
-                gap={2}
-                vAlign="center"
-                paddingBlock={3}
-                paddingInline={3}
-                style={{
-                  borderRadius: 'var(--pa-radius-notice)',
-                  backgroundColor: 'var(--color-background-muted)',
-                }}>
-                {cond.allMet ? (
-                  <Icon icon={CheckCircle2} size="sm" style={{color: 'var(--pa-color-positive)', flexShrink: 0}} />
-                ) : (
-                  <Icon icon={AlertTriangle} size="sm" style={{color: 'var(--color-text-warning)', flexShrink: 0}} />
-                )}
-                <Text size="sm" weight="bold" style={{flex: 1, minWidth: 0, wordBreak: 'keep-all'}}>
-                  {cond.allMet
-                    ? `${cond.fraction} · 세 분 조건에 모두 맞아요`
-                    : cond.warnings > 0
-                      ? `${cond.fraction} · 미리 알아둘 점 ${cond.warnings}개`
-                      : cond.fraction}
-                </Text>
-              </HStack>
-            </VStack>
-          ) : undefined
-        }
       />
     </VStack>
   );

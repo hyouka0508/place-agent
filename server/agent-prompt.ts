@@ -65,9 +65,9 @@ export type Reply = z.infer<typeof replySchema>;
  */
 export const BUTTON = {
   /** src/cards/ConditionChat.tsx: 조건을 다 고른 뒤 */
-  sendConditions: '공개 조건 보내기',
-  /** src/cards/ConditionChat.tsx: 조건 하나를 친구에게 숨기기 */
-  hideCondition: '이 조건은 나만 보기',
+  sendConditions: '조건 보내기',
+  /** src/cards/ConditionChat.tsx: 친구에게 보일 조건을 켜고 끄는 시트 */
+  hideCondition: '친구에게 알려 줄 것',
   /** src/cards/RecommendCards.tsx 조건 모음 카드 */
   recommendRegionFirst: '식당 추천받기',
   recommendEarly: '먼저 추천받기',
@@ -78,23 +78,24 @@ export const BUTTON = {
   otherRegion: '다른 지역 보기',
   /** src/cards/RecommendCards.tsx 후보 카드 */
   more: '추가 후보 받기',
-  reasons: '추천 근거',
+  reasons: '제외된 조건',
   detail: '상세보기',
   exclude: '이 후보 빼기',
   /** src/cards/RecommendCards.tsx VoteStartButton(앞에 '후보 N곳') */
   startVoteSuffix: '비교하고 투표하기',
   /** src/cards/VoteCards.tsx */
   vote: '투표하기',
-  finishVoteSuffix: '투표 완료하기',
+  /** 앞에 'N곳에' */
+  finishVoteSuffix: '투표하기',
   changeVote: '투표 바꾸기',
   chooseFinal: '정하기',
   book: '예약하기',
   /** src/cards/FriendCards.tsx 서연 요청 카드(1판 흐름) */
   keepCandidates: '지금 후보 유지',
   /** src/cards/BookingCards.tsx */
-  agreeBooking: '네, 동의합니다',
+  agreeBooking: '예약 신청하기',
   changeBooking: '예약 변경',
-  pickerDone: '선택 완료',
+  pickerDone: '이대로 바꾸기',
   bookingDetail: '예약 내역 보기',
   /** src/pages/ChatScreen.tsx 예약 확정 뒤 아래 버튼 */
   survey: '사후 설문 참여하기',
@@ -205,7 +206,7 @@ function conditionsText(room: Room, id: UserId): string {
       `예산 ${budgetText(c.budget)}`,
       `먹고 싶은 것 ${c.foods.join('·') || '상관없음'}`,
       `빼고 싶은 것 ${c.avoid.join('·') || '없음'}`,
-      mine.length ? `나만 보기로 정한 것 ${mine.join('·')}` : '',
+      mine.length ? `친구에게 알리지 않은 것 ${mine.join('·')}` : '',
     ]
       .filter(Boolean)
       .join(', ');
@@ -381,7 +382,7 @@ export function stageText(room: Room): string {
   const area = room.hub ? HUBS[room.hub].area : undefined;
   if (!room.meeting) return '아직 모임을 만들지 않았다.';
   if (me.cond !== 'submitted') {
-    return `주최자가 채팅의 조건 카드에서 이번 모임 조건(${['start', 'transport', 'budget', 'foods', 'avoid'].map((k) => CONDITION_LABEL[k as keyof typeof CONDITION_LABEL]).join(', ')})을 고르는 중이다. 다 고르고 ${quote(BUTTON.sendConditions)}를 누르면 세 사람의 이동 시간을 견줘 만날 지역을 제안한다. 친구에게 숨기고 싶은 조건은 ${quote(BUTTON.hideCondition)}로 정할 수 있다.`;
+    return `주최자가 채팅의 조건 카드에서 이번 모임 조건(${['start', 'transport', 'budget', 'foods', 'avoid'].map((k) => CONDITION_LABEL[k as keyof typeof CONDITION_LABEL]).join(', ')})을 고르는 중이다. 다 고르고 ${quote(BUTTON.sendConditions)}를 누르면 세 사람의 이동 시간을 견줘 만날 지역을 제안한다. 예산, 먹고 싶은 것, 빼고 싶은 것은 처음에 친구에게 보이지 않고, ${quote(BUTTON.hideCondition)}에서 켠 것만 친구에게 보인다.`;
   }
   if (room.recommend === 'none') {
     if (room.regionFirst && area) {
@@ -402,16 +403,16 @@ export function stageText(room: Room): string {
     const status = room.reservation?.status;
     if (!status) return `최종 장소를 정했다. 최종 장소 카드의 ${quote(BUTTON.book)}를 누르면 예약 내용을 확인한다.`;
     if (status === 'draft') {
-      return `예약 확인 카드를 보여 줬다. ${quote(BUTTON.agreeBooking)}를 누르면 예약을 요청한다. 날짜, 시간, 인원, 요청 사항은 ${quote(BUTTON.changeBooking)}에서 바꾸고 ${quote(BUTTON.pickerDone)}를 누른다.`;
+      return `예약 확인 카드를 보여 줬다. 개인정보 제공에 동의한 뒤 ${quote(BUTTON.agreeBooking)}를 누르면 예약을 신청한다. 날짜, 시간, 인원, 요청 사항은 ${quote(BUTTON.changeBooking)}에서 바꾸고 ${quote(BUTTON.pickerDone)}를 누른다.`;
     }
     if (status === 'requested') return '예약을 요청했고 가게가 확인하는 중이다. 곧 확정된다.';
     return `예약이 확정됐고 민지 님, 서연 님에게도 알렸다. 예약 내용은 ${quote(BUTTON.bookingDetail)}에서 다시 볼 수 있다. 화면 아래 ${quote(BUTTON.survey)}를 누르면 설문으로 이어진다.`;
   }
-  if (isDeciding(room)) return `투표가 끝났다. 투표 결과 카드에서 원하는 곳의 ${quote(BUTTON.chooseFinal)}를 누르면 최종 장소가 된다. 최종 결정은 주최자가 한다.`;
+  if (isDeciding(room)) return `투표가 끝났다. 투표 결과 카드에서 원하는 곳의 ${quote(BUTTON.chooseFinal)} 버튼을 누르면 최종 장소가 된다. 최종 결정은 주최자가 한다.`;
   if (room.voting === 'open') {
     return me.voteDone
       ? `주최자는 투표를 마쳤고 친구들의 투표를 기다리는 중이다. 고른 곳을 바꾸려면 ${quote(BUTTON.changeVote)}를 누른다.`
-      : `투표 중이다. 후보마다 ${quote(BUTTON.vote)}로 여러 곳을 고른 뒤 화면 아래 ${quote(`N곳 ${BUTTON.finishVoteSuffix}`)}를 누른다.`;
+      : `투표 중이다. 후보 왼쪽 원을 눌러 여러 곳을 고른 뒤 화면 아래 ${quote(`N곳에 ${BUTTON.finishVoteSuffix}`)}를 누른다.`;
   }
   if (room.recommend === 'provisional') {
     return '서연 님 조건이 아직 없어 두 사람 조건으로 먼저 고른 후보를 보여 줬다. 서연 님 조건이 곧 도착하면 후보를 다시 정리하고, 그 뒤에 투표할 수 있다.';
@@ -420,7 +421,7 @@ export function stageText(room: Room): string {
     return `서연 님이 '${room.request.text ?? ''}'라고 요청했다. 친구 요청 카드에서 ${quote(BUTTON.keepCandidates)} 또는 ${quote(room.request.variant === 'region' ? BUTTON.otherRegion : BUTTON.more)}로 먼저 답해야 투표를 시작할 수 있다.`;
   }
   const count = currentPlaces(room).length;
-  return `${area ?? ''}에서 세 사람 조건에 맞는 후보 ${count}곳을 보여 줬다. 화면 아래 ${quote(`후보 ${count}곳 ${BUTTON.startVoteSuffix}`)}를 누르면 투표를 시작한다. 후보 카드의 ${quote(BUTTON.more)}로 후보를 더 받고, ${quote(BUTTON.reasons)}에서 조건별로 맞는지, ${quote(BUTTON.detail)}에서 가게 정보를 볼 수 있다. 빼고 싶은 후보는 ${quote(BUTTON.exclude)}로 뺀다.`;
+  return `${area ?? ''}에서 세 사람 조건에 맞는 후보 ${count}곳을 보여 줬다. ${quote(`후보 ${count}곳 ${BUTTON.startVoteSuffix}`)}를 누르면 투표를 시작한다. ${quote(BUTTON.more)}로 후보를 더 받고, 후보 사진이나 이름을 누르면 가게 정보를, ${quote(BUTTON.reasons)}에서 조건별로 맞는지 볼 수 있다. 빼고 싶은 후보는 ${quote(BUTTON.reasons)}의 ${quote(BUTTON.exclude)}로 뺀다.`;
 }
 
 /** 지금 상황(이 방의 사실)입니다. 응답자가 이미 본 것만 넣습니다. */

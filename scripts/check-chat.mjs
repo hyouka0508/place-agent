@@ -170,7 +170,7 @@ try {
   {
     const r = await raw(sid);
     const {system} = prompt.buildPrompt(r, r.people.me.feed.at(-1).id);
-    check('조건 단계 지시문: 다음 버튼 안내', system.includes("'공개 조건 보내기'"), system.split('## 지금 단계와 다음 할 일')[1]?.slice(0, 300));
+    check('조건 단계 지시문: 다음 버튼 안내', system.includes("'조건 보내기'"), system.split('## 지금 단계와 다음 할 일')[1]?.slice(0, 300));
   }
 
   room = await post(sid, {type: 'setConditions', conditions: {start: 'jamsil', transport: 'transit', budget: '2~3만원', foods: ['국물'], avoid: ['날것'], hidden: []}});
@@ -337,7 +337,7 @@ try {
     room = await post(sid, {type: 'startReservation', where: 'final_card'});
     r = await raw(sid);
     ({system} = prompt.buildPrompt(r, r.people.me.feed.at(-1).id));
-    check('예약 확인 단계 지시문', system.includes('## 최종 장소와 예약') && system.includes("'네, 동의합니다'") && system.includes('예약 내용 확인 중'), system.split('## 최종 장소와 예약')[1]?.slice(0, 300));
+    check('예약 확인 단계 지시문', system.includes('## 최종 장소와 예약') && system.includes("'예약 신청하기'") && system.includes('예약 내용 확인 중'), system.split('## 최종 장소와 예약')[1]?.slice(0, 300));
   }
 } catch (error) {
   failed += 1;

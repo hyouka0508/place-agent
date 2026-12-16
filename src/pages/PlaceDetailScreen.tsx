@@ -24,6 +24,7 @@ import {ChevronLeft, Share} from 'lucide-react';
 import {glassSurfaceStyle} from '../design/glassStyle';
 import {useReducedTransparency} from '../design/useReducedTransparency';
 import {getPlaceDetail, type PlaceDetail, type PlaceDetailKey} from './placeDetail';
+import {DetailCta} from './placeDetail/DetailCta';
 import {DetailFrameContext, type DetailFrame} from './placeDetail/detailContext';
 import {PlaceFooter} from './placeDetail/parts';
 import {PhotoViewer} from './placeDetail/PhotoViewer';
@@ -40,6 +41,8 @@ const TAB_BAR: CSSProperties = {
 };
 const TITLE: CSSProperties = {flex: '1 1 0', minWidth: 0, color: 'var(--pa-place-text)'};
 
+/** 탭 줄이 위아래로 옮겨 가는 시간과 움직임입니다. */
+const BAR_MOVE: KeyframeAnimationOptions = {duration: 340, easing: 'cubic-bezier(0.4, 0, 0.1, 1)'};
 /** 밑줄이 옆 탭으로 미끄러지는 시간과 움직임입니다. */
 const SLIDE: KeyframeAnimationOptions = {duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)'};
 
@@ -89,9 +92,11 @@ function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: Pl
   const scrollRef = useRef<HTMLElement>(null);
   const tabBarRef = useRef<HTMLElement>(null);
   const lastIndicator = useRef<DOMRect | null>(null);
+  const lastBarTop = useRef<number | null>(null);
 
   const changeTab = (key: string) => {
     lastIndicator.current = indicatorOf(tabBarRef.current, tab.key)?.getBoundingClientRect() ?? null;
+    lastBarTop.current = tabBarRef.current?.getBoundingClientRect().top ?? null;
     setPastPhoto(false);
     setTabKey(key);
     scrollRef.current?.scrollTo({top: 0});
@@ -99,9 +104,17 @@ function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: Pl
 
   useLayoutEffect(() => {
     const from = lastIndicator.current;
+    const fromTop = lastBarTop.current;
     lastIndicator.current = null;
-    const indicator = indicatorOf(tabBarRef.current, tab.key);
+    lastBarTop.current = null;
+    const bar = tabBarRef.current;
+    const indicator = indicatorOf(bar, tab.key);
     if (!from || !indicator || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // 가게 사진은 홈 탭에만 있어서, 탭을 바꾸면 탭 줄이 한 번에 뛰었습니다. 예전 자리에서 새 자리로 이어서 옮깁니다.
+    const moved = bar && fromTop !== null ? fromTop - bar.getBoundingClientRect().top : 0;
+    if (bar && Math.abs(moved) > 1) {
+      for (const part of [bar, bar.nextElementSibling]) part?.animate([{transform: `translateY(${moved}px)`}, {transform: 'none'}], BAR_MOVE);
+    }
     const to = indicator.getBoundingClientRect();
     if (!to.width) return;
     indicator.animate(
@@ -163,6 +176,7 @@ function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: Pl
             </TabContent>
             <PlaceFooter />
           </VStack>
+          <DetailCta tab={tab.key} />
         </VStack>
       </PhotoViewer>
     </DetailFrameContext>
