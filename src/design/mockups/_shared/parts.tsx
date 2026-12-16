@@ -277,7 +277,7 @@ export function PeopleTally({items, unit = '명'}: {items: TallyItem[]; unit?: s
 export function InfoRow({label, value, icon, isPressable, valueTone = 'primary', lead}: {label: ReactNode; value: ReactNode; icon?: AppIconName; isPressable?: boolean; valueTone?: Tone; lead?: ReactNode}) {
   return (
     <Row gap="component" align="flex-start" style={{minHeight: isPressable ? 'var(--pa-touch-target)' : undefined, alignItems: isPressable ? 'center' : 'flex-start'}}>
-      {lead}
+      {lead && <T role="body"><span style={{display: 'inline-flex', verticalAlign: 'middle'}}>{lead}</span></T>}
       <Row gap="text" style={{flexShrink: 0}}>
         {icon && <AppIcon name={icon} size="sm" tone="secondary" />}
         <T role="body" tone="secondary" isMultiline>{label}</T>
