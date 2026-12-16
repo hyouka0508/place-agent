@@ -125,6 +125,7 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>화면 시안 비교</title>
+<meta name="claude:search" content="모바일 앱 화면 시안을 묶음별로 비교하는 한 장짜리 페이지예요. 묶음마다 지금 화면과 A·B·C 세 안을 나란히 보고, 추천안과 이유, 세부 변경, 남은 문제를 읽어요. 위쪽에는 먼저 확인할 것과 화면 전체 규칙이 있어요. 디자인 리뷰 보드, 시안 비교표와 비슷해요.">
 <style>
 :root{--text:#191f28;--sub:#4e5968;--dim:#8b95a1;--line:#e5e8eb;--bg:#f2f4f6;--card:#fff;--blue:#3182f6;--red:#e42939;--blueBg:#e8f3ff}
 *{box-sizing:border-box}
