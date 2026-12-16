@@ -14,7 +14,7 @@ import {AgentProgressLine, AgentSays, Btn, Chip, Col, Hairline, InfoRow, MockCar
 import type {Group} from '../types';
 import {Chat, LargeText, Turn} from './_polish';
 
-const PH = '출발지나 예산을 말해 주세요';
+const PH = '출발지나 원하는 조건을 말해 주세요';
 
 /* ---------- 데이터 ---------- */
 
@@ -299,7 +299,7 @@ function ShareRow({hidden}: {hidden: number}) {
   );
 }
 
-function FormC({picked, other, manual, sending, failed, otherStation}: {picked?: boolean; other?: boolean; manual?: boolean; sending?: boolean; failed?: boolean; otherStation?: boolean}) {
+function FormC({picked, other, manual, sending, failed, otherStation, budget = '2만~3만 원'}: {picked?: boolean; other?: boolean; manual?: boolean; sending?: boolean; failed?: boolean; otherStation?: boolean; budget?: string}) {
   return (
     <MockCard>
       <Col gap="block">
@@ -327,9 +327,9 @@ function FormC({picked, other, manual, sending, failed, otherStation}: {picked?:
             <FieldC label="이동 수단"><Chip label="대중교통이 맞아요" isSelected /><Chip label="자동차예요" /></FieldC>
             <FieldC
               label="1인 예산"
-              note={other ? undefined : <Row gap="text"><Logos srcs={C.budget.logos} /><T role="caption" tone="secondary">예약 3번 · 네이버페이 결제에서 찾았어요</T></Row>}
+              note={other || budget !== '2만~3만 원' ? undefined : <Row gap="text"><Logos srcs={C.budget.logos} /><T role="caption" tone="secondary">예약 3번 · 네이버페이 결제에서 찾았어요</T></Row>}
             >
-              <Chip label="2만~3만 원이 맞아요" isSelected={!other} />
+              <Chip label={`${budget}이 맞아요`} isSelected={!other} />
               <Chip label="다르게 할래요" isSelected={other} />
             </FieldC>
             {other && (
@@ -451,6 +451,15 @@ export const group: Group = {
         {label: '출발지 고름 → 보내기 켜짐', render: () => <Chat placeholder={PH}><Turn><FormC picked /></Turn></Chat>},
         {label: '"다른 역"을 누름', render: () => <Chat placeholder={PH}><Turn><FormC otherStation /></Turn></Chat>},
         {label: '"다르게 할래요"를 누름', render: () => <Chat placeholder={PH}><Turn><FormC picked other /></Turn></Chat>},
+        {
+          label: '보내기 전에 말로 바꿈',
+          render: () => (
+            <Chat placeholder={PH}>
+              <Turn><MySays>예산은 3만 원 넘어도 괜찮아</MySays></Turn>
+              <Turn><AgentSays>조건 카드의 예산을 말씀하신 대로 바꿨어요. 맞는지 확인하고 조건 보내기를 눌러 주세요.</AgentSays><FormC picked budget="3만~5만 원" /></Turn>
+            </Chat>
+          ),
+        },
         {label: '친구에게 알려 줄 것(시트)', render: () => <Chat placeholder={PH} overlay={<ShareSheetC />}><Turn><FormC picked /></Turn></Chat>},
         {label: '보낸 뒤(예산·먹고 싶은 것을 켠 경우)', render: () => <Chat placeholder={PH}>{intro}<Turn>{agent}<SubmittedC /></Turn>{after}</Chat>},
         {
@@ -497,6 +506,7 @@ export const group: Group = {
     '나만 보기 표시: EyeOff 아이콘 → 자물쇠 16 선 모양(AppIcon lock) + 읽어 주는 이름 "나만 보기"',
     '보내기: "공개 조건 보내기"/"<빠진 것> 선택하기" → "조건 보내기" 하나(카드 안이라 md). 빠진 게 있으면 비활성, 무엇이 빠졌는지는 질문 문장이 말해요',
     '보낸 뒤: 같은 카드가 그대로 남음 → G4 보낸 뒤 줄과 같은 모양: 체크 20(초록, 채움) + "조건을 보냈어요"(label 16 굵게) + "고치기"(글 버튼) 아래 값 줄 다섯 개(InfoRow, 이름 왼쪽·값 오른쪽 굵게, 줄 사이 8). 나만 보기 값 뒤에 자물쇠 16',
+    '보내기 전에 말로 바꿈(새로): 그린이 말 "…맞는지 확인하고 공개 조건 보내기를 눌러 주세요" → "…맞는지 확인하고 조건 보내기를 눌러 주세요"(버튼 이름만 바꿈, 12월 16일 문구 결정). 카드의 예산 칩이 "3만~5만 원이 맞아요"로 바뀌고 출처 줄은 숨겨요',
     '말로 바꿈: 카드 위 문단 "조건 카드의 …을 말씀하신 대로 바꿨어요" → 같은 보낸 뒤 줄("예산을 바꿨어요" + 1인 예산 3만~5만 원) + 말 한 줄 "예산을 1인 3만~5만 원으로 바꿨어요. 다른 조건은 그대로예요."(G4와 같은 말투)',
     '조건이 아닌 말: 3문장 안내(조건 다섯 개 나열 + 예시 따옴표) → "지금은 내 조건만 바꿀 수 있어요. 이렇게 말해 보세요." + 예시 칩 3개',
     '보내는 중(새로): 보내기 버튼 비활성 + 카드 아래 진행 줄 "조건을 보내고 있어요". 보내지 못함(새로): 카드 맨 위 띠 "조건을 보내지 못했어요 / 고른 값은 그대로예요. 다시 보내 주세요." + 버튼 "다시 보내기"',
@@ -507,11 +517,11 @@ export const group: Group = {
     '200% 글자(새로): 보낸 뒤 줄이 넘침 없이 두 줄로 내려가요(320·375·402·430 점검 지적 0)',
   ],
   remaining: [
-    'C의 칩 문구("대중교통이 맞아요")와 "조건 보내기"는 chatButtons.ts와 server/agent-prompt.ts의 조건 단계 버튼·안내를 같이 바꿔야 실제 화면이 바뀌어요(문구 후보로 올림)',
+    '문구 결정(12월 16일, 모두 추천대로): 보내기 버튼 "조건 보내기", 기록 값 확인 칩 "대중교통이 맞아요", 입력창 "출발지나 원하는 조건을 말해 주세요"(지금 앱 글). 앱에 반영하려면 ConditionChat.tsx 버튼(273줄)과 그린이 말(139줄 "공개 조건 보내기를 눌러 주세요"), server/agent-prompt.ts의 BUTTON.sendConditions와 조건 단계 안내(384줄, "나만 보기" 버튼 대신 "친구에게 알려 줄 것")를 같이 바꿔야 해요',
     '"친구에게 알려 줄 것"의 처음 값은 모두 끔(12월 16일 결정). 지금 앱은 모두 공개가 기본이라 ConditionChat의 기본값과 서버의 공개 조건 처리를 같이 바꿔야 해요',
     '"보낸 뒤" 상태는 재원 님이 예산·먹고 싶은 것을 켠 경우예요(G6에서 재원 님 예산·음식이 표에 보이는 흐름과 맞춤). 모두 꺼 둔 채 보내면 세 줄에 자물쇠가 붙어요',
     '금액은 "2만~3만 원"(12월 16일 결정). 앱 BUDGET_OPTIONS 값("2~3만원")과 서버 문구를 같이 바꿔야 해요',
-    '입력창 자리 글: 시안 "출발지나 예산을 말해 주세요"(G4와 같음) / 앱 "출발지나 원하는 조건을 말해 주세요" 중 하나로 맞춰야 해요(문구 후보로 올림)',
+    '입력창 자리 글은 앱 글 "출발지나 원하는 조건을 말해 주세요"로 정했어요. G4 시안은 아직 "출발지나 예산을 말해 주세요"라 통합 때 같이 맞춰야 해요',
     '켜고 끄기(Switch)는 이 파일에만 있어요. 다른 묶음에서도 쓰면 _shared로 옮겨요(통합 담당과 정함)',
     '출발지 칩은 HOST_ORIGINS 여섯 곳 중 셋 + "다른 역"만 보여요. 어떤 셋을 보일지(최근 출발지, 가까운 역)는 정해야 해요',
     'C 칩이 320px에서 두 줄로 내려가요(빼고 싶은 것 세 칩). 넘침은 없지만 줄바꿈 자리는 UT로 봐야 해요',

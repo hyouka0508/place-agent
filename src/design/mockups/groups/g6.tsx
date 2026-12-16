@@ -8,7 +8,7 @@ import type {ReactNode} from 'react';
 import {AppIcon, LiquidGlass, type AppIconName} from '../../index';
 import {CANDIDATES} from '../_fixtures/data';
 import {josa} from '../_shared/candidate';
-import {AgentSays, Avatar, Btn, Col, Face, Hairline, InfoRow, MockCard, Row, SheetFrame, SP, StatusBand, T, Tag, TextBtn, type Who} from '../_shared/parts';
+import {AgentSays, Avatar, Btn, Col, ConditionCount, Face, Hairline, InfoRow, MockCard, Row, SheetFrame, SP, StatusBand, T, Tag, TextBtn, type Who} from '../_shared/parts';
 import type {Group} from '../types';
 import {Chat, IconLine, LargeText, Turn} from './_polish';
 
@@ -30,7 +30,7 @@ const Pair = ({left, right}: {left: ReactNode; right: ReactNode}) => (
 /* ---------- 데이터 ---------- */
 
 type Item = {v: string; who: Who[]};
-type CondRow = {icon: AppIconName; label: string; items: Item[]};
+type CondRow = {icon: AppIconName; label: string; items: Item[]; isDiff?: boolean};
 
 function rows(all: boolean, long?: boolean): CondRow[] {
   const s = (w: Who[]) => (all ? w : w.filter((x) => x !== 'seoyeon'));
@@ -42,6 +42,7 @@ function rows(all: boolean, long?: boolean): CondRow[] {
     {
       icon: 'restaurant',
       label: '먹고 싶은 것',
+      isDiff: all,
       items: keep(long
         ? [{v: '한식·고기·국물·면', who: ['me']}, {v: '국물·중식·술자리', who: ['minji']}, {v: '회·해산물·일식', who: ['seoyeon']}]
         : [{v: '한식·고기', who: ['me']}, {v: '국물', who: ['minji']}, {v: '회·해산물', who: ['seoyeon']}]),
@@ -125,8 +126,9 @@ function Matrix({data}: {data: CondRow[]}) {
       {data.map((r) => (
         <Row key={r.label} gap="component" align="flex-start" style={{flexWrap: 'wrap', rowGap: SP.text}}>
           <Row gap="text" style={{width: 100, flexShrink: 0, minHeight: 24}}>
-            <AppIcon name={r.icon} size="sm" tone="secondary" isFilled={false} />
-            <T role="caption" tone="secondary">{r.label}</T>
+            {/* 서로 다른 줄은 주황 느낌표 16(정한 것 14). 파랑은 고름·누르는 것에만 써요. */}
+            {r.isDiff ? <AppIcon name="warning" size="sm" tone="caution" label="서로 달라요" /> : <AppIcon name={r.icon} size="sm" tone="secondary" isFilled={false} />}
+            <T role="caption" weight={r.isDiff ? 'bold' : undefined} tone={r.isDiff ? 'caution' : 'secondary'}>{r.label}</T>
           </Row>
           {/* 좁거나 글자가 크면 값 줄이 이름 아래로 내려가요(넘침 없이). */}
           <Row gap="chips" style={{flex: '1 1 168px', minWidth: 0, flexWrap: 'wrap', rowGap: SP.text}}>
@@ -145,7 +147,15 @@ function Legend({waiting}: {waiting?: boolean}) {
         const isWaiting = waiting && w === 'seoyeon';
         return (
           <Row key={w} gap="text">
-            <Avatar who={w} letter={LETTER[w]} isWaiting={isWaiting} isDone={!isWaiting} />
+            <span style={{position: 'relative', display: 'inline-flex'}}>
+              <Avatar who={w} letter={LETTER[w]} isWaiting={isWaiting} />
+              {/* 보냄은 초록 체크(정한 것 14). 공통 Avatar의 isDone은 아직 파랑이라 여기서만 따로 그려요. */}
+              {!isWaiting && (
+                <span style={{position: 'absolute', right: -3, bottom: -3, width: 14, height: 14, borderRadius: 14, backgroundColor: 'var(--pa-color-positive)', border: '2px solid var(--color-background-surface, #fff)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}>
+                  <AppIcon name="check" size="xs" tone="onAccent" isFilled label="조건 보냄" />
+                </span>
+              )}
+            </span>
             <T role="caption" weight="bold" tone={isWaiting ? 'secondary' : 'primary'} style={{whiteSpace: 'nowrap'}}>{w === 'me' ? '나' : NAME[w]}</T>
           </Row>
         );
@@ -158,14 +168,16 @@ function CardB({waiting, long}: {waiting?: boolean; long?: boolean}) {
   return (
     <MockCard>
       <Col gap="block">
-        <StatusBand
-          hasRule={false}
-          result={waiting ? '두 분 조건으로 먼저 볼 수 있어요' : '먹고 싶은 것만 서로 달라요'}
-          guide={waiting ? '서연 님 조건이 오면 이 표에 더해져요' : '세 분 조건으로 만날 지역부터 골라 드릴게요'}
-          isUrgent={waiting}
-        >
+        <Col gap="component">
           <Legend waiting={waiting} />
-        </StatusBand>
+          <Row gap="chips" align="flex-start">
+            {!waiting && <AppIcon name="warning" size="sm" tone="caution" style={{marginTop: 3}} />}
+            <Col gap="tight" style={{flex: 1}}>
+              <T role="label" weight="bold" tone={waiting ? 'primary' : 'caution'} as="p">{waiting ? '두 분 조건으로 먼저 볼 수 있어요' : '먹고 싶은 것만 서로 달라요'}</T>
+              <T role="body" tone="secondary" isMultiline as="p">{waiting ? '서연 님 조건이 오면 이 표에 더해져요' : '세 분 조건으로 만날 지역부터 골라 드릴게요'}</T>
+            </Col>
+          </Row>
+        </Col>
         <Hairline />
         <Matrix data={rows(!waiting, long)} />
         <Row gap="chips" align="flex-start"><span style={{marginTop: 3, display: 'inline-flex'}}><Lock /></span><T role="body" tone="secondary" isMultiline as="p">비공개 조건 {waiting ? 2 : 3}개는 내용 없이 추천에만 써요.</T></Row>
@@ -219,7 +231,7 @@ function ReasonSheetB({mine}: {mine?: boolean}) {
         <Segmented mine={mine} />
         {mine ? (
           <Col gap="component">
-            <Row gap="chips"><AppIcon name="checkCircle" size="md" tone="positive" isFilled /><T role="label" weight="bold">내 조건 3개 중 3개 충족</T></Row>
+            <ConditionCount ok={3} total={3} />
             <Col gap="chips">
               <InfoRow icon="won" label="예산" value="1인 2만~3만 원" />
               <InfoRow icon="restaurant" label="먹고 싶은 것" value="한식·고기" />
@@ -228,9 +240,8 @@ function ReasonSheetB({mine}: {mine?: boolean}) {
           </Col>
         ) : (
           <>
-            <T role="label" weight="bold" as="p">조건 {total}개 중 {yu.ok}개 충족 · 미리 알아둘 점 {yu.diffs.length}개</T>
-            <Col gap="chips">
-              <T role="caption" weight="bold" tone="secondary" as="h3">미리 알아둘 점</T>
+            <Col gap="component">
+              <ConditionCount ok={yu.ok} total={total} notes={yu.diffs.length} />
               {yu.diffs.map((d) => <IconLine key={d} icon="info" tone="primary">{d}</IconLine>)}
             </Col>
             <Hairline />
@@ -357,15 +368,15 @@ export const group: Group = {
   ],
   details: [
     '구조(지금 → B): 사람별 줄(얼굴 + 이름 + 값을 " · "로 이은 한 줄) → 조건별 표(왼쪽 아이콘 16 + 이름 caption 13 칸 100, 오른쪽 값 label 16 굵게, 값마다 고른 사람 얼굴 20). 같은 값은 얼굴 두 개를 겹쳐(흰 테두리 2) 한 번만 보여요. 좁거나 글자가 크면 값이 이름 아래 줄로 내려가요',
-    '맨 위: 제목 "모인 조건" + "3명 중 2명이 조건을 보냈어요" → 얼굴 28 세 개 범례(보냄은 파란 체크, 고르는 중은 점선 원) + 결과 줄 + 가이드 줄',
+    '맨 위: 제목 "모인 조건" + "3명 중 2명이 조건을 보냈어요" → 얼굴 28 세 개 범례(보냄은 초록 체크, 고르는 중은 점선 원) + 결과 줄 + 가이드 줄. 서로 다른 점이 있으면 결과 줄 앞에 주황 느낌표 16 + 주황 굵은 글 "먹고 싶은 것만 서로 달라요", 표의 그 줄 이름도 주황 느낌표 16 + 주황 굵게(정한 것 14, 파랑은 고름·누르는 것에만). 기다리는 중의 파란 점은 뺐어요',
     '결과 줄: 그린이 말("세 분의 조건이 모두 모였어요.", 앱 글)을 카드가 되풀이하던 것 → 카드는 새 정보 "먹고 싶은 것만 서로 달라요" / "세 분 조건으로 만날 지역부터 골라 드릴게요". 기다리는 중은 "두 분 조건으로 먼저 볼 수 있어요" / "서연 님 조건이 오면 이 표에 더해져요"',
     '상태 칩 "완료/대기" → 얼굴 아래 체크와 점선으로 대신',
     '비공개: 사람 줄마다 "비공개 1개" → 표 아래 안내 줄 하나(자물쇠 16 선 모양 + body "비공개 조건 3개는 내용 없이 추천에만 써요.")',
     '버튼: secondary "기다리기" + primary "먼저 추천받기"(지금과 같은 말) → 같은 너비 두 칸(간격 8). 모두 모이면 "추천받기" 하나',
-    '조건 비교 시트(제목은 앱 그대로 "유성옥 · 조건 비교"): 회색 상자 한 덩어리 → 누구 기준 두 칸 → 요약 한 줄 "조건 9개 중 7개 충족 · 미리 알아둘 점 2개"(label 16 굵게, G9 최종 카드와 같은 말) → "미리 알아둘 점" 줄 두 개 → 충족한 조건 7개는 접어 둠',
+    '조건 비교 시트(제목은 앱 그대로 "유성옥 · 조건 비교"): 회색 상자 한 덩어리 → 누구 기준 두 칸 → 공통 ConditionCount(초록 "조건 7/9" · 주황 느낌표 "미리 알아둘 점 2개", G9 최종 카드와 같은 표기·색) → 알아둘 점 줄 두 개 → 충족한 조건 7개는 접어 둠',
     '미리 알아둘 점 줄: Tossface 그림 + 조건 + 이름 / 1차 시안의 회색 타일·점·"안 맞아요/확인 필요" → G9와 같은 안내 줄(정보 아이콘 16 + body "서연 님은 회·해산물을 원했어요. 이곳은 돼지국밥집이에요.", "서연 님 비공개 조건 1개는 확인이 필요해요."). 맞아요·확인 필요·안 맞아요 점 세 개는 없앴어요',
     '누구 기준 두 칸: 높이 32·글자 13/17.6 → 칸 높이 40 + 누르는 영역 44, 글자 caption 13/18, "세 분 모두 | 내 조건만"',
-    '내 조건만: "맞지 않는 조건이 없어요" → 체크 20 + "내 조건 3개 중 3개 충족" + 값 줄 세 개(InfoRow, 나만 보기 값 뒤 자물쇠)',
+    '내 조건만: "맞지 않는 조건이 없어요" → ConditionCount "조건 3/3"(모두 충족, 초록 체크) + 값 줄 세 개(InfoRow, 나만 보기 값 뒤 자물쇠)',
     '시트 아래 버튼: "확인했어요"(lg) + 글 버튼 "이 후보 빼기" → 같은 너비 두 칸 lg(회색 "이 후보 빼기" + 파랑 "확인했어요") + 위에 caption "빼도 대화에서 바로 되돌릴 수 있어요"',
     '후보를 뺀 뒤: 안내 없음 → 흰 유리 알약(높이 48, 입력창 위 12) + 체크 16 "유성옥을 후보에서 뺐어요" + "되돌리기"(누르는 영역 44)',
     '불러오지 못함: 안내 없음 → "모인 조건을 불러오지 못했어요 / 보낸 조건은 그대로예요. 다시 불러오면 이어서 볼 수 있어요." + "다시 불러오기"',
@@ -382,5 +393,7 @@ export const group: Group = {
     '공통 안내 줄(IconLine)과 값 줄(InfoRow)의 아이콘이 16·채움이에요. 정한 것 13(body 옆 20, 선 모양 기본)에 맞추려면 공통 부품을 바꿔야 해요(통합 담당에게 요청)',
     '카드 결과 줄 "먹고 싶은 것만 서로 달라요"는 모인 값을 비교해 만들어야 해요(지금 앱에 없음). 다른 게 없으면 "세 분 조건이 잘 맞아요", 여럿이면 "출발지와 먹고 싶은 것이 서로 달라요"처럼 써요',
     'C의 "그래서 …로 찾을게요" 문장은 지금 서버가 만들지 않아요',
+    '범례의 보냄 체크는 이 파일에서 초록으로 따로 그렸어요. 공통 Avatar의 isDone이 아직 파랑(--color-accent)이라, 공통을 초록으로 바꾸면 여기 따로 그린 것을 지워요(통합 담당에게 요청)',
+    '시트 제목은 앱 글 "유성옥 · 조건 비교" 그대로 정했어요(12월 16일, 재원 님 "모두 추천대로")',
   ],
 };
