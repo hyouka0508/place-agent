@@ -91,6 +91,7 @@
 
 2026-12-16 사용자 요청으로, 어느 컴퓨터나 에이전트가 작업해도 같은 품질이 나오도록 디자인 기준과 레퍼런스를 `docs/design/`에 모았습니다. 디자인을 바꾸는 작업은 이 절을 따릅니다.
 
+- **처음이면**: 저장소 맨 위 `START-HERE.md`와 `docs/design/user-voice.md`(재원 님 말씀 원문과 취향 규칙), `docs/design/HANDOFF.md`부터 읽습니다.
 - **읽는 순서**: `docs/design/principles.md`(사용자가 정한 기획·디자인 공통 작업 원칙) → `docs/design/decisions.md`(정한 것, 팀이 정할 것) → 일에 맞는 `docs/design/foundation/*.md` → `docs/design/references/README.md`의 그 화면 절. 입구는 `docs/design/README.md`입니다.
 - **스킬**: Claude Code는 `.claude/skills/place-design/`을 먼저 불러옵니다. 외부 디자인 스킬(impeccable, ui-ux-pro-max, taste-skill, frontend-design, webapp-testing, toss-design, toss-ux-writing)은 `docs/design/skills/`에 라이선스와 함께 두었고, 자동으로 불리지 않습니다. 작업마다 읽을 파일은 `docs/design/skills/GUIDE.md`에 있습니다. 그 안의 스크립트와 훅은 실행하지 않습니다.
 - **기반 부품**: 토큰은 `placeTheme.ts`의 `--pa-space-*`, `--pa-text-*`, `--pa-icon-*`, `--pa-shadow-*`, `--pa-duration-*`, `--pa-ease-*`, `--pa-lg-*`입니다. 아이콘은 `src/design`의 `AppIcon`(SEED 아이콘 `@karrotmarket/react-monochrome-icon`, Apache-2.0)이고, 리퀴드 글라스는 `LiquidGlass`, `GlassIconButton`, `GlassButtonGroup`입니다. 유리는 내용 위에 떠 있는 조작부에만 씁니다. 부품을 늘어놓은 개발용 화면은 `foundation.html`이고 배포에 들어가지 않습니다.

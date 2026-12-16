@@ -10,14 +10,14 @@ place-agent(친구 셋이 만날 지역·식당을 그린이와 정하고 예약
   - `mockups-compare.html`: 묶음마다 지금 화면 + A·B·C 세 안 + 세부 변경 + 남은 문제
   - 둘 다 서버 없이 열리는 한 파일이고, 사진이 안에 들어 있습니다.
 - **움직이는 흐름:** `npm run dev` 뒤 `http://localhost:5173/mockups.html#/flow`에서 고른 안을 눌러 가며 이어 볼 수 있습니다(햄버거는 버드처럼 대화 화면이 오른쪽으로 밀려나며 뒤에서 메뉴가 나옵니다). `#/motion` 탭에는 누르기·시트·서랍·토스트·펼치기·선택·지도 핀·투표·헤더 유리·보내기·화면 전환 견본 11개가 있습니다. 따로 배포하려면 `npx vite build --config vite.mockups.config.ts --outDir <폴더>`로 mockups.html만 만듭니다(배포는 재원 님이 합니다).
-- **시작 화면 D안(새 안):** 재원 님이 버드 피그마를 보고 따로 부탁한 안입니다. `npm run dev` 뒤 `mockups.html#/g20/D`(시작 화면), `#/g20/D/1`(눌러 보기: 보낼 때마다 조건→지역→식당→투표→예약), `#/g20/D/2~5`(반응·작업 중·끝남·대화 대기). 규칙은 [decisions.md](decisions.md) 16, 그림은 `research/mockups-images/design-mockups/start/round2/g20-D-*`.
+- **시작 화면 D안(새 안):** 재원 님이 버드 피그마를 보고 따로 부탁한 안입니다. `npm run dev` 뒤 `mockups.html#/g20/D`(시작 화면), `#/g20/D/1`(눌러 보기: 보낼 때마다 조건→지역→식당→투표→예약), `#/g20/D/2~5`(반응·작업 중·끝남·대화 대기). 규칙은 [decisions.md](decisions.md) 16, 그림은 `research/mockups-images/start/round2/g20-D*.webp`(zip 안).
 - **코드:** GitHub `hyouka0508/place-agent`의 `design/mockups` 가지. main과 배포 사이트에는 아무것도 넣지 않았습니다.
 - **다음 할 일:** 고른 안을 실제 앱 화면(`src/cards`, `src/pages`)에 옮기기. 옮기기 전에 9장의 확인할 점(법무·운영)을 먼저 봅니다.
 
 ## 2. 이어 하는 법
 
 1. 저장소를 받아 `design/mockups` 가지로 갑니다.
-2. 읽는 순서: 이 문서 → [principles.md](principles.md) → [decisions.md](decisions.md)(특히 10~15) → [README.md](README.md)의 기준 문서 표 → 작업할 화면의 [screen-specs.md](screen-specs.md) 절과 [references/README.md](references/README.md) 절.
+2. 읽는 순서: 저장소 맨 위 [START-HERE.md](../../START-HERE.md) → [user-voice.md](user-voice.md)(재원 님 말씀 원문과 취향 규칙) → 이 문서 → [principles.md](principles.md) → [decisions.md](decisions.md)(특히 10~15) → [README.md](README.md)의 기준 문서 표 → 작업할 화면의 [screen-specs.md](screen-specs.md) 절과 [references/README.md](references/README.md) 절.
 3. `npm install` → `npm run dev` → `http://localhost:5173/mockups.html`에서 묶음을 엽니다. 한 장 주소는 `#/g5/C`, 상태는 `#/g5/C/2`입니다.
 4. 시안을 고치면 묶음 파일 하나(`groups/gN.tsx`)만 고칩니다. 공통 모양은 `groups/_polish.tsx`(대화 틀·헤더), `_shared/parts.tsx`(정보 줄·칩·버튼·시트), 고정 값은 `_fixtures/data.ts`에 있습니다.
 5. 점검하고 다시 만듭니다([mockups.md](mockups.md) '찍는 법').
