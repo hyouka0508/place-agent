@@ -7,6 +7,7 @@ import type {CSSProperties, ReactNode} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
+import {uiImages} from '../../../assets';
 import {AppIcon, GlassIconButton, LiquidGlass, type AppIconName} from '../../index';
 
 /* ---------- 글자 역할 ---------- */
@@ -458,14 +459,18 @@ export function GlassHeader({title, right}: {title?: string; right?: AppIconName
   );
 }
 
-/** 유리 입력창(지금 모양: 흰 74%, 알약 48). */
-export function Composer({placeholder}: {placeholder: string}) {
+/**
+ * 유리 입력창(지금 ChatInput과 같은 값): 알약 48, 안쪽 4, 글자 칸 좌우 8(--spacing-2), 글자 16/22,
+ * 자리 글 색 --pa-composer-placeholder, 보내기 버튼은 지금 그림(send-idle/active 32)을 누르는 영역 44 안에.
+ * value가 있으면 쓴 글과 파란 보내기 버튼을 그립니다.
+ */
+export function Composer({placeholder, value, bottom = 'calc(var(--pa-space-gutter) + 24px)'}: {placeholder: string; value?: string; bottom?: string}) {
   return (
-    <div style={{position: 'absolute', insetInline: SP.gutter, bottom: 'calc(var(--pa-space-gutter) + 24px)', zIndex: 3}}>
-      <LiquidGlass tone="regular" shape="pill" elevation="floating" isRow vAlign="center" paddingInline={4} height={48} style={{paddingInlineEnd: 4}}>
-        <span style={{flex: 1, paddingInlineStart: 'var(--pa-space-component)', color: 'var(--pa-color-text-placeholder, #9AA0A9)', fontSize: 'var(--pa-text-label-size)', lineHeight: 'var(--pa-text-label-leading)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{placeholder}</span>
-        <span style={{width: 40, height: 40, borderRadius: 40, backgroundColor: 'var(--pa-color-send-disabled, #B8D4FF)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}>
-          <AppIcon name="sendUp" size="md" tone="onAccent" />
+    <div style={{position: 'absolute', insetInline: SP.gutter, bottom, zIndex: 3}}>
+      <LiquidGlass tone="regular" shape="pill" elevation="floating" isRow vAlign="center" paddingInline={4} height={48} style={{paddingInlineEnd: 2}}>
+        <span style={{flex: 1, minWidth: 0, paddingInline: 'var(--spacing-2)', color: value ? 'var(--pa-color-input-text)' : 'var(--pa-composer-placeholder)', fontSize: 'var(--pa-text-label-size)', lineHeight: 'var(--pa-text-label-leading)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{value || placeholder}</span>
+        <span role="button" aria-label="보내기" aria-disabled={!value} style={{width: 'var(--pa-touch-target)', height: 'var(--pa-touch-target)', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}>
+          <img src={value ? uiImages.sendActive : uiImages.sendIdle} alt="" width={32} height={32} />
         </span>
       </LiquidGlass>
     </div>

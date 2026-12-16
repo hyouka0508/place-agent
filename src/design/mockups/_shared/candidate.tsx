@@ -44,7 +44,7 @@ export function SmallCandidate({c, rank, mark, isPicked, photoSize = 72, noPhoto
     <Row
       gap="component"
       align="center"
-      style={{minHeight: 96, padding: 'var(--pa-space-chips)', margin: 'calc(var(--pa-space-chips) * -1)', borderRadius: 12, backgroundColor: isPicked ? 'var(--color-background-muted)' : undefined}}
+      style={{minHeight: 96, padding: 'var(--pa-space-between-chips)', margin: 'calc(var(--pa-space-between-chips) * -1)', borderRadius: 12, backgroundColor: isPicked ? 'var(--color-background-muted)' : undefined}}
     >
       <Photo src={noPhoto ? undefined : photo(c.id)} alt={`${c.name} 사진`} size={photoSize} radius="12px">
         {rank && <RankDot n={rank} style={{position: 'absolute', left: 4, top: 4}} />}

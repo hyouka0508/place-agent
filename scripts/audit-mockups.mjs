@@ -8,7 +8,7 @@
  *
  *   node scripts/audit-mockups.mjs --out shots/audit.json [--width 320] [--all]
  */
-import {writeFile} from 'node:fs/promises';
+import {readdir, readFile, writeFile} from 'node:fs/promises';
 import puppeteer from 'puppeteer-core';
 
 function arg(name, fallback) {
@@ -23,6 +23,19 @@ const width = Number(arg('width', 402));
 const height = width < 402 ? 568 : 874;
 const chrome = arg('chrome', process.env.CHROME_PATH);
 if (!chrome) throw new Error('CHROME_PATH 또는 --chrome 이 필요합니다.');
+
+// 0) 코드에서 쓰는 토큰이 실제로 있는지(없는 토큰은 값이 조용히 빠짐: 예 --pa-space-chips)
+const css = (await readFile('src/themes/place/place.css', 'utf8')) + (await readFile('node_modules/@astryxdesign/core/dist/astryx.css', 'utf8'));
+const defined = new Set([...css.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map((m) => m[1]));
+const tokenIssues = [];
+for (const dir of ['src/design/mockups/groups', 'src/design/mockups/_shared']) {
+  for (const f of await readdir(dir)) {
+    if (!f.endsWith('.tsx') && !f.endsWith('.ts')) continue;
+    const src = await readFile(`${dir}/${f}`, 'utf8');
+    for (const m of src.matchAll(/var\((--(?:pa|color|spacing|radius)-[a-zA-Z0-9-]+)\)/g)) if (!defined.has(m[1])) tokenIssues.push(`${f}: ${m[1]}`);
+  }
+}
+if (tokenIssues.length) console.log('없는 토큰(값이 빠짐):', [...new Set(tokenIssues)].join(', '));
 
 const browser = await puppeteer.launch({executablePath: chrome, args: ['--no-sandbox']});
 const page = await browser.newPage();
@@ -87,7 +100,7 @@ for (const g of list) {
   }
 }
 await browser.close();
-await writeFile(arg('out', 'shots/audit.json'), JSON.stringify(report, null, 1));
+await writeFile(arg('out', 'shots/audit.json'), JSON.stringify({tokenIssues, frames: report}, null, 1));
 const count = {};
 for (const r of report) for (const i of r.issues) count[i.kind] = (count[i.kind] ?? 0) + 1;
 console.log(`화면 ${report.length}곳, 지적`, count);
