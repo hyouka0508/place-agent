@@ -12,7 +12,7 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {appIcons, type AppIconName} from './icons';
 
 export type AppIconSize = 'xs' | 'sm' | 'md' | 'lg';
-export type AppIconTone = 'inherit' | 'primary' | 'secondary' | 'accent' | 'critical' | 'positive' | 'onAccent';
+export type AppIconTone = 'inherit' | 'primary' | 'secondary' | 'accent' | 'critical' | 'positive' | 'caution' | 'onAccent';
 
 const SIZE: Record<AppIconSize, string> = {
   xs: 'var(--pa-icon-xs)',
@@ -28,6 +28,7 @@ const TONE: Record<AppIconTone, string | undefined> = {
   accent: 'var(--color-icon-accent)',
   critical: 'var(--pa-color-critical)',
   positive: 'var(--pa-color-positive)',
+  caution: 'var(--color-text-warning)',
   onAccent: 'var(--color-on-accent)',
 };
 

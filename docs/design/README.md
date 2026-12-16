@@ -4,6 +4,7 @@ place-agent 화면을 고치거나 새로 만들 때 읽는 문서입니다. 사
 
 ## 읽는 순서
 
+0. [HANDOFF.md](HANDOFF.md): 넘겨받는 사람·AI의 시작점(요청, 과정, 고른 안, 남은 문제).
 1. [principles.md](principles.md): 기획·디자인 공통 작업 원칙(사용자가 정한 것, 모든 작업에 적용).
 2. [decisions.md](decisions.md): 지금까지 정한 것과 이유, 팀이 정할 것.
 3. 하려는 일에 맞는 기준 문서(아래 표).
@@ -24,6 +25,9 @@ place-agent 화면을 고치거나 새로 만들 때 읽는 문서입니다. 사
 | [references/README.md](references/README.md) | 화면 12개별 레퍼런스(사진 57장)와 공통 패턴 |
 | [references/sites.md](references/sites.md) | 조사한 사이트별 요점 |
 | [screen-specs.md](screen-specs.md) | 화면 13묶음별 3안(A 다듬기·B 구조 재편·C 대담)과 추천안 명세 |
+| [round2-brief.md](round2-brief.md) | 재원 님이 고른 안과 2차 다듬기 지시(작업별) |
+| `mockups-chosen.html`, `mockups-compare.html` | 고른 안만 이은 한 장, 세 안 비교 한 장(서버 없이 열림) |
+| [references/naver-bird.md](references/naver-bird.md) | 네이버 에이전트 버드 참고 노트(참고만) |
 | [mockups.md](mockups.md) | 명세를 실제 React로 그린 시안 비교 페이지(`/mockups.html`) 보는 법·찍는 법·추천 |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 아이콘, 스킬 문서, 레퍼런스 사진의 출처와 라이선스 |
 
