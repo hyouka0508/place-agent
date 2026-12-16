@@ -1,140 +1,258 @@
-/** G8 투표(VotingCandidates·VoteToggle·VoteFooter·VoteResultCard). 명세 §4 G8. 추천 B. 결과는 실제 흐름(유성옥 2표 재원·민지, 다선칼국수 1표 서연). */
-import {CANDIDATES, VOTES} from '../_fixtures/data';
-import {SmallCandidate, josa} from '../_shared/candidate';
-import {AgentSays, Avatar, Btn, ChatFrame, Col, Hairline, MockCard, Photo, Row, SheetFrame, StatusBand, T, TextBtn, Toast, type Who} from '../_shared/parts';
-import {photo} from '../_fixtures/data';
+/**
+ * G8 투표(VotingCandidates·VoteToggle·VoteFooter·VoteResultCard). 명세 §4 G8, 추천 B.
+ * 실제 흐름처럼 후보 5곳(추가로 찾은 2곳 포함)에서 여러 곳을 고르고, 투표 중에는 입력창 자리에 아래 고정 버튼이 와요.
+ * 결과는 fixture 값(유성옥 2표 재원·민지, 다선칼국수 1표 서연)을 씁니다.
+ */
+import type {ReactNode} from 'react';
+import {AppIcon} from '../../index';
+import {CANDIDATES, photo, type Candidate} from '../_fixtures/data';
+import {NewTag, josa, meta} from '../_shared/candidate';
+import {AgentSays, Avatar, Btn, Chip, Col, Hairline, Mark, MockCard, Photo, RankDot, Row, SP, StatusBand, T, TextBtn, Toast, type Who} from '../_shared/parts';
 import type {Group} from '../types';
+import {Chat, LargeText} from './_polish';
 
-const ballot = CANDIDATES.slice(0, 3);
 const PH = '고른 곳을 말해도 투표돼요';
-const ppl: {who: Who; name: string; letter: string}[] = [
+const PPL: {who: Who; name: string; letter: string}[] = [
   {who: 'me', name: '재원', letter: '재'},
   {who: 'minji', name: '민지', letter: '민'},
   {who: 'seoyeon', name: '서연', letter: '서'},
 ];
+const ID = {yu: 'gyodae-05', da: 'gyodae-09'} as const;
+const MY: string[] = [ID.yu, ID.da];
+type Tally = {c: Candidate; who: string[]};
+/** 결과: 유성옥 2표(재원·민지), 다선칼국수 1표(서연), 나머지 0표. 동점: 다선칼국수에 민지 님도 골라 2표. */
+const RESULT: Tally[] = CANDIDATES.map((c) => ({c, who: c.id === ID.yu ? ['재원', '민지'] : c.id === ID.da ? ['서연'] : []}));
+const TIE: Tally[] = CANDIDATES.map((c) => ({c, who: c.id === ID.yu ? ['재원', '민지'] : c.id === ID.da ? ['민지', '서연'] : []}));
 
-/* ---------- 투표 카드(A·B 공통 바탕) ---------- */
-function Ballot({picked, isB}: {picked: string[]; isB?: boolean}) {
-  const n = picked.length;
+/** 투표 중 아래 고정 영역(입력창 자리). 안내 한 줄 + lg 52 버튼. */
+function Dock({n, label, hint = '여러 곳을 골라도 돼요'}: {n: number; label?: string; hint?: string}) {
+  return (
+    <div style={{position: 'absolute', insetInline: 0, bottom: 0, zIndex: 3, padding: SP.gutter, paddingTop: SP.component, paddingBottom: 'calc(var(--pa-space-gutter) + 8px)', display: 'flex', flexDirection: 'column', gap: SP.chips, backgroundColor: 'var(--color-background-body, #fff)', borderTop: '1px solid var(--color-border)'}}>
+      <T role="caption" tone="secondary" style={{textAlign: 'center'}}>{n ? hint : '한 곳 이상 골라 주세요'}</T>
+      <Btn size="lg" label={label ?? (n ? `${n}곳에 투표하기` : '투표하기')} isDisabled={n === 0} />
+    </div>
+  );
+}
+
+/** 사람 셋의 상태(28 원 + 이름). 끝낸 사람은 파랑 체크. */
+function People({done}: {done: string[]}) {
+  return (
+    <Row gap="component" style={{flexShrink: 0}}>
+      <span role="img" aria-label={`투표한 사람: ${done.join(', ') || '없음'}`} style={{display: 'contents'}}>
+        {PPL.map((p) => (
+          <Col key={p.who} gap="tight" style={{alignItems: 'center'}}>
+            <Avatar who={p.who} letter={p.letter} size={28} isWaiting={!done.includes(p.name)} isDone={done.includes(p.name)} />
+            <T role="micro" tone={done.includes(p.name) ? 'primary' : 'secondary'}>{p.name}</T>
+          </Col>
+        ))}
+      </span>
+    </Row>
+  );
+}
+
+/* =================== B 추천: 한 카드가 투표 → 기다림 → 결과로 바뀌어요 =================== */
+
+/** 후보 한 줄: 왼쪽 고르기(44), 가운데 정보(누르면 상세), 오른쪽 화살표. 줄 높이 72. */
+function BallotRow({c, rank, isOn, isLocked}: {c: Candidate; rank: number; isOn: boolean; isLocked?: boolean}) {
+  return (
+    <Row gap="chips" style={{minHeight: 72}}>
+      <span
+        role={isLocked ? undefined : 'checkbox'}
+        aria-checked={isLocked ? undefined : isOn}
+        aria-label={isLocked ? (isOn ? '내가 고른 곳' : undefined) : `${c.short} 고르기`}
+        style={{width: 'var(--pa-touch-target)', height: 'var(--pa-touch-target)', display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', flexShrink: 0}}
+      >
+        {isLocked ? (isOn ? <AppIcon name="checkCircle" size="lg" tone="accent" isFilled /> : null) : <Mark isOn={isOn} />}
+      </span>
+      <div role="button" aria-label={`${c.name} 자세히 보기`} style={{flex: 1, minWidth: 0, minHeight: 'var(--pa-touch-target)', display: 'flex', alignItems: 'center', gap: SP.component}}>
+        <Photo src={photo(c.id)} alt={`${c.name} 사진`} size={56} radius="12px">
+          <RankDot n={rank} style={{position: 'absolute', left: 4, top: 4}} />
+        </Photo>
+        <Col gap="tight" style={{flex: 1}}>
+          <Row gap="text" style={{flexWrap: 'wrap'}}>{c.isNew && <NewTag />}<T role="caption" weight="medium" tone="accent">{c.reason}</T></Row>
+          <T role="label" weight="bold">{c.short}</T>
+          <T role="caption" tone="secondary">{meta(c)}</T>
+        </Col>
+        <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
+      </div>
+    </Row>
+  );
+}
+
+function BallotB({picked, done = [], isLocked, foot}: {picked: string[]; done?: string[]; isLocked?: boolean; foot?: ReactNode}) {
+  const left = PPL.filter((p) => !done.includes(p.name)).map((p) => p.name);
+  const title = isLocked ? `3명 중 ${done.length}명이 투표했어요` : '가고 싶은 곳을 모두 골라 주세요';
+  const guide = !isLocked ? undefined : left.length === 1 ? `${left[0]} 님만 남았어요. 투표하면 바로 결과를 보여 드릴게요` : `${left.join('·')} 님이 투표하면 결과를 보여 드릴게요`;
   return (
     <MockCard>
       <Col gap="component">
-        <T role="caption" tone="secondary">여러 곳을 골라도 돼요</T>
-        {ballot.map((c, i) => (
-          <Col key={c.id} gap="component">
-            {i > 0 && <Hairline />}
-            {isB ? (
-              <SmallCandidate c={c} rank={i + 1} mark isPicked={picked.includes(c.id)} photoSize={56} />
-            ) : (
-              <Row gap="component" style={{minHeight: 64}}>
-                <Photo src={photo(c.id)} alt={`${c.name} 사진`} size={48} radius="10px" />
-                <Col gap="tight" style={{flex: 1}}><T role="label" weight="bold">{c.name}</T><T role="caption" tone="secondary">{c.price}</T></Col>
-                <span aria-hidden style={{width: 24, height: 24, borderRadius: 24, border: picked.includes(c.id) ? 0 : '1.5px solid var(--pa-color-radio-border)', backgroundColor: picked.includes(c.id) ? 'var(--color-accent)' : undefined}} />
+        <Row gap="component" style={{justifyContent: 'space-between'}} align="flex-start">
+          <Col gap="tight" style={{flex: 1}}>
+            <T role="subtitle" weight="bold" as="h3">{title}</T>
+            {guide && (
+              <Row gap="text" align="flex-start">
+                {left.length === 1 && <span aria-hidden style={{width: 6, height: 6, borderRadius: 3, marginTop: 8, flexShrink: 0, backgroundColor: 'var(--color-accent)'}} />}
+                <T role="body" tone="secondary" isMultiline as="p">{guide}</T>
               </Row>
             )}
           </Col>
-        ))}
-        {n === 0 && <T role="caption" tone="secondary" style={{textAlign: 'center'}}>투표할 곳을 골라 주세요</T>}
-        <Btn label={n ? `${n}곳에 투표하기` : '투표하기'} isDisabled={n === 0} />
+          {isLocked && <People done={done} />}
+        </Row>
+        <Col>
+          {CANDIDATES.map((c, i) => (
+            <Col key={c.id}>
+              {i > 0 && <Hairline style={{marginInlineStart: 'calc(var(--pa-touch-target) + var(--pa-space-between-chips))'}} />}
+              <BallotRow c={c} rank={i + 1} isOn={picked.includes(c.id)} isLocked={isLocked} />
+            </Col>
+          ))}
+        </Col>
+        {foot}
       </Col>
     </MockCard>
   );
 }
 
-/* ---------- B 진행 띠 ---------- */
-function Progress({done}: {done: Who[]}) {
-  const left = ppl.filter((p) => !done.includes(p.who));
-  const guide = left.length === 2 ? `${left.map((p) => p.name).join('·')} 님이 투표하면 결과를 보여 드릴게요` : left.length === 1 ? `${left[0].name} 님만 남았어요. 투표하면 바로 결과를 보여 드릴게요` : '모두 투표했어요. 결과를 보고 정해 주세요';
-  return (
-    <MockCard>
-      <StatusBand hasRule={false} result={`3명 중 ${done.length}명이 투표했어요`} guide={guide} isUrgent={left.length === 1}>
-        <div role="progressbar" aria-valuemin={0} aria-valuemax={3} aria-valuenow={done.length} aria-label="투표한 사람 수" style={{display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--pa-space-tight)'}}>
-          {ppl.map((p, i) => <span key={p.who} style={{height: 4, borderRadius: 2, backgroundColor: i < done.length ? 'var(--color-accent)' : 'var(--color-border)'}} />)}
-        </div>
-      </StatusBand>
-      <Row gap="component" style={{marginTop: 12, justifyContent: 'space-between'}}>
-        <Row gap="component">
-          {ppl.map((p) => (
-            <Col key={p.who} gap="tight" style={{alignItems: 'center'}}>
-              <Avatar who={p.who} letter={p.letter} size={24} isWaiting={!done.includes(p.who)} isDone={done.includes(p.who)} />
-              <T role="micro" tone={done.includes(p.who) ? 'primary' : 'secondary'}>{p.name}</T>
-            </Col>
-          ))}
-        </Row>
-        {left.length > 0 && <div style={{width: 96}}><TextBtn label="투표 바꾸기" /></div>}
-      </Row>
-    </MockCard>
-  );
-}
-
-/* ---------- 결과 카드 ---------- */
-function Result({tie, isA}: {tie?: boolean; isA?: boolean}) {
-  const rows = tie ? [{...VOTES[0]}, {...VOTES[1], n: 2, who: '서연·민지'}, VOTES[2]] : VOTES;
-  const max = Math.max(...rows.map((r) => r.n));
-  const a = rows[0].c.short;
-  const b = rows[1].c.short;
+/** 결과(같은 카드 자리): 표 많은 순, 0표는 한 줄로 접기. */
+function ResultB({rows, isGuest}: {rows: Tally[]; isGuest?: boolean}) {
+  const sorted = [...rows].sort((a, b) => b.who.length - a.who.length);
+  const shown = sorted.filter((r) => r.who.length);
+  const zero = sorted.length - shown.length;
+  const max = shown[0].who.length;
+  const tops = shown.filter((r) => r.who.length === max);
+  const a = tops[0].c.short;
+  const isTie = tops.length > 1;
+  const b = isTie ? tops[1].c.short : '';
   return (
     <MockCard>
       <Col gap="block">
-        <Col gap="tight">
-          <T role="subtitle" weight="bold" as="h3">{tie ? `${a}${josa(a, '과', '와')} ${b}${josa(b, '이', '가')} 2표씩 같아요` : `${a}${josa(a, '이', '가')} 2표로 가장 많아요`}</T>
-          {tie && <T role="body" tone="secondary">한 곳을 골라 정해 주세요</T>}
-        </Col>
+        <Row gap="component" style={{justifyContent: 'space-between'}} align="flex-start">
+          <Col gap="tight" style={{flex: 1}}>
+            <T role="subtitle" weight="bold" as="h3">{isTie ? `${a}${josa(a, '과', '와')} ${b}${josa(b, '이', '가')} ${max}표씩 같아요` : `${a}${josa(a, '이', '가')} ${max}표로 가장 많아요`}</T>
+            <T role="body" tone="secondary" isMultiline as="p">{isGuest ? '재원 님이 정하면 알려 드릴게요' : isTie ? '한 곳을 골라 정해 주세요' : '3명이 모두 투표했어요'}</T>
+          </Col>
+          <People done={['재원', '민지', '서연']} />
+        </Row>
         <Col gap="component">
-          {rows.map((r) => (
-            <Col key={r.c.id} gap="tight">
-              <Row gap="chips" style={{justifyContent: 'space-between'}}>
-                <T role="body" weight={r.n === max ? 'bold' : 'normal'}>{r.c.name}</T>
-                <T role="label" weight="bold">{r.n}표</T>
+          {shown.map((r) => {
+            const isTop = r.who.length === max;
+            return (
+              <Row key={r.c.id} gap="component">
+                <Photo src={photo(r.c.id)} alt={`${r.c.name} 사진`} size={40} radius="10px" />
+                <Col gap="text" style={{flex: 1}}>
+                  <Row style={{justifyContent: 'space-between'}} gap="chips">
+                    <T role="label" weight={isTop ? 'bold' : 'medium'}>{r.c.short}</T>
+                    <T role="label" weight="bold" tone={isTop ? 'accent' : 'primary'} style={{fontVariantNumeric: 'tabular-nums'}}>{r.who.length}표</T>
+                  </Row>
+                  <div aria-hidden style={{height: 6, borderRadius: 3, backgroundColor: 'var(--color-background-muted)'}}>
+                    <div style={{width: `${(r.who.length / 3) * 100}%`, height: '100%', borderRadius: 3, backgroundColor: isTop ? 'var(--color-accent)' : 'var(--pa-color-radio-border)'}} />
+                  </div>
+                  <T role="caption" tone="secondary">{r.who.join(', ')}</T>
+                </Col>
               </Row>
-              <div aria-hidden style={{height: isA ? 6 : 8, borderRadius: 4, backgroundColor: 'var(--color-background-muted)'}}>
-                <div style={{width: `${(r.n / 3) * 100}%`, height: '100%', borderRadius: 4, backgroundColor: r.n === max ? 'var(--color-accent)' : 'var(--color-border)'}} />
-              </div>
-              {!isA && r.who && <T role="micro" tone="secondary">{r.who}</T>}
-            </Col>
-          ))}
+            );
+          })}
+          {zero > 0 && <TextBtn label={`표를 받지 않은 ${zero}곳 보기`} tone="secondary" icon="chevronDown" center={false} />}
         </Col>
-        {tie ? (
-          <Col gap="chips"><Btn label={`${a}${josa(a, '으로', '로')} 정하기`} kind="secondary" /><Btn label={`${b}${josa(b, '으로', '로')} 정하기`} kind="secondary" /></Col>
+        {isGuest ? null : isTie ? (
+          <Col gap="chips">
+            <Btn label={`${a}${josa(a, '으로', '로')} 정하기`} kind="secondary" />
+            <Btn label={`${b}${josa(b, '으로', '로')} 정하기`} kind="secondary" />
+          </Col>
         ) : (
-          <Col gap="chips"><Btn label={`${a}${josa(a, '으로', '로')} 정하기`} /><TextBtn label="다른 곳으로 정하기" /></Col>
+          <Col gap="tight">
+            <Btn label={`${a}${josa(a, '으로', '로')} 정하기`} />
+            <TextBtn label="다른 곳으로 정하기" tone="secondary" />
+          </Col>
         )}
       </Col>
     </MockCard>
   );
 }
 
-/* ---------- A 다듬기 ---------- */
-function ScreenA() {
+const say = <AgentSays>세 분 조건으로 고른 5곳이에요. 가고 싶은 곳에 투표해 주세요.</AgentSays>;
+
+/* =================== A 다듬기: 지금 틀(줄마다 투표하기, 기다림 띠, 결과 카드) =================== */
+
+function BallotA({picked}: {picked: string[]}) {
   return (
-    <Col gap="component">
-      <AgentSays>투표가 시작됐어요.</AgentSays>
-      <Ballot picked={['gyodae-05']} />
-      <T role="body" tone="secondary">3명 중 1명 투표했어요 · 민지·서연 님 기다리는 중</T>
-    </Col>
+    <MockCard>
+      <Col gap="component">
+        {CANDIDATES.map((c, i) => {
+          const isOn = picked.includes(c.id);
+          return (
+            <Col key={c.id} gap="component">
+              {i > 0 && <Hairline />}
+              <Row gap="component">
+                <Photo src={photo(c.id)} alt={`${c.name} 사진`} size={48} radius="10px">
+                  <RankDot n={i + 1} style={{position: 'absolute', left: 2, top: 2}} />
+                </Photo>
+                <Col gap="tight" style={{flex: 1}}>
+                  <T role="label" weight="bold">{c.short}</T>
+                  <T role="caption" tone="secondary">{c.price}</T>
+                </Col>
+                <Btn size="sm" full={false} kind={isOn ? 'primary' : 'outline'} icon={isOn ? 'check' : undefined} label={isOn ? '투표함' : '투표하기'} />
+              </Row>
+            </Col>
+          );
+        })}
+      </Col>
+    </MockCard>
+  );
+}
+function WaitA() {
+  return (
+    <MockCard>
+      <StatusBand hasRule={false} icon="people" result="3명 중 2명이 투표했어요" guide="서연 님만 남았어요" isUrgent />
+      <div style={{marginTop: SP.component}}><Btn label="투표 바꾸기" kind="outline" /></div>
+    </MockCard>
   );
 }
 
-/* ---------- C 대담: 시트 안 큰 카드 넘기기 ---------- */
-function SheetC() {
-  const c = ballot[0];
+/* =================== C 입력창 자리의 칩으로 투표 =================== */
+
+function DockC({picked}: {picked: string[]}) {
   return (
-    <SheetFrame title="어디가 좋아요?" height="82%" footer={<Btn label="1곳에 투표하기" size="lg" />}>
-      <T role="caption" tone="secondary">옆으로 넘겨 보고 마음에 드는 곳을 눌러요 · 1 / 3</T>
-      <div style={{display: 'flex', gap: 12, marginRight: -16}}>
-        {[c, ballot[1]].map((x, i) => (
-          <div key={x.id} style={{flex: 'none', width: 300}}>
-            <Col gap="component">
-              <Photo src={photo(x.id)} alt={`${x.name} 사진`} ratio="4 / 3" />
-              <T role="caption" weight="medium" tone="accent">{x.reason}</T>
-              <T role="title" weight="bold">{x.name}</T>
-              <T role="body" tone="secondary">{x.price}</T>
-              <Btn label={i === 0 ? '골랐어요' : '고르기'} kind={i === 0 ? 'primary' : 'secondary'} />
-            </Col>
-          </div>
-        ))}
+    <div style={{position: 'absolute', insetInline: 0, bottom: 0, zIndex: 3, paddingTop: SP.component, paddingBottom: 'calc(var(--pa-space-gutter) + 8px)', display: 'flex', flexDirection: 'column', gap: SP.component, backgroundColor: 'var(--color-background-body, #fff)', borderTop: '1px solid var(--color-border)'}}>
+      <Row style={{justifyContent: 'space-between', paddingInline: SP.gutter}}>
+        <T role="label" weight="bold">어디에 투표할까요?</T>
+        <T role="caption" tone="secondary">여러 곳 가능</T>
+      </Row>
+      <div role="group" aria-label="투표할 곳" style={{display: 'flex', gap: SP.chips, overflowX: 'auto', paddingInline: SP.gutter, paddingBlock: 4, scrollbarWidth: 'none'}}>
+        {CANDIDATES.map((c, i) => <Chip key={c.id} label={`${i + 1} ${c.short}`} isSelected={picked.includes(c.id)} />)}
       </div>
-    </SheetFrame>
+      <div style={{paddingInline: SP.gutter}}><Btn size="lg" label={picked.length ? `${picked.length}곳에 투표하기` : '투표하기'} isDisabled={!picked.length} /></div>
+    </div>
+  );
+}
+function ListC() {
+  return (
+    <MockCard>
+      <Col gap="component">
+        {CANDIDATES.map((c, i) => (
+          <Row key={c.id} gap="component">
+            <RankDot n={i + 1} />
+            <T role="label" weight="bold" style={{flex: 1}}>{c.short}</T>
+            <T role="caption" tone="secondary">{c.category}</T>
+          </Row>
+        ))}
+      </Col>
+    </MockCard>
+  );
+}
+function ResultC() {
+  return (
+    <Col gap="component">
+      <AgentSays>유성옥이 2표로 가장 많아요. 유성옥으로 정할까요?</AgentSays>
+      <div role="img" aria-label="유성옥 2표, 다선칼국수 1표" style={{display: 'flex', gap: 2, height: 8, borderRadius: 4, overflow: 'hidden'}}>
+        <span style={{flex: 2, backgroundColor: 'var(--color-accent)'}} />
+        <span style={{flex: 1, backgroundColor: 'var(--pa-color-radio-border)'}} />
+      </div>
+      <Row gap="component" style={{flexWrap: 'wrap'}}>
+        <T role="caption" weight="bold" tone="accent">유성옥 2표 · 재원, 민지</T>
+        <T role="caption" tone="secondary">다선칼국수 1표 · 서연</T>
+      </Row>
+      <Row gap="chips"><Chip label="유성옥으로 정하기" isSelected /><Chip label="다시 고르기" /></Row>
+    </Col>
   );
 }
 
@@ -142,24 +260,67 @@ export const group: Group = {
   id: 'g8',
   title: '투표',
   pick: 'B',
-  why: '"지금 상태"와 "다음에 일어날 일"을 나눠 기다리는 이유가 분명해지고, 남은 사람이 1명일 때만 강조해 재촉하지 않아요. 동점이면 두 버튼을 같은 무게로 둬요.',
+  why: '투표·기다림·결과가 한 카드 자리에서 바뀌어 5곳을 두 번 훑지 않아도 돼요. 고르기(왼쪽 원)와 자세히 보기(가운데·화살표)를 나눠 잘못 누르는 일이 줄고, 결과에서 0표 3곳은 접어 정할 곳만 남겨요.',
   now: ['g8-vote', 'g8-vote-wait', 'g8-vote-result'],
+  nowNote: '지금 사진은 다른 날 흐름이라 다선칼국수가 2표예요. 시안은 fixture 값(유성옥 2표)을 써요.',
   variants: [
-    {key: 'A', idea: '줄 전체를 누르는 영역으로, 버튼 글에 고른 수, 진행 글 한 줄, 결과는 막대', refs: 'R23 R26', risk: '거의 없음. 상태와 기다림이 여전히 한 줄에 섞여요', render: () => <ChatFrame title="토요일 모임" placeholder={PH}><ScreenA /></ChatFrame>},
+    {
+      key: 'A',
+      idea: '지금 틀 그대로: 줄마다 투표하기 토글, 아래 고정 버튼, 따로 쌓이는 기다림 띠와 결과 카드. 버튼 글·간격·누르는 영역만 다듬어요',
+      refs: 'R23 R26',
+      risk: '카드가 세 장 쌓여 결과를 보려면 위로 많이 올려야 해요',
+      render: () => <Chat placeholder={PH} composer={<Dock n={2} />}>{say}<BallotA picked={MY} /></Chat>,
+      states: [{label: '투표 뒤 기다림 띠', render: () => <Chat placeholder={PH}><BallotA picked={MY} /><WaitA /></Chat>}],
+    },
     {
       key: 'B',
-      idea: '후보 줄(이유·이름·메타) + 선택 원 + 버튼 하나, 투표 뒤 결과·가이드 띠 + 3칸 막대 + 사람 상태, 끝나면 알약 토스트',
+      idea: '한 카드가 상태를 바꿔요: 고르기(왼쪽 원) → 내 표 잠금과 사람 상태 → 표 많은 순 결과. 0표는 접고, 정하기는 1등 하나만 주 버튼',
       refs: 'R23 R25 R26 R27 R28 W01 W02 W03',
-      risk: '투표 카드 아래 띠 카드가 하나 더 생겨요',
-      render: () => <ChatFrame title="토요일 모임" placeholder={PH}><AgentSays>투표가 시작됐어요.</AgentSays><Ballot picked={['gyodae-05', 'gyodae-09']} isB /></ChatFrame>,
+      risk: '앞 카드가 결과로 바뀌어 "아까 그 목록"을 찾는 사람이 헷갈릴 수 있어요. 결과 제목이 바뀐 걸 알려 줘요',
+      render: () => <Chat placeholder={PH} composer={<Dock n={2} />}>{say}<BallotB picked={MY} /></Chat>,
       states: [
-        {label: '고르기 전(버튼 꺼짐)', render: () => <ChatFrame title="토요일 모임" placeholder={PH}><AgentSays>투표가 시작됐어요.</AgentSays><Ballot picked={[]} isB /></ChatFrame>},
-        {label: '내 투표 끝 + 토스트', render: () => <ChatFrame title="토요일 모임" placeholder={PH} overlay={<Toast text="2곳에 투표했어요" />}><Progress done={['me']} /><div style={{height: 56}} /></ChatFrame>},
-        {label: '한 명 남음(강조 점)', render: () => <ChatFrame title="토요일 모임" placeholder={PH}><Progress done={['me', 'minji']} /></ChatFrame>},
-        {label: '결과', render: () => <ChatFrame title="토요일 모임" placeholder={PH}><Progress done={['me', 'minji', 'seoyeon']} /><Result /></ChatFrame>},
-        {label: '동점(두 버튼 같은 무게)', render: () => <ChatFrame title="토요일 모임" placeholder={PH}><Result tie /></ChatFrame>},
+        {label: '고르기 전(버튼 꺼짐)', render: () => <Chat placeholder={PH} composer={<Dock n={0} />}>{say}<BallotB picked={[]} /></Chat>},
+        {label: '내 투표 끝 + 토스트', render: () => <Chat placeholder={PH} overlay={<Toast text="2곳에 투표했어요" />}><BallotB picked={MY} done={['재원']} isLocked foot={<TextBtn label="투표 바꾸기" tone="secondary" />} /><div style={{height: 32}} /></Chat>},
+        {label: '한 명 남음(파랑 점)', render: () => <Chat placeholder={PH}><BallotB picked={MY} done={['재원', '민지']} isLocked foot={<TextBtn label="투표 바꾸기" tone="secondary" />} /></Chat>},
+        {label: '투표 바꾸는 중', render: () => <Chat placeholder={PH} composer={<Dock n={1} label="1곳으로 다시 투표하기" hint="새로 고른 곳으로 바뀌어요" />}><BallotB picked={[ID.yu]} /></Chat>},
+        {label: '결과(0표 3곳 접음)', render: () => <Chat placeholder="정한 곳을 말해도 돼요"><ResultB rows={RESULT} /></Chat>},
+        {label: '동점(두 버튼 같은 무게)', render: () => <Chat placeholder="정한 곳을 말해도 돼요"><ResultB rows={TIE} /></Chat>},
+        {label: '동행자 화면(정하기 없음)', render: () => <Chat><ResultB rows={RESULT} isGuest /></Chat>},
+        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: SP.gutter}}><BallotB picked={MY} /></div></LargeText>},
       ],
     },
-    {key: 'C', idea: '투표를 시트 안 큰 카드 넘기기로, 결과는 전체 화면 축하', refs: 'R24 R33', risk: '시트·전체 화면 전환이 대화 흐름을 끊고 설문 picks·remind 위치가 바뀌어 UT 필수', render: () => <ChatFrame title="토요일 모임" overlay={<SheetC />}><AgentSays>투표가 시작됐어요.</AgentSays></ChatFrame>},
+    {
+      key: 'C',
+      idea: '고르기를 입력창 자리의 칩 줄로 옮겨요. 위 후보 카드는 추천 그대로 두고, 결과는 한 줄 막대와 말 한 줄, 칩 두 개로',
+      refs: 'R24 W02',
+      risk: '칩에는 사진·이유가 없어 위 카드를 다시 봐야 해요. 320px에서는 칩 5개를 옆으로 넘겨야 보여요',
+      render: () => <Chat composer={<DockC picked={MY} />}>{say}<ListC /><div style={{height: 96}} /></Chat>,
+      states: [{label: '결과 한 줄', render: () => <Chat placeholder="정한 곳을 말해도 돼요"><ListC /><ResultC /></Chat>}],
+    },
+  ],
+  details: [
+    '투표 카드 3장(투표·기다림·결과) → 한 카드가 상태를 바꿔요. 화면 높이 약 1.8장 → 1장',
+    '줄마다 "상세보기"·"투표하기" 두 버튼 → 왼쪽 고르기 원(Mark 24, 누르는 영역 44×44) + 사진·글·chevronRightSmall 16 전체가 상세 열기(줄 높이 72)',
+    '후보 사진 → 56(모서리 12) + 순위 원 20, 추가로 찾은 2곳은 "새로 찾은 곳" 이름표(높이 22)',
+    '후보 이름 긴 정식 이름 → 짧은 이름(유성옥) 16/22 label, 정식 이름은 상세에서',
+    '줄 사이 선을 고르기 원 오른쪽부터 들여 그어 5곳이 한 무리로 읽혀요',
+    '아래 고정 영역: 안내 13/18 caption + lg 52 버튼, 위 선 1px, 안쪽 위 12·옆 16·아래 24',
+    '"1곳 투표 완료하기" → "2곳에 투표하기", 고르기 전엔 "투표하기"(꺼짐) + "한 곳 이상 골라 주세요"',
+    '"3명 중 2명 투표 완료 / 서연 대기 중" → 제목 "3명 중 2명이 투표했어요"(18/24) + "서연 님만 남았어요. 투표하면 바로 결과를 보여 드릴게요"(14/22) + 파랑 점 6(한 명 남았을 때만)',
+    '사람 상태: 28 원 3개(기다리면 점선, 끝나면 파랑 체크 14) + 이름 12/16, 카드 머리 오른쪽',
+    '투표 뒤 내 표는 checkCircle 24 파랑(채움), 안 고른 줄은 빈칸이라 다시 누를 수 없어요',
+    '"투표 바꾸기" outline 버튼 → 회색 글 버튼(높이 44), 바꾸는 중엔 아래 버튼 "1곳으로 다시 투표하기" + "새로 고른 곳으로 바뀌어요"',
+    '결과 줄마다 "정하기" 버튼 → 1등 하나만 주 버튼 "유성옥으로 정하기" + 회색 글 "다른 곳으로 정하기"',
+    '결과 줄: 사진 40 + 이름 16/22 + 표 수 오른쪽(1등 파랑, 숫자 고정폭) + 막대 6(1등 파랑, 나머지 회색) + 고른 사람 13/18',
+    '0표 3곳은 "표를 받지 않은 3곳 보기"(chevronDown 16)로 접어요',
+    '동점: "유성옥과 다선칼국수가 2표씩 같아요" + 같은 무게 secondary 버튼 둘(조사는 받침에 맞춰요)',
+    '동행자 화면: 정하기 버튼 없이 "재원 님이 정하면 알려 드릴게요"',
+    '토스트: 어두운 유리 알약 44, voted 16 + "2곳에 투표했어요"',
+  ],
+  remaining: [
+    '투표 중 남이 고른 곳을 숨길지(지금 시안) 실시간으로 보일지 팀이 정해야 해요. 보이면 표가 한쪽으로 쏠려요',
+    '"서연 님에게 알리기" 같은 재촉 버튼은 넣지 않았어요. 메시지를 보내는 일이라 운영 규칙부터 정해야 해요',
+    '투표 마감 시간이 없어 한 명이 끝내 안 하면 어떻게 닫을지(진행자가 먼저 정하기) 정해야 해요',
+    '지금 사진(다선칼국수 2표)과 fixture(유성옥 2표)가 달라요. 통합 담당에게 알렸어요',
   ],
 };
