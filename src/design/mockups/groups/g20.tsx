@@ -6,6 +6,7 @@
 import {useEffect, useState, type ReactNode} from 'react';
 import {motion, type Transition} from 'motion/react';
 import {mascotMedia} from '../../../assets';
+import AppMascot from '../../../components/Mascot';
 import {AppIcon, GlassIconButton, LiquidGlass, type AppIconName} from '../../index';
 import {DUR, Dots, EASE, Press, Swap, useMotion} from '../_shared/motion';
 import {AgentProgressLine, AgentSays, Avatar, Btn, Col, Composer, Hairline, InfoRow, MockCard, MySays, Row, SheetFrame, SP, T, TextBtn} from '../_shared/parts';
@@ -304,7 +305,7 @@ function AuraTop({mode}: {mode: Aura}) {
 }
 
 
-/** 머리: 유리 메뉴 48, 가운데 그린이(흰 원 64 + 이름 알약), 오른쪽 유리 '시나리오'. 상태 글은 이름 알약 자리에서 Swap. */
+/** 머리: 유리 메뉴 48, 가운데 그린이(배경 없이 64 + 이름 알약), 오른쪽 유리 '시나리오'. 상태 글은 이름 알약 자리에서 Swap. */
 function HeadD({mode, stage = 0}: {mode: Aura; stage?: number}) {
   const st = STAGES_D[stage];
   const status = mode === 'reply' ? '듣고 있어요' : mode === 'working' ? st.work : mode === 'done' ? st.done : null;
@@ -313,9 +314,8 @@ function HeadD({mode, stage = 0}: {mode: Aura; stage?: number}) {
       <GlassIconButton icon="menu" label="대화 기록 열기" />
       {/* 가운데 묶음은 양쪽 버튼 사이 폭에 갇히지 않게 띄워요(320에서 상태 글·'시나리오'가 두 줄로 꺾이던 것). */}
       <Col style={{position: 'absolute', left: '50%', top: 8, transform: 'translateX(-50%)', width: 'max-content', maxWidth: 'calc(100% - 32px)', alignItems: 'center', gap: SP.chips}}>
-        <span style={{width: 64, height: 64, borderRadius: 64, display: 'grid', placeItems: 'center', backgroundColor: 'var(--color-background-body, #fff)', boxShadow: 'var(--pa-glass-shadow)'}}>
-          <img src={(mode === 'working' ? mascotMedia.Typing : mascotMedia.Default).image} alt="" width={48} height={48} />
-        </span>
+        {/* 배경을 지운 그린이가 빛 위에 그대로 떠 있어요(앱 Mascot, 피그마 917:2519). 상태가 바뀌면 살짝 커지며 바뀌어요. */}
+        <AppMascot state={mode === 'working' ? 'Typing' : mode === 'done' ? 'Enjoying' : 'Default'} />
         <LiquidGlass tone="regular" shape="pill" elevation="resting" isRow vAlign="center" paddingInline={3} height={28}>
           <Swap k={`${mode}-${stage}`}>
             <Row gap="tight" aria-live="polite">

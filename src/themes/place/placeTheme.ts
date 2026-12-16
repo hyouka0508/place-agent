@@ -245,7 +245,7 @@ export const placeTheme = defineTheme({
     '--pa-header-fog-blur': 'blur(12px)',
     '--pa-header-fog-mask': 'linear-gradient(to top, transparent, black 36px)',
     '--pa-header-button-size': '44px', // 왼쪽과 오른쪽 원형 버튼
-    '--pa-mascot-size': 'clamp(46px, 13vw, 56px)', // 캐릭터 원
+    '--pa-mascot-size': 'clamp(46px, 13vw, 56px)', // 캐릭터(그린이) 크기, 배경 없이 떠 있음
     '--pa-name-tag-height': '28px', // 캐릭터 이름표
     // 헤더의 유리 모양(메뉴 버튼, 캐릭터 원, 이름표)입니다(2026-12-07 팀 요청).
     // Liquid Glass UI(liquidglass.onemorethink.dev)의 clear GlassButton을 CSS로 옮겼습니다. 그 라이브러리는 WebGL로 그리므로 설치하지 않습니다.
