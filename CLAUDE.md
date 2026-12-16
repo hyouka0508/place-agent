@@ -145,6 +145,8 @@
 - 대화 기록 서랍은 대화 화면에 꺼내 보인 말까지만 보여 줍니다(`history/model.ts`의 `revealedRoom`). 서버는 모임을 만들 때 talk를 미리 쌓습니다.
 - 네이버 연동 화면은 피그마 907:336의 6줄 아코디언입니다(`src/components/connect/ServiceAccordion.tsx`, 내용은 `src/assets/services/naverServices.ts`의 takes·usage·skips). '미리 알아둘 점' 아이콘은 토스페이스(`src/components/Tossface.tsx`, index.html의 jsDelivr CSS)이고, 첫 화면 아래의 라이선스 출처 문구는 2026-12-16 팀 요청으로 뺐습니다.
 - 사후 설문은 2쪽입니다(1번 기능 고르기 / 2~5번). 화면 기록 이름은 `survey:post:1`, `survey:post:2`입니다.
+- 2026-12-16 팀 요청으로, 참여 현황의 개별 초기화도 그 참여자의 설문 결과와 기록을 모든 시도에서 지웁니다(다른 참여자는 그대로, 확인 문구 '초기화'). 전에는 이전 시도로 남겼습니다(`log-service.ts`의 `resetParticipants`).
+- 같은 날 팀 요청으로 접속 기기 이름을 자세히 씁니다(`server/device.ts`). 브라우저는 아이폰 모델 이름을 알려 주지 않으므로, 화면 크기(`x-screen`)로 같은 크기의 모델을 묶어 'iPhone 16 Pro · 17 · 17 Pro 중 하나 · iOS 26.1'처럼 쓰고, 그 iOS를 깔 수 없는 예전 모델은 뺍니다. iOS 26 사파리는 사용자 에이전트의 OS 버전을 18_6에 묶어 두므로 `Version/`을 봅니다. 크롬 계열은 `userAgentData`로 받은 모델 번호(`x-model`)와 OS 버전(`x-platform-version`)을 씁니다. 새 아이폰이 나오면 `IPHONES` 표에 크기를 더합니다.
 - 공유 상태의 모양과 바뀌는 규칙은 `src/shared/`에 있습니다. 화면은 행동(action)만 보내고, 서버가 `reducer.ts`로 적용합니다. 카드와 버튼의 흐름을 바꿀 때는 reducer를 고칩니다.
 - 진행자 화면(`?user=admin`)의 '처음으로 되돌리기'로 방을 처음 상태로 돌립니다. 화면을 거치지 않고 흐름을 시험하려면 `/api/room`에 `{"user":"ara","action":{...}}` 형식으로 POST합니다.
 - 브라우저 화면 너비를 768 미만으로 바꾸면 터치 휴대폰으로 인식되어 시트가 화면 너비를 채웁니다. 데스크톱 틀과 비교하려면 너비를 768 이상으로 둡니다.

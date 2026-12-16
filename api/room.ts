@@ -6,7 +6,7 @@
  * 저장소는 Vercel 마켓플레이스의 Upstash Redis입니다(server/redis-store.ts). 키는 pa:v2:sess:{sid}입니다.
  */
 import {createRedisBackend} from '../server/redis-store.js';
-import {getRoom, postAction, type ServiceResponse} from '../server/room-service.js';
+import {deviceHints, getRoom, postAction, type ServiceResponse} from '../server/room-service.js';
 
 const AUTH = {password: process.env.ADMIN_PASSWORD, isRequired: true};
 
@@ -19,6 +19,7 @@ export async function GET(request: Request): Promise<Response> {
   return respond(await getRoom(createRedisBackend(), {
     sid, password: request.headers.get('x-admin-password'),
     userAgent: request.headers.get('user-agent') ?? undefined, touch: request.headers.get('x-touch') === '1',
+    hints: deviceHints(name => request.headers.get(name)),
   }, AUTH));
 }
 

@@ -60,6 +60,7 @@ function devApi(env: Record<string, string>): Plugin {
         : await service.getRoom(backend, {
             sid, password: header(req, 'x-admin-password'),
             userAgent: header(req, 'user-agent') ?? undefined, touch: header(req, 'x-touch') === '1',
+            hints: service.deviceHints(name => header(req, name)),
           }, auth),
     );
   }

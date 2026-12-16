@@ -139,6 +139,24 @@ try {
   assert.equal((await summary('wrong')).status, 401);
   assert.equal(service.deviceLabel('Macintosh', true), 'iPad · iPadOS');
   assert.equal(service.deviceLabel('Android Mobile'), '스마트폰 · Android');
+  // 자세한 기기 이름(2026-12-16 팀 요청): 아이폰은 화면 크기로 모델 후보를, 크롬 계열은 힌트로 모델 번호와 버전을 씁니다.
+  const iosSafari = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
+  assert.equal(service.deviceLabel(iosSafari, true, {screen: '393x852@3'}), 'iPhone 14 Pro · 15 · 15 Pro · 16 중 하나 · iOS 26.1');
+  assert.equal(service.deviceLabel(iosSafari, true, {screen: '852x393@3'}), 'iPhone 14 Pro · 15 · 15 Pro · 16 중 하나 · iOS 26.1');
+  assert.equal(service.deviceLabel(iosSafari, true, {screen: '402x874@3'}), 'iPhone 16 Pro · 17 · 17 Pro 중 하나 · iOS 26.1');
+  assert.equal(service.deviceLabel(iosSafari, true, {screen: '420x912@3'}), 'iPhone Air · iOS 26.1');
+  // iOS 26을 깔 수 없는 XS는 후보에서 빠집니다.
+  assert.equal(service.deviceLabel(iosSafari, true, {screen: '375x812@3'}), 'iPhone 11 Pro · 12 mini · 13 mini 중 하나 · iOS 26.1');
+  assert.equal(service.deviceLabel(iosSafari, true, {screen: '400x800@3'}), 'iPhone (화면 400x800) · iOS 26.1');
+  assert.equal(service.deviceLabel('Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 CriOS/126.0 Mobile/15E148 Safari/604.1', true, {screen: '390x844@3'}),
+    'iPhone 12 · 12 Pro · 13 · 13 Pro · 14 · 16e 중 하나 · iOS 17.5');
+  const chromeAndroid = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+  assert.equal(service.deviceLabel(chromeAndroid, true, {model: 'SM-S928N', platformVersion: '15.0.0'}), 'Galaxy S24 Ultra (SM-S928N) · Android 15');
+  assert.equal(service.deviceLabel(chromeAndroid, true, {model: 'Pixel%209', platformVersion: '16.0.0'}), 'Pixel 9 · Android 16');
+  assert.equal(service.deviceLabel(chromeAndroid, true), '스마트폰 · Android');
+  assert.equal(service.deviceLabel('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/140.0', false, {platformVersion: '15.2.0'}), 'Mac · macOS 15.2');
+  assert.equal(service.deviceLabel('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0', false, {platformVersion: '15.0.0'}), 'PC · Windows 11');
+  assert.equal(service.deviceLabel('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/26.1 Safari/605.1.15'), 'Mac · macOS');
   await service.getRoom(backend, {sid, userAgent: 'iPhone'}, auth, now);
   await service.getRoom(backend, {sid, password: auth.password, userAgent: 'Windows'}, auth, now);
   const report = await summary(auth.password);
@@ -163,7 +181,15 @@ try {
   const one = {scope: 'one', rid: row.rid, attempt: 1};
   assert.equal((await reset({scope: 'all'}, 'wrong')).status, 401);
   assert.equal((await reset({scope: 'all', rid: row.rid})).status, 400);
-  assert.deepEqual((await reset(one)).body, {reset: 1, failed: 0});
+  // 개별 초기화는 그 참여자의 설문 결과를 지웁니다(2026-12-16 팀 요청). 다른 참여자(second)의 답은 남습니다.
+  assert.deepEqual((await reset(one)).body, {reset: 1, failed: 0, cleared: 1});
+  assert.deepEqual(await store.readAnswers(sid, 1), {});
+  assert.deepEqual(await store.readEvents(sid, 1), []);
+  assert.equal(await store.readSnapshot(sid, 1), null);
+  assert.deepEqual(await store.readAnswers(second.body.sid, 1), {S3: '동의해요'});
+  const afterOne = await logs.exportLog(backend, store, {kind: 'responses', password: auth.password}, auth);
+  assert.ok(!afterOne.body.includes(row.rid + '-1'), '개별 초기화 뒤 그 참여자의 응답이 CSV에 남으면 안 돼요');
+  assert.deepEqual(JSON.parse((await preview(auth.password)).body).rows, []);
   assert.equal((await reset(one)).status, 409);
   assert.equal((await save(answers)).status, 409);
   const current = async id => JSON.parse(await backend.room(id).read());
@@ -178,10 +204,9 @@ try {
   const recent = JSON.parse((await summary(auth.password)).body).rows;
   assert.equal(recent.length, 100);
   assert.ok(!recent.some(r => r.rid === row.rid));
-  // 개별 초기화는 이전 시도의 응답을 남깁니다(전체 초기화 전 확인).
+  // 개별 초기화 뒤에 새로 낸 답(2차)만 남아 있습니다(전체 초기화 전 확인).
   const beforeAll = JSON.parse((await preview(auth.password)).body).rows;
-  assert.equal(beforeAll.length, 2);
-  assert.deepEqual(beforeAll.find(r => r.completed).answers, answers);
+  assert.deepEqual(beforeAll.map(r => r.attemptId), [row.rid + '-2']);
   const beforeCsv = await logs.exportLog(backend, store, {kind: 'responses', password: auth.password}, auth);
   for (const attempt of beforeAll) assert.ok(beforeCsv.body.includes(attempt.attemptId));
   // 전체 초기화는 화면을 되돌리고 설문 결과(답, 화면 기록, 서버 기록)를 모든 시도에서 지웁니다(2026-12-16 팀 요청).
@@ -206,7 +231,7 @@ try {
   // 다시 시작한 응답자의 새 답은 정상으로 모입니다.
   assert.equal((await logs.postLog(backend, store, {sid, attempt: 3, answers: {V4_CONNECT_1: '4'}}, now)).status, 200);
   assert.equal(JSON.parse((await preview(auth.password)).body).rows.length, 1);
-  console.log('✓ 관리자 권한, 개별 초기화의 이전 응답 보존, 전체 초기화의 설문 결과 삭제, 미리보기 및 통합 CSV 검사 통과');
+  console.log('✓ 관리자 권한, 자세한 기기 이름, 개별 초기화와 전체 초기화의 설문 결과 삭제, 미리보기 및 통합 CSV 검사 통과');
 
   // 실제 저장소 코드(createRedisLogStore)를 Upstash REST 흉내 위에서 돌립니다.
   // automaticDeserialization: false인 클라이언트는 HGETALL을 [필드, 값, …] 배열로 돌려주므로, 이를 객체로 읽는지 봅니다(진행자 '제출 완료' 버그).

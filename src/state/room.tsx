@@ -114,10 +114,26 @@ async function post(sid: string, user: UserId | 'admin', action: Action, passwor
   return response.json();
 }
 
+/**
+ * 진행자 화면에 자세한 기기 이름을 보이려고 함께 보내는 값입니다(server/device.ts가 이름을 만듭니다).
+ * 화면 크기와 배율로 아이폰 모델 후보를 좁히고, 크롬 계열은 사용자 에이전트 힌트로 모델 번호와 운영체제 버전을 알려 줍니다.
+ * 힌트는 늦게 오므로 처음 몇 번은 화면 크기만 보내고, 받은 뒤부터 함께 보냅니다.
+ */
+const deviceHints: Record<string, string> = {};
+if (typeof window !== 'undefined') {
+  deviceHints['x-screen'] = `${window.screen.width}x${window.screen.height}@${window.devicePixelRatio}`;
+  type HighEntropy = {model?: string; platformVersion?: string};
+  const agent = (navigator as Navigator & {userAgentData?: {getHighEntropyValues(hints: string[]): Promise<HighEntropy>}}).userAgentData;
+  void agent?.getHighEntropyValues(['model', 'platformVersion']).then(({model, platformVersion}) => {
+    if (model) deviceHints['x-model'] = encodeURIComponent(model);
+    if (platformVersion) deviceHints['x-platform-version'] = platformVersion;
+  }, () => {});
+}
+
 async function getRoom(sid: string, password?: string): Promise<Room> {
   const response = await fetch(`${ROOM_URL}?sid=${encodeURIComponent(sid)}`, {
     cache: 'no-store',
-    headers: password ? {'x-admin-password': password} : {'x-touch': navigator.maxTouchPoints > 1 ? '1' : '0'},
+    headers: password ? {'x-admin-password': password} : {'x-touch': navigator.maxTouchPoints > 1 ? '1' : '0', ...deviceHints},
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw await readError(response);

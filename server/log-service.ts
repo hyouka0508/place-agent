@@ -4,7 +4,7 @@
  * 저장 키(모두 pa:v2: 로 시작, 30일 뒤 지워짐)
  * - pa:v2:resp:{sid}:{attempt}  설문 답(문항 id → 값). _progress(진행 위치), _completed_at(끝낸 시각)도 함께 둡니다.
  * - pa:v2:ev:{sid}:{attempt}    화면 기록(JSON 줄 목록, 덧붙이기만)
- * - pa:v2:slog:{sid}:{attempt}  설문을 끝낼 때 찍어 둔 서버 기록(room.log). 진행자가 초기화하면 방 기록이 비워지므로 남겨 둡니다.
+ * - pa:v2:slog:{sid}:{attempt}  설문을 끝낼 때 찍어 둔 서버 기록(room.log). 진행자가 초기화하면 이 시도의 다른 기록과 함께 지웁니다.
  *
  * 내보내기(진행자 비밀번호 필요)
  * - responses: 시도 한 번에 한 줄. rid, attempt_id, completed_at + 문항 열(analysis.py 형식)
@@ -53,7 +53,7 @@ export type LogStore = {
   readEvents(sid: string, attempt: number): Promise<string[]>;
   saveSnapshot(sid: string, attempt: number, json: string): Promise<void>;
   readSnapshot(sid: string, attempt: number): Promise<string | null>;
-  /** 이 시도의 설문 답, 화면 기록, 서버 기록을 모두 지웁니다(전체 초기화). */
+  /** 이 시도의 설문 답, 화면 기록, 서버 기록을 모두 지웁니다(전체 초기화, 개별 초기화). */
   clearAttempt(sid: string, attempt: number): Promise<void>;
 };
 
@@ -489,9 +489,13 @@ export async function resetParticipants(
         cleared++;
         return waiting ? undefined : true;
       }
+      // 개별 초기화도 그 참여자의 설문 결과를 지웁니다(2026-12-16 팀 요청). 예전 시도까지 모두 지우고, 다른 참여자는 건드리지 않습니다.
+      // 화면을 먼저 새 시도로 넘긴 뒤 지워야, 그사이 들어온 답이 지난 시도에 남지 않습니다(서버는 지난 시도의 답을 받지 않습니다).
       const next = applyAction(room, {sid, user: 'admin', action: {type: 'reset'}});
-      await store.saveSnapshot(sid, room.session.attempt, JSON.stringify(room.log ?? []));
-      return sessionStore.writeIfUnchanged(raw, JSON.stringify(next));
+      if (!(await sessionStore.writeIfUnchanged(raw, JSON.stringify(next)))) return false;
+      for (let attempt = 1; attempt <= room.session.attempt; attempt += 1) await store.clearAttempt(sid, attempt);
+      cleared++;
+      return true;
     }));
     for (const result of results) {
       if (result.status === 'rejected' || result.value === false) failed++;
@@ -499,7 +503,7 @@ export async function resetParticipants(
     }
   }
   if (target.scope === 'one' && !reset) return {status: 409, body: {error: '진행 상태가 바뀌었거나 초기화하지 못했어요. 현황을 다시 확인해 주세요.'}};
-  return {status: 200, body: target.scope === 'all' ? {reset, failed, cleared} : {reset, failed}};
+  return {status: 200, body: {reset, failed, cleared}};
 }
 
 type Attempt = {meta: SessionMeta; room: Room; attempt: number; answers: Record<string, string>; events: MergedEvent[]; rid: string; attemptId: string};
