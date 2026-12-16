@@ -311,7 +311,8 @@ function HeadD({mode, stage = 0}: {mode: Aura; stage?: number}) {
   return (
     <Row style={{position: 'absolute', top: 0, insetInline: 0, paddingInline: SP.gutter, paddingTop: 8, justifyContent: 'space-between', alignItems: 'flex-start', zIndex: 3}}>
       <GlassIconButton icon="menu" label="대화 기록 열기" />
-      <Col style={{alignItems: 'center', gap: SP.chips}}>
+      {/* 가운데 묶음은 양쪽 버튼 사이 폭에 갇히지 않게 띄워요(320에서 상태 글·'시나리오'가 두 줄로 꺾이던 것). */}
+      <Col style={{position: 'absolute', left: '50%', top: 8, transform: 'translateX(-50%)', width: 'max-content', maxWidth: 'calc(100% - 32px)', alignItems: 'center', gap: SP.chips}}>
         <span style={{width: 64, height: 64, borderRadius: 64, display: 'grid', placeItems: 'center', backgroundColor: 'var(--color-background-body, #fff)', boxShadow: 'var(--pa-glass-shadow)'}}>
           <img src={(mode === 'working' ? mascotMedia.Typing : mascotMedia.Default).image} alt="" width={48} height={48} />
         </span>
@@ -320,7 +321,7 @@ function HeadD({mode, stage = 0}: {mode: Aura; stage?: number}) {
             <Row gap="tight" aria-live="polite">
               {mode === 'working' && <Spinner size={12} />}
               {mode === 'done' && <AppIcon name="checkCircle" size="xs" tone="positive" />}
-              <T role="micro" weight="bold" tone={status ? 'secondary' : 'primary'}>{status ?? '그린이'}</T>
+              <T role="micro" weight="bold" tone={status ? 'secondary' : 'primary'} style={{whiteSpace: 'nowrap'}}>{status ?? '그린이'}</T>
             </Row>
           </Swap>
         </LiquidGlass>

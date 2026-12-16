@@ -6,7 +6,7 @@
  *  - 아이콘: 12·16·20·24 밖 크기의 svg(지도·그림 같은 큰 것은 뺌)
  *  - 문구: ~습니다체, 이모지
  *
- *   node scripts/audit-mockups.mjs --out shots/audit.json [--width 320] [--all]
+ *   node scripts/audit-mockups.mjs --out shots/audit.json [--width 320] [--all] [--only g20:D]
  */
 import {readdir, readFile, writeFile} from 'node:fs/promises';
 import puppeteer from 'puppeteer-core';
@@ -49,8 +49,13 @@ for (const g of list) {
   if (g.wide) continue;
   // 기본은 재원 님이 고른 안(고르지 않았으면 추천안). --all이면 모든 안.
   const sel = g.chosen && g.chosen !== 'now' ? g.chosen : g.pick;
-  if (g.chosen === 'now' && !arg('all')) continue;
-  const variants = arg('all') ? g.variants : g.variants.filter((v) => v.key === sel);
+  // --only g20:D 처럼 주면 그 안만 봅니다(쉼표로 여러 개).
+  const only = typeof arg('only') === 'string' ? arg('only').split(',').map((x) => x.split(':')) : null;
+  if (only && !only.some(([gid]) => gid === g.id)) continue;
+  if (!only && g.chosen === 'now' && !arg('all')) continue;
+  const variants = only
+    ? g.variants.filter((v) => only.some(([gid, k]) => gid === g.id && (!k || k === v.key)))
+    : arg('all') ? g.variants : g.variants.filter((v) => v.key === sel);
   for (const v of variants) {
     const frames = [[`${g.id}-${v.key}`, `#/${g.id}/${v.key}`], ...v.states.map((s, i) => [`${g.id}-${v.key}-${i + 1} ${s}`, `#/${g.id}/${v.key}/${i + 1}`])];
     for (const [name, hash] of frames) {
