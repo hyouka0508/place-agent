@@ -187,11 +187,11 @@ function IntroScreen({send, isSending}: StepProps) {
           </Col>
         </Card>
         <Col gap="gutter">
-          <Note title="약속 정하기">
+          <Note icon="calendarDone" title="약속 정하기">
             {enabled ? '만날 지역과 식당을 고르면서 간단한 설문에 답해 주세요.' : '친구들과 만날 지역과 식당을 고르고 예약까지 해 보세요.'}
           </Note>
-          <Note title="가상 예약 안내">네이버 기록과 친구들의 답변은 가상이에요. 실제 예약은 진행되지 않아요.</Note>
-          {enabled && <Note title="개인정보 보호">설문 답변과 이용 기록은 연구에만 사용해요. 개인을 식별할 수 있는 정보는 공개하지 않아요.</Note>}
+          <Note icon="info" title="가상 예약 안내">네이버 기록과 친구들의 답변은 가상이에요. 실제 예약은 진행되지 않아요.</Note>
+          {enabled && <Note icon="checkCircle" title="개인정보 보호">설문 답변과 이용 기록은 연구에만 사용해요. 개인을 식별할 수 있는 정보는 공개하지 않아요.</Note>}
         </Col>
       </Col>
       <BottomCTA hint={enabled ? '참여에 동의하시면 시작하기를 눌러 주세요.' : undefined}>

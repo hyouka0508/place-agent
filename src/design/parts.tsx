@@ -7,6 +7,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Pressable} from '../components/Pressable';
 import {AppIcon} from './AppIcon';
+import type {AppIconName} from './icons';
 
 /* ---------- 글자 역할 ---------- */
 
@@ -97,7 +98,7 @@ export function Tag({label, tone = 'neutral'}: {label: string; tone?: 'neutral' 
     accent: {bg: 'var(--pa-color-person-blue-bg)', fg: 'var(--pa-color-chip-text)'},
     solid: {bg: 'var(--color-accent)', fg: 'var(--color-on-accent)'},
     positive: {bg: 'var(--pa-color-person-green-bg)', fg: 'var(--pa-color-person-green-text)'},
-    caution: {bg: 'var(--color-warning-muted)', fg: 'var(--color-text-warning)'},
+    caution: {bg: 'var(--color-warning-muted)', fg: 'var(--color-on-warning-muted)'},
   }[tone];
   return (
     <span
@@ -209,7 +210,7 @@ export function Photo({src, alt, ratio = '16 / 9', size, radius = 'var(--pa-radi
 /**
  * 조건 충족 표기(정한 것 14, 재원 님). 모든 화면이 같은 모양을 씁니다.
  * 모두 충족: 초록 "조건 9/9" 뒤에 초록 체크. 일부 충족: 검정 "조건 7/9"만(체크 없음).
- * 알아둘 점: 그림 없이 주황 글자로 "미리 알아둘 점 2개"(2026-12-16 사용자 요청). 파랑은 고름·누르는 것에만 쓰므로 여기서는 쓰지 않아요.
+ * 알아둘 점: 그림 없이 조건 개수보다 작은 주황 글자로 "미리 알아둘 점 2개"(2026-12-16 사용자 요청). 파랑은 고름·누르는 것에만 쓰므로 여기서는 쓰지 않아요.
  */
 export function ConditionCount({ok, total, notes = 0, size = 'md'}: {ok: number; total: number; notes?: number; size?: 'md' | 'sm'}) {
   const role = size === 'md' ? 'label' : 'caption';
@@ -222,7 +223,7 @@ export function ConditionCount({ok, total, notes = 0, size = 'md'}: {ok: number;
         {all && <AppIcon name="checkCircle" size={icon} tone="positive" label="모두 충족" />}
       </Row>
       {notes > 0 && (
-        <T role={role} weight="bold" tone="caution">{`미리 알아둘 점 ${notes}개`}</T>
+        <T role={size === 'md' ? 'body' : 'micro'} weight="medium" tone="caution">{`미리 알아둘 점 ${notes}개`}</T>
       )}
     </Row>
   );
@@ -240,12 +241,15 @@ export function Switch({isOn, label, isDisabled, onChange}: {isOn: boolean; labe
   );
 }
 
-/** 안내 한 덩어리: 주황 이름 16, 설명 14. */
-export function Note({title, children}: {title: string; children: ReactNode}) {
+/** 안내 한 덩어리: 아이콘 20, 굵은 이름 16, 설명 14. */
+export function Note({icon, title, children}: {icon: AppIconName; title: string; children: ReactNode}) {
   return (
-    <Col gap="tight">
-      <T role="label" weight="bold" tone="caution" as="h2">{title}</T>
-      <T tone="secondary" isMultiline as="p">{children}</T>
-    </Col>
+    <Row gap="component" align="flex-start">
+      <AppIcon name={icon} size="md" tone="secondary" style={{flexShrink: 0, marginBlockStart: 1}} />
+      <Col gap="tight" style={{flex: 1}}>
+        <T role="label" weight="bold" as="h2">{title}</T>
+        <T tone="secondary" isMultiline as="p">{children}</T>
+      </Col>
+    </Row>
   );
 }
