@@ -75,37 +75,24 @@ export function ConversationSky({working = false}: {working?: boolean}) {
   );
 }
 
-// 버드형 상단 광학 블러 안개층: 스크롤로 헤더 뒤로 넘어가는 글과 카드가 자연스럽게 흐려집니다.
+// 헤더 뒤로 지나가는 대화를 위로 갈수록 더 흐리게 합니다(네이버 버드 대화 화면 참고). 한 겹으로 흐리면 경계가 줄처럼 보여 세 겹을 겹칩니다.
+const BLURS = [
+  {blur: 'blur(3px)', mask: 'linear-gradient(to top, transparent, #000 12%)'},
+  {blur: 'blur(6px)', mask: 'linear-gradient(to top, transparent 6%, #000 36%)'},
+  {blur: 'blur(12px)', mask: 'linear-gradient(to top, transparent 34%, #000 78%)'},
+];
+const FADE: CSSProperties = {position: 'absolute', inset: 0, pointerEvents: 'none'};
+
 export function HeaderFade() {
   const opaque = useReducedTransparency() || !supportsBackdrop;
-  const blurMask = 'linear-gradient(to top, transparent 0%, rgba(0,0,0,0.42) 18px, rgba(0,0,0,0.88) 34px, #000 52px)';
-  const tintMask = 'linear-gradient(to top, transparent 0%, rgba(255,255,255,0.48) 26px, rgba(255,255,255,0.78) 100%)';
-  return (
-    <>
-      <VStack
-        aria-hidden
-        style={{
-          position: 'absolute',
-          inset: '0 0 -18px',
-          pointerEvents: 'none',
-          maskImage: blurMask,
-          WebkitMaskImage: blurMask,
-          backdropFilter: opaque ? undefined : 'blur(18px) saturate(145%)',
-          WebkitBackdropFilter: opaque ? undefined : 'blur(18px) saturate(145%)',
-          background: opaque ? 'var(--pa-lg-opaque)' : 'transparent',
-        }}
-      />
-      {!opaque && (
-        <VStack
-          aria-hidden
-          style={{
-            position: 'absolute',
-            inset: '0 0 -18px',
-            pointerEvents: 'none',
-            background: tintMask,
-          }}
-        />
-      )}
-    </>
-  );
+  // '투명도 줄이기'에서는 흐리지 않고 덮습니다. 아래 끝만 서서히 옅어져 줄이 생기지 않습니다.
+  const cover = 'linear-gradient(to top, transparent, #000 40%)';
+  if (opaque) return <VStack aria-hidden style={{...FADE, background: 'var(--pa-lg-opaque)', maskImage: cover, WebkitMaskImage: cover}} />;
+  return BLURS.map(({blur, mask}) => (
+    <VStack
+      key={blur}
+      aria-hidden
+      style={{...FADE, backdropFilter: blur, WebkitBackdropFilter: blur, maskImage: mask, WebkitMaskImage: mask}}
+    />
+  ));
 }

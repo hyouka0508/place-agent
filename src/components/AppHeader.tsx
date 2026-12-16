@@ -39,9 +39,9 @@ import Mascot from './Mascot';
 import {useBackClose} from './useBackClose';
 
 const HEADER: CSSProperties = {
-  position: 'relative', zIndex: 2, flexShrink: 0, pointerEvents: 'none',
-  marginBlockEnd: 'calc(-1 * var(--pa-scroll-overlap))',
-  padding: 'calc(var(--pa-header-top) + 4px) var(--pa-page-inset) calc(var(--pa-mascot-size) - 6px)',
+  position: 'absolute', insetInline: 0, insetBlockStart: 0, zIndex: 2, pointerEvents: 'none',
+  height: 'var(--pa-chat-head)', boxSizing: 'border-box',
+  padding: 'calc(var(--pa-header-top) + 4px) var(--pa-page-inset) 0',
 };
 
 const BUTTON: CSSProperties = {pointerEvents: 'auto', height: 44, paddingInline: 14, fontSize: 14};

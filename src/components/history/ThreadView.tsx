@@ -16,14 +16,13 @@ import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {motion} from 'motion/react';
+import {motion, type Transition} from 'motion/react';
 import {AppIcon} from '../../design';
 import {glassSurfaceStyle} from '../../design/glassStyle';
 import {useReducedTransparency} from '../../design/useReducedTransparency';
 import {PEOPLE} from '../../shared/people';
 import type {Room} from '../../shared/room';
 import {agentGroups, clockText, friendMessages, type HistoryMessage, type HistoryThreadId} from './model';
-import {historyMotion} from './motion';
 import {HistoryLine} from './parts';
 
 const MotionStack = motion.create(VStack);
@@ -31,6 +30,7 @@ const MotionStack = motion.create(VStack);
 const VIEW: CSSProperties = {
   position: 'absolute',
   inset: 0,
+  zIndex: 3,
   backgroundColor: 'var(--color-background-body)',
   paddingBlockStart: 'var(--pa-header-top)',
 };
@@ -81,10 +81,12 @@ type ThreadViewProps = {
   onSeen: (id: number) => void;
   /** 이 대화를 열기 전에 어디까지 봤는지(기록 번호)입니다. 처음 여는 대화면 0입니다. */
   seenBefore: number;
-  duration: number;
+  /** 사이드바와 같은 빠르기로 들어오고 나갑니다. */
+  enter: Transition;
+  leave: Transition;
 };
 
-export default function ThreadView({room, thread, onBack, onClose, onSeen, seenBefore, duration}: ThreadViewProps) {
+export default function ThreadView({room, thread, onBack, onClose, onSeen, seenBefore, enter, leave}: ThreadViewProps) {
   const opaque = useReducedTransparency();
   const glassBtn: CSSProperties = {...glassSurfaceStyle({shape: 'circle'}, opaque), ...ICON_BTN};
   const isAgents = thread === 'agents';
@@ -142,9 +144,8 @@ export default function ThreadView({room, thread, onBack, onClose, onSeen, seenB
       aria-label={`${title} 대화 기록`}
       style={VIEW}
       initial={{x: '100%'}}
-      animate={{x: 0}}
-      exit={{x: '100%'}}
-      transition={{duration, ease: historyMotion().ease}}>
+      animate={{x: 0, transition: enter}}
+      exit={{x: '100%', transition: leave}}>
       <HStack gap={2} vAlign="center" style={HEADER}>
         <Button
           ref={backRef}

@@ -5,12 +5,12 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {X} from 'lucide-react';
 import {motion, usePresence, useReducedMotion} from 'motion/react';
 import illustration from '../assets/onboarding/scenario.webp';
-import {GENIE_MS, playGenie} from '../components/genie';
+import {MORPH_MS, playMorph} from '../components/pillMorph';
 import {logEvent} from '../survey/log';
 
 const Stack = motion.create(VStack);
 
-/** 지금 화면에 보이는 '시나리오' 버튼입니다. 창이 여기서 나왔다가 여기로 들어갑니다. */
+/** 지금 화면에 보이는 '시나리오' 버튼입니다. 이 버튼이 창으로 커졌다가 다시 버튼으로 줄어듭니다. */
 function scenarioButton(): HTMLElement | null {
   return [...document.querySelectorAll<HTMLElement>('[data-scenario-button]')].findLast((node) => node.getBoundingClientRect().width > 0) ?? null;
 }
@@ -20,24 +20,29 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
   const reduced = useReducedMotion();
   const card = useRef<HTMLDivElement>(null);
   const [isPresent, remove] = usePresence();
-  // 나오는 도중에 닫으면 반쯤 나온 카드가 튀므로, 다 나온 뒤부터 닫힙니다(0.7초).
+  // 나오는 도중에 닫으면 반쯤 나온 카드가 튀므로, 다 나온 뒤부터 닫힙니다(0.56초).
   const isSettled = useRef(false);
   const confirm = () => {
     if (isSettled.current) onConfirm();
   };
+  // 부모가 다시 그려질 때마다 remove가 새 함수로 바뀝니다. 아래 움직임이 그때마다 처음부터 다시 시작하지 않도록 따로 담아 둡니다.
+  const removeNow = useRef(remove);
+  useLayoutEffect(() => {
+    removeNow.current = remove;
+  }, [remove]);
   useLayoutEffect(() => {
     const node = card.current;
     if (!node) return;
     const done = () => {
       if (isPresent) isSettled.current = true;
-      else remove();
+      else removeNow.current?.();
     };
-    if (!reduced) return playGenie(node, scenarioButton(), isPresent ? 'in' : 'out', done);
+    if (!reduced) return playMorph(node, scenarioButton(), isPresent ? 'in' : 'out', done);
     // '동작 줄이기'에서는 투명도만 150ms로 바꿉니다.
     const fade = node.animate({opacity: isPresent ? [0, 1] : [1, 0]}, {duration: 150, fill: 'forwards'});
     fade.onfinish = done;
     return () => fade.cancel();
-  }, [isPresent, remove, reduced]);
+  }, [isPresent, reduced]);
   useEffect(() => {
     const start = Date.now();
     logEvent('scenario_start_shown');
@@ -75,8 +80,8 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
         aria-hidden
         initial={{opacity: 0}}
         animate={{opacity: 1}}
-        exit={{opacity: 0, transition: {duration: reduced ? 0.15 : GENIE_MS.out / 1000, ease: 'easeIn'}}}
-        transition={{duration: reduced ? 0.15 : GENIE_MS.in / 1000, ease: 'easeOut'}}
+        exit={{opacity: 0, transition: {duration: reduced ? 0.15 : MORPH_MS.out / 1000, ease: 'easeOut'}}}
+        transition={{duration: reduced ? 0.15 : MORPH_MS.in / 1000, ease: 'easeOut'}}
         style={{
           position: 'absolute',
           inset: 0,

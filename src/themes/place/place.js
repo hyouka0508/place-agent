@@ -240,7 +240,12 @@ export const placeTheme = {
     "--pa-color-bubble-me": "var(--pa-bubble-user)",
     "--pa-drawer-width": "calc(100% - clamp(48px, 17%, 80px))",
     "--pa-drawer-bg": "#F4F6F8",
-    "--pa-scroll-overlap": "30px",
+    "--pa-chat-head": "calc(var(--pa-header-top) + 42px + var(--pa-mascot-size))",
+    "--pa-drawer-open": "560ms",
+    "--pa-drawer-close": "480ms",
+    "--pa-drawer-ease": "cubic-bezier(0.32, 0.72, 0, 1)",
+    "--pa-drawer-page-radius": "40px",
+    "--pa-drawer-shade": "linear-gradient(to left, rgba(17, 34, 58, 0.17), rgba(17, 34, 58, 0.115) 10%, rgba(17, 34, 58, 0.075) 24%, rgba(17, 34, 58, 0.048) 44%, rgba(17, 34, 58, 0.03) 70%, rgba(17, 34, 58, 0.02))",
     "--pa-sky-active": "radial-gradient(ellipse 87% 100% at 27% 0%, #8DC7FF, transparent 99%), radial-gradient(ellipse 87% 95% at 90% 0%, #7AEEDF, transparent 99%)",
     "--pa-chat-text-size": "var(--font-size-lg)",
     "--pa-chat-text-leading": "1.5",
@@ -441,7 +446,12 @@ export const placeTheme = {
     "--pa-color-bubble-me": "place",
     "--pa-drawer-width": "place",
     "--pa-drawer-bg": "place",
-    "--pa-scroll-overlap": "place",
+    "--pa-chat-head": "place",
+    "--pa-drawer-open": "place",
+    "--pa-drawer-close": "place",
+    "--pa-drawer-ease": "place",
+    "--pa-drawer-page-radius": "place",
+    "--pa-drawer-shade": "place",
     "--pa-sky-active": "place",
     "--pa-chat-text-size": "place",
     "--pa-chat-text-leading": "place",
@@ -1289,7 +1299,7 @@ export const placeTheme = {
     },
     "chat-message-list": {
       "base": {
-        "paddingBlockStart": "var(--pa-scroll-overlap)",
+        "paddingBlockStart": "var(--pa-chat-head)",
         "paddingInline": "calc(var(--pa-page-inset) - var(--spacing-4))"
       }
     },
