@@ -98,7 +98,7 @@ function Ballot({places}: {places: Ranked[]}) {
         <Col>
           {places.map((item, index) => (
             <Col key={item.place}>
-              {index > 0 && <Hairline style={{marginInlineStart: isLocked ? 40 : 52}} />}
+              {index > 0 && <Hairline style={{marginInlineStart: isLocked ? 34 : 46}} />}
               <BallotRow item={item} rank={index + 1} isOn={person.votes.includes(item.place)} isLocked={isLocked} />
             </Col>
           ))}
