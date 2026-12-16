@@ -134,7 +134,7 @@ export function BookingConfirmCard({entryId}: {entryId: number}) {
             <Text size="sm" color="secondary">
               {booking.confirmType === 'instant'
                 ? '이 장소는 예약 즉시 확정돼요.'
-                : '이 장소는 사장님 확인 후 예약이 확정돼요. 확정되면 네이버앱 알림으로 안내 드릴게요.'}
+                : '이 장소는 사장님 확인 후 예약이 확정돼요. 사장님이 승인하면 다시 알려드릴게요.'}
             </Text>
             {(notice || details.length > 0) && (
               <Collapsible

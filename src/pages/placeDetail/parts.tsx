@@ -77,7 +77,7 @@ export function PlaceSection({
       {hasBand && <GapBand />}
       <VStack gap={4} paddingBlock={5} style={background ? {backgroundColor: background} : undefined}>
         {title && (
-          <HStack paddingInline={4} vAlign="center" hAlign="between" gap={2}>
+          <HStack style={{paddingInline: 'var(--pa-page-inset)'}} vAlign="center" hAlign="between" gap={2}>
             {hasChevron ? (
               <Pressable isRow gap={1} vAlign="center" style={TITLE_PRESS}>
                 {titleContent}
@@ -91,18 +91,30 @@ export function PlaceSection({
             {trailing}
           </HStack>
         )}
-        {isFlush ? children : <VStack paddingInline={4}>{children}</VStack>}
+        {isFlush ? children : <VStack style={{paddingInline: 'var(--pa-page-inset)'}}>{children}</VStack>}
       </VStack>
     </VStack>
   );
 }
 
-const SCROLL_ROW: CSSProperties = {overflowX: 'auto', scrollbarWidth: 'none', flexWrap: 'nowrap'};
+// 홈과 예약 탭에서 날짜가 꺾이거나 테두리에 붙지 않도록 최소 열 너비(84px)를 보장합니다.
+export function DateRow({children}: {children: ReactNode}) {
+  return (
+    <HStack gap={1.5} style={{
+      display: 'grid', paddingInline: 'var(--pa-page-inset)',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(84px, 1fr))',
+    }}>
+      {children}
+    </HStack>
+  );
+}
+
+const SCROLL_ROW: CSSProperties = {paddingInline: 'var(--pa-page-inset)', overflowX: 'auto', scrollbarWidth: 'none', flexWrap: 'nowrap'};
 
 /** 옆으로 넘기는 줄입니다. 양끝에 화면 여백 16을 둡니다. */
 export function HScroll({gap = 2, children}: {gap?: 0.5 | 1 | 1.5 | 2 | 3 | 4; children: ReactNode}) {
   return (
-    <HStack gap={gap} paddingInline={4} style={SCROLL_ROW}>
+    <HStack gap={gap} style={SCROLL_ROW}>
       {children}
     </HStack>
   );

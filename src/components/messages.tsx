@@ -1,10 +1,4 @@
-/**
- * 대화 한 줄입니다.
- * - 내 메시지: 오른쪽 회색 말풍선 (배경 #EDEDED, 모서리 24, 안쪽 여백 12/16)
- * - 에이전트 메시지: 말풍선 없이 왼쪽에 글자, 또는 카드
- * 두 메시지의 글자는 SEED articleBody와 같은 16/24입니다(피그마는 14. 2026-12-05에 16으로, 2026-12-07에 행간을 24로 바꿈).
- * 말풍선 모양은 팀 테마(chat-message-bubble)에서 정합니다.
- */
+/** 말은 좌우 말풍선으로, 선택 카드와 사진은 본문 폭으로 표시합니다. */
 import type {CSSProperties, ReactNode} from 'react';
 import {ChatMessage, ChatMessageBubble} from '@astryxdesign/core/Chat';
 import {VStack} from '@astryxdesign/core/Stack';
@@ -12,6 +6,9 @@ import {Text} from '@astryxdesign/core/Text';
 
 // Text와 Markdown이 읽는 본문 글자 크기와 행간 토큰을 이 안에서만 대화 글자(16/24)로 바꿉니다. 카드 안의 글자는 그대로 둡니다.
 const AGENT_TEXT: CSSProperties & Record<`--${string}`, string> = {
+  width: 'fit-content', maxWidth: '90%', alignSelf: 'flex-start',
+  backgroundColor: 'var(--pa-bubble-agent)', borderRadius: '20px 20px 20px 5px',
+  padding: '12px 16px', wordBreak: 'keep-all', overflowWrap: 'anywhere',
   '--text-body-size': 'var(--pa-chat-text-size)',
   '--text-body-leading': 'var(--pa-chat-text-leading)',
 };

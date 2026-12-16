@@ -14,11 +14,12 @@ import {Fragment, useEffect, useRef, useState, type CSSProperties, type Ref} fro
 import {Button} from '@astryxdesign/core/Button';
 import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Icon} from '@astryxdesign/core/Icon';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {ChevronLeft, X} from 'lucide-react';
 import {motion} from 'motion/react';
+import {AppIcon} from '../../design';
+import {glassSurfaceStyle} from '../../design/glassStyle';
+import {useReducedTransparency} from '../../design/useReducedTransparency';
 import {PEOPLE} from '../../shared/people';
 import type {Room} from '../../shared/room';
 import {agentGroups, clockText, friendMessages, type HistoryMessage, type HistoryThreadId} from './model';
@@ -33,16 +34,44 @@ const VIEW: CSSProperties = {
   backgroundColor: 'var(--color-background-body)',
   paddingBlockStart: 'var(--pa-header-top)',
 };
-const SCROLL: CSSProperties = {overflowY: 'auto', flex: 1, minHeight: 0};
-const SHRINK_0: CSSProperties = {flexShrink: 0};
+const HEADER: CSSProperties = {
+  flexShrink: 0,
+  height: 56,
+  paddingInline: 'var(--pa-page-inset)',
+  borderBlockEnd: '1px solid var(--color-border)',
+  backgroundColor: 'var(--color-background-body)',
+};
+const ICON_BTN: CSSProperties = {
+  width: 'var(--pa-touch-target)',
+  height: 'var(--pa-touch-target)',
+  flexShrink: 0,
+};
+const TITLE_COL: CSSProperties = {minWidth: 0, flex: 1};
+const SCROLL: CSSProperties = {
+  overflowY: 'auto',
+  flex: 1,
+  minHeight: 0,
+  paddingInline: 'var(--pa-page-inset)',
+  paddingBlock: 'var(--spacing-5)',
+  backgroundColor: 'var(--color-background-body)',
+};
 // '여기부터 새 기록' 줄로 내릴 때 헤더 바로 아래가 아니라 조금 띄워서 멈춥니다.
 const MARK: CSSProperties = {scrollMarginBlockStart: 'var(--spacing-4)'};
+const TURN_NEW: CSSProperties = {marginBlockStart: 'var(--spacing-3)'};
+const TURN_SAME: CSSProperties = {marginBlockStart: 'var(--spacing-1-5)'};
+const EMPTY_TEXT: CSSProperties = {
+  fontSize: 'var(--pa-text-article-size)',
+  lineHeight: 'var(--pa-text-article-leading)',
+  wordBreak: 'keep-all',
+};
 const FOOTER: CSSProperties = {
   flexShrink: 0,
-  borderBlockStart: 'var(--border-width) solid var(--color-border)',
+  borderBlockStart: '1px solid var(--color-border)',
+  backgroundColor: 'var(--color-background-body)',
   // 16에 안전 영역을 더하면 아이폰에서 50이 되어 떠 보였습니다. 화면 하단 버튼과 같은 값으로 맞춥니다(2026-12-16 설문 전 정리 1).
   paddingBlockEnd: 'var(--pa-cta-bottom)',
 };
+const FOOTER_NOTE: CSSProperties = {wordBreak: 'keep-all'};
 
 type ThreadViewProps = {
   room: Room;
@@ -56,6 +85,8 @@ type ThreadViewProps = {
 };
 
 export default function ThreadView({room, thread, onBack, onClose, onSeen, seenBefore, duration}: ThreadViewProps) {
+  const opaque = useReducedTransparency();
+  const glassBtn: CSSProperties = {...glassSurfaceStyle({shape: 'circle'}, opaque), ...ICON_BTN};
   const isAgents = thread === 'agents';
   const groups = isAgents ? agentGroups(room) : [{label: '', messages: friendMessages(room, thread)}];
   const lastId = groups.at(-1)?.messages.at(-1)?.id ?? 0;
@@ -73,7 +104,7 @@ export default function ThreadView({room, thread, onBack, onClose, onSeen, seenB
   });
 
   useEffect(() => {
-    backRef.current?.focus();
+    backRef.current?.focus({preventScroll: true});
   }, []);
   // 새 기록이 오면 읽은 것으로 치고 맨 아래로 내립니다. 처음 열 때는 바로, 그 뒤에는 부드럽게 내립니다.
   const shownId = useRef(0);
@@ -90,7 +121,9 @@ export default function ThreadView({room, thread, onBack, onClose, onSeen, seenB
     if (isFirst && mark) {
       // scrollIntoView는 서랍 바깥 틀까지 밀어 올릴 수 있어(CLAUDE.md) 이 목록만 '새 기록' 줄까지 내립니다(2026-12-16 설문 전 정리 2).
       const markTop = newMarkRef.current?.getBoundingClientRect().top;
-      if (markTop !== undefined) box.scrollTo({top: box.scrollTop + markTop - box.getBoundingClientRect().top, behavior: 'instant'});
+      if (markTop !== undefined) {
+        box.scrollTo({top: Math.max(0, box.scrollTop + markTop - box.getBoundingClientRect().top - 16), behavior: 'instant'});
+      }
       return;
     }
     // 처음 여는 대화는 맨 위부터 읽습니다.
@@ -112,23 +145,38 @@ export default function ThreadView({room, thread, onBack, onClose, onSeen, seenB
       animate={{x: 0}}
       exit={{x: '100%'}}
       transition={{duration, ease: historyMotion().ease}}>
-      <HStack height="var(--pa-header-button-size)" paddingInline={2} gap={1} vAlign="center" style={SHRINK_0}>
-        <Button ref={backRef} variant="ghost" isIconOnly label="대화 목록" icon={<Icon icon={ChevronLeft} size="lg" />} onClick={onBack} />
-        <VStack gap={0} width="100%" hAlign="center">
-          <Text weight="bold" maxLines={1}>
+      <HStack gap={2} vAlign="center" style={HEADER}>
+        <Button
+          ref={backRef}
+          variant="ghost"
+          isIconOnly
+          label="대화 목록"
+          icon={<AppIcon name="back" size="lg" tone="primary" />}
+          onClick={onBack}
+          style={glassBtn}
+        />
+        <VStack gap={0} hAlign="center" style={TITLE_COL}>
+          <Text as="h2" size="lg" weight="bold" maxLines={1}>
             {title}
           </Text>
           <Text type="supporting" size="xsm" maxLines={1}>
             {subtitle}
           </Text>
         </VStack>
-        <Button variant="ghost" isIconOnly label="대화 기록 닫기" icon={<Icon icon={X} size="lg" />} onClick={onClose} />
+        <Button
+          variant="ghost"
+          isIconOnly
+          label="대화 기록 닫기"
+          icon={<AppIcon name="close" size="lg" tone="primary" />}
+          onClick={onClose}
+          style={glassBtn}
+        />
       </HStack>
 
-      <VStack ref={scrollRef} gap={4} paddingInline={4} paddingBlock={4} style={SCROLL} aria-live="polite">
+      <VStack ref={scrollRef} gap={5} style={SCROLL} aria-live="polite">
         {isEmpty ? (
           <VStack hAlign="center" paddingBlock={10}>
-            <Text type="supporting">
+            <Text type="supporting" justify="center" style={EMPTY_TEXT}>
               {isAgents ? '아직 에이전트끼리 주고받은 말이 없어요.' : `아직 ${PEOPLE[thread].name} 님과 나눈 말이 없어요.`}
             </Text>
           </VStack>
@@ -142,17 +190,17 @@ export default function ThreadView({room, thread, onBack, onClose, onSeen, seenB
         )}
       </VStack>
 
-      <VStack gap={3} paddingInline={4} paddingBlockStart={3} hAlign="center" style={FOOTER}>
+      <VStack gap={3} paddingBlockStart={3} hAlign="center" style={{...FOOTER, paddingInline: 'var(--pa-page-inset)'}}>
         {isAgents ? (
-          <Text type="supporting" size="xsm">
+          <Text type="supporting" size="xsm" justify="center" style={FOOTER_NOTE}>
             에이전트끼리 나눈 대화예요 · 보기만 할 수 있어요
           </Text>
         ) : (
           <>
-            <Text type="supporting" size="xsm">
+            <Text type="supporting" size="xsm" justify="center" textWrap="pretty" style={FOOTER_NOTE}>
               {PEOPLE[thread].name} 님에게 전할 말은 모임 방에서 그린이에게 말해 주세요.
             </Text>
-            <Button variant="secondary" size="md" label="그린이에게 말하러 가기" onClick={onClose} width="100%" />
+            <Button variant="secondary" size="lg" label="그린이에게 말하러 가기" onClick={onClose} width="100%" />
           </>
         )}
       </VStack>
@@ -162,7 +210,7 @@ export default function ThreadView({room, thread, onBack, onClose, onSeen, seenB
 
 function StageLabel({label, at}: {label: string; at: number}) {
   return (
-    <Text type="supporting" size="xsm" weight="medium">
+    <Text type="supporting" size="xsm" weight="medium" hasTabularNumbers>
       {label} · {clockText(at)}
     </Text>
   );
@@ -171,20 +219,29 @@ function StageLabel({label, at}: {label: string; at: number}) {
 /** 같은 사람이 이어서 말하면 이름과 아바타는 처음에만 씁니다. 3분 넘게 떨어지거나 '새 기록' 줄 뒤면 다시 씁니다. */
 function Lines({messages, mark, markRef}: {messages: HistoryMessage[]; mark: number; markRef: Ref<HTMLDivElement>}) {
   return (
-    <VStack gap={2}>
+    <VStack gap={0}>
       {messages.map((message, index) => {
         const prev = messages[index - 1];
         const isMark = message.id === mark;
         const isSame =
           !isMark && prev && prev.from === message.from && prev.caption === message.caption && message.at - prev.at < 3 * 60_000;
+        const turnStyle = index === 0 ? undefined : isSame ? TURN_SAME : TURN_NEW;
         return (
           <Fragment key={message.id}>
             {isMark && (
-              <VStack ref={markRef} paddingBlockStart={2} style={MARK}>
-                <Divider label={<Text size="xsm" weight="medium" color="accent">여기부터 새 기록</Text>} />
+              <VStack ref={markRef} paddingBlock={2} style={MARK}>
+                <Divider
+                  label={
+                    <Text size="xsm" weight="bold" color="accent">
+                      여기부터 새 기록
+                    </Text>
+                  }
+                />
               </VStack>
             )}
-            <HistoryLine message={message} showHead={!isSame} />
+            <VStack style={turnStyle}>
+              <HistoryLine message={message} showHead={!isSame} />
+            </VStack>
           </Fragment>
         );
       })}

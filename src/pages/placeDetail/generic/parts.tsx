@@ -121,8 +121,8 @@ export function ReviewItem({record, review, index, gallery}: {record: PlaceRecor
 export function ReserveButton() {
   const {canStart, isDone, note, start} = useDetailBooking();
   return (
-    <VStack gap={2} paddingInline={4}>
-      {!isDone && <Button size="lg" variant="primary" width="100%" label="예약하기" isDisabled={!canStart} onClick={start} />}
+    <VStack gap={2} style={{paddingInline: 'var(--pa-page-inset)'}}>
+      {!isDone && <Button size={canStart ? 'lg' : 'md'} variant="primary" width="100%" label="예약하기" isDisabled={!canStart} onClick={start} />}
       <Text size="sm" style={tone.sub}>
         {note}
       </Text>

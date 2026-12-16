@@ -6,7 +6,7 @@ import {Divider} from '@astryxdesign/core/Divider';
 import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {ChevronDown, EyeOff} from 'lucide-react';
+import {ChevronDown, EyeOff, Users} from 'lucide-react';
 import {motion, useReducedMotion} from 'motion/react';
 import {
   changeDraft,
@@ -20,12 +20,13 @@ import {
   type ConditionDraft,
 } from '../assets/onboarding/conditionDraft';
 import {isServiceId, SERVICE_BY_ID} from '../assets/services/naverServices';
-import AppHeader from '../components/AppHeader';
+import {SCROLL_EDGE} from '../components/conversationLayout';
+import AppHeader, {ScenarioButton} from '../components/AppHeader';
 import ChatInput from '../components/ChatInput';
 import {ChoiceChips} from '../components/chips';
-import {AgentMessage, UserMessage} from '../components/messages';
+import {AgentMessage, AgentText, UserMessage} from '../components/messages';
 import {ServiceIcon, SourceTag} from '../components/onboarding';
-import {ActionChip, CardButton} from '../components/ActionChip';
+import {CardButton} from '../components/ActionChip';
 import {Pressable} from '../components/Pressable';
 import {
   AVOID_OPTIONS,
@@ -110,6 +111,7 @@ export default function ConditionChat() {
   // 입력창에 쓴 말과 그 답을 차례로 쌓아 조건 카드 아래에 보여 줍니다. 예전에는 마지막 말 하나만 카드 위에 바꿔 끼워서,
   // 두 번째 말부터는 새로 보이지 않고 답도 같아 '답이 안 온다'고 보였습니다(2026-12-16 사용자 제보).
   const [talk, setTalk] = useState<{id: number; text: string; note: string}[]>([]);
+  const isFirstLayout = useRef(true);
   const end = useRef<HTMLDivElement>(null);
   const missing = missingConditions(draft);
   const current = services[index];
@@ -125,7 +127,15 @@ export default function ConditionChat() {
     // 가장 가까운 넘기는 영역만 맨 아래로 내립니다(2026-12-16 설문 전 정리 2).
     let node = end.current?.parentElement ?? null;
     while (node && !['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) node = node.parentElement;
-    node?.scrollTo({top: node.scrollHeight, behavior: reduced ? 'instant' : 'smooth'});
+    if (!node) return;
+    if (!talk.length && isFirstLayout.current) {
+      // 첫 화면이 끝으로 이동하지 않도록, 목록이 처음 높이를 잰 뒤에 질문 시작점을 맞춥니다.
+      const list = node;
+      const reset = () => { isFirstLayout.current = false; list.scrollTop = 0; };
+      let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(reset); });
+      return () => cancelAnimationFrame(frame);
+    }
+    node.scrollTo({top: node.scrollHeight, behavior: reduced ? 'instant' : 'smooth'});
   }, [checking, field, talk.length, reduced]);
 
   const message = (text: string) => {
@@ -144,14 +154,16 @@ export default function ConditionChat() {
   return (
     <>
       <AppHeader
+        isWorking={checking}
         mascotState={checking ? 'Thinking' : 'Talking'}
-        endButton={<ActionChip label="시나리오" onClick={showScenario} />}
+        statusText={checking ? '네이버 기록을 확인하고 있어요' : undefined}
+        endButton={<ScenarioButton onClick={showScenario} />}
       />
-      <ChatLayout
+      <ChatLayout style={SCROLL_EDGE}
         scrollButton={null}
         composer={<ChatInput onSubmit={message} isDisabled={checking || isSending} placeholder="출발지나 원하는 조건을 말해 주세요" />}
       >
-        <ChatMessageList align="top" gap={4}>
+        <ChatMessageList align="top" gap={3}>
           <UserMessage>{first}</UserMessage>
           {checking ? (
             <AgentMessage>
@@ -162,25 +174,39 @@ export default function ConditionChat() {
             </AgentMessage>
           ) : (
             <>
-              <AgentMessage text="토요일 저녁 7시, 세 분이 만날 식당을 찾아볼게요." />
               <AgentMessage>
                 <Stack width="100%" gap={3} initial={{opacity: reduced ? 1 : 0, y: reduced ? 0 : 8}} animate={{opacity: 1, y: 0}}>
-                  <Text size="lg" aria-live="polite">
-                    {(draft.from.length
+                  <AgentText>
+                    <Text size="lg" aria-live="polite">
+                      토요일 저녁 7시, 세 분이 만날 식당을 찾아볼게요.{' '}
+                      {(draft.from.length
                         ? '연결한 기록으로 조건을 채워 봤어요. 다르면 바꿔 주세요.'
                         : missing.length
                           ? '출발지와 이동 수단, 예산을 알려 주세요.'
                           : '말씀하신 조건이 맞는지 확인해 주세요.')}
-                  </Text>
+                    </Text>
+                  </AgentText>
                   <Card width="100%">
-                    <VStack gap={3}>
+                    <VStack gap={2}>
                       <HStack hAlign="between" vAlign="center">
                         <Text size="lg" weight="bold">
                           내 약속 조건
                         </Text>
-                        <Text size="sm" weight="bold" color="accent">
-                          {missing.length ? missing.length + '개 남음' : '입력 완료'}
-                        </Text>
+                        <HStack
+                          vAlign="center"
+                          paddingBlock={0.5}
+                          paddingInline={2}
+                          style={{
+                            borderRadius: 'var(--pa-radius-full)',
+                            backgroundColor: missing.length ? 'var(--color-accent-muted)' : 'var(--pa-color-person-green-bg)',
+                          }}>
+                          <Text
+                            size="xsm"
+                            weight="bold"
+                            style={{color: missing.length ? 'var(--color-text-accent)' : 'var(--pa-color-positive)'}}>
+                            {missing.length ? `${missing.length}개 남음` : '입력 완료'}
+                          </Text>
+                        </HStack>
                       </HStack>
                       <Text size="sm" color="secondary" style={{wordBreak: 'keep-all'}}>
                         {draft.from.length > 0 && '아이콘이 있는 항목은 연결한 네이버 기록에서 가져왔어요. 항목을 눌러 출처를 확인하거나 수정할 수 있어요. '}
@@ -230,7 +256,7 @@ export default function ConditionChat() {
                               </HStack>
                             </Pressable>
                             {selected && (
-                              <Stack gap={2} initial={{opacity: reduced ? 1 : 0}} animate={{opacity: 1}} paddingBlockEnd={2}>
+                              <Stack gap={2} initial={{opacity: reduced ? 1 : 0}} animate={{opacity: 1}} paddingBlockEnd={1}>
                                 {sources.length > 0 && (
                                   <HStack hAlign="start">
                                     <SourceTag
@@ -268,6 +294,22 @@ export default function ConditionChat() {
                           </VStack>
                         );
                       })}
+                      <HStack
+                        hAlign="between"
+                        vAlign="center"
+                        paddingBlock={2}
+                        paddingInline={3}
+                        style={{borderRadius: 'var(--pa-radius-notice)', backgroundColor: 'var(--color-background-muted)'}}>
+                        <HStack gap={1.5} vAlign="center">
+                          <Icon icon={Users} size="sm" color="secondary" />
+                          <Text size="sm" weight="medium" color="secondary">
+                            친구에게 알려 줄 것
+                          </Text>
+                        </HStack>
+                        <Text size="sm" weight="bold">
+                          {`공개 ${CONDITION_KEYS.length - draft.hidden.length}개 · 나만 ${draft.hidden.length}개`}
+                        </Text>
+                      </HStack>
                       <CardButton
                         variant="primary"
                         label={missing.length && field !== missing[0] ? CONDITION_LABEL[missing[0]] + ' 선택하기' : '공개 조건 보내기'}
@@ -286,7 +328,7 @@ export default function ConditionChat() {
                 <Stack key={turn.id} gap={4} width="100%" initial={{opacity: reduced ? 1 : 0, y: reduced ? 0 : 8}} animate={{opacity: 1, y: 0}}>
                   <UserMessage>{turn.text}</UserMessage>
                   <AgentMessage>
-                    <Text size="lg" aria-live="polite">{turn.note}</Text>
+                    <AgentText><Text size="lg" aria-live="polite">{turn.note}</Text></AgentText>
                   </AgentMessage>
                 </Stack>
               ))}

@@ -41,7 +41,7 @@ import {Pressable} from './Pressable';
 
 // 넘기는 끝에서 바깥 화면(사파리 주소창, 페이지)까지 함께 끌려가지 않게 막습니다.
 const SCROLL: CSSProperties = {flex: '1 1 0', minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain'};
-const FOOTER: CSSProperties = {flexShrink: 0, paddingBlockEnd: 'var(--pa-cta-bottom)', backgroundColor: 'var(--color-background-body)'};
+const FOOTER: CSSProperties = {paddingInline: 'var(--pa-page-inset)', flexShrink: 0, paddingBlockEnd: 'var(--pa-cta-bottom)', backgroundColor: 'var(--color-background-body)'};
 const TRACK: CSSProperties = {
   height: '4px',
   borderRadius: '2px',
@@ -65,7 +65,7 @@ type OnboardingFrameProps = {
 export function OnboardingFrame({onBack, step, total = 3, section, children, footer}: OnboardingFrameProps) {
   return (
     <VStack height="100%">
-      <HStack height={52} paddingInline={4} hAlign="between" vAlign="center">
+      <HStack height={52} style={{paddingInline: 'var(--pa-page-inset)', flexShrink: 0}} hAlign="between" vAlign="center">
         {onBack ? (
           <Button
             variant="ghost"
@@ -86,7 +86,7 @@ export function OnboardingFrame({onBack, step, total = 3, section, children, foo
       {step !== undefined && <StepBar step={step} total={total} />}
       <VStack style={SCROLL}>{children}</VStack>
       {/* 아래 고정 버튼 영역: 대화 화면·투표 시트의 아래 버튼과 같게 아래 16, 홈 막대가 있는 휴대폰은 안전 영역만큼 띄웁니다. */}
-      <VStack paddingInline={4} paddingBlockStart={3} style={FOOTER}>
+      <VStack paddingBlockStart={3} style={FOOTER}>
         {footer}
       </VStack>
     </VStack>
@@ -101,7 +101,7 @@ export function StepBar({step, total = 3}: {step: number; total?: number}) {
     backgroundColor: 'var(--pa-color-selected-border)',
   };
   return (
-    <VStack paddingInline={4} paddingBlock={2}>
+    <VStack style={{paddingInline: 'var(--pa-page-inset)'}} paddingBlock={2}>
       <HStack style={TRACK} role="progressbar" aria-valuenow={step} aria-valuemin={0} aria-valuemax={total} aria-label="온보딩 단계">
         <HStack style={fill} />
       </HStack>
@@ -114,7 +114,7 @@ const KEEP_WORDS: CSSProperties = {wordBreak: 'keep-all'};
 
 export function OnboardingTitle({title, description}: {title: string; description?: string}) {
   return (
-    <VStack gap={1.5} paddingInline={4} paddingBlock={5}>
+    <VStack gap={1.5} style={{paddingInline: 'var(--pa-page-inset)'}} paddingBlock={5}>
       <Text as="h1" size="2xl" weight="bold" style={KEEP_WORDS}>
         {title}
       </Text>

@@ -6,8 +6,6 @@
  * - RankRow: 순위 칩, 이름, 조건 충족 글이 한 줄인 목록 줄입니다(그대로인 후보).
  * - CheckCircle: 파란 원 안의 흰 체크(지름 22)입니다.
  */
-import {Icon} from '@astryxdesign/core/Icon';
-import {Ban, Car, LockKeyhole, MapPin, TrainFront, Utensils, Wallet} from 'lucide-react';
 import {CardButton} from '../components/ActionChip';
 import type {CSSProperties, ReactNode} from 'react';
 import {Card} from '@astryxdesign/core/Card';
@@ -46,17 +44,11 @@ type PlaceCandidateProps = {
   hasChange?: boolean;
 };
 
-// '추천 근거' 버튼은 아이콘 수만큼 길어지므로 글자 너비 그대로 두고, '상세보기'가 남은 너비를 채웁니다.
 const NO_SHRINK: CSSProperties = {flexShrink: 0};
-// 근거 아이콘은 2개까지 그리고 나머지는 '+2'처럼 셉니다. 3개와 '외 2개'를 쓰면 320 너비에서 '상세보기'가 잘렸습니다(2026-12-16 검수).
-const MAX_ICONS = 2;
-
-const evidenceIcons = {start: MapPin, transport: TrainFront, budget: Wallet, foods: Utensils, avoid: Ban, parking: Car, hidden: LockKeyhole};
 
 export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: PlaceCandidateProps) {
   const {room, openReasons} = useChat();
   const place = PLACES[item.place];
-  const sources = [...new Set((item.evidence ?? []).map(e => e.hidden ? 'hidden' : e.key))];
   // 근거 시트는 이 후보 한 곳을 보여 줍니다(시트를 여는 함수는 후보를 받지 않아서 먼저 적어 둡니다).
   const showReasons = () => {
     setReasonsPlace(item.place);
@@ -77,13 +69,7 @@ export function PlaceCandidate({item, rank, isVoted, action, hasChange = true}: 
         <>
           <DetailButton place={item.place} />
           {action ?? (
-            <CardButton size="sm" variant="soft" label="추천 근거" width="fit-content" style={NO_SHRINK} onClick={showReasons}>
-              <HStack gap={1} vAlign="center">
-                {sources.slice(0, MAX_ICONS).map(key => <Icon key={key} icon={evidenceIcons[key]} size="sm" color="inherit" />)}
-                {sources.length > MAX_ICONS && <Text size="sm" color="inherit">+{sources.length - MAX_ICONS}</Text>}
-                <Text color="inherit" weight="bold" size="base">추천 근거</Text>
-              </HStack>
-            </CardButton>
+            <CardButton size="sm" variant="soft" label="제외된 조건" width="fit-content" style={NO_SHRINK} onClick={showReasons} />
           )}
         </>
       }

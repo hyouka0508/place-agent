@@ -17,7 +17,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {ArrowDownToLine, CalendarDays, Check, ChevronDown, Heart, Percent, Star} from 'lucide-react';
 import {Pressable} from '../../../components/Pressable';
-import {HScroll, Line, PlacePhoto} from '../parts';
+import {DateRow, HScroll, Line, PlacePhoto} from '../parts';
 import {tone} from '../tone';
 import type {PlacePhotoData} from '../parts';
 
@@ -386,8 +386,10 @@ const BOOKING_BADGE: CSSProperties = {
 };
 const DATE_CHIP: CSSProperties = {
   flexShrink: 0,
-  width: '86px',
+  minWidth: 0,
   height: '38px',
+  paddingInline: 'var(--spacing-2)',
+  whiteSpace: 'nowrap',
   borderRadius: '10px',
   border: '1px solid var(--pa-place-text-weak)',
 };
@@ -400,7 +402,7 @@ const PHOTO_RADIUS = '10px';
 /** '인원, 날짜, 시간으로 검색' 칸입니다. 열리는 검색 화면이 시안에 없어서 누를 때 반응만 보입니다. */
 export function BookingSearch() {
   return (
-    <HStack paddingInline={4}>
+    <HStack style={{paddingInline: 'var(--pa-page-inset)'}}>
       <Pressable isRow gap={1.5} vAlign="center" style={{...SEARCH_BOX, flex: 1}}>
         <Icon icon={CalendarDays} size="sm" style={tone.text} />
         <Text size="base" style={{...tone.text, ...SHRINK_TEXT}}>
@@ -415,7 +417,7 @@ export function BookingSearch() {
 /** '방문예약 1'처럼 숫자가 붙은 제목입니다. */
 export function BookingTitle({title, count}: {title: string; count: number}) {
   return (
-    <HStack gap={1.5} paddingInline={4} vAlign="center">
+    <HStack gap={1.5} style={{paddingInline: 'var(--pa-page-inset)'}} vAlign="center">
       <Text size="lg" weight="bold" style={tone.text}>
         {title}
       </Text>
@@ -462,7 +464,7 @@ export function BookingProduct({product}: {product: BookingProductData}) {
   const [selectedDate, setSelectedDate] = useState<number | null>(product.selectedDate ?? null);
   return (
     <VStack gap={3}>
-      <VStack paddingInline={4} gap={3}>
+      <VStack style={{paddingInline: 'var(--pa-page-inset)'}} gap={3}>
         {photo && <PlacePhoto photo={photo} width="100%" height={photoHeight} radius={PHOTO_RADIUS} />}
         <Pressable gap={2}>
           <VStack gap={1}>
@@ -508,12 +510,12 @@ export function BookingProduct({product}: {product: BookingProductData}) {
           </VStack>
         </Pressable>
       </VStack>
-      <HScroll gap={1}>
+      <DateRow>
         {dates.map((date, index) => {
           if (index === 0) {
             return (
               <HStack key={date} hAlign="center" vAlign="center" style={DATE_CHIP_PAST}>
-                <Text size="base" style={tone.weak}>
+                <Text size="sm" style={tone.weak}>
                   {date}
                 </Text>
               </HStack>
@@ -529,13 +531,13 @@ export function BookingProduct({product}: {product: BookingProductData}) {
               isPressed={isSelected}
               onClick={() => setSelectedDate(isSelected ? null : index)}
               style={isSelected ? DATE_CHIP_ON : DATE_CHIP}>
-              <Text size="base" style={isSelected ? WHITE_TEXT : tone.text}>
+              <Text size="sm" style={isSelected ? WHITE_TEXT : tone.text}>
                 {date}
               </Text>
             </Pressable>
           );
         })}
-      </HScroll>
+      </DateRow>
     </VStack>
   );
 }
@@ -547,7 +549,7 @@ export function BookingProductList({products}: {products: BookingProductData[]})
       {products.map((product, index) => (
         <Fragment key={product.title}>
           {index > 0 && (
-            <VStack paddingInline={4}>
+            <VStack style={{paddingInline: 'var(--pa-page-inset)'}}>
               <Line />
             </VStack>
           )}

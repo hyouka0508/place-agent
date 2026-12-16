@@ -74,7 +74,7 @@ export default function ReservedScreen({onClose}: {onClose?: () => void}) {
     ? isGuest
       ? '아래 내용으로 예약했어요'
       : `동행자 ${companions.length}명에게도 알렸어요`
-    : '사장님이 확인하면 네이버앱 알림으로 알려 드릴게요';
+    : '사장님이 승인하면 다시 알려드릴게요';
 
   return (
     <VStack height="100%">

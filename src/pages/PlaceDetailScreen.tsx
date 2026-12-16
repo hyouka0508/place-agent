@@ -20,7 +20,9 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Text} from '@astryxdesign/core/Text';
-import {ChevronLeft} from 'lucide-react';
+import {ChevronLeft, Share} from 'lucide-react';
+import {glassSurfaceStyle} from '../design/glassStyle';
+import {useReducedTransparency} from '../design/useReducedTransparency';
 import {getPlaceDetail, type PlaceDetail, type PlaceDetailKey} from './placeDetail';
 import {DetailFrameContext, type DetailFrame} from './placeDetail/detailContext';
 import {PlaceFooter} from './placeDetail/parts';
@@ -77,6 +79,8 @@ function MissingPlace({onClose}: {onClose: () => void}) {
 }
 
 function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: PlaceDetail; onClose: () => void}) {
+  const opaque = useReducedTransparency();
+  const [isPastPhoto, setPastPhoto] = useState(false);
   const [tabKey, setTabKey] = useState(detail.tabs[0].key);
   const tab = detail.tabs.find((item) => item.key === tabKey) ?? detail.tabs[0];
   const isHome = tab.key === 'home';
@@ -88,6 +92,7 @@ function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: Pl
 
   const changeTab = (key: string) => {
     lastIndicator.current = indicatorOf(tabBarRef.current, tab.key)?.getBoundingClientRect() ?? null;
+    setPastPhoto(false);
     setTabKey(key);
     scrollRef.current?.scrollTo({top: 0});
   };
@@ -120,17 +125,34 @@ function DetailBody({place, detail, onClose}: {place: PlaceDetailKey; detail: Pl
   return (
     <DetailFrameContext value={frame}>
       <PhotoViewer>
-        <VStack height="100%">
-          <HStack vAlign="center" gap={1} paddingInline={1} style={TOP_BAR}>
-            <Button variant="ghost" isIconOnly label="뒤로 가기" icon={<Icon icon={ChevronLeft} />} onClick={onClose} />
-            <Text size="lg" weight="bold" style={TITLE}>
-              {isHome ? '' : detail.name}
+        <VStack height="100%" style={{position: 'relative'}}>
+          <HStack vAlign="center" gap={3} style={{
+            ...TOP_BAR, height: 'var(--pa-detail-top)', boxSizing: 'border-box',
+            paddingInline: 'var(--pa-page-inset)', pointerEvents: 'none',
+            ...(isHome ? {position: 'absolute', insetInline: 0, top: 0, zIndex: 3} : {}),
+            backgroundColor: !isHome || isPastPhoto ? 'var(--color-background-surface)' : 'transparent',
+          }}>
+            <Button variant="ghost" isIconOnly label="뒤로 가기" icon={<Icon icon={ChevronLeft} size="lg" />} onClick={onClose}
+              style={{...glassSurfaceStyle({shape: 'circle', tone: 'strong'}, opaque), width: 44, height: 44, pointerEvents: 'auto', flexShrink: 0}} />
+            <Text size="lg" weight="bold" style={TITLE} maxLines={1}>
+              {isHome && !isPastPhoto ? '' : detail.name}
             </Text>
+            {isHome && (
+              <Button variant="ghost" isIconOnly label="공유하기" icon={<Icon icon={Share} size="md" />}
+                onClick={() => navigator.clipboard?.writeText(detail.name).catch(() => undefined)}
+                style={{...glassSurfaceStyle({shape: 'circle', tone: 'strong'}, opaque), width: 44, height: 44, pointerEvents: 'auto', flexShrink: 0}} />
+            )}
           </HStack>
-          <VStack ref={scrollRef} style={SCROLL}>
+          <VStack ref={scrollRef} style={SCROLL} onScroll={event => {
+            if (!isHome) return;
+            const node = event.currentTarget;
+            const height = node.querySelector<HTMLElement>('[data-place-photos]')?.offsetHeight ?? 0;
+            const past = node.scrollTop > height - 52;
+            if (past !== isPastPhoto) setPastPhoto(past);
+          }}>
             {isHome && <Header />}
-            <VStack ref={tabBarRef} style={TAB_BAR} data-place-tabbar="">
-              <TabList value={tab.key} onChange={changeTab} size="sm" overflow="scroll">
+            <VStack ref={tabBarRef} style={isHome ? {...TAB_BAR, insetBlockStart: 'var(--pa-detail-top)'} : TAB_BAR} data-place-tabbar="">
+              <TabList value={tab.key} onChange={changeTab} size="sm" layout="fill" overflow="scroll">
                 {tabs.map((item) => (
                   <Tab key={item.key} value={item.key} label={item.label} />
                 ))}

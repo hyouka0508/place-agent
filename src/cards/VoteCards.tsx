@@ -14,50 +14,78 @@ import {type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {Carousel} from '@astryxdesign/core/Carousel';
+import {Collapsible} from '@astryxdesign/core/Collapsible';
+import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {useSnapPaging} from '@astryxdesign/core/SnapPaging';
 import {PhotoViewer} from '../pages/placeDetail/PhotoViewer';
 import {PlacePhoto} from '../pages/placeDetail/parts';
+import type {PlaceDetailKey} from '../pages/placeDetail';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
-import {Check} from 'lucide-react';
+import {AlertTriangle, Check, CheckCircle2, ChevronRight} from 'lucide-react';
 import {placeGalleryPhotos} from '../assets';
 import {BottomCTA, InfoRow, CardTitle, StatusBand} from '../components/cards';
 import {StatusChip} from '../components/chips';
+import {Pressable} from '../components/Pressable';
 import {ConditionWarnings} from './ConditionWarnings';
+import {MEETING} from '../shared/people';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
 import {currentPlaces, nameOf, supporters, voters, type VoteCount} from '../shared/room';
 import {useChat} from '../state/room';
 import {CandidateMap, CompactCandidate, PlaceCandidate, PlaceMap, SmallPhoto} from './common';
-import {findRanked, legsFor} from './v2helpers';
+import {conditionSummary, findRanked, legsFor, placeMetaLine} from './v2helpers';
 import {placePhoto, useIsLatest} from './cardHelpers';
 
 /* ---------- F01-1, F02-1 추천 카드 안의 투표 ---------- */
 
-function VoteToggle({place, isVoted, isDisabled}: {place: PlaceId; isVoted: boolean; isDisabled: boolean}) {
-  const {send} = useChat();
-  // 옆의 '상세보기'와 같이 width 100%로 두어 줄을 반씩 나눕니다. 예전에는 flex 1(기준 너비 0)이라
-  // 상세보기만 남고 이 버튼은 28px로 찌그러졌습니다(2026-12-16 검수). 글자 크기와 굵기는 테마의 size sm(14 Bold)을 그대로 씁니다.
-  return (
-    <Button
-      size="sm"
-      variant={isVoted ? 'primary' : 'soft'}
-      label={isVoted ? '투표함' : '투표하기'}
-      width="100%"
-      icon={isVoted ? <Icon icon={Check} size="sm" color="inherit" /> : undefined}
-      isDisabled={isDisabled}
-      onClick={() => send({type: 'toggleVote', place})}
-    />
-  );
-}
+const VOTE_CHECK_ON: CSSProperties = {
+  width: '24px',
+  height: '24px',
+  borderRadius: 'var(--pa-radius-full)',
+  backgroundColor: 'var(--color-accent)',
+  color: 'var(--color-on-accent)',
+  flexShrink: 0,
+};
+const VOTE_CHECK_OFF: CSSProperties = {
+  width: '24px',
+  height: '24px',
+  borderRadius: 'var(--pa-radius-full)',
+  border: '1.5px solid var(--pa-color-radio-border)',
+  backgroundColor: 'var(--color-background-body)',
+  flexShrink: 0,
+};
+const VOTE_THUMB: CSSProperties = {
+  position: 'relative',
+  width: '56px',
+  height: '56px',
+  flexShrink: 0,
+  borderRadius: '10px',
+  overflow: 'hidden',
+  backgroundColor: 'var(--color-background-muted)',
+};
+const VOTE_RANK_FIRST: CSSProperties = {
+  position: 'absolute',
+  insetBlockStart: '4px',
+  insetInlineStart: '4px',
+  width: '20px',
+  height: '20px',
+  borderRadius: 'var(--pa-radius-full)',
+  backgroundColor: 'var(--color-accent)',
+  color: 'var(--color-on-accent)',
+};
+const VOTE_RANK_OTHER: CSSProperties = {
+  ...VOTE_RANK_FIRST,
+  backgroundColor: 'rgba(17, 17, 17, 0.84)',
+  color: '#FFFFFF',
+};
 
-/** 투표를 시작한 뒤의 추천 카드 내용입니다. 후보는 지금 남은 후보 전부입니다. */
+/** G8 B 진화형: 한 카드 안에서 모든 후보를 체크리스트로 한눈에 비교하고 고릅니다. */
 export function VotingCandidates() {
-  const {room, me, send, isSending} = useChat();
+  const {room, me, send, isSending, openDetail} = useChat();
   const person = room.people[me];
   const places = currentPlaces(room);
-  // 보내는 동안 모든 투표 버튼이 흐려지지 않도록 isSending은 넣지 않습니다. 같은 행동이 겹치면 reducer가 막습니다.
   const canVote = room.voting === 'open' && !person.voteDone;
   const people = voters(room);
   const done = people.filter((id) => room.people[id].voteDone);
@@ -66,26 +94,94 @@ export function VotingCandidates() {
   return (
     <VStack gap={3}>
       <CandidateMap places={places} />
-      {places.map((item, index) => {
-        const isVoted = person.votes.includes(item.place);
-        return (
-          <PlaceCandidate
-            key={item.place}
-            item={item}
-            rank={index + 1}
-            isVoted={isVoted}
-            hasChange={false}
-            action={person.voteDone ? undefined : <VoteToggle place={item.place} isVoted={isVoted} isDisabled={!canVote} />}
-          />
-        );
-      })}
+      <Card variant="candidate" width="100%">
+        <VStack gap={3} data-vote-start>
+          <HStack hAlign="between" vAlign="center" gap={2}>
+            <Text as="h3" size="lg" weight="bold">
+              가고 싶은 곳을 모두 골라 주세요
+            </Text>
+            {person.votes.length > 0 && (
+              <StatusChip label={`${person.votes.length}곳 선택`} kind="rankSoft" />
+            )}
+          </HStack>
+          <VStack gap={1.5}>
+            {places.map((item, index) => {
+              const rank = index + 1;
+              const place = PLACES[item.place];
+              const photo = placePhoto(item.place);
+              const isVoted = person.votes.includes(item.place);
+              const cond = conditionSummary(room, item);
+              return (
+                <HStack
+                  key={item.place}
+                  gap={2}
+                  vAlign="center"
+                  padding={2}
+                  style={{
+                    borderRadius: '14px',
+                    backgroundColor: isVoted ? 'var(--color-accent-muted)' : 'transparent',
+                    border: isVoted ? '1px solid var(--color-accent)' : '1px solid transparent',
+                  }}>
+                  <Pressable
+                    isRow
+                    gap={3}
+                    vAlign="center"
+                    isPressed={isVoted}
+                    isDisabled={!canVote}
+                    label={`${place.name} ${isVoted ? '투표 취소' : '투표하기'}`}
+                    onClick={() => canVote && send({type: 'toggleVote', place: item.place})}
+                    style={{flex: 1, minWidth: 0, paddingBlock: '2px'}}>
+                    <HStack hAlign="center" vAlign="center" style={isVoted ? VOTE_CHECK_ON : VOTE_CHECK_OFF} aria-hidden>
+                      {isVoted && <Icon icon={Check} size="sm" color="inherit" />}
+                    </HStack>
+                    {photo && (
+                      <VStack style={VOTE_THUMB}>
+                        <img src={photo} alt={`${place.name} 사진`} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} />
+                        <HStack hAlign="center" vAlign="center" style={rank === 1 ? VOTE_RANK_FIRST : VOTE_RANK_OTHER} aria-hidden>
+                          <Text size="xsm" weight="bold" color="inherit">{rank}</Text>
+                        </HStack>
+                      </VStack>
+                    )}
+                    <VStack gap={0.5} style={{flex: 1, minWidth: 0}}>
+                      <Text
+                        size="xsm"
+                        weight="bold"
+                        maxLines={1}
+                        style={{color: cond.isCaution ? 'var(--color-text-warning)' : 'var(--color-text-accent)'}}>
+                        {cond.highlight}
+                      </Text>
+                      <HStack gap={1.5} vAlign="center">
+                        <Text size="lg" weight="bold" maxLines={1}>
+                          {place.name}
+                        </Text>
+                        {item.change === 'new' && <StatusChip label="새로 찾은 곳" kind="rankSoft" />}
+                      </HStack>
+                      <Text type="supporting" maxLines={1}>
+                        {cond.fraction} · {placeMetaLine(item.place)}
+                      </Text>
+                    </VStack>
+                  </Pressable>
+                  <Pressable
+                    isRow
+                    hAlign="center"
+                    vAlign="center"
+                    label={`${place.name} 상세보기`}
+                    onClick={() => openDetail(item.place as PlaceDetailKey)}
+                    style={{width: '36px', height: '44px', flexShrink: 0}}>
+                    <Icon icon={ChevronRight} size="sm" color="secondary" />
+                  </Pressable>
+                </HStack>
+              );
+            })}
+          </VStack>
+        </VStack>
+      </Card>
       {person.voteDone && (
         <StatusBand
           title={`${people.length}명 중 ${done.length}명 투표 완료`}
           end={waiting.length > 0 ? `${waiting.map((id) => nameOf(room, id)).join(', ')} 대기 중` : '모두 완료'}
         />
       )}
-      {/* 결과가 이미 나왔으면 reducer가 바꾸기를 받지 않으므로 버튼도 숨깁니다. */}
       {person.voteDone && room.voting === 'open' && !room.voteResult && (
         <CardButton variant="outline" label="투표 바꾸기" isDisabled={isSending} onClick={() => send({type: 'changeVote'})} />
       )}
@@ -231,60 +327,118 @@ const FINAL_NAME: CSSProperties = {fontSize: 'var(--pa-font-size-title-sm)', min
 
 const BOOKING_LABEL = {draft: '예약 진행 중', requested: '예약 요청함', confirmed: '예약 확정'} as const;
 
+const STEP_DOT_ON: CSSProperties = {
+  width: '22px',
+  height: '22px',
+  borderRadius: 'var(--pa-radius-full)',
+  backgroundColor: 'var(--color-accent)',
+  color: 'var(--color-on-accent)',
+  flexShrink: 0,
+};
+const STEP_DOT_OFF: CSSProperties = {
+  width: '22px',
+  height: '22px',
+  borderRadius: 'var(--pa-radius-full)',
+  backgroundColor: 'var(--color-border)',
+  color: 'var(--color-text-secondary)',
+  flexShrink: 0,
+};
+
 export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
   const {room, me, send, isSending, host} = useChat();
   const info = PLACES[place];
   const people = voters(room);
   const isLatest = useIsLatest(entryId, 'final');
   const travel = legsFor(room, me, info.hub);
-  const evidence = findRanked(room, me, place)?.item.evidence ?? [];
+  const ranked = findRanked(room, me, place)?.item;
+  const evidence = ranked?.evidence ?? [];
+  const cond = ranked ? conditionSummary(room, ranked) : null;
   const fits = evidence.filter(e => e.owner === me && e.fit === 'ok').map(e => e.label);
   const votes = supporters(room, place).length;
   const canBook = info.record.amenities.reservation !== false && (info.record.booking?.products.length ?? 0) > 0;
+  const mainPhoto = placePhoto(place);
   return (
     <Card variant="final" width="100%">
       <VStack gap={4}>
-        <PhotoGallery place={place} />
-        <HStack gap={2} vAlign="center">
-          <Text weight="bold" style={FINAL_NAME}>
-            {info.name}
-          </Text>
-          <Text size="sm" weight="medium" color="secondary" maxLines={1} style={{flex: '1 1 0'}}>
-            {info.category} · {info.final.area}
-          </Text>
+        {/* G9 B 머리: 대표 썸네일 + '정한 곳' + 가게명 + 메타 */}
+        <HStack gap={3} vAlign="center">
+          {mainPhoto && (
+            <img
+              src={mainPhoto}
+              alt={`${info.name} 사진`}
+              style={{width: '64px', height: '64px', borderRadius: 'var(--pa-radius-photo)', objectFit: 'cover', flexShrink: 0}}
+            />
+          )}
+          <VStack gap={0.5} style={{flex: 1, minWidth: 0}}>
+            <Text size="xsm" weight="bold" color="accent">
+              정한 곳
+            </Text>
+            <Text weight="bold" style={FINAL_NAME}>
+              {info.name}
+            </Text>
+            <Text type="supporting" maxLines={1}>
+              {placeMetaLine(place)}
+            </Text>
+          </VStack>
         </HStack>
-        <PlaceMap place={place} />
-        <VStack padding={3} gap={3} style={{background: 'var(--color-background-muted)', borderRadius: 'var(--pa-radius-notice)'}}>
-          <Text weight="bold">선택 근거</Text>
-          <VStack gap={1.5}>
-            <InfoRow label="투표" value={people.length + '명 중 ' + votes + '명 선택'} />
-            <HStack gap={1} aria-hidden>
-              {people.map((id, index) => (
-                <VStack key={id} height="var(--spacing-1)" style={{flex: 1, borderRadius: 'var(--pa-radius-full)', background: index < votes ? 'var(--color-accent)' : 'var(--color-border)'}} />
-              ))}
+
+        {/* 정한 것 14 기준 조건 충족 & 미리 알아둘 점 요약 박스 */}
+        {cond && (
+          <VStack padding={3} gap={2} style={{background: 'var(--color-background-muted)', borderRadius: 'var(--pa-radius-notice)'}}>
+            <HStack gap={1.5} vAlign="center" wrap="wrap">
+              {cond.allMet ? (
+                <Icon icon={CheckCircle2} size="sm" style={{color: 'var(--pa-color-positive)'}} />
+              ) : (
+                <Icon icon={AlertTriangle} size="sm" style={{color: 'var(--color-text-warning)'}} />
+              )}
+              <Text size="base" weight="bold" style={cond.allMet ? {color: 'var(--pa-color-positive)'} : undefined}>
+                {cond.fraction}
+              </Text>
+              {cond.warnings > 0 && (
+                <Text size="sm" weight="bold" style={{color: 'var(--color-text-warning)'}}>
+                  · 미리 알아둘 점 {cond.warnings}개
+                </Text>
+              )}
+            </HStack>
+            <ConditionWarnings evidence={evidence} compact />
+          </VStack>
+        )}
+
+        {/* G9 B 다음 할 일 1·2·3 타임라인 */}
+        {canBook && (
+          <VStack gap={3}>
+            <Text size="sm" weight="bold" color="secondary">
+              다음 할 일
+            </Text>
+            <HStack gap={3} vAlign="start">
+              <HStack hAlign="center" vAlign="center" style={STEP_DOT_ON}>
+                <Text size="xsm" weight="bold" color="inherit">1</Text>
+              </HStack>
+              <VStack gap={0}>
+                <Text size="base" weight="bold">예약 신청하기</Text>
+                <Text type="supporting">{`${MEETING.dateTime} · ${MEETING.size}명`}</Text>
+              </VStack>
+            </HStack>
+            <HStack gap={3} vAlign="start">
+              <HStack hAlign="center" vAlign="center" style={STEP_DOT_OFF}>
+                <Text size="xsm" weight="bold" color="inherit">2</Text>
+              </HStack>
+              <VStack gap={0}>
+                <Text size="base" weight="medium">가게가 확인하면 알려 드릴게요</Text>
+                <Text type="supporting">사장님이 승인하면 다시 알려드릴게요</Text>
+              </VStack>
+            </HStack>
+            <HStack gap={3} vAlign="start">
+              <HStack hAlign="center" vAlign="center" style={STEP_DOT_OFF}>
+                <Text size="xsm" weight="bold" color="inherit">3</Text>
+              </HStack>
+              <VStack gap={0}>
+                <Text size="base" weight="medium">출발 30분 전에 알려 드릴게요</Text>
+              </VStack>
             </HStack>
           </VStack>
-          {travel && <InfoRow label="이동 시간" value={'최대 ' + travel.longest + '분'} />}
-          {fits.length > 0 && (
-            <VStack gap={2}>
-              <Text color="secondary">내게 맞는 조건</Text>
-              <HStack gap={1.5} wrap="wrap">
-                {fits.map(label => (
-                  <HStack key={label} paddingBlock={1} paddingInline={2} style={{background: 'var(--color-background-body)', borderRadius: 'var(--pa-radius-button-sm)'}}>
-                    <Text size="sm" weight="medium" style={{wordBreak: 'keep-all'}}>{label.replace(/ 빼기$/, ' 제외')}</Text>
-                  </HStack>
-                ))}
-              </HStack>
-            </VStack>
-          )}
-          {info.final.reasons.filter(reason => !fits.some(label => label.replace(/\s/g, '') === reason.replace(/\s/g, ''))).slice(0, 2).map(reason => (
-            <HStack key={reason} gap={2} vAlign="start">
-              <Icon icon={Check} size="sm" color="success" />
-              <Text size="sm" style={{flex: 1, wordBreak: 'keep-all'}}>{reason}</Text>
-            </HStack>
-          ))}
-        </VStack>
-        <ConditionWarnings evidence={evidence} compact />
+        )}
+
         {me !== host ? (
           <StatusBand
             title={room.reservation ? `${nameOf(room, host)} 님이 예약했어요` : `${nameOf(room, host)} 님이 예약을 진행해요`}
@@ -301,6 +455,46 @@ export function FinalCard({entryId, place}: {entryId: number; place: PlaceId}) {
         ) : (
           <StatusBand title="네이버 예약을 받지 않는 곳이에요" description="가게에 직접 연락해 주세요." />
         )}
+
+        <Divider />
+        <Collapsible
+          trigger={
+            <HStack hAlign="between" vAlign="center" width="100%" style={{minHeight: '40px'}}>
+              <VStack gap={0}>
+                <Text size="base" weight="bold">왜 여기로 정했나요</Text>
+                <Text type="supporting">
+                  {`${votes}표${travel ? ` · 가장 먼 분 ${travel.longest}분` : ''}`}
+                </Text>
+              </VStack>
+            </HStack>
+          }
+          defaultIsOpen={false}>
+          <VStack gap={3} paddingBlockStart={3}>
+            <PhotoGallery place={place} />
+            <PlaceMap place={place} />
+            <VStack gap={1.5}>
+              <InfoRow label="투표" value={people.length + '명 중 ' + votes + '명 선택'} />
+              <HStack gap={1} aria-hidden>
+                {people.map((id, index) => (
+                  <VStack key={id} height="var(--spacing-1)" style={{flex: 1, borderRadius: 'var(--pa-radius-full)', background: index < votes ? 'var(--color-accent)' : 'var(--color-border)'}} />
+                ))}
+              </HStack>
+            </VStack>
+            {travel && <InfoRow label="이동 시간" value={'최대 ' + travel.longest + '분'} />}
+            {fits.length > 0 && (
+              <VStack gap={1.5}>
+                <Text size="sm" color="secondary">내게 맞는 조건</Text>
+                <HStack gap={1.5} wrap="wrap">
+                  {fits.map(label => (
+                    <HStack key={label} paddingBlock={1} paddingInline={2} style={{background: 'var(--color-background-muted)', borderRadius: 'var(--pa-radius-button-sm)'}}>
+                      <Text size="sm" weight="medium" style={{wordBreak: 'keep-all'}}>{label.replace(/ 빼기$/, ' 제외')}</Text>
+                    </HStack>
+                  ))}
+                </HStack>
+              </VStack>
+            )}
+          </VStack>
+        </Collapsible>
       </VStack>
     </Card>
   );

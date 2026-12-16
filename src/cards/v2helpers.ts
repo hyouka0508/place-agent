@@ -9,7 +9,7 @@
  */
 import {useSyncExternalStore} from 'react';
 import {CONDITION_KEYS, PEOPLE, TRANSPORT_LABEL, budgetText, type ConditionKey, type Conditions, type UserId} from '../shared/people';
-import {PLACES, type PlaceId, type Ranked} from '../shared/places';
+import {PLACES, budgetLabel, type PlaceId, type Ranked} from '../shared/places';
 import {currentPlaces, fillNames, nameOf, type HubView, type Person, type Room} from '../shared/room';
 import {leg, ORIGINS, isOriginId, type HubId} from '../shared/v2/travel';
 import {hubViews} from '../shared/reducer';
@@ -138,4 +138,71 @@ export function candidateReason(room: Room, item: Ranked): string {
     const who = owners.length === 3 ? '세 분 모두' : owners.map(id => id === 'me' ? '나' : nameOf(room, id)).join('·');
     return `${who}  ·  ${label}`;
   }).join('\n');
+}
+
+/** 정한 것 14 기준 조건 충족 요약입니다: 분수("조건 7/9"), 모두 충족 여부, 미리 알아둘 점 개수, 한 줄 요약. */
+export function conditionSummary(room: Room, item: Ranked): {
+  met: number;
+  total: number;
+  warnings: number;
+  allMet: boolean;
+  fraction: string;
+  highlight: string;
+  isCaution: boolean;
+} {
+  const evidence = item.evidence ?? [];
+  const total = evidence.length;
+  const met = evidence.filter((e) => e.fit === 'ok').length;
+  const warns = evidence.filter((e) => e.fit !== 'ok');
+  const allMet = total > 0 && met === total;
+  const fraction = total > 0 ? `조건 ${met}/${total}` : item.condition;
+  const firstPublicWarn = warns.find((e) => !e.hidden);
+  if (firstPublicWarn) {
+    const who = firstPublicWarn.owner === 'me' ? '내' : `${nameOf(room, firstPublicWarn.owner)} 님`;
+    const what = firstPublicWarn.key === 'parking' ? '주차 조건' : firstPublicWarn.label.replace(/ 빼기$/, ' 제외');
+    return {
+      met,
+      total,
+      warnings: warns.length,
+      allMet,
+      fraction,
+      highlight: `${who} ${what} 확인이 필요해요`,
+      isCaution: true,
+    };
+  }
+  if (warns.length > 0) {
+    return {
+      met,
+      total,
+      warnings: warns.length,
+      allMet,
+      fraction,
+      highlight: `미리 알아둘 점 ${warns.length}개가 있어요`,
+      isCaution: true,
+    };
+  }
+  const firstOk = candidateReason(room, item).split('\n')[0];
+  return {
+    met,
+    total,
+    warnings: 0,
+    allMet,
+    fraction,
+    highlight: allMet ? '세 분 조건에 모두 맞아요' : firstOk,
+    isCaution: false,
+  };
+}
+
+/** 가게의 한 줄 메타 정보입니다(분류 · 역 도보 · 1인 예산). */
+export function placeMetaLine(placeId: PlaceId): string {
+  const place = PLACES[placeId];
+  const rec = place.record;
+  const parts: string[] = [place.category];
+  if (rec.station.name && rec.station.walkMinutes) {
+    parts.push(`${rec.station.name} 도보 ${rec.station.walkMinutes}분`);
+  } else if (place.final.area) {
+    parts.push(place.final.area);
+  }
+  if (rec.budget) parts.push(budgetLabel(rec.budget));
+  return parts.join(' · ');
 }

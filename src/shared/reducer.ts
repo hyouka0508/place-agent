@@ -808,7 +808,7 @@ function bookingConfirmText(place: PlaceId, booking: Booking): string {
   const when = `${booking.date} ${booking.time} ${booking.people}명`;
   return booking.confirmType === 'instant'
     ? `${placeName(place)} ${josa(when, '으로', '로')} 예약할게요. 예약은 바로 확정돼요.`
-    : `${placeName(place)} ${josa(when, '으로', '로')} 예약을 신청할게요. 사장님 승인 후 네이버앱 알림으로 알려 드릴게요.`;
+    : `${placeName(place)} ${josa(when, '으로', '로')} 예약을 신청할게요. 사장님이 승인하면 다시 알려드릴게요.`;
 }
 
 function startBooking(c: Ctx, where: 'final_card' | 'text' | 'place_card', slots: Partial<Pick<Booking, 'date' | 'time' | 'people'>> = {}): boolean {
@@ -854,7 +854,7 @@ function agreeBooking(c: Ctx, request?: string): boolean {
     return true;
   }
   booking.status = 'requested';
-  agent(c, {text: '예약을 신청했어요. 사장님이 확인하면 네이버앱 알림으로 알려 드릴게요.', card: {kind: 'bookingStatus'}, mascot: 'Paying'});
+  agent(c, {text: '예약을 신청했어요. 사장님이 승인하면 다시 알려드릴게요.', card: {kind: 'bookingStatus'}, mascot: 'Paying'});
   enqueue(c, BOOKING_APPROVE_DELAY, {type: 'bookingApproved'});
   return true;
 }
