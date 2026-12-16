@@ -432,7 +432,7 @@ export const SURVEY_DATA: SurveyData = {
       "id": "END1",
       "block": "END",
       "type": "info",
-      "ko": "참여해 주셔서 고마워요. 이제 창을 닫아도 돼요.",
+      "ko": "참여해 주셔서 감사해요. 이제 창을 닫아도 돼요.",
       "required": false,
       "role": "Q"
     }

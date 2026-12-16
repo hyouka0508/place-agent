@@ -35,3 +35,7 @@ RULES:
   upgrade --from <old version> --apply   run after a dependency bump
 To remove this block, run `astryx init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
 <!-- ASTRYX:END -->
+
+## 디자인 작업
+
+화면 디자인, 문구, 아이콘, 간격, 리퀴드 글라스를 고칠 때는 `docs/design/README.md`부터 읽습니다. 사용자가 정한 작업 원칙은 `docs/design/principles.md`, 정한 것과 팀이 정할 것은 `docs/design/decisions.md`, 작업별로 읽을 스킬 문서는 `docs/design/skills/GUIDE.md`에 있습니다. 확인 순서는 `CLAUDE.md`의 '디자인 작업'과 같습니다.

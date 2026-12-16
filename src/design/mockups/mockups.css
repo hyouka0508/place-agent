@@ -1,0 +1,64 @@
+/* 시안 비교 페이지 전용 스타일입니다. 운영 화면에서는 불러오지 않습니다. */
+.mk-page { min-height: 100vh; background: var(--color-background-muted, #f4f5f7); color: var(--color-text-primary); }
+.mk-top { position: sticky; top: 0; z-index: 10; display: flex; gap: 12px; align-items: center; padding: 12px 24px; background: var(--color-background-body, #fff); border-bottom: 1px solid var(--color-border); }
+.mk-top a { color: var(--color-text-accent); text-decoration: none; font-size: 14px; }
+.mk-wrap { padding: 24px; }
+.mk-row { display: flex; gap: 24px; align-items: flex-start; overflow-x: auto; padding-bottom: 8px; }
+.mk-col { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.mk-phone { position: relative; width: 402px; height: 874px; overflow: hidden; background: var(--color-background-body, #fff); border-radius: 28px; box-shadow: 0 0 0 1px var(--color-border), 0 8px 24px rgba(16, 24, 40, 0.08); }
+.mk-phone.is-wide { width: 1280px; height: 800px; border-radius: 12px; }
+.mk-phone > img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.mk-zoom { zoom: var(--mk-zoom, 0.72); }
+.mk-pick { outline: 3px solid var(--color-accent); outline-offset: 4px; }
+.mk-caption { max-width: 402px; font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+.mk-caption b { color: var(--color-text-primary); }
+.mk-badge { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--color-accent); color: var(--color-on-accent, #fff); font-size: 12px; line-height: 20px; font-weight: 700; }
+.mk-solo { width: min(402px, 100vw); height: max(568px, min(874px, 100vh)); position: relative; overflow: hidden; background: var(--color-background-body, #fff); }
+.mk-solo.is-wide { width: 1280px; height: 800px; }
+.mk-table { border-collapse: collapse; background: var(--color-background-body, #fff); font-size: 14px; line-height: 22px; }
+.mk-table th, .mk-table td { border-bottom: 1px solid var(--color-border); padding: 10px 14px; text-align: left; vertical-align: top; }
+.mk-table a { color: var(--color-text-accent); }
+.mk-shimmer { background: linear-gradient(90deg, var(--color-text-secondary) 0%, var(--color-text-primary) 50%, var(--color-text-secondary) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mk-shimmer var(--pa-duration-6, 600ms) linear infinite; }
+@keyframes mk-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .mk-shimmer { animation: none; color: var(--color-text-secondary); background: none; } }
+
+/* 누르는 영역 44: 눈에 보이는 크기(카드 버튼 40, 칩 34)는 두고, 위아래로 보이지 않는 영역을 늘립니다(명세 §2-8). */
+.mk-hit > button, .mk-hit-self { position: relative; }
+.mk-hit > button::after, .mk-hit-self::after { content: ''; position: absolute; inset-inline: 0; top: 50%; height: max(100%, var(--pa-touch-target)); transform: translateY(-50%); }
+.mk-press:active { background-image: linear-gradient(rgba(0,0,0,.04), rgba(0,0,0,.04)); }
+
+/* 눌러 보는 흐름(#/flow)과 움직임 견본 */
+.mk-tab { appearance: none; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--color-text-secondary); padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+.mk-tab.is-on { background: var(--color-text-primary); color: #fff; }
+.mk-flow { display: flex; gap: 32px; padding: 24px; align-items: flex-start; }
+.mk-flow-stage { display: flex; flex-direction: column; gap: 12px; align-items: center; position: sticky; top: 72px; }
+.mk-flow-phone { transform-origin: top center; }
+@media (max-height: 1000px) { .mk-flow-phone:not(.is-wide) { zoom: 0.84; } }
+@media (max-height: 860px) { .mk-flow-phone:not(.is-wide) { zoom: 0.72; } }
+.mk-flow-phone.is-wide { zoom: 0.62; }
+.mk-flow-nav { display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--color-text-secondary); }
+.mk-flow-nav button, .mk-mini { appearance: none; border: 1px solid var(--color-border); background: #fff; border-radius: 8px; height: 36px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.mk-flow-nav button:disabled { opacity: .4; cursor: default; }
+.mk-flow-list { position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow-y: auto; flex: 1; min-width: 240px; max-width: 420px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+.mk-flow-help { font-size: 13px; line-height: 20px; color: var(--color-text-secondary); margin: 0; }
+.mk-flow-group { display: flex; flex-direction: column; gap: 2px; }
+.mk-flow-group b { font-size: 13px; margin-bottom: 2px; }
+.mk-flow-group button { appearance: none; border: 0; background: none; text-align: left; font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; cursor: pointer; color: var(--color-text-primary); }
+.mk-flow-group button span { color: var(--color-text-secondary); }
+.mk-flow-group button.is-on { background: var(--color-accent-muted); color: var(--color-text-accent); font-weight: 700; }
+.mk-hint button, .mk-hint [role="button"], .mk-hint a { outline: 2px solid rgba(0, 108, 255, .55); outline-offset: 2px; border-radius: 8px; transition: outline-color 150ms; }
+.mk-specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(402px, 1fr)); gap: 32px; }
+.mk-spec { display: flex; flex-direction: column; gap: 8px; }
+.mk-spec h2 { font-size: 18px; line-height: 24px; font-weight: 700; margin: 0; }
+.mk-spec p { font-size: 13px; line-height: 20px; color: var(--color-text-secondary); margin: 0; min-height: 40px; max-width: 402px; }
+
+/* 글자 크게(200%): 버튼 글은 자르지 않고 두 줄까지 내려가게, 높이는 글에 맞춰 늘어나게(최소 높이는 그대로). 정한 것 13 */
+.mk-large .astryx-button { height: auto !important; min-height: 40px; padding-block: 6px; }
+.mk-large .astryx-button, .mk-large .astryx-button * { white-space: normal !important; text-overflow: clip !important; text-align: center; }
+
+/* 360보다 좁은 폰(320 등): 입력창 자리 글만 15px로, 안쪽 여백 4로 줄여 "출발지나 원하는 조건을 말해 주세요"가 잘리지 않게.
+   쓴 글은 16px 그대로(아이폰이 16px 밑이면 입력할 때 화면을 키워서). 앱 ChatInput은 ::placeholder에 같은 규칙. 정한 것 13 */
+@media (max-width: 359px) { .mk-composer-ph { font-size: 15px !important; padding-inline: 4px !important; letter-spacing: -0.2px; } }
+/* 글자 크게(200%): 입력창 자리 글도 자르지 않고 두 줄까지, 알약은 글에 맞춰 높아지게(최소 48) */
+.mk-large .mk-composer-ph { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+.mk-large :has(> .mk-composer-ph) { height: auto !important; min-height: 48px; padding-block: 4px; }

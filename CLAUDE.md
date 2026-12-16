@@ -7,6 +7,7 @@
 - `docs/handoff-2026-12-05.md`: 프로젝트 배경, 피그마 노드 번호, 디자인 수치, 화면 흐름 계획, 예시 데이터
 - `README.md`: 실행 방법, 2026-12-05에 팀이 정한 라이브러리, 폴더 구조
 - Astryx 사용 규칙은 아래 AGENTS.md를 따릅니다.
+- 화면 디자인, 문구, 아이콘, 간격을 고칠 때는 `docs/design/README.md`부터 읽습니다(아래 '디자인 작업').
 
 @AGENTS.md
 
@@ -85,6 +86,18 @@
   - 지원은 이전 순위를 본 적이 없는데 '순위 올라감/내려감' 칩을 봅니다.
   - 카드는 새 상태로 바뀌지만, 예전 안내 말은 그대로 남습니다.
   - 피그마 문구에 "취합"이라는 어려운 말이 있습니다.
+
+## 디자인 작업 (2026-12-16)
+
+2026-12-16 사용자 요청으로, 어느 컴퓨터나 에이전트가 작업해도 같은 품질이 나오도록 디자인 기준과 레퍼런스를 `docs/design/`에 모았습니다. 디자인을 바꾸는 작업은 이 절을 따릅니다.
+
+- **읽는 순서**: `docs/design/principles.md`(사용자가 정한 기획·디자인 공통 작업 원칙) → `docs/design/decisions.md`(정한 것, 팀이 정할 것) → 일에 맞는 `docs/design/foundation/*.md` → `docs/design/references/README.md`의 그 화면 절. 입구는 `docs/design/README.md`입니다.
+- **스킬**: Claude Code는 `.claude/skills/place-design/`을 먼저 불러옵니다. 외부 디자인 스킬(impeccable, ui-ux-pro-max, taste-skill, frontend-design, webapp-testing, toss-design, toss-ux-writing)은 `docs/design/skills/`에 라이선스와 함께 두었고, 자동으로 불리지 않습니다. 작업마다 읽을 파일은 `docs/design/skills/GUIDE.md`에 있습니다. 그 안의 스크립트와 훅은 실행하지 않습니다.
+- **기반 부품**: 토큰은 `placeTheme.ts`의 `--pa-space-*`, `--pa-text-*`, `--pa-icon-*`, `--pa-shadow-*`, `--pa-duration-*`, `--pa-ease-*`, `--pa-lg-*`입니다. 아이콘은 `src/design`의 `AppIcon`(SEED 아이콘 `@karrotmarket/react-monochrome-icon`, Apache-2.0)이고, 리퀴드 글라스는 `LiquidGlass`, `GlassIconButton`, `GlassButtonGroup`입니다. 유리는 내용 위에 떠 있는 조작부에만 씁니다. 부품을 늘어놓은 개발용 화면은 `foundation.html`이고 배포에 들어가지 않습니다.
+- **품질 기준**: 지금 느낌을 지키며 다듬습니다. 한 화면에 결정 하나, 위계는 굵기와 색 2단계, 누를 수 있는 것은 44×44 이상, 숫자 대신 토큰. 화면 시안은 '지금 + 시안 3개'를 실제 React 화면으로 만들고 추천안과 이유를 적습니다.
+- **확인**: `npx tsc -b`, `npm run lint`, `npm run build`, `npx astryx doctor --built dist`, `npm run check:v2`, `check:chat`, `check:press`, `check:study`. 화면은 `node scripts/capture.mjs`로 402×874에서 찍어 직접 보고, 유리를 쓴 화면은 `--contrast more`, `--reduced-transparency`로도 찍습니다. 캡처용 크롬은 `npx @puppeteer/browsers install chrome-headless-shell@143.0.7499.4`로 한 번 받습니다. 배포 사이트는 찍지 않습니다.
+- `check:survey`의 분석 단계 3개는 Python `scipy`가 있어야 통과합니다(`survey/requirements.txt`).
+- 새로 정한 것은 `docs/design/decisions.md`에, 새 레퍼런스는 `docs/design/references/README.md`의 '새 조사 노트 합치는 법'대로, 새로 들여온 자료의 라이선스는 `docs/design/THIRD_PARTY_NOTICES.md`에 적습니다.
 
 ## 일하는 방식
 

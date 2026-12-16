@@ -300,6 +300,86 @@ export const placeTheme = defineTheme({
     // 대화 밖 제안 칩(추가 후보 받기, 추천 문장): 네이버 플레이스 필터 칩처럼 흰 바탕에 1px 선, 높이 34, 글자 14 Medium.
     // 카드 안 버튼(모서리 8, 높이 40)과 모양으로 구분합니다(2026-12-16 설문 준비).
     '--pa-chip-height': '34px',
+
+    // ── 디자인 기반(design/foundation, 2026-12-16) ─────────────────────────────
+    // 아래 값은 새로 더한 것만 있습니다. 지금 화면은 이 값을 쓰지 않으므로 바뀌지 않습니다.
+    // 화면 시안 작업이 이 값을 씁니다. 근거와 쓰는 법: docs/design/foundation/tokens.md
+
+    // 간격 역할(SEED spacing-x/y). 숫자 단계는 Astryx --spacing-*(4px 단위)를 그대로 씁니다.
+    '--pa-space-gutter': 'var(--spacing-4)', // 16 화면 좌우 여백(SEED global-gutter)
+    '--pa-space-tight': '2px', // 목록 줄의 제목과 설명 사이
+    '--pa-space-between-text': '6px', // 위아래로 놓은 글 사이(SEED between-text)
+    '--pa-space-between-chips': 'var(--spacing-2)', // 8 칩 사이, 나란한 버튼 사이
+    '--pa-space-component': 'var(--spacing-3)', // 12 부품 안 덩어리 사이(SEED component-default)
+    '--pa-space-block': 'var(--spacing-5)', // 20 카드 안 큰 덩어리 사이, 헤더에서 제목까지(SEED nav-to-title)
+    '--pa-space-section': 'var(--spacing-8)', // 32 화면 안 구역 사이
+    '--pa-space-screen-bottom': '56px', // 넘기는 화면의 맨 아래 여백(SEED screen-bottom)
+
+    // 글자 역할. 크기, 행간을 한 묶음으로 씁니다(SEED 타입 스케일, Pretendard). 굵기는 400, 500, 700만 씁니다.
+    '--pa-text-display-size': '1.625rem', // 26 화면 제목(SEED screenTitle t10), 700
+    '--pa-text-display-leading': '2.1875rem', // 35
+    '--pa-text-title-size': '1.25rem', // 20 시트 제목, 결과 화면 제목(t7), 700
+    '--pa-text-title-leading': '1.6875rem', // 27
+    '--pa-text-subtitle-size': '1.125rem', // 18 카드 제목, 큰 버튼(t6), 700
+    '--pa-text-subtitle-leading': '1.5rem', // 24
+    '--pa-text-article-size': '1rem', // 16 대화, 긴 본문(SEED articleBody), 400
+    '--pa-text-article-leading': '1.5rem', // 24
+    '--pa-text-label-size': '1rem', // 16 목록 줄 제목, 입력칸 이름(t5), 500 또는 700
+    '--pa-text-label-leading': '1.375rem', // 22
+    '--pa-text-body-size': '0.875rem', // 14 카드 안 글, 버튼(t4), 400
+    '--pa-text-body-leading': '1.1875rem', // 19
+    '--pa-text-note-leading': '1.375rem', // 22 카드 아래 회색 글 14/22(SEED articleNote)
+    '--pa-text-caption-size': '0.8125rem', // 13 목록 줄 설명, 메타 정보(t3), 400
+    '--pa-text-caption-leading': '1.125rem', // 18
+    '--pa-text-micro-size': '0.75rem', // 12 이름표, 순위(t2), 500 또는 700
+    '--pa-text-micro-leading': '1rem', // 16
+
+    // 아이콘(SEED 모노크롬 아이콘, src/design/icons.ts). 16은 Fill, 20·24는 Line이 기본입니다.
+    '--pa-icon-xs': '12px',
+    '--pa-icon-sm': '16px', // 칩, 버튼 안, 메타 정보
+    '--pa-icon-md': '20px', // 목록 줄 앞, 입력칸 안
+    '--pa-icon-lg': '24px', // 헤더, 지도 위 버튼, 보내기
+    '--pa-icon-gap-sm': '4px', // 16 아이콘과 글자 사이
+    '--pa-icon-gap-md': '6px', // 20
+    '--pa-icon-gap-lg': '8px', // 24
+    '--pa-touch-target': '44px', // 아이콘만 있는 버튼의 누를 수 있는 크기(최소 40)
+    '--pa-color-critical': '#D92D20', // 오류, 지우기. 흰 바탕 글자 대비 4.8:1
+    '--pa-color-positive': '#0B7A45', // 완료, 조건 충족. 흰 바탕 5.4:1, 회색 면(#F2F4F6) 4.9:1
+
+    // 그림자(SEED elevation). 1 카드가 떠야 할 때, 2 떠 있는 버튼·입력창, 3 시트·다이얼로그
+    '--pa-shadow-1': '0 1px 4px rgba(0, 0, 0, 0.08)',
+    '--pa-shadow-2': '0 2px 10px rgba(0, 0, 0, 0.1)',
+    '--pa-shadow-3': '0 4px 16px rgba(0, 0, 0, 0.12)',
+
+    // 움직임(SEED motion). 200ms 이하는 누름·포커스 같은 작은 움직임, 그보다 길면 시트·화면 전환
+    '--pa-duration-1': '50ms',
+    '--pa-duration-2': '100ms',
+    '--pa-duration-3': '150ms', // 색 바뀜, 누름
+    '--pa-duration-4': '200ms', // 탭 밑줄, 다이얼로그 등장
+    '--pa-duration-5': '250ms',
+    '--pa-duration-6': '300ms', // 바텀 시트 등장
+    '--pa-ease-standard': 'cubic-bezier(0.35, 0, 0.35, 1)',
+    '--pa-ease-enter': 'cubic-bezier(0, 0, 0.15, 1)',
+    '--pa-ease-exit': 'cubic-bezier(0.35, 0, 1, 1)',
+    '--pa-ease-enter-expressive': 'cubic-bezier(0.03, 0.4, 0.1, 1)',
+
+    // 리퀴드 글라스(src/design/LiquidGlass.tsx). 떠 있는 조작 요소(헤더 버튼, 입력창, 지도 위 버튼, 시트 머리)에만 씁니다.
+    // CSS에는 빛의 굴절이 없으므로 Apple보다 흐림을 키우고 바탕을 더 하얗게 두어 글자를 읽히게 합니다.
+    // 근거: docs/design/foundation/liquid-glass.md
+    '--pa-lg-tint': 'rgba(255, 255, 255, 0.72)', // 기본: 흰 화면, 대화 위
+    '--pa-lg-tint-strong': 'rgba(255, 255, 255, 0.86)', // 지도, 사진, 복잡한 배경 위
+    '--pa-lg-tint-clear': 'rgba(0, 0, 0, 0.28)', // 어두운 사진 위(흰 아이콘)
+    '--pa-lg-tint-accent': 'rgba(0, 108, 255, 0.92)', // 주 행동 하나만(브랜드 파랑 유리)
+    '--pa-lg-blur': 'blur(20px) saturate(180%)',
+    '--pa-lg-blur-sm': 'blur(12px) saturate(160%)',
+    // 위쪽이 밝고 옆으로 갈수록 사라지는 1px 가장자리 빛(border-box 그러데이션)
+    '--pa-lg-rim': 'linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 35%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.45))',
+    '--pa-lg-rim-clear': 'linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1) 40%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.2))',
+    '--pa-lg-highlight': 'inset 0 1px 0 rgba(255, 255, 255, 0.6)',
+    '--pa-lg-hairline': '0 0 0 0.5px rgba(0, 0, 0, 0.08)',
+    '--pa-lg-shadow': '0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.08)',
+    '--pa-lg-shadow-float': '0 2px 8px rgba(0, 0, 0, 0.12), 0 10px 28px rgba(0, 0, 0, 0.1)', // 지도 위
+    '--pa-lg-opaque': '#F7F8FA', // 흐림을 쓸 수 없을 때(투명도 줄이기, 오래된 브라우저)
   },
 
   adaptations: {
@@ -311,6 +391,22 @@ export const placeTheme = defineTheme({
         value: {
           tokens: {...fontSizes, ...leadings},
           localTokens: {'--pa-sheet-max-width': '100%'},
+        },
+      },
+      {
+        // iOS '대비 증가'와 같은 설정에서는 유리를 흐림 없는 흰 바탕과 진한 선으로 바꿉니다(design/foundation).
+        // '투명도 줄이기'는 Safari가 알려 주지 않으므로 LiquidGlass가 브라우저가 알려 줄 때만 따로 처리합니다.
+        when: {contrast: 'more'},
+        value: {
+          localTokens: {
+            '--pa-lg-tint': '#FFFFFF',
+            '--pa-lg-tint-strong': '#FFFFFF',
+            '--pa-lg-tint-clear': 'rgba(0, 0, 0, 0.82)',
+            '--pa-lg-blur': 'none',
+            '--pa-lg-blur-sm': 'none',
+            '--pa-lg-rim': 'linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55))',
+            '--pa-lg-hairline': '0 0 0 1px rgba(0, 0, 0, 0.55)',
+          },
         },
       },
     ],

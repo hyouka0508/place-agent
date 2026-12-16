@@ -33,3 +33,7 @@ dist-ssr
 # 설문 분석(survey/analysis.py) 결과와 파이썬 캐시. 결과에는 응답이 들어 있어 올리지 않습니다.
 survey/out*/
 __pycache__/
+
+# 화면 캡처(scripts/capture.mjs)와 캡처용 크롬
+shots/
+chrome-headless-shell/
