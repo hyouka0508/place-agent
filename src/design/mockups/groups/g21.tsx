@@ -10,6 +10,7 @@ import {AgentSays, Avatar, Btn, Col, Hairline, MySays, Row, SP, T, type Who} fro
 import {PEOPLE} from '../_fixtures/data';
 import type {Group} from '../types';
 import {Chat, ChatHeader, GlassTextButton, LargeText, Mascot, Turn} from './_polish';
+import {PushDrawer} from '../_shared/motion';
 
 /* ---------- 같이 쓰는 조각 ---------- */
 
@@ -389,29 +390,25 @@ function StageNode({state}: {state: 'done' | 'now' | 'next'}) {
 }
 
 /**
- * 뒤에서 나오는 메뉴(재원 님, 네이버 버드 18 참고만): 메뉴 판은 채팅 뒤 회색 바탕에 깔려 있고,
- * 채팅 화면이 오른쪽으로 밀리며 살짝 작아지고(94%) 모서리가 둥글어지며(28) 그림자가 생겨 메뉴가 드러나요.
- * 밀린 채팅은 오른쪽에 22%(글자 크게 14%) 남고, 누르면 닫혀요.
- * 움직임: 열기 300ms(--duration-medium) cubic-bezier(0.32, 0.72, 0, 1), 닫기 225ms(--duration-medium-min) cubic-bezier(0.4, 0, 1, 1).
- * 메뉴 글은 열림 40~100% 구간에서 왼쪽 24px → 0으로 따라 들어오고 흐림 0 → 1.
+ * 뒤에서 나오는 메뉴(재원 님, 네이버 버드 18 참고만). 공통 PushDrawer(decisions.md 15)를 그대로 써요:
+ * 대화 화면이 (폭 - 72) 밀리고 0.94배·모서리 24·24% 어두움·shadow-2, 메뉴는 24px 뒤에서 50% → 100% 또렷해지며 따라와요.
+ * 열림 300ms enter, 닫힘 250ms exit. 한 장 그림은 열린 모습(open)으로 찍혀요.
+ * 여는 중 한 장은 같은 값을 절반만 옮긴 정지 그림이에요(움직이는 부품은 중간을 멈춰 찍을 수 없어서).
  */
-const PUSH = {shift: 0.78, shiftLarge: 0.88, scale: 0.06, radius: 28};
-function PushDrawer({progress = 1, isLarge, menu, children}: {progress?: number; isLarge?: boolean; menu: ReactNode; children: ReactNode}) {
-  const shift = isLarge ? PUSH.shiftLarge : PUSH.shift;
-  const textIn = Math.max(0, Math.min(1, (progress - 0.4) / 0.6));
+function MenuPanel({children}: {children: ReactNode}) {
+  return <nav aria-label="대화 기록" style={{height: '100%', display: 'flex', flexDirection: 'column'}}>{children}</nav>;
+}
+function DrawerB({progress, menu, children}: {progress: 0 | 0.5 | 1; menu: ReactNode; children: ReactNode}) {
+  if (progress !== 0.5) return <PushDrawer open={progress === 1} onOpen={() => {}} onClose={() => {}} menu={<MenuPanel>{menu}</MenuPanel>}>{children}</PushDrawer>;
+  const half = 0.5;
   return (
-    <div style={{position: 'relative', height: '100%', overflow: 'hidden', backgroundColor: 'var(--color-background-muted)'}}>
-      <nav aria-label="대화 기록" style={{position: 'absolute', top: 0, bottom: 0, left: 0, width: `${shift * 100}%`, display: 'flex', flexDirection: 'column', opacity: textIn, transform: `translateX(${(1 - textIn) * -24}px)`}}>
-        {menu}
-      </nav>
-      <div
-        role={progress > 0 ? 'button' : undefined}
-        aria-label={progress > 0 ? '대화 기록 닫고 모임 방으로 돌아가기' : undefined}
-        style={{position: 'absolute', inset: 0, transformOrigin: 'left center', transform: `translateX(${progress * shift * 100}%) scale(${1 - PUSH.scale * progress})`, borderRadius: PUSH.radius * progress, overflow: 'hidden', boxShadow: progress > 0 ? 'var(--pa-shadow-2)' : undefined}}
-      >
-        {/* 밀린 채팅은 보기만: 안의 버튼·입력은 누를 수 없고(inert) 남은 부분 전체가 닫기 버튼이에요. */}
-        <div inert={progress > 0} style={{height: '100%'}}>{children}</div>
-        {progress > 0 && <div aria-hidden style={{position: 'absolute', inset: 0, zIndex: 8, backgroundColor: `rgba(255,255,255,${0.35 * progress})`}} />}
+    <div style={{position: 'relative', height: '100%', overflow: 'hidden', background: 'var(--color-background-muted, #F2F4F6)'}}>
+      <div aria-hidden style={{position: 'absolute', top: 0, bottom: 0, left: 0, width: 'calc(100% - 72px)', transform: `translateX(${-24 * half}px)`, opacity: 0.5 + 0.5 * half}}>
+        <MenuPanel>{menu}</MenuPanel>
+      </div>
+      <div style={{position: 'absolute', inset: 0, overflow: 'hidden', transformOrigin: '0% 50%', transform: `translateX(calc((100% - 72px) * ${half})) scale(${1 - 0.06 * half})`, borderRadius: 24 * half, boxShadow: 'var(--pa-shadow-2)', background: 'var(--color-background-body, #fff)'}}>
+        <div inert style={{height: '100%'}}>{children}</div>
+        <div aria-hidden style={{position: 'absolute', inset: 0, background: `rgba(0,0,0,${0.24 * half})`}} />
       </div>
     </div>
   );
@@ -482,7 +479,7 @@ function Timeline({stages, longLines, isLarge}: {stages: Stage[]; longLines?: bo
 }
 
 type DrawerBKind = 'default' | 'empty' | 'allDone' | 'long' | 'error' | 'loading' | 'large';
-function StageDrawerB({kind = 'default', progress = 1}: {kind?: DrawerBKind; progress?: number}) {
+function StageDrawerB({kind = 'default', progress = 1}: {kind?: DrawerBKind; progress?: 0 | 0.5 | 1}) {
   const isEmpty = kind === 'empty';
   const sub = isEmpty ? '12월 19일(토) 오후 7:00 · 이야기를 시작하기 전이에요' : kind === 'allDone' ? '12월 19일(토) 오후 7:00 · 예약을 신청했어요' : '12월 19일(토) 오후 7:00 · 친구 요청을 보고 있어요';
   let body: ReactNode;
@@ -536,9 +533,9 @@ function StageDrawerB({kind = 'default', progress = 1}: {kind?: DrawerBKind; pro
     </>
   );
   return (
-    <PushDrawer progress={progress} isLarge={kind === 'large'} menu={menu}>
+    <DrawerB progress={progress} menu={menu}>
       <Room isEmpty={isEmpty} />
-    </PushDrawer>
+    </DrawerB>
   );
 }
 
@@ -711,9 +708,10 @@ export const group: Group = {
     },
   ],
   details: [
-    '(고른 B, 재원 님 요청, 지금 → B) 서랍 여는 방식: 흰 판이 왼쪽에서 덮고 뒤를 어둡게(86%·최대 360) → 메뉴는 채팅 뒤 회색 바탕(muted)에 깔려 있고, 채팅 화면이 오른쪽으로 78% 밀리며 94%로 작아지고 모서리 28·그림자 shadow-2(시트와 같은 단계)가 생겨 메뉴가 드러남. 버드 18을 참고했지만 색·아이콘·글은 우리 것',
-    '밀린 채팅: 오른쪽에 화면 22%가 남고 흰 막 35%로 살짝 흐려져요. 남은 부분 전체가 "대화 기록 닫고 모임 방으로 돌아가기" 버튼(높이 전체, 폭 약 80 이상이라 누르는 영역 44를 넘음). 글자 크게(200%)에서는 78% → 88% 밀고 얼굴·아이콘을 빼고 기록 줄을 세 줄까지 둬서 메뉴 글이 잘리지 않게',
-    '움직임: 열기 300ms(--duration-medium) cubic-bezier(0.32, 0.72, 0, 1)로 빨리 나가 부드럽게 멈춤, 닫기 225ms cubic-bezier(0.4, 0, 1, 1). 밀기·작아지기·모서리·그림자는 같은 곡선 하나로 같이 움직이고, 메뉴 글은 40% 지점부터 왼쪽 24px에서 따라 들어오며 흐림 0 → 1. 손가락으로 끌면 손을 따라가고, 절반 넘게 끌었거나 빨리 튕기면 열림. 움직임 줄이기 설정이면 밀기 없이 흐림 바꾸기만(150ms)',
+    '(고른 B, 재원 님 요청, 지금 → B) 서랍 여는 방식: 흰 판이 왼쪽에서 덮고 뒤를 어둡게(86%·최대 360) → 공통 PushDrawer(정한 것 15): 메뉴는 채팅 뒤 회색 바탕(muted)에 깔려 있고, 채팅 화면이 오른쪽으로 (폭 - 72) 밀리며 0.94배·모서리 24·24% 어두움·그림자 shadow-2가 되어 메뉴가 드러남. 버드 18을 참고했지만 색·아이콘·글은 우리 것',
+    '밀린 채팅: 오른쪽에 72가 남고 누를 수 없게(inert) 되며, 남은 부분 전체가 "대화 화면으로 돌아가기" 버튼(폭 72, 높이 전체라 누르는 영역 44를 넘음). 글자 크게(200%)에서는 얼굴·아이콘을 빼고 기록 줄을 세 줄까지 둬서 메뉴 글이 잘리지 않게',
+    '움직임: 열림 300ms(enter), 닫힘 250ms(exit). 메뉴는 24px 뒤에서 50% → 100% 또렷해지며 함께 제자리로. 밀린 화면 누르기·왼쪽으로 80px 또는 휙·Esc로 닫고, 왼쪽 가장자리 20px에서 오른쪽으로 끌면 열림. 열면 초점은 메뉴로, 닫으면 메뉴 버튼으로. 움직임 줄이기면 밀지 않고 메뉴를 겹쳐 투명도만 150ms',
+    '그 밖의 움직임: 기록 줄·지금 모임 줄 누름 0.985(Press card), 기록 줄을 누르면 대화 보기가 오른쪽에서 300ms(ScreenTransition push), 뒤로 250ms. 친구 답 토스트는 MotionToast(입력창 위 12px·0.96 → 1, 250ms, 3초 뒤 200ms로 빠짐). 새 기록 줄 "여기부터 새 기록"은 움직이지 않음. 3초 누르기 고리는 누르는 동안 3초에 걸쳐 똑같은 속도로 차오르고, 떼면 150ms로 비워짐. 불러오는 중 막대는 300ms 지나서만 보이고 한번 보이면 500ms 이상(useWaitStage)',
     '서랍 머리: 제목 "대화 기록" text lg 18 → title 20/27 굵게, 채팅 머리와 같은 높이(위 8 + 줄 64). 닫기 버튼(lucide PanelLeftClose)은 뺌: 밀린 채팅을 누르거나 뒤로 가기로 닫아요',
     '맨 위 "그린이와 모임 정하기" 카드(회색 둥근 면 + 꺾쇠) → 회색 바탕 위 흰 알약(모서리 12, 테두리 1, 높이 56, 바깥 8 + 안쪽 8이라 글이 옆 마진 16에 맞음): people 20 + "토요일 저녁 모임"(label 16 굵게) + "12월 19일(토) 오후 7:00 · 친구 요청을 보고 있어요"(caption 13). 누르면 서랍 닫고 모임 방',
     '알약 아래 20 띄고 작은 제목 "단계별 기록"(caption 13 굵게, 회색) + 12 띄고 단계 목록. 위계: 서랍 제목 20 → 지금 모임 16 굵게 → 단계 이름 16 굵게 → 기록 줄 16 + 누가·언제 13',
