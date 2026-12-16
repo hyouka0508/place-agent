@@ -1,6 +1,6 @@
 /**
  * G6 모인 조건 카드(src/cards/RecommendCards.tsx AggregateCard)와 추천 이유 시트(ReasonsSheet·ConditionWarnings). 명세 §4 G6.
- * 조건은 실제 흐름에서 세 사람이 보낸 값입니다(재원 잠실역·대중교통·1인 2~3만 원·한식·고기·시끄러운 곳은 나만 보기,
+ * 조건은 실제 흐름에서 세 사람이 보낸 값입니다(재원 잠실역·대중교통·1인 2만~3만 원·한식·고기·시끄러운 곳은 나만 보기,
  * 민지 안양역·자동차·국물·날것 빼기·비공개 1개, 서연 수유역·대중교통·회·해산물·비공개 1개).
  * 2026-12-16 2차: A 사람별 줄 다듬기, B 조건별 표(누가 무엇을 골랐는지 작은 얼굴로), C 에이전트가 한 문단으로 정리(결론 → 항목 → 그래서 → 한계).
  */
@@ -38,7 +38,7 @@ function rows(all: boolean, long?: boolean): CondRow[] {
   return [
     {icon: 'pin', label: '출발지', items: keep([{v: '잠실역', who: ['me']}, {v: '안양역', who: ['minji']}, {v: '수유역', who: ['seoyeon']}])},
     {icon: 'subway', label: '이동 수단', items: keep([{v: '대중교통', who: ['me', 'seoyeon']}, {v: '자동차', who: ['minji']}])},
-    {icon: 'won', label: '예산', items: keep([{v: '1인 2~3만 원', who: ['me']}])},
+    {icon: 'won', label: '예산', items: keep([{v: '1인 2만~3만 원', who: ['me']}])},
     {
       icon: 'restaurant',
       label: '먹고 싶은 것',
@@ -80,7 +80,7 @@ function CardA({waiting}: {waiting?: boolean}) {
         </Row>
         <Hairline />
         <Col>
-          <PersonRow who="me" line="잠실역 · 대중교통 · 1인 2~3만 원 · 한식·고기" sub="나만 보기 1개" />
+          <PersonRow who="me" line="잠실역 · 대중교통 · 1인 2만~3만 원 · 한식·고기" sub="나만 보기 1개" />
           <PersonRow who="minji" line="안양역 · 자동차 · 국물 · 날것 빼고" sub="비공개 1개" />
           {waiting ? <PersonRow who="seoyeon" line="조건을 고르고 있어요 · 보통 1분 안에 와요" isWaiting /> : <PersonRow who="seoyeon" line="수유역 · 대중교통 · 회·해산물" sub="비공개 1개" />}
         </Col>
@@ -241,7 +241,7 @@ function ReasonSheetB({mine}: {mine?: boolean}) {
           <Col gap="component">
             <Row gap="chips"><AppIcon name="checkCircle" size="md" tone="positive" isFilled /><T role="label" weight="bold">내 조건에는 모두 맞아요</T></Row>
             {[
-              {icon: 'won' as const, l: '예산', v: '1인 2~3만 원'},
+              {icon: 'won' as const, l: '예산', v: '1인 2만~3만 원'},
               {icon: 'restaurant' as const, l: '먹고 싶은 것', v: '한식·고기'},
               {icon: 'close' as const, l: '빼고 싶은 것', v: '시끄러운 곳'},
             ].map((r) => (
@@ -301,7 +301,7 @@ function SummaryC() {
       <T role="article" weight="bold" as="p">세 분 조건이 모였어요. 먹고 싶은 것만 서로 달라요.</T>
       <Col gap="chips" style={{padding: SP.gutter, borderRadius: 'var(--pa-radius-notice)', backgroundColor: 'var(--color-background-muted)'}}>
         {line('출발지', '잠실역 · 안양역 · 수유역')}
-        {line('예산', '1인 2~3만 원(재원 님만 정함)')}
+        {line('예산', '1인 2만~3만 원(재원 님만 정함)')}
         {line('먹고 싶은 것', '한식·고기, 국물, 회·해산물')}
         {line('부딪히는 것', '민지 님은 날것을 빼고, 서연 님은 회를 원해요')}
       </Col>
@@ -315,7 +315,7 @@ const B = ({children}: {children: ReactNode}) => <strong style={{fontWeight: 700
 
 function PeopleSheetC() {
   const data: {who: Who; lines: [string, string][]; hidden: number}[] = [
-    {who: 'me', lines: [['출발지', '잠실역 · 대중교통'], ['예산', '1인 2~3만 원'], ['먹고 싶은 것', '한식·고기']], hidden: 1},
+    {who: 'me', lines: [['출발지', '잠실역 · 대중교통'], ['예산', '1인 2만~3만 원'], ['먹고 싶은 것', '한식·고기']], hidden: 1},
     {who: 'minji', lines: [['출발지', '안양역 · 자동차'], ['먹고 싶은 것', '국물'], ['빼고 싶은 것', '날것']], hidden: 1},
     {who: 'seoyeon', lines: [['출발지', '수유역 · 대중교통'], ['먹고 싶은 것', '회·해산물']], hidden: 1},
   ];
