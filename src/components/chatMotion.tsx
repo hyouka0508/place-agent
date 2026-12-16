@@ -1,7 +1,7 @@
 /**
  * 대화의 움직임입니다(2026-12-07 팀 요청).
  *
- * - 새로 온 말은 한 번에 하나씩 나타납니다. 에이전트 말 앞에는 점 세 개(입력 중 표시)가 잠깐 보입니다.
+ * - 새로 온 말은 한 번에 하나씩 나타납니다. 말 사이의 쉼이 0.3초보다 짧아 점 세 개는 보이지 않습니다(정한 것 15 '기다림').
  * - 나타나는 말은 아래에서 살짝 올라오며 서서히 보입니다. 에이전트 말 안에서는 알림 띠 → 글 → 카드 → 회색 글이 차례로 나타납니다.
  * - 에이전트의 정해진 말은 한 글자씩 써지고, 마지막 몇 글자는 옅게 시작해 진해집니다(TypedText).
  * - 카드는 말과 함께 스켈레톤(회색 막대가 깜빡이는 빈 카드)으로 먼저 보이고, 글이 다 써지면 실제 카드로 바뀝니다(CardReveal). 회색 글은 그 뒤 나타납니다.
@@ -13,8 +13,6 @@
  */
 import {useEffect, useState, type CSSProperties, type ReactNode} from 'react';
 import {Card} from '@astryxdesign/core/Card';
-import {ChatMessage} from '@astryxdesign/core/Chat';
-import {HStack} from '@astryxdesign/core/HStack';
 import {Skeleton} from '@astryxdesign/core/Skeleton';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
@@ -174,42 +172,5 @@ export function CardReveal({isNew, revealMs, children}: {isNew: boolean; revealM
         )}
       </AnimatePresence>
     </VStack>
-  );
-}
-
-const MotionRow = motion.create(HStack);
-
-// 점은 지름 8, 회색입니다. 점 줄의 높이는 대화 글자 한 줄(24)과 같습니다.
-const DOT: CSSProperties = {
-  width: 'var(--spacing-2)',
-  height: 'var(--spacing-2)',
-  borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--color-text-secondary)',
-};
-const DOTS: CSSProperties = {height: 'calc(var(--pa-chat-text-size) * var(--pa-chat-text-leading))'};
-
-/** 에이전트가 다음 말을 준비하는 동안 보이는 점 세 개입니다. */
-export function TypingDots() {
-  return (
-    <ChatMessage sender="assistant">
-      <MotionRow
-        gap={1.5}
-        vAlign="center"
-        style={DOTS}
-        initial={{opacity: 0}}
-        animate={{opacity: 1}}
-        transition={{duration: 0.2}}
-        role="status"
-        aria-label="답을 준비하고 있어요">
-        {[0, 1, 2].map((index) => (
-          <MotionStack
-            key={index}
-            style={DOT}
-            animate={{y: [0, -4, 0], opacity: [0.4, 1, 0.4]}}
-            transition={{duration: 0.9, repeat: Infinity, ease: 'easeInOut', delay: index * 0.15}}
-          />
-        ))}
-      </MotionRow>
-    </ChatMessage>
   );
 }

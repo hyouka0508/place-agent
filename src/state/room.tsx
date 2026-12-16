@@ -301,6 +301,11 @@ export type ChatContextValue = {
   openReasons: () => void;
   /** 예약 확인 화면을 엽니다. */
   openReserved: () => void;
+  /** 예약 확인 카드에서 개인정보 동의 내용 화면을 엽니다. */
+  openPrivacy: () => void;
+  /** 개인정보 제공에 동의했는지입니다. 동의 내용 화면에 다녀와도 남도록 화면 바깥에 둡니다. */
+  isConsented: boolean;
+  setConsented: (isConsented: boolean) => void;
   /** GPT가 지금 쓰고 있는 답입니다. */
   streaming: StreamingReply | null;
 };

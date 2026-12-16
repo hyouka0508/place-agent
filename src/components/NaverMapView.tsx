@@ -57,9 +57,12 @@ export type MapMarker = {
   isFirst?: boolean;
   /** true이면 좌표에 점을 찍고 이름표를 점 위(또는 아래)에 둡니다(지역 카드의 출발 장소와 만남 지역). */
   hasDot?: boolean;
-  /** 점이 있을 때 이름표를 점 아래에 둡니다. 점선을 가리지 않게 할 때 씁니다. */
-  isLabelBelow?: boolean;
+  /** 고르지 않은 지역입니다. 점을 회색으로 작게 그립니다. */
+  isMuted?: boolean;
+  /** 점이 있을 때 이름표 자리입니다. 서로 겹치지 않게 나눌 때 씁니다(기본: 위). */
+  labelAt?: LabelAt;
 };
+export type LabelAt = 'above' | 'below' | 'left' | 'right';
 
 /** 두 점을 잇는 점선입니다(지역 카드의 출발 장소 → 만남 지역). 실제 이동 경로가 아니라 곧은 선입니다. */
 export type MapRoute = {key: string; from: LatLng; to: LatLng};
@@ -74,9 +77,14 @@ const FRAME: CSSProperties = {
 };
 // CustomOverlay는 요소의 왼쪽 위를 좌표에 맞춥니다. 이름표의 가운데가 좌표에 오도록 옮깁니다.
 const LABEL: CSSProperties = {transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap'};
-// 점이 있으면 이름표를 점 바로 위에 둡니다.
-const LABEL_ABOVE_DOT: CSSProperties = {transform: 'translate(-50%, calc(-100% - var(--spacing-3)))', whiteSpace: 'nowrap'};
-const LABEL_BELOW_DOT: CSSProperties = {transform: 'translate(-50%, var(--spacing-4))', whiteSpace: 'nowrap'};
+// 점이 있으면 이름표를 점의 위, 아래, 옆에 둡니다.
+const GAP = 'var(--spacing-3)';
+const LABEL_AT: Record<LabelAt, string> = {
+  above: `translate(-50%, calc(-100% - ${GAP}))`,
+  below: `translate(-50%, ${GAP})`,
+  left: `translate(calc(-100% - ${GAP}), -50%)`,
+  right: `translate(${GAP}, -50%)`,
+};
 // 피그마 지역 지도의 점과 같은 모양입니다(파란 점 지름 16, 초록 점 지름 24, 흰 테두리).
 const DOT: CSSProperties = {
   transform: 'translate(-50%, -50%)',
@@ -94,6 +102,52 @@ const DOT_CENTER: CSSProperties = {
   height: 'var(--pa-map-dot-center-size)',
   backgroundColor: 'var(--pa-color-map-center)',
 };
+
+const DOT_MUTED: CSSProperties = {...DOT, backgroundColor: 'var(--color-icon-secondary)'};
+const dotOf = (marker: MapMarker) => (marker.isCenter ? DOT_CENTER : marker.isMuted ? DOT_MUTED : DOT);
+const labelOf = (marker: MapMarker): CSSProperties => (marker.hasDot ? {transform: LABEL_AT[marker.labelAt ?? 'above'], whiteSpace: 'nowrap'} : LABEL);
+const chipOf = (marker: MapMarker) => <StatusChip label={marker.label} kind={marker.isFirst ? 'mapFirst' : marker.isCenter ? 'mapCenter' : 'map'} />;
+
+/** 배경 길입니다(가로·세로 100 기준). */
+const ROADS = ['M0 74 L100 34', 'M40 0 L58 100', 'M0 60 L100 58', 'M82 0 L74 100'];
+
+/**
+ * 지도를 그릴 수 없거나 불러오는 동안 보여 주는 위치 그림입니다(G5 C). 실제 좌표로 동서남북 자리만 맞추고, 축척은 맞추지 않습니다.
+ * 강과 길은 지도처럼 보이게 하는 배경이고 실제 모양이 아닙니다. 한강 띠만 실제 위도(37.525 근처)에 놓습니다.
+ */
+function MapSketch({markers, routes, label, style}: {markers: MapMarker[]; routes: MapRoute[]; label: string; style: CSSProperties}) {
+  const lats = markers.map((marker) => marker.position.lat);
+  const lngs = markers.map((marker) => marker.position.lng);
+  const spread = (value: number, values: number[]) => (value - Math.min(...values)) / (Math.max(...values) - Math.min(...values) || 1);
+  const at = (point: LatLng) => ({x: 16 + spread(point.lng, lngs) * 68, y: 80 - spread(point.lat, lats) * 62});
+  const river = Math.max(-20, Math.min(120, at({lat: 37.525, lng: 127}).y));
+  return (
+    <VStack role="img" aria-label={label} style={style}>
+      <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden style={{position: 'absolute', inset: 0}}>
+        <path d={`M0 ${river - 2} C 25 ${river - 6}, 45 ${river + 5}, 70 ${river} S 100 ${river + 1}, 100 ${river + 1}`} fill="none" stroke="var(--pa-color-map-water)" strokeWidth="6" />
+        <g fill="none" stroke="var(--pa-color-map-road)" strokeWidth="4">
+          {ROADS.map((d) => <path key={d} d={d} vectorEffect="non-scaling-stroke" />)}
+        </g>
+      </svg>
+      <svg width="100%" height="100%" aria-hidden style={{position: 'absolute', inset: 0}}>
+        {routes.map((item) => {
+          const [from, to] = [at(item.from), at(item.to)];
+          return <line key={item.key} x1={`${from.x}%`} y1={`${from.y}%`} x2={`${to.x}%`} y2={`${to.y}%`} stroke="var(--pa-color-map-route)" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" />;
+        })}
+      </svg>
+      {markers.map((marker) => {
+        const {x, y} = at(marker.position);
+        const spot: CSSProperties = {position: 'absolute', insetInlineStart: `${x}%`, insetBlockStart: `${y}%`, zIndex: marker.isCenter ? 2 : 1};
+        return (
+          <VStack key={marker.key} aria-hidden style={{...spot, width: 0, height: 0}}>
+            {marker.hasDot && <VStack style={{...dotOf(marker), position: 'absolute'}} />}
+            <HStack style={{...labelOf(marker), position: 'absolute'}}>{chipOf(marker)}</HStack>
+          </VStack>
+        );
+      })}
+    </VStack>
+  );
+}
 
 /** 모든 점이 보이도록 위아래, 왼쪽 오른쪽에 여백을 둔 영역입니다. */
 function boundsOf(points: LatLng[]) {
@@ -128,9 +182,15 @@ type NaverMapViewProps = {
   label: string;
   /** 지도를 그릴 수 없을 때와 불러오는 동안 보여 줄 것입니다. 없으면 아무것도 보여 주지 않습니다. */
   fallback?: ReactNode;
+  /** 지도를 그릴 수 없으면 같은 자리에 위치 그림을 그립니다(지역 카드). */
+  hasSketch?: boolean;
+  /** 카드 위쪽 끝까지 채웁니다. 모서리는 카드를 따르고 높이는 200입니다. */
+  isBleed?: boolean;
 };
 
-export default function NaverMapView({markers, routes = [], label, fallback = null}: NaverMapViewProps) {
+export default function NaverMapView({markers, routes = [], label, fallback: given = null, hasSketch = false, isBleed = false}: NaverMapViewProps) {
+  const frame = isBleed ? {...FRAME, height: 200, borderRadius: 0} : FRAME;
+  const fallback = hasSketch ? <MapSketch markers={markers} routes={routes} label={label} style={frame} /> : given;
   const isAvailable = useContext(MapAvailable);
   const route = useRouteColor(isAvailable && routes.length > 0);
   if (!isAvailable || markers.length === 0) return <>{fallback}</>;
@@ -138,7 +198,7 @@ export default function NaverMapView({markers, routes = [], label, fallback = nu
 
   return (
     <MapBoundary fallback={fallback}>
-    <Container ref={route.ref} role="img" aria-label={label} style={FRAME} fallback={fallback}>
+    <Container ref={route.ref} role="img" aria-label={label} style={frame} fallback={fallback}>
       <NaverMap
         {...(isSingle ? {defaultCenter: markers[0].position, defaultZoom: 16} : {defaultBounds: boundsOf(markers.map((marker) => marker.position))})}
         draggable={false}
@@ -165,15 +225,13 @@ export default function NaverMapView({markers, routes = [], label, fallback = nu
         {markers.map((marker) =>
           marker.hasDot ? (
             <CustomOverlay key={`${marker.key}-dot`} position={marker.position} zIndex={marker.isCenter ? 2 : 1}>
-              <VStack style={marker.isCenter ? DOT_CENTER : DOT} />
+              <VStack style={dotOf(marker)} />
             </CustomOverlay>
           ) : null,
         )}
         {markers.map((marker) => (
           <CustomOverlay key={marker.key} position={marker.position} zIndex={marker.isCenter || marker.isFirst ? 4 : 3}>
-            <HStack style={!marker.hasDot ? LABEL : marker.isLabelBelow ? LABEL_BELOW_DOT : LABEL_ABOVE_DOT}>
-              <StatusChip label={marker.label} kind={marker.isFirst ? 'mapFirst' : marker.isCenter ? 'mapCenter' : 'map'} />
-            </HStack>
+            <HStack style={labelOf(marker)}>{chipOf(marker)}</HStack>
           </CustomOverlay>
         ))}
       </NaverMap>

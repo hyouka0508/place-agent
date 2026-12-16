@@ -13,7 +13,7 @@
 import {useEffect, useState} from 'react';
 import {useReducedMotion} from 'motion/react';
 
-/** 에이전트 말 앞에 점 세 개를 보여 주는 시간(밀리초)입니다. */
+/** 에이전트 말 앞에서 쉬는 시간(밀리초)입니다. 짧아서 점 세 개는 그리지 않습니다(2026-12-16, 정한 것 18). */
 export const TYPING_MS = 55;
 
 /** 한 글자를 쓰는 시간(밀리초)과, 긴 말도 이 시간 안에 다 쓰는 상한입니다. */

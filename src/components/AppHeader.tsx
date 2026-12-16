@@ -248,6 +248,21 @@ type HeaderBarProps = AppHeaderProps & {
   menuRef?: Ref<HTMLButtonElement>;
 };
 
+const WAIT_MS = 300;
+/** 0.3초 안에 끝나는 기다림은 보여 주지 않습니다(정한 것 15 '기다림'). 이름표 글이 깜빡이지 않게 합니다. */
+function useLasting(isOn: boolean): boolean {
+  const [isLong, setIsLong] = useState(false);
+  useEffect(() => {
+    if (!isOn) return;
+    const timer = window.setTimeout(() => setIsLong(true), WAIT_MS);
+    return () => {
+      window.clearTimeout(timer);
+      setIsLong(false);
+    };
+  }, [isOn]);
+  return isOn && isLong;
+}
+
 function HeaderBar({
   mascotState = 'Default',
   name = '그린이',
@@ -262,7 +277,8 @@ function HeaderBar({
 }: HeaderBarProps) {
   const hold = useHold(openAdmin);
   const opaque = useReducedTransparency();
-  const pillText = statusText || (isWorking ? '생각 중이에요' : name);
+  const isBusy = useLasting(isWorking);
+  const pillText = isBusy ? statusText || '생각 중이에요' : name;
   return (
     <>
       <ConversationSky working={isWorking} />
@@ -291,7 +307,7 @@ function HeaderBar({
           <VStack gap={1} hAlign="center" style={{position: 'absolute', left: '50%', transform: 'translateX(-50%)', maxWidth: 'calc(100% - 148px)'}}>
             <Mascot state={mascotState} />
             <LiquidGlass paddingInline={3} height={26} isRow gap={1.5} vAlign="center">
-              {isWorking && (
+              {isBusy && (
                 <HStack
                   aria-hidden
                   style={{
@@ -303,7 +319,7 @@ function HeaderBar({
                   }}
                 />
               )}
-              <Text size="sm" weight="bold" maxLines={1} color={isWorking ? 'accent' : 'primary'}>
+              <Text size="sm" weight="bold" maxLines={1} color={isBusy ? 'accent' : 'primary'}>
                 {pillText}
               </Text>
             </LiquidGlass>

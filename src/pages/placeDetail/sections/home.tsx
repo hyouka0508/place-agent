@@ -57,6 +57,7 @@ import NaverMapView from '../../../components/NaverMapView';
 import {Pressable} from '../../../components/Pressable';
 import type {LatLng} from '../../../shared/locations';
 import {ChipRow, DateRow, GapBand, HScroll, Line, MoreButton, PlacePhoto, PlaceSection, type PlacePhotoData} from '../parts';
+import {MeetingFit} from '../MeetingFit';
 import {scrollToSection} from '../scrollToSection';
 import {tone} from '../tone';
 
@@ -236,7 +237,7 @@ function ActionButton({
 }
 
 /** 탭 줄 위에 놓는 가게 머리 부분입니다(G11 A: 대표 사진 우선 + 핵심 4액션 + 모임 조건 요약 배너). */
-export function HomeHeaderView({data, onReserve, contextBanner}: {data: HomeHeaderData; onReserve?: () => void; contextBanner?: ReactNode}) {
+export function HomeHeaderView({data, onReserve}: {data: HomeHeaderData; onReserve?: () => void}) {
   const headerPhotos = data.photos.map((item) => item.photo);
   return (
     <VStack gap={4} paddingBlockEnd={3}>
@@ -363,7 +364,7 @@ export function HomeHeaderView({data, onReserve, contextBanner}: {data: HomeHead
         <ActionButton label="예약" icon={CalendarDays} kind="soft" onClick={onReserve} />
         <ActionButton label="공유" icon={Share} kind="line" />
       </HStack>
-      {contextBanner}
+      <MeetingFit />
     </VStack>
   );
 }

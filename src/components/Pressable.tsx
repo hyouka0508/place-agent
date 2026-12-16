@@ -35,6 +35,12 @@ export type PressableProps = {
   /** 고를 수 있는 칩이나 버튼이면 고른 상태를 적습니다(aria-pressed). */
   isPressed?: boolean;
   isDisabled?: boolean;
+  /** 누르면 펼쳐지는 줄이면 펼친 상태를 적습니다(aria-expanded). */
+  isExpanded?: boolean;
+  /** 고르는 줄이면 checkbox로 읽힙니다. isPressed가 고른 상태입니다. */
+  isCheckbox?: boolean;
+  /** 켜고 끄는 단추면 switch로 읽힙니다. isPressed가 켜진 상태입니다. */
+  isSwitch?: boolean;
   /** 안의 내용을 가로로 놓습니다. */
   isRow?: boolean;
   gap?: Gap;
@@ -50,6 +56,9 @@ export function Pressable({
   onClick,
   isPressed,
   isDisabled = false,
+  isExpanded,
+  isCheckbox = false,
+  isSwitch = false,
   isRow = false,
   gap,
   hAlign,
@@ -63,7 +72,10 @@ export function Pressable({
     as: 'button' as const,
     type: 'button',
     'aria-label': label,
-    'aria-pressed': isPressed,
+    role: isSwitch ? 'switch' : isCheckbox ? 'checkbox' : undefined,
+    'aria-checked': isSwitch || isCheckbox ? isPressed : undefined,
+    'aria-pressed': isSwitch || isCheckbox ? undefined : isPressed,
+    'aria-expanded': isExpanded,
     disabled: isDisabled,
     onClick,
     gap,

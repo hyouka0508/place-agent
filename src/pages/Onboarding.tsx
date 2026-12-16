@@ -4,7 +4,6 @@ import {Button} from '@astryxdesign/core/Button';
 import {ConversationSky} from '../components/ConversationSky';
 import {ScenarioButton} from '../components/AppHeader';
 import {Card} from '@astryxdesign/core/Card';
-import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Spinner} from '@astryxdesign/core/Spinner';
@@ -15,7 +14,9 @@ import {motion} from 'motion/react';
 import {Check} from 'lucide-react';
 import {onboardingImages} from '../assets';
 import {MeetingRows} from '../cards/InviteCards';
-import {CardTitle} from '../components/cards';
+import {BottomCTA, CardTitle} from '../components/cards';
+import {ValueRow} from '../cards/pieces';
+import {Col, Note, SP, T} from '../design/parts';
 import ChatInput from '../components/ChatInput';
 import PlaceSheet from '../components/PlaceSheet';
 import {logEvent} from '../survey/log';
@@ -23,12 +24,12 @@ import {useScreenLog} from '../survey/useScreenLog';
 import {CardReveal, MotionEntry, MotionPart, TypedText} from '../components/chatMotion';
 import {AgentMessage, AgentText} from '../components/messages';
 import {cardRevealMs, typingMs} from '../components/useReveal';
-import {OnboardingFrame, OnboardingTitle, ServiceIcon} from '../components/onboarding';
-import {ServiceAccordion} from '../components/connect/ServiceAccordion';
+import {OnboardingFrame, OnboardingTitle} from '../components/onboarding';
+import {ServiceAccordion, ServiceLogo} from '../components/connect/ServiceAccordion';
 import {useStudy} from '../survey/studyContext';
 import {NAVER_SERVICES, SERVICE_BY_ID, SERVICE_IDS, type ServiceId} from '../assets/services/naverServices';
 import type {Action} from '../shared/actions';
-import {AGENT_NAME, MEETING, type UserId} from '../shared/people';
+import {AGENT_NAME, FRIEND_IDS, MEETING, PEOPLE, type UserId} from '../shared/people';
 import {nameOf, type Person} from '../shared/room';
 import {useChat} from '../state/room';
 
@@ -169,61 +170,34 @@ function InviteMessage({send, isSending, isNew}: InviteProps) {
 
 function IntroScreen({send, isSending}: StepProps) {
   const {enabled} = useStudy();
-  const notes = [
-    {
-      title: '약속 정하기',
-      body: enabled
-        ? '만날 지역과 식당을 고르면서 간단한 설문에 답해 주세요.'
-        : '친구들과 만날 지역과 식당을 고르고 예약까지 해 보세요.',
-    },
-    {
-      title: '가상 예약 안내',
-      body: '네이버 기록과 친구들의 답변은 가상이에요. 실제 예약은 진행되지 않아요.',
-    },
-    ...(enabled ? [{
-      title: '개인정보 보호',
-      body: '설문 답변과 이용 기록은 연구에만 사용해요. 개인을 식별할 수 있는 정보는 공개하지 않아요.',
-    }] : []),
-  ];
   return (
-    <VStack height="100%" style={{wordBreak: 'keep-all', overflowWrap: 'anywhere'}}>
-      <VStack style={{paddingInline: 'var(--pa-page-inset)', flex: '1 1 0', minHeight: 0, overflowY: 'auto'}}>
-        <VStack gap={6} style={{marginBlock: 'auto', paddingBlock: 'clamp(var(--spacing-4), 4dvh, var(--spacing-8))', flexShrink: 0}}>
-          <VStack gap={3}>
-            <Text color="accent" weight="bold">플레이스 에이전트{enabled && ' 사용성 조사'}</Text>
-            <Text as="h1" weight="bold" style={{fontSize: 'clamp(1.625rem, 8vw, var(--pa-font-size-intro))', lineHeight: 1.3}}>
-              친구들과 만날 곳을<br />함께 정해 보세요
-            </Text>
-            {enabled && (
-              <Text size="lg" color="secondary" style={{lineHeight: 1.55, textWrap: 'balance'}}>
-                국민대학교 테크노디자인전문대학원에서 플레이스 에이전트로 약속을 정하는 과정을 연구하고 있어요.
-              </Text>
-            )}
-          </VStack>
-          <Divider />
-          <VStack gap={5}>
-            {notes.map(({title, body}, index) => (
-              <HStack key={title} gap={3} vAlign="start">
-                <VStack width="2rem" height="2rem" hAlign="center" vAlign="center"
-                  style={{flexShrink: 0, backgroundColor: 'var(--color-accent-muted)', borderRadius: 'var(--pa-radius-full)'}}>
-                  <Text color="accent" weight="bold">{index + 1}</Text>
-                </VStack>
-                <VStack gap={1} style={{flex: 1, minWidth: 0}}>
-                  <Text as="h2" size="xl" weight="bold">{title}</Text>
-                  <Text size="lg" color="secondary" style={{lineHeight: 1.55, textWrap: 'balance'}}>{body}</Text>
-                </VStack>
-              </HStack>
-            ))}
-          </VStack>
-          {/* 토스페이스 출처 문구는 2026-12-16 팀 요청으로 첫 화면에서 뺐습니다. */}
-        </VStack>
-      </VStack>
-      {/* 아래 고정 버튼은 다른 화면과 같게 좌우 16, Button lg 모양 그대로 둡니다(전에는 모서리 16, 좌우 20으로 따로 정했음). */}
-      <VStack gap={3} paddingBlockStart={3} style={{paddingInline: 'var(--pa-page-inset)', paddingBlockEnd: 'var(--pa-cta-bottom)', flexShrink: 0}}>
-        {enabled && <Text weight="medium" style={{textAlign: 'center'}}>참여에 동의하시면 시작하기를 눌러 주세요.</Text>}
+    <VStack height="100%">
+      <Col gap="block" style={{flex: '1 1 0', overflowY: 'auto', paddingInline: 'var(--pa-page-inset)', paddingBlockStart: 'calc(var(--pa-space-section) + env(safe-area-inset-top, 0px))', paddingBlockEnd: SP.block}}>
+        <Col gap="text">
+          <T role="caption" weight="bold" tone="accent">{`플레이스 에이전트${enabled ? ' 사용성 조사' : ''}`}</T>
+          <T role="display" weight="bold" as="h1">{'친구들과 만날 곳을\n함께 정해 보세요'}</T>
+          {enabled && <T tone="secondary" isMultiline as="p">국민대학교 테크노디자인전문대학원에서 플레이스 에이전트로 약속을 정하는 과정을 연구하고 있어요.</T>}
+        </Col>
+        <Card width="100%">
+          <Col gap="component">
+            <T role="subtitle" weight="bold" as="h2">이번에 해 볼 약속</T>
+            <ValueRow label="날짜" value={`${MEETING.date} 오후 7:00`} />
+            <ValueRow label="인원" value={`${MEETING.size}명 · 나, ${FRIEND_IDS.map((id) => PEOPLE[id].name).join('·')} 님`} />
+            <ValueRow label="정할 것" value="만날 지역, 식당, 예약" />
+          </Col>
+        </Card>
+        <Col gap="gutter">
+          <Note title="약속 정하기">
+            {enabled ? '만날 지역과 식당을 고르면서 간단한 설문에 답해 주세요.' : '친구들과 만날 지역과 식당을 고르고 예약까지 해 보세요.'}
+          </Note>
+          <Note title="가상 예약 안내">네이버 기록과 친구들의 답변은 가상이에요. 실제 예약은 진행되지 않아요.</Note>
+          {enabled && <Note title="개인정보 보호">설문 답변과 이용 기록은 연구에만 사용해요. 개인을 식별할 수 있는 정보는 공개하지 않아요.</Note>}
+        </Col>
+      </Col>
+      <BottomCTA hint={enabled ? '참여에 동의하시면 시작하기를 눌러 주세요.' : undefined}>
         <Button variant="primary" size="lg" label="시작하기" width="100%" isDisabled={isSending}
           onClick={() => send({type: 'goOnboarding', step: 'connect'})} />
-      </VStack>
+      </BottomCTA>
     </VStack>
   );
 }
@@ -264,7 +238,7 @@ function ServiceRowStatus({isDone}: {isDone: boolean}) {
         width: '24px',
         height: '24px',
         borderRadius: 'var(--pa-radius-full)',
-        backgroundColor: 'var(--pa-color-positive)',
+        backgroundColor: 'var(--pa-color-check)',
         color: '#FFFFFF',
         flexShrink: 0,
       }}>
@@ -279,6 +253,13 @@ function ConnectScreen({person, send, isSending}: StepProps) {
   const [on, setOn] = useState<Record<ServiceId, boolean>>(() => saved ? {...allServices(false), ...Object.fromEntries(person.services.map(id => [id,true]))} : allServices(DEFAULT_ON));
   const [openRow, setOpenRow] = useState<ServiceId | null>(FIRST_OPEN);
   const [loading, setLoading] = useState<LoadingState | null>(null);
+  // 시작하기를 보내는 동안 시트를 내립니다. 보내지 못하면 시트가 다시 올라와 또 누를 수 있습니다.
+  // loading은 그대로 둬서 화면 기록(useScreenLog)이 한 번 더 남지 않게 합니다.
+  const [isStarting, setIsStarting] = useState(false);
+  const startChat = () => {
+    setIsStarting(true);
+    send({type: 'finishOnboarding'});
+  };
   const timers = useRef<number[]>([]);
   // 연결 시트가 뜨면 시트로, 닫히면 연결 화면으로 돌아간 것으로 남깁니다. 단계 화면 이름은 SurveyGate와 같게 씁니다.
   useScreenLog(loading ? 'connect_done_sheet' : 'onboarding:connect');
@@ -379,10 +360,10 @@ function ConnectScreen({person, send, isSending}: StepProps) {
         </VStack>
       </OnboardingFrame>
       <PlaceSheet
-        isOpen={loading !== null}
+        isOpen={loading !== null && !(isStarting && isSending)}
         onOpenChange={(isOpen) => {
           // 연결이 끝난 뒤 닫으면 시나리오로 넘어갑니다.
-          if (!isOpen && loading?.isFinished && !isSending) send({type:'finishOnboarding'});
+          if (!isOpen && loading?.isFinished && !isSending) startChat();
         }}
         title={loading?.isFinished ? `${loading.ids.length}개 서비스를 연결했어요` : '내 네이버에서 가져오고 있어요'}
         description={loading?.isFinished ? '연결한 기록으로 채팅에서 약속 조건을 제안할게요.' : undefined}
@@ -394,16 +375,16 @@ function ConnectScreen({person, send, isSending}: StepProps) {
               label="채팅 시작하기"
               width="100%"
               isDisabled={isSending}
-              onClick={() => send({type: 'finishOnboarding'})}
+              onClick={startChat}
             />
           ) : undefined
         }>
         <VStack gap={3} paddingInline={4} paddingBlockEnd={4}>
           {loading?.ids.map((id, index) => (
             <HStack key={id} gap={3} vAlign="center">
-              <ServiceIcon id={id} size={32} />
+              <ServiceLogo id={id} />
               <VStack gap={0.5} style={ROW_TEXT}>
-                <Text size="sm" weight="bold">
+                <Text size="lg" weight="bold">
                   {SERVICE_BY_ID[id].name}
                 </Text>
                 <Text size="sm" color="secondary">

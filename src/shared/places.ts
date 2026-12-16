@@ -8,7 +8,7 @@
  *   3. 평점, 방문자 리뷰 수.
  * - 토요일 저녁 7시에 문을 닫는 가게는 뺍니다.
  */
-import {PEOPLE, budgetRange, budgetText, type ConditionKey, type Conditions, type UserId} from './people.js';
+import {PEOPLE, budgetRange, budgetText, wonText, type ConditionKey, type Conditions, type UserId} from './people.js';
 import {PLACE_RECORDS} from './v2/data/places.js';
 import {isOpenSaturday7pm, type PlaceRecord} from './v2/placeSchema.js';
 import {HUBS, HUB_IDS, isHubId, type HubId} from './v2/travel.js';
@@ -224,7 +224,8 @@ export function walkText(record: PlaceRecord): string {
 
 /** 가게 예산 글입니다. R1 자료의 label은 이미 '1인 2~3만원'처럼 '1인'으로 시작하므로 한 번만 붙입니다. */
 export function budgetLabel(budget: {label: string}): string {
-  return budget.label.startsWith('1인') ? budget.label : `1인 ${budget.label}`;
+  const label = wonText(budget.label);
+  return label.startsWith('1인') ? label : `1인 ${label}`;
 }
 
 export function isDemoted(r: PlaceRecord): boolean {

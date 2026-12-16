@@ -106,13 +106,14 @@ export const placeTheme = defineTheme({
     // 선
     '--color-border': '#E5E7EB',
     '--color-border-emphasized': '#DADDE2', // 후보 카드 선
-    '--border-width': '1.5px', // 카드와 선택 칩의 선 두께
+    '--border-width': '1px', // 카드와 칩의 선 두께(정한 것 13). 고른 것만 1.5px 강조색으로 따로 그립니다.
 
     // 주의
     // 2026-12-15(2판): 알림 띠 글자가 연주황 바탕에서 3.89:1이라 조금 진하게 했습니다(4.93).
-    '--color-text-warning': '#9A5C00',
+    // 2026-12-16: 느낌표 그림 없이 글자색만으로 알아둘 점을 나누므로, 갈색으로 보이던 #9A5C00을 주황으로 바꿨습니다(흰 바탕 5.0:1, 회색 면 4.6:1).
+    '--color-text-warning': '#BF4A00',
     '--color-warning-muted': '#FFF4E0',
-    '--color-on-warning-muted': '#9A5C00', // --color-text-warning과 같은 값
+    '--color-on-warning-muted': '#BF4A00', // --color-text-warning과 같은 값
 
     // 모서리
     '--radius-element': '16px', // 큰 버튼
@@ -137,7 +138,7 @@ export const placeTheme = defineTheme({
     '--pa-study-radius': '16px',
     '--pa-color-text-mid': '#444444', // 중간 글자 (선택 안 한 칩, 조건 칩)
     '--pa-color-text-tag': '#555555', // 캐릭터 이름표, 대기 칩의 글자
-    '--pa-page-inset': 'clamp(16px, calc(8vw - 9px), 32px)',
+    '--pa-page-inset': '16px', // 화면 옆 마진. 폭이 늘어도 그대로입니다(정한 것 13).
     '--pa-bubble-agent': '#F2F4F6',
     '--pa-bubble-user': '#D8F1FF',
     '--pa-color-bubble-me': 'var(--pa-bubble-user)',
@@ -272,6 +273,8 @@ export const placeTheme = defineTheme({
 
     // 지역 카드, 선택 표시, 확정 카드
     '--pa-color-map-bg': '#EAF0F6', // 지역 카드 지도 바탕
+    '--pa-color-map-water': '#D6E4F5', // 위치 그림의 한강 띠(G5 C)
+    '--pa-color-map-road': '#FFFFFF', // 위치 그림의 길
     '--pa-map-height': '170px', // 지도 높이(지역 카드 피그마 737:1335와 같음)
     '--pa-color-map-route': '#2B7BF7', // 지역 카드 지도의 출발 점과 점선(피그마 737:1335)
     '--pa-map-dot-size': '16px', // 출발 점 지름
@@ -352,6 +355,7 @@ export const placeTheme = defineTheme({
     '--pa-icon-gap-lg': '8px', // 24
     '--pa-touch-target': '44px', // 아이콘만 있는 버튼의 누를 수 있는 크기(최소 40)
     '--pa-color-critical': '#D92D20', // 오류, 지우기. 흰 바탕 글자 대비 4.8:1
+    '--pa-color-check': '#00BC46', // 연결을 마친 체크(팀이 처음 정한 초록, 2026-12-16 사용자 요청). 글자에는 쓰지 않습니다.
     '--pa-color-positive': '#0B7A45', // 완료, 조건 충족. 흰 바탕 5.4:1, 회색 면(#F2F4F6) 4.9:1
 
     // 그림자(SEED elevation). 1 카드가 떠야 할 때, 2 떠 있는 버튼·입력창, 3 시트·다이얼로그
@@ -709,13 +713,13 @@ export const placeTheme = defineTheme({
       },
       // 조건 충족 칩: 선까지 합쳐서 높이 22(2026-12-07 간격 QA로 상태 칩과 맞춤, 피그마는 25)
       'size:md+color:outline': {height: '22px'},
-      // 지도 위 이름표 (재연, 아라): 흰 바탕에 파란 선과 그림자, 글자 12 Bold #111, 높이 24
-      // 실제 지도 위에서도 잘 보이도록 피그마(글자 11, 높이 21)보다 키우고 선과 그림자를 더했습니다(2026-12-05 팀 요청).
+      // 지도 위 이름표 (출발지, 후보 지역): 흰 바탕에 그림자, 글자 12 Bold #111, 높이 24
+      // 파란 선은 고른 지역과 헷갈려 화면 시안 G5 C대로 뺐습니다(2026-12-16). 실제 지도에서는 그림자와 얇은 회색 선으로 구분합니다.
       'color:map': {
         backgroundColor: 'var(--color-background-surface)',
         color: 'var(--color-text-primary)',
-        borderColor: 'var(--pa-color-map-route)',
-        borderWidth: '1.5px',
+        borderColor: 'var(--color-border)',
+        borderWidth: 'var(--border-width)',
         borderStyle: 'solid',
         boxShadow: 'var(--pa-shadow-tag)',
       },
@@ -795,8 +799,10 @@ export const placeTheme = defineTheme({
       },
       // ToggleButton은 data-is-pressed에 'true' 또는 'false'를 씁니다.
       'isPressed:true': {
+        // 고른 칩은 하늘색 바탕에 파란 선입니다. 꽉 찬 파랑은 버튼에만 씁니다(2026-12-16 사용자 요청).
         backgroundColor: 'var(--color-accent-muted)',
         borderColor: 'var(--pa-color-selected-border)',
+        boxShadow: 'inset 0 0 0 0.5px var(--pa-color-selected-border)',
         color: 'var(--color-text-accent)',
         fontWeight: 'var(--font-weight-bold)',
       },

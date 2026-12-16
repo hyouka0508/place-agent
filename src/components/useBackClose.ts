@@ -12,6 +12,10 @@ type Entry = {onBack: () => boolean; popped: boolean};
 
 const stack: Entry[] = [];
 
+let nativeSwipeAt = -Infinity;
+/** 방금 휴대폰이 스스로 화면을 밀어 뒤로 갔는지 봅니다. 그러면 앱의 뒤로 가기 움직임을 한 번 더 보여 주지 않습니다. */
+export const wasNativeSwipe = () => performance.now() - nativeSwipeAt < 500;
+
 function depthOf(state: unknown): number {
   const depth = (state as {paBack?: unknown} | null)?.paBack;
   return typeof depth === 'number' ? depth : 0;
@@ -28,6 +32,7 @@ if (typeof window !== 'undefined') {
   // 처음 불러올 때 지금 칸을 0으로 돌려 둡니다(2026-12-16 검수).
   if (depthOf(window.history.state) > 0) window.history.replaceState({...window.history.state, paBack: 0}, '');
   window.addEventListener('popstate', (event) => {
+    if (event.hasUAVisualTransition) nativeSwipeAt = performance.now();
     const depth = depthOf(event.state);
     while (stack.length > depth) {
       const top = stack.pop()!;

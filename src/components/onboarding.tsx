@@ -2,8 +2,8 @@
  * 온보딩 화면(A02~A04-2)이 함께 쓰는 틀과, 2판 연결·조건 화면이 쓰는 자료와 부품입니다.
  *
  * - OnboardingFrame: 위에서부터 상태 표시줄, 뒤로 가기 줄, 내용(위아래로 넘기기), 아래 고정 버튼 순서입니다.
- * - StepBar: 진행 막대(높이 4, 회색 바탕에 파란 막대)입니다. 단계마다 total분의 1씩 찹니다(2판 온보딩은 연결 1/2, 조건 2/2).
- * - OnboardingTitle: 제목 24 Bold와 설명 14 회색입니다.
+ * - StepBar: 진행 막대(높이 4, 회색 바탕에 검은 막대)입니다. 파랑은 고름과 누르는 것에만 씁니다(정한 것 14). 단계마다 total분의 1씩 찹니다(2판 온보딩은 연결 1/2, 조건 2/2).
+ * - OnboardingTitle: 제목 20 Bold와 설명 14 회색입니다(정한 것 13).
  *
  * - ServiceIcon: 네이버 서비스 아이콘입니다. 연동 화면(connect/ServiceAccordion.tsx)과 조건 칸의 출처 칩이 씁니다. 글은 assets/services/naverServices.ts에 있습니다.
  *   2026-12-16 설문 준비로 연동 화면의 '연결하면 이렇게 달라져요' 예시와 근거 칩(CiteChip)은 뺐습니다.
@@ -14,7 +14,6 @@
  * Astryx Stack에는 넘기기를 정하는 속성이 없습니다.
  */
 import type {CSSProperties, ReactNode} from 'react';
-import {Button} from '@astryxdesign/core/Button';
 import {Divider} from '@astryxdesign/core/Divider';
 import {Grid} from '@astryxdesign/core/Grid';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -24,7 +23,7 @@ import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
-import {Car, ChevronLeft, Eye, EyeOff, MapPin, TrainFront} from 'lucide-react';
+import {Car, Eye, EyeOff, MapPin, TrainFront} from 'lucide-react';
 import {naverServiceIcons} from '../assets';
 import {
   HIDEABLE_CONDITIONS,
@@ -36,16 +35,19 @@ import {
 import {SERVICE_BY_ID, isServiceId, type ServiceId} from '../assets/services/naverServices';
 import {AVOID_OPTIONS, BUDGET_OPTIONS, CONDITION_LABEL, CONDITION_SOURCES, FOOD_OPTIONS, TRANSPORT_LABEL, type ConditionKey} from '../shared/people';
 import {HOST_ORIGINS, ORIGINS} from '../shared/v2/travel';
+import {GlassIconButton} from '../design';
 import {ChoiceChips} from './chips';
 import {Pressable} from './Pressable';
 
 // 넘기는 끝에서 바깥 화면(사파리 주소창, 페이지)까지 함께 끌려가지 않게 막습니다.
 const SCROLL: CSSProperties = {flex: '1 1 0', minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain'};
 const FOOTER: CSSProperties = {paddingInline: 'var(--pa-page-inset)', flexShrink: 0, paddingBlockEnd: 'var(--pa-cta-bottom)', backgroundColor: 'var(--color-background-body)'};
+const HEAD: CSSProperties = {minHeight: 60, paddingInline: 'var(--pa-page-inset)', paddingBlockStart: 'max(8px, env(safe-area-inset-top, 0px))', flexShrink: 0};
 const TRACK: CSSProperties = {
+  flex: '1 1 0',
   height: '4px',
   borderRadius: '2px',
-  backgroundColor: 'var(--color-border-emphasized)',
+  backgroundColor: 'var(--color-background-muted)',
   overflow: 'hidden',
 };
 
@@ -65,25 +67,18 @@ type OnboardingFrameProps = {
 export function OnboardingFrame({onBack, step, total = 3, section, children, footer}: OnboardingFrameProps) {
   return (
     <VStack height="100%">
-      <HStack height={52} style={{paddingInline: 'var(--pa-page-inset)', flexShrink: 0}} hAlign="between" vAlign="center">
-        {onBack ? (
-          <Button
-            variant="ghost"
-            isIconOnly
-            label="뒤로 가기"
-            icon={<Icon icon={ChevronLeft} size="lg" />}
-            onClick={onBack}
-          />
-        ) : (
-          section ? <Text weight="bold" color="accent">{section}</Text> : <HStack />
-        )}
+      {/* 채팅 머리와 같은 자리에 유리 뒤로 가기, 진행 막대, 단계 글을 한 줄로 놓습니다(G2 A). */}
+      <HStack gap={3} vAlign="center" style={HEAD}>
+        {onBack ? <GlassIconButton icon="back" label="뒤로 가기" onClick={onBack} /> : section && <Text weight="bold" color="accent">{section}</Text>}
         {step !== undefined && (
-          <Text weight="bold" color="secondary">
-            {step} / {total}
-          </Text>
+          <>
+            <StepBar step={step} total={total} />
+            <Text size="sm" weight="bold" color="secondary" style={{fontVariantNumeric: 'tabular-nums', flexShrink: 0}}>
+              {step} / {total}
+            </Text>
+          </>
         )}
       </HStack>
-      {step !== undefined && <StepBar step={step} total={total} />}
       <VStack style={SCROLL}>{children}</VStack>
       {/* 아래 고정 버튼 영역: 대화 화면·투표 시트의 아래 버튼과 같게 아래 16, 홈 막대가 있는 휴대폰은 안전 영역만큼 띄웁니다. */}
       <VStack paddingBlockStart={3} style={FOOTER}>
@@ -98,14 +93,12 @@ export function StepBar({step, total = 3}: {step: number; total?: number}) {
     width: `${(step / total) * 100}%`,
     height: '100%',
     borderRadius: '2px',
-    backgroundColor: 'var(--pa-color-selected-border)',
+    backgroundColor: 'var(--color-text-primary)',
   };
   return (
-    <VStack style={{paddingInline: 'var(--pa-page-inset)'}} paddingBlock={2}>
-      <HStack style={TRACK} role="progressbar" aria-valuenow={step} aria-valuemin={0} aria-valuemax={total} aria-label="온보딩 단계">
-        <HStack style={fill} />
-      </HStack>
-    </VStack>
+    <HStack style={TRACK} role="progressbar" aria-valuenow={step} aria-valuemin={0} aria-valuemax={total} aria-label="시작 단계">
+      <HStack style={fill} />
+    </HStack>
   );
 }
 
@@ -115,7 +108,7 @@ const KEEP_WORDS: CSSProperties = {wordBreak: 'keep-all'};
 export function OnboardingTitle({title, description}: {title: string; description?: string}) {
   return (
     <VStack gap={1.5} style={{paddingInline: 'var(--pa-page-inset)'}} paddingBlock={5}>
-      <Text as="h1" size="2xl" weight="bold" style={KEEP_WORDS}>
+      <Text as="h1" size="xl" weight="bold" style={KEEP_WORDS}>
         {title}
       </Text>
       {description && <Text color="secondary" style={KEEP_WORDS}>{description}</Text>}

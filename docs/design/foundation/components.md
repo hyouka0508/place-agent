@@ -349,7 +349,7 @@
 - 스켈레톤 모서리: 글 8, 카드·사진 16, 아바타 원 [s-skeleton].
 - 스켈레톤은 실제 내용과 같은 크기로 그려서 바뀔 때 아래가 움직이지 않게 합니다(CLAUDE.md `CardReveal`).
 - 팀이 정한 예외: 새로 온 카드는 글이 다 써질 때까지(최소 0.7초) 스켈레톤으로 보입니다. 기다림이 아니라 나타나는 순서를 보여 주는 움직임입니다(CLAUDE.md, `useReveal.ts`의 `cardRevealMs`).
-- GPT 답은 '답을 쓰고 있어요'를 보여 주고, 정해진 말 앞에는 점 세 개를 0.55초 보여 줍니다(CLAUDE.md).
+- GPT 답은 '답을 쓰고 있어요'를 보여 주고, 정해진 말 앞에는 점 세 개를 보여 주지 않습니다(2026-12-16, decisions 18).
 - '동작 줄이기'가 켜져 있으면 모두 바로 보여 줍니다 [s-inclusive].
 - 우리 부품: Astryx `Skeleton`, `Spinner`, `src/components/chatMotion.tsx`(`CardReveal`, `CardSkeleton`).
 - 출처: [s-loading] [s-skeleton] [s-progress] [t-skel]

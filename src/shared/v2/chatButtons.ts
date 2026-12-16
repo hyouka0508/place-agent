@@ -107,7 +107,7 @@ export function chatButtons(room: Room): ChatButton[] {
     if (!me.voteDone) {
       out.push({id: 'vote', label: '투표하기', does: `말한 후보에 투표하고 투표를 마친다(후보 순서대로: ${placeNames(room.ballot ?? [])})`});
       if (me.votes.length > 0) {
-        out.push({id: 'finishVote', label: `${me.votes.length}곳 투표 완료하기`, does: `지금 고른 ${placeNames(me.votes)}로 투표를 마친다`, action: {type: 'finishVote'}});
+        out.push({id: 'finishVote', label: `${me.votes.length}곳에 투표하기`, does: `지금 고른 ${placeNames(me.votes)}로 투표를 마친다`, action: {type: 'finishVote'}});
       }
     } else {
       out.push({id: 'changeVote', label: '투표 바꾸기', does: '투표를 다시 고른다', action: {type: 'changeVote'}});
@@ -121,7 +121,7 @@ export function chatButtons(room: Room): ChatButton[] {
   if (room.finalPlace) {
     if (!room.reservation) out.push({id: 'book', label: '예약하기', does: '예약 내용을 확인한다', action: {type: 'startReservation', where: 'text'}});
     else if (room.reservation.status === 'draft') {
-      out.push({id: 'agreeBooking', label: '네, 동의합니다', does: '보여 준 예약 내용으로 예약을 요청한다', action: {type: 'agreeBooking'}});
+      out.push({id: 'agreeBooking', label: '예약 신청하기', does: '개인정보 제공에 동의하고, 보여 준 예약 내용으로 예약을 신청한다', action: {type: 'agreeBooking'}});
       out.push({id: 'changeBooking', label: '예약 변경', does: '예약 날짜, 시간, 인원을 고르는 카드를 연다', action: {type: 'openBookingPicker'}});
     }
   }
