@@ -254,6 +254,8 @@ export const group: Group = {
   id: 'g33',
   title: '진행자 현황판(넓은 화면)',
   pick: 'B',
+  chosen: 'B',
+  chosenNote: '추천대로(재원 님).',
   wide: true,
   why: '진행자가 가장 먼저 알아야 하는 건 "누가 막혀 있나"예요. B는 오른쪽 위 "지금 볼 것"에 멈춘 사람과 저장 실패를 먼저 올리고, 가운데 표로 여섯 설문 단계를 한눈에 보여 줘요. 지우는 일은 빨간 글로 떼어 실수를 막아요.',
   now: ['g33-password-wide', 'g33-session-wide', 'g33-reset-wide'],

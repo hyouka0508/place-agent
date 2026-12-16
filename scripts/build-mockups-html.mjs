@@ -4,6 +4,7 @@
  * 개발 서버를 먼저 켭니다(npm run dev). 배포 사이트는 찍지 않습니다.
  *
  *   node scripts/build-mockups-html.mjs --out docs/design/mockups-compare.html
+ *   node scripts/build-mockups-html.mjs --mode chosen --out docs/design/mockups-chosen.html   # 고른 안만 흐름 순서로
  *   --scale 2(기본, 선명) / 1.5(작은 파일), --quality 80(기본)
  *   CHROME_PATH 는 scripts/capture.mjs 설명과 같습니다.
  */
@@ -23,6 +24,8 @@ const out = arg('out', 'docs/design/mockups-compare.html');
 const scale = Number(arg('scale', 2));
 const quality = Number(arg('quality', 80));
 const chrome = arg('chrome', process.env.CHROME_PATH);
+const mode = arg('mode', 'compare');
+if (!['compare', 'chosen'].includes(mode)) throw new Error('--mode 는 compare 또는 chosen 입니다.');
 if (!chrome) throw new Error('CHROME_PATH 또는 --chrome 이 필요합니다.');
 
 const browser = await puppeteer.launch({executablePath: chrome, args: ['--no-sandbox', '--font-render-hinting=none']});
@@ -35,6 +38,9 @@ if (!(await page.waitForFunction(() => window.__MOCKUPS__?.[0]?.title, {timeout:
   await page.waitForFunction(() => window.__MOCKUPS__?.[0]?.title, {timeout: 15000});
 }
 const groups = await page.evaluate(() => window.__MOCKUPS__);
+/** 고른 안(없으면 추천안). 'now'는 지금 화면 그대로. */
+const selOf = (g) => (g.chosen && g.chosen !== 'now' ? g.chosen : g.pick);
+const chosenLabel = (g) => (g.chosen === 'now' ? '지금 그대로' : g.chosen ? `${g.chosen}안` : `추천 ${g.pick}(미정)`);
 
 /** 지금 사진(개발 서버가 주는 WebP)을 그대로 data URL로 바꿉니다. */
 async function nowData(url) {
@@ -56,6 +62,7 @@ let count = 0;
 for (const g of groups) {
   for (const n of g.now) n.data = await nowData(n.url);
   for (const v of g.variants) {
+    if (mode === 'chosen' && (g.chosen === 'now' || v.key !== selOf(g))) { v.stateData = []; continue; }
     v.data = await shot(`#/${g.id}/${v.key}`, g.wide);
     v.stateData = [];
     for (let i = 0; i < v.states.length; i++) v.stateData.push(await shot(`#/${g.id}/${v.key}/${i + 1}`, g.wide));
@@ -102,19 +109,40 @@ const REFS = [
 const img = (src, alt, cls = '') => src ? `<button class="shot ${cls}" data-full aria-label="${esc(alt)} 크게 보기"><img src="${src}" alt="${esc(alt)}" loading="lazy"></button>` : `<div class="shot empty">사진 없음</div>`;
 
 function section(g) {
-  const pick = g.variants.find((v) => v.key === g.pick);
+  const sel = selOf(g);
+  const pick = g.variants.find((v) => v.key === sel);
   const cols = [
     `<figure class="col">${img(g.now[0]?.data, `${g.title} 지금 화면`, g.wide ? 'wide' : '')}<figcaption><b>지금</b> ${esc(g.nowNote ?? '개발 서버에서 찍은 실제 앱')}</figcaption></figure>`,
-    ...g.variants.map((v) => `<figure class="col${v.key === g.pick ? ' pick' : ''}">${img(v.data, `${g.title} ${NAME[v.key]}`, g.wide ? 'wide' : '')}<figcaption><b>${NAME[v.key]}</b>${v.key === g.pick ? '<span class="badge">추천</span>' : ''}<br>${esc(v.idea)}<br><span class="dim">위험 ${esc(v.risk)} · 근거 ${esc(v.refs)}</span></figcaption></figure>`),
+    ...g.variants.map((v) => `<figure class="col${v.key === sel && g.chosen !== 'now' ? ' pick' : ''}">${img(v.data, `${g.title} ${NAME[v.key]}`, g.wide ? 'wide' : '')}<figcaption><b>${NAME[v.key]}</b>${v.key === g.chosen ? '<span class="badge">고름</span>' : ''}${v.key === g.pick ? '<span class="badge soft">추천</span>' : ''}<br>${esc(v.idea)}<br><span class="dim">위험 ${esc(v.risk)} · 근거 ${esc(v.refs)}</span></figcaption></figure>`),
   ];
   const states = [
-    ...(pick?.states ?? []).map((label, i) => `<figure class="col small">${img(pick.stateData[i], `${g.title} ${g.pick} ${label}`)}<figcaption><b>${esc(label)}</b></figcaption></figure>`),
+    ...(pick?.states ?? []).map((label, i) => `<figure class="col small">${img(pick.stateData[i], `${g.title} ${sel} ${label}`)}<figcaption><b>${esc(label)}</b></figcaption></figure>`),
     ...g.now.slice(1).map((n) => `<figure class="col small">${img(n.data, `${g.title} 지금 ${n.name}`)}<figcaption><b>지금</b> ${esc(n.name)}</figcaption></figure>`),
   ];
   return `<section id="${g.id}">
-  <h2><span class="gid">${g.id.toUpperCase()}</span> ${esc(g.title)} <span class="pickTag">추천 ${g.pick}</span></h2>
-  <p class="why">${esc(g.why)}</p>${g.caution ? `\n  <p class="caution">${esc(g.caution)}</p>` : ''}
-  <div class="row">${cols.join('')}</div>${states.length ? `\n  <h3>추천안 ${g.pick}의 다른 상태</h3>\n  <div class="row">${states.join('')}</div>` : ''}${g.details?.length ? `\n  <h3>세부 변경(지금 → 추천안 ${g.pick})</h3>\n  <ul class="list">${g.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}${g.remaining?.length ? `\n  <h3>남은 문제</h3>\n  <ul class="list rem">${g.remaining.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+  <h2><span class="gid">${g.id.toUpperCase()}</span> ${esc(g.title)} <span class="pickTag">고름 ${esc(chosenLabel(g))}</span><span class="pickTag soft">추천 ${g.pick}</span></h2>
+  ${g.chosenNote ? `<p class="why"><b>고른 안:</b> ${esc(g.chosenNote)}</p>` : ''}
+  <p class="why"><b>추천 이유:</b> ${esc(g.why)}</p>${g.caution ? `\n  <p class="caution">${esc(g.caution)}</p>` : ''}
+  <div class="row">${cols.join('')}</div>${states.length ? `\n  <h3>${sel}안의 다른 상태</h3>\n  <div class="row">${states.join('')}</div>` : ''}${g.details?.length ? `\n  <h3>세부 변경(지금 → ${sel}안)</h3>\n  <ul class="list">${g.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}${g.remaining?.length ? `\n  <h3>남은 문제</h3>\n  <ul class="list rem">${g.remaining.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+  <a class="top" href="#top">맨 위로</a>
+</section>`;
+}
+
+
+/** 고른 안만 흐름 순서로 잇는 페이지(--mode chosen). 묶음마다 고른 안 + 그 안의 상태 + 지금 대비 바꾼 것. */
+function chosenSection(g, i) {
+  const sel = selOf(g);
+  const v = g.variants.find((x) => x.key === sel);
+  const frames = g.chosen === 'now'
+    ? g.now.map((n) => `<figure class="col">${img(n.data, `${g.title} 지금 ${n.name}`, g.wide ? 'wide' : '')}<figcaption><b>지금 그대로</b> ${esc(n.name)}</figcaption></figure>`)
+    : [
+        `<figure class="col pick">${img(v.data, `${g.title} ${sel}안`, g.wide ? 'wide' : '')}<figcaption><b>${sel}안 첫 화면</b></figcaption></figure>`,
+        ...v.states.map((label, k) => `<figure class="col">${img(v.stateData[k], `${g.title} ${label}`, g.wide ? 'wide' : '')}<figcaption><b>${esc(label)}</b></figcaption></figure>`),
+      ];
+  return `<section id="${g.id}">
+  <h2><span class="gid">${i + 1}. ${g.id.toUpperCase()}</span> ${esc(g.title)} <span class="pickTag">${esc(chosenLabel(g))}</span></h2>
+  ${g.chosenNote ? `<p class="why">${esc(g.chosenNote)}</p>` : ''}
+  <div class="row">${frames.join('')}</div>${g.chosen !== 'now' && g.details?.length ? `\n  <details><summary>지금 화면에서 바꾼 것 ${g.details.length}가지</summary><ul class="list">${g.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></details>` : ''}${g.remaining?.length ? `\n  <details><summary>남은 문제 ${g.remaining.length}가지</summary><ul class="list rem">${g.remaining.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></details>` : ''}
   <a class="top" href="#top">맨 위로</a>
 </section>`;
 }
@@ -124,7 +152,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>화면 시안 비교</title>
+<title>${mode === 'chosen' ? '고른 화면 흐름' : '화면 시안 비교'}</title>
 <meta name="claude:search" content="모바일 앱 화면 시안을 묶음별로 비교하는 한 장짜리 페이지예요. 묶음마다 지금 화면과 A·B·C 세 안을 나란히 보고, 추천안과 이유, 세부 변경, 남은 문제를 읽어요. 위쪽에는 먼저 확인할 것과 화면 전체 규칙이 있어요. 디자인 리뷰 보드, 시안 비교표와 비슷해요.">
 <style>
 :root{--text:#191f28;--sub:#4e5968;--dim:#8b95a1;--line:#e5e8eb;--bg:#f2f4f6;--card:#fff;--blue:#3182f6;--red:#e42939;--blueBg:#e8f3ff}
@@ -144,7 +172,7 @@ main{max-width:1240px;margin:0 auto;padding:8px 24px 64px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--sub);font-weight:600}
-th:nth-child(-n+3),td:nth-child(-n+3){white-space:nowrap}
+th:nth-child(-n+4),td:nth-child(-n+4){white-space:nowrap}
 td a{color:var(--blue);text-decoration:none;font-weight:600}
 td.k{font-weight:700;white-space:nowrap}
 section{background:var(--card);border-radius:16px;padding:20px 24px;margin:16px 0;scroll-margin-top:60px}
@@ -166,8 +194,10 @@ h3{font-size:15px;margin:20px 0 8px}
 figcaption{font-size:12px;line-height:18px;margin-top:8px;color:var(--sub)}
 figcaption b{color:var(--text)}
 .dim{color:var(--dim)}
+.badge.soft,.pickTag.soft{background:var(--line);color:var(--sub)}
 .badge{display:inline-block;margin-left:6px;background:var(--blue);color:#fff;border-radius:999px;padding:0 8px;font-size:11px;line-height:18px;font-weight:600}
 .list{margin:0;padding-left:20px;max-width:900px}.list li{margin:3px 0}.rem li::marker{color:var(--red)}
+details{margin-top:12px;max-width:900px}details summary{cursor:pointer;font-weight:600;font-size:14px}
 .top{display:inline-block;margin-top:8px;font-size:12px;color:var(--dim);text-decoration:none}
 footer{color:var(--dim);font-size:12px;max-width:1240px;margin:0 auto;padding:0 24px 40px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:10;cursor:zoom-out;padding:24px}
@@ -178,10 +208,10 @@ footer{color:var(--dim);font-size:12px;max-width:1240px;margin:0 auto;padding:0 
 </head>
 <body>
 <header id="top">
-  <h1>화면 시안 비교</h1>
-  <p class="lead">13묶음마다 지금 화면(개발 서버에서 찍은 실제 앱)과 A 다듬기, B 구조 재편, C 대담을 같은 휴대폰 크기로 나란히 놓았어요. 파란 테두리가 추천안이고, 아래 줄은 추천안의 다른 상태예요. 사진을 누르면 크게 보여요. 값은 개발 서버에서 흐름을 돌려 나온 실제 값(교대, 유성옥 돼지국밥, 12월 19일 오후 7시)이에요.</p>
+  <h1>${mode === 'chosen' ? '고른 화면 흐름' : '화면 시안 비교'}</h1>
+  ${mode === 'chosen' ? `<p class="lead">재원 님이 묶음마다 고른 안만 앱 흐름 순서(소개 → 시작 → 연결 → 조건 → 대화 → 지역 → 후보 → 투표 → 최종 → 예약 → 설문 → 진행자)로 이었어요. 묶음마다 첫 화면과 그 안의 다른 상태를 옆으로 넘겨 봐요. 세 안 비교는 mockups-compare.html에 있어요.</p>` : `<p class="lead">${groups.length}묶음마다 지금 화면(개발 서버에서 찍은 실제 앱)과 A 다듬기, B 구조 재편, C 대담을 같은 휴대폰 크기로 나란히 놓았어요. 파란 테두리가 추천안이고, 아래 줄은 추천안의 다른 상태예요. 사진을 누르면 크게 보여요. 값은 개발 서버에서 흐름을 돌려 나온 실제 값(교대, 유성옥 돼지국밥, 12월 19일 오후 7시)이에요.</p>`}
 </header>
-<nav aria-label="묶음 목차"><div class="in">${groups.map((g) => `<a href="#${g.id}" class="${g.pick === 'B' ? 'b' : ''}">${g.id.toUpperCase()} ${esc(g.title)} · ${g.pick}</a>`).join('')}</div></nav>
+<nav aria-label="묶음 목차"><div class="in">${groups.map((g) => `<a href="#${g.id}" class="b">${g.id.toUpperCase()} ${esc(g.title)} · ${esc(chosenLabel(g))}</a>`).join('')}</div></nav>
 <main>
   <div class="box">
     <h2>먼저 확인할 것</h2>
@@ -191,13 +221,13 @@ footer{color:var(--dim);font-size:12px;max-width:1240px;margin:0 auto;padding:0 
     <h2>화면 전체 규칙</h2>
     <ul class="checks">${RULES.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
   </div>
-  <div class="box">
-    <h2>묶음별 추천</h2>
-    <table><thead><tr><th>묶음</th><th>화면</th><th>추천</th><th>이유</th></tr></thead><tbody>
-${groups.map((g) => `      <tr><td><a href="#${g.id}">${g.id.toUpperCase()}</a></td><td>${esc(g.title)}</td><td class="k">${g.pick}</td><td>${esc(g.why)}</td></tr>`).join('\n')}
+${mode === 'chosen' ? groups.map(chosenSection).join('\n') : `  <div class="box">
+    <h2>묶음별 고른 안</h2>
+    <table><thead><tr><th>묶음</th><th>화면</th><th>고름</th><th>추천</th><th>고른 안·추천 이유</th></tr></thead><tbody>
+${groups.map((g) => `      <tr><td><a href="#${g.id}">${g.id.toUpperCase()}</a></td><td>${esc(g.title)}</td><td class="k">${esc(chosenLabel(g))}</td><td>${g.pick}</td><td>${g.chosenNote ? esc(g.chosenNote) + '<br>' : ''}<span class="dim">${esc(g.why)}</span></td></tr>`).join('\n')}
     </tbody></table>
   </div>
-${groups.map(section).join('\n')}
+${groups.map(section).join('\n')}`}
 </main>
 <div class="box" style="max-width:1192px;margin:16px auto">
   <h2>레퍼런스</h2>

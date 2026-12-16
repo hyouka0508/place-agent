@@ -264,6 +264,8 @@ export const group: Group = {
   id: 'g8',
   title: '투표',
   pick: 'B',
+  chosen: 'B',
+  chosenNote: '추천대로(재원 님).',
   why: '투표·기다림·결과가 한 카드 자리에서 바뀌어 5곳을 두 번 훑지 않아도 돼요. 고르기(왼쪽 원)와 자세히 보기(가운데·화살표)를 나눠 잘못 누르는 일이 줄고, 결과에서 0표 3곳은 접어 정할 곳만 남겨요.',
   now: ['g8-vote', 'g8-vote-wait', 'g8-vote-result'],
   nowNote: '지금 사진은 다른 날 흐름이라 다선칼국수가 2표예요. 시안은 fixture 값(유성옥 2표)을 써요.',

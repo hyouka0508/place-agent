@@ -214,6 +214,8 @@ export const group: Group = {
   id: 'g31',
   title: '사후 설문',
   pick: 'B',
+  chosen: 'B',
+  chosenNote: '추천대로(재원 님).',
   why: '지금은 기능 예시 다섯 장을 옆으로 넘겨야 해서 2~5번 예시를 못 보고 고르기 쉬워요. B는 예시 제목을 보기 줄 안에 넣어 한눈에 고르게 하고, 시작 화면으로 "2쪽, 1분"을 먼저 알려 줘요. 보기 글과 순서는 그대로예요.',
   now: ['g31-post-1', 'g31-post-2'],
   variants: [

@@ -34,13 +34,14 @@ function Index() {
         값은 개발 서버에서 흐름을 돌려 나온 실제 값(교대, 유성옥 돼지국밥 등)이에요. 자세한 설명은 docs/design/mockups.md에 있어요.
       </p>
       <table className="mk-table">
-        <thead><tr><th>묶음</th><th>화면</th><th>추천</th><th>이유</th></tr></thead>
+        <thead><tr><th>묶음</th><th>화면</th><th>고름</th><th>추천</th><th>이유</th></tr></thead>
         <tbody>
           {GROUPS.map((g) => (
             <tr key={g.id}>
               <td><a href={`#/${g.id}`}>{g.id.toUpperCase()}</a></td>
               <td>{g.title}</td>
-              <td><b>{g.pick}</b></td>
+              <td><b>{g.chosen === 'now' ? '지금' : g.chosen ?? '-'}</b></td>
+              <td>{g.pick}</td>
               <td>{g.why}</td>
             </tr>
           ))}
@@ -54,7 +55,9 @@ function GroupPage({group}: {group: Group}) {
   const index = GROUPS.indexOf(group);
   const prev = GROUPS[index - 1];
   const next = GROUPS[index + 1];
-  const pick = group.variants.find((v) => v.key === group.pick);
+  const sel = group.chosen && group.chosen !== 'now' ? group.chosen : group.pick;
+  const pick = group.variants.find((v) => v.key === sel);
+  const chosenLabel = group.chosen === 'now' ? '지금 화면 그대로' : group.chosen ? `${group.chosen}안` : '아직 안 정함';
   return (
     <>
       <div className="mk-top">
@@ -65,6 +68,7 @@ function GroupPage({group}: {group: Group}) {
       </div>
       <div className="mk-wrap" style={{display: 'flex', flexDirection: 'column', gap: 24}}>
         <p style={{fontSize: 14, lineHeight: '22px', maxWidth: 900}}>
+          <b>고른 안: {chosenLabel}.</b> {group.chosenNote}<br />
           <b>추천 {group.pick}.</b> {group.why}
           {group.caution && <><br /><span style={{color: 'var(--pa-color-critical)'}}>{group.caution}</span></>}
         </p>
@@ -77,9 +81,9 @@ function GroupPage({group}: {group: Group}) {
           </div>
           {group.variants.map((v) => (
             <div className="mk-col" key={v.key}>
-              <Phone wide={group.wide} isPick={v.key === group.pick}>{v.render()}</Phone>
+              <Phone wide={group.wide} isPick={v.key === sel}>{v.render()}</Phone>
               <div className="mk-caption">
-                <b>{NAME[v.key]}</b>{v.key === group.pick && <span className="mk-badge">추천</span>} <a href={`#/${group.id}/${v.key}`}>한 장 보기</a>
+                <b>{NAME[v.key]}</b>{v.key === group.chosen && <span className="mk-badge">고름</span>}{v.key === group.pick && <span className="mk-badge" style={{background: 'var(--color-background-muted)', color: 'var(--color-text-secondary)'}}>추천</span>} <a href={`#/${group.id}/${v.key}`}>한 장 보기</a>
                 <br />{v.idea}<br />근거 {v.refs} · 위험 {v.risk}
               </div>
             </div>
@@ -87,12 +91,12 @@ function GroupPage({group}: {group: Group}) {
         </div>
         {(group.now.length > 1 || pick?.states?.length) && (
           <>
-            <h2 style={{fontSize: 18, lineHeight: '24px', fontWeight: 700}}>추천안 {group.pick}의 다른 상태</h2>
+            <h2 style={{fontSize: 18, lineHeight: '24px', fontWeight: 700}}>{sel}안의 다른 상태</h2>
             <div className="mk-row mk-zoom">
               {pick?.states?.map((s, i) => (
                 <div className="mk-col" key={s.label}>
                   <Phone wide={group.wide}>{s.render()}</Phone>
-                  <div className="mk-caption"><b>{s.label}</b> <a href={`#/${group.id}/${group.pick}/${i + 1}`}>한 장 보기</a></div>
+                  <div className="mk-caption"><b>{s.label}</b> <a href={`#/${group.id}/${sel}/${i + 1}`}>한 장 보기</a></div>
                 </div>
               ))}
               {group.now.slice(1).map((name) => (
@@ -106,7 +110,7 @@ function GroupPage({group}: {group: Group}) {
         )}
         {!!group.details?.length && (
           <div style={{maxWidth: 900}}>
-            <h2 style={{fontSize: 18, lineHeight: '24px', fontWeight: 700}}>세부 변경(지금 → 추천안 {group.pick})</h2>
+            <h2 style={{fontSize: 18, lineHeight: '24px', fontWeight: 700}}>세부 변경(지금 → {sel}안)</h2>
             <ul style={{fontSize: 14, lineHeight: '22px', paddingLeft: 20}}>{group.details.map((d) => <li key={d}>{d}</li>)}</ul>
           </div>
         )}
@@ -125,14 +129,14 @@ function GroupPage({group}: {group: Group}) {
 declare global {
   interface Window {
     __MOCKUPS__?: {
-      id: string; title: string; pick: VariantKey; why: string; caution?: string; wide?: boolean;
+      id: string; title: string; pick: VariantKey; why: string; chosen?: VariantKey | 'now'; chosenNote?: string; caution?: string; wide?: boolean;
       now: {name: string; url?: string}[]; nowNote?: string; details: string[]; remaining: string[];
       variants: {key: VariantKey; idea: string; refs: string; risk: string; states: string[]}[];
     }[];
   }
 }
 window.__MOCKUPS__ = GROUPS.map((g) => ({
-  id: g.id, title: g.title, pick: g.pick, why: g.why, caution: g.caution, wide: g.wide, details: g.details ?? [], remaining: g.remaining ?? [],
+  id: g.id, title: g.title, pick: g.pick, why: g.why, chosen: g.chosen, chosenNote: g.chosenNote, caution: g.caution, wide: g.wide, details: g.details ?? [], remaining: g.remaining ?? [],
   now: g.now.map((name) => ({name, url: nowSrc(name)})), nowNote: g.nowNote,
   variants: g.variants.map((v) => ({key: v.key, idea: v.idea, refs: v.refs, risk: v.risk, states: (v.states ?? []).map((s) => s.label)})),
 }));
