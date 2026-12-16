@@ -1,6 +1,5 @@
 /** 후보 카드와 줄(명세 G7 B). G7 후보, G8 투표, G9 최종이 같은 모양을 씁니다. */
 import type {ReactNode} from 'react';
-import {GlassIconButton} from '../../index';
 import {photo, total, type Candidate} from '../_fixtures/data';
 import {Col, Mark, Photo, RankDot, Row, T, Tag} from './parts';
 
@@ -15,15 +14,12 @@ export function fitText(c: Candidate) {
   return [c.ok && `맞아요 ${c.ok}`, c.check && `확인 필요 ${c.check}`, c.no && `안 맞아요 ${c.no}`].filter(Boolean).join(' · ');
 }
 
-/** 1순위 큰 카드. */
+/** 1순위 큰 카드. 저장 기능이 없어서 사진 위 북마크 버튼은 두지 않습니다. */
 export function BigCandidate({c, rank = 1, footer, noPhoto}: {c: Candidate; rank?: number; footer?: ReactNode; noPhoto?: boolean}) {
   return (
     <Col gap="component">
       <Photo src={noPhoto ? undefined : photo(c.id)} alt={`${c.name} 사진`}>
         <RankDot n={rank} style={{position: 'absolute', left: 12, top: 12}} />
-        <div style={{position: 'absolute', right: 8, top: 8}}>
-          <GlassIconButton icon="bookmark" label="저장" tone="strong" iconSize="sm" />
-        </div>
       </Photo>
       <Col gap="tight">
         <Reason c={c} />
