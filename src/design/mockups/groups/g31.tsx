@@ -65,10 +65,10 @@ function Page2({picked = [], missing, busy, error, top}: {picked?: (number | und
 
 /* ---------- A 지금 두 쪽 그대로 다듬기(예시 카드는 옆으로 넘김) ---------- */
 
-function ExampleCard({feature, isCurrent}: {feature: string; isCurrent: boolean}) {
+function ExampleCard({feature}: {feature: string}) {
   const look = FEATURE_LOOK[feature];
   return (
-    <MockCard style={{width: 280, flexShrink: 0, opacity: isCurrent ? 1 : 0.4}}>
+    <MockCard style={{flex: 1, minWidth: 0}}>
       <Col gap="component">
         <Row gap="chips"><IconDisc icon={look.icon} size={32} /><Tag label={feature} tone="accent" /></Row>
         <T role="label" weight="bold">{look.example}</T>
@@ -98,8 +98,9 @@ function Page1A({picked = []}: {picked?: string[]}) {
               ))}
             </Row>
           </Row>
-          <div style={{display: 'flex', gap: SP.chips, overflow: 'hidden', marginInlineEnd: `calc(-1 * ${SP.gutter})`}}>
-            {OPTIONS.map((f, i) => <ExampleCard key={f} feature={f} isCurrent={i === 0} />)}
+          <div style={{display: 'flex', gap: SP.chips}}>
+            <ExampleCard feature={OPTIONS[0]} />
+            <div aria-hidden style={{width: 24, flexShrink: 0, borderRadius: '16px 0 0 16px', border: '1px solid var(--color-border)', borderRight: 0, opacity: 0.5}} />
           </div>
         </Col>
         <Col gap="text">
@@ -196,7 +197,7 @@ function ReviewC() {
           {[{n: 1, q: MULTI.ko, a: '중간 장소 추천 외 1개'}, ...LIKERT.map((q, i) => ({n: i + 2, q: q.ko, a: `${vals[i]}점`}))].map((r, i, all) => (
             <Row key={r.n} gap="component" style={{minHeight: 56, paddingInline: SP.gutter, paddingBlock: SP.component, borderBottom: i === all.length - 1 ? undefined : '1px solid var(--color-border)'}}>
               <T role="caption" weight="bold" tone="secondary" style={{width: 16, fontVariantNumeric: 'tabular-nums'}}>{r.n}</T>
-              <T role="body" tone="secondary" style={{flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{r.q}</T>
+              <T role="body" tone="secondary" isMultiline style={{flex: 1}}>{r.q}</T>
               <T role="body" weight="bold" style={{fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap'}}>{r.a}</T>
               <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
             </Row>
@@ -265,7 +266,7 @@ export const group: Group = {
     '2쪽 척도: 칸 52·흰 바탕·선 → 높이 48·회색 채움·선 없음, 고르면 파랑 채움. 끝 이름 13 → micro 12/16',
     '2쪽 문항 번호 "2. …" 그대로, 문항 글 label 16/22 B(지금 18은 네 문항이 한 화면에 안 들어가 16으로)',
     '빠진 문항: 지금은 제출 버튼이 흐려지기만 해 무엇이 빠졌는지 모름 → 제출을 누르면 빠진 문항으로 스크롤하고 error 16 + "이 문항에 답해 주세요"(caption 빨강)',
-    '제출 중: 버튼 글 그대로 → 진행 원 20, 흐리게. 제출 실패: 빨간 옅은 칸 "설문을 제출하지 못했어요." + "고른 답은 그대로 있어요. 연결을 확인하고 다시 눌러 주세요." + 버튼 "다시 제출하기"',
+    '제출 중: 버튼 글 그대로 → 진행 원 20, 흐리게. 제출 실패: 회색 칸에 빨간 error 16 + "설문을 제출하지 못했어요." + "고른 답은 그대로 있어요. 연결을 확인하고 다시 눌러 주세요." + 버튼 "다시 제출하기"',
     '시작 화면(B): 아이콘 원 56(edit, 옅은 파랑) + display 26/35 "마지막으로 사후 설문이 남았어요" + body 회색 한 줄 + 안내 세 줄(calendar·checkCircle·refresh 20)',
     '아래 버튼: 높이 52(lg), 1쪽 "다음 문항 보기" 하나, 2쪽 "이전" 1 : "설문 제출하기" 2',
   ],
@@ -274,5 +275,6 @@ export const group: Group = {
     '시작 화면(B)을 넣으려면 SurveyGate에 단계를 하나 더 두어야 해서, 진행자 화면의 "n/20문항" 세는 법은 그대로 두어야 해요.',
     '빠진 문항으로 스크롤하는 동작은 그림이 아니라 운영 코드에서 정해야 해요.',
     '"마지막으로 사후 설문이 남았어요", "여러 개 골라도 돼요" 같은 문항 밖 안내 글은 팀이 문구를 한 번 더 보면 좋아요.',
+    '글자 크게(200%)·320px에서는 버튼 글("다음", "다음 문항 보기", "처음으로 되돌리기")이 한 줄에 안 들어가요. 운영 버튼은 두 줄로 늘어나게 해야 해요. 점검표의 아이콘 32·40 표시는 확대 때문에 생긴 것이라 실제 크기는 16·20이에요.',
   ],
 };

@@ -127,7 +127,7 @@ export function BusyButton({label}: {label: string}) {
 /** 실패 안내 세 마디(정한 것 10): 무엇이 안 됐는지 → 바뀐 것 없음 → 다시 하는 방법. */
 export function FailLine({what, kept, how}: {what: string; kept: string; how?: string}) {
   return (
-    <Row gap="chips" align="flex-start" style={{padding: SP.component, borderRadius: 'var(--pa-radius-field)', backgroundColor: 'var(--color-error-muted)'}}>
+    <Row gap="chips" align="flex-start" style={{padding: SP.component, borderRadius: 'var(--pa-radius-field)', backgroundColor: 'var(--color-background-muted)'}}>
       <AppIcon name="error" size="sm" tone="critical" style={{marginTop: 3, flexShrink: 0}} />
       <Col gap="tight">
         <T role="body" weight="bold" tone="critical">{what}</T>

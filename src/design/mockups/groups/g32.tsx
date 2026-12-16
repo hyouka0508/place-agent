@@ -110,7 +110,7 @@ function ChatEndC({isToast}: {isToast?: boolean}) {
 
 function ChatFailC() {
   return (
-    <Chat placeholder="설문을 불러오면 이어서 할 수 있어요">
+    <Chat placeholder="설문을 다시 불러와 주세요">
       <Turn>
         <FailLine what="설문을 불러오지 못했어요." kept="지금까지 답한 내용은 그대로 있어요." how="아래 버튼으로 다시 불러와 주세요." />
         <Btn label="다시 불러오기" kind="secondary" />
@@ -149,7 +149,7 @@ export const group: Group = {
         {label: '조사 끝남', render: () => <HeroB kind="ended" />},
         {label: '불러오는 중', render: () => <HeroB kind="loading" />},
         {label: '불러오기 실패', render: () => <HeroB kind="failed" />},
-        {label: '320px 폭에서도 그대로(글자 크게 200%)', render: () => <LargeText><HeroB kind="done" /></LargeText>},
+        {label: '글자 크게(200%)', render: () => <LargeText><HeroB kind="done" /></LargeText>},
       ],
     },
     {
@@ -177,6 +177,7 @@ export const group: Group = {
   remaining: [
     '보낸 시각과 설문별 문항 수는 시안 값이에요. 운영에서는 저장된 기록에서 읽어야 해요.',
     '창 닫기는 브라우저가 막는 경우가 많아 버튼을 두지 않았어요. 진행자가 다음 사람을 받는 방법은 G33·G34(진행자 화면)에서 다뤄요.',
+    '캐릭터 그림(mascotMedia)에 옅은 회색 바탕이 있어 128로 키우면 네모 테두리가 살짝 보여요. 바탕 없는 그림이 필요해요.',
     'C의 토스트는 2.4초 뒤 사라지는 움직임이라 정지 그림 두 장으로 나눠 그렸어요.',
   ],
 };

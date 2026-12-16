@@ -101,7 +101,7 @@ function AnsweredRows({section, upto, values}: {section: Section; upto: number; 
       {questions(section).slice(0, upto).map((q, i) => (
         <Row key={q.id} gap="component" align="flex-start">
           <T role="caption" tone="secondary" style={{width: 32, flexShrink: 0, fontVariantNumeric: 'tabular-nums'}}>{`${i + 1}번`}</T>
-          <T role="caption" tone="secondary" style={{flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{q.ko}</T>
+          <T role="caption" tone="secondary" isMultiline style={{flex: 1}}>{q.ko}</T>
           <T role="caption" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{`${values[i]}점`}</T>
         </Row>
       ))}
@@ -217,7 +217,7 @@ export const group: Group = {
     '문항과 척도 사이 지금 약 24 → 20(--pa-space-block), 척도와 버튼 사이 12(--pa-space-component), 버튼 아래 16+8',
     '버튼: "이전" 회색 1 : 주 버튼 파랑 2, 높이 52(lg). 첫 문항은 "다음" 하나를 꽉 차게. 답을 고르기 전엔 흐린 파랑(지금과 같음)',
     '보내는 중: 버튼 글이 그대로 남아 두 번 누를 수 있음 → 주 버튼 자리에 진행 원 20, 흐리게(60%)',
-    '저장 실패: 버튼 위 빨간 글 한 줄 → 빨간 옅은 바탕 칸에 error 16(SEED) + "답변을 저장하지 못했어요." B + "고른 답은 그대로 있어요. 연결을 확인하고 다시 제출해 주세요."(안 된 것→바뀐 것 없음→다시 하기)',
+    '저장 실패: 버튼 위 빨간 글 한 줄 → 회색 칸(--color-background-muted)에 error 16(SEED) 빨강 + "답변을 저장하지 못했어요." 빨강 B + "고른 답은 그대로 있어요. 연결을 확인하고 다시 제출해 주세요."(안 된 것→바뀐 것 없음→다시 하기)',
     '접힘: 시트가 머리 줄만 남기고 내려가고 뒤를 어둡게 하지 않음. "펼치기" + chevron 위쪽(180°)',
     '척도 접근성: role=radiogroup(이름=문항 글), 칸마다 role=radio, 읽는 이름 "4점", 양 끝은 "1점, 매우 싫어요"',
   ],
@@ -227,5 +227,6 @@ export const group: Group = {
     '설문 중 뒤로 가기(useBackClose)는 지금처럼 접기로 두었어요. 시안에는 그리지 않았어요.',
     'C안은 설문 중 입력창을 막는 규칙이 필요해요. 막지 않으면 설문 없이 대화를 이어 갈 수 있어요.',
     '1판 사전 설문(SurveyScreen)·피드백 화면은 2판에서 열리지 않아 이번 시안에서 뺐어요.',
+    '글자 크게(200%)·320px에서는 버튼 글("다음", "다음 문항 보기", "처음으로 되돌리기")이 한 줄에 안 들어가요. 운영 버튼은 두 줄로 늘어나게 해야 해요. 점검표의 아이콘 32·40 표시는 확대 때문에 생긴 것이라 실제 크기는 16·20이에요.',
   ],
 };
