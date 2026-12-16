@@ -548,9 +548,9 @@ export const Face = ({emoji, size = 64, label}: {emoji: string; size?: number; l
 );
 
 /**
- * 조건 충족 표기(정한 것 14). 모든 화면이 같은 모양을 씁니다.
- * 충족: 초록 체크 + "조건 7/9"(모두면 "조건 9/9 모두 충족해요"). 알아둘 점: 주황 느낌표 + "미리 알아둘 점 2개".
- * 파랑은 고름·누르는 것에만 쓰므로 여기서는 쓰지 않아요. 색만으로 구분하지 않도록 아이콘 모양도 다릅니다.
+ * 조건 충족 표기(정한 것 14, 재원 님). 모든 화면이 같은 모양을 씁니다.
+ * 모두 충족: 초록 "조건 9/9" 뒤에 초록 체크. 일부 충족: 검정 "조건 7/9"만(체크 없음).
+ * 알아둘 점: 주황 느낌표 + "미리 알아둘 점 2개". 파랑은 고름·누르는 것에만 쓰므로 여기서는 쓰지 않아요.
  */
 export function ConditionCount({ok, total, notes = 0, size = 'md'}: {ok: number; total: number; notes?: number; size?: 'md' | 'sm'}) {
   const role = size === 'md' ? 'label' : 'caption';
@@ -558,9 +558,9 @@ export function ConditionCount({ok, total, notes = 0, size = 'md'}: {ok: number;
   const all = ok === total;
   return (
     <Row gap="component" style={{flexWrap: 'wrap', rowGap: SP.tight}}>
-      <Row gap="text">
-        <AppIcon name="checkCircle" size={icon} tone="positive" />
-        <T role={role} weight="bold" tone="positive">{all ? `조건 ${ok}/${total} 모두 충족해요` : `조건 ${ok}/${total} 충족`}</T>
+      <Row gap="tight">
+        <T role={role} weight="bold" tone={all ? 'positive' : 'primary'}>{`조건 ${ok}/${total}`}</T>
+        {all && <AppIcon name="checkCircle" size={icon} tone="positive" aria-label="모두 충족" />}
       </Row>
       {notes > 0 && (
         <Row gap="text">
