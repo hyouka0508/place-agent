@@ -170,7 +170,8 @@ export function TextBtn({label, tone = 'accent', icon, center = true}: {label: s
 }
 
 /** 칩(높이 36, 모서리 끝까지). 고른 칩은 파랑 채움. */
-export function Chip({label, isSelected, isDashed}: {label: string; isSelected?: boolean; isDashed?: boolean}) {
+/** full: 칸 너비를 다 채우고 가운데 정렬(두 칸 격자에서 고르는 칩). */
+export function Chip({label, isSelected, isDashed, full}: {label: string; isSelected?: boolean; isDashed?: boolean; full?: boolean}) {
   return (
     <span
       role="button"
@@ -179,6 +180,9 @@ export function Chip({label, isSelected, isDashed}: {label: string; isSelected?:
       style={{
         display: 'inline-flex',
         alignItems: 'center',
+        justifyContent: full ? 'center' : undefined,
+        width: full ? '100%' : undefined,
+        boxSizing: 'border-box',
         height: 'var(--pa-chip-height, 36px)',
         paddingInline: 'var(--pa-space-component)',
         borderRadius: 'var(--pa-radius-full)',

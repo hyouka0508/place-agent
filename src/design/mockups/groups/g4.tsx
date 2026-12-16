@@ -311,10 +311,10 @@ function InlineFormA({isSent}: {isSent?: boolean}) {
               <MockCard>
                 <Col gap="component">
                   <T role="label" weight="bold" as="h3">한 사람 예산을 골라 주세요</T>
-                  <Row gap="chips" style={{flexWrap: 'wrap'}}>
-                    {BUDGETS.map((b) => <Chip key={b} label={b} isSelected={b === '2만~3만 원'} />)}
-                  </Row>
-                  <Btn label="이렇게 보내기" size="sm" />
+                  <div role="radiogroup" aria-label="한 사람 예산" style={{display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: SP.chips}}>
+                    {BUDGETS.map((b) => <Chip key={b} label={b} isSelected={b === '2만~3만 원'} full />)}
+                  </div>
+                  <Btn label="이렇게 보내기" size="md" />
                 </Col>
               </MockCard>
             )}
@@ -608,7 +608,7 @@ export const group: Group = {
     '오래 걸릴 때(새로): 하는 일 한 줄 아래 "25곳 중 12곳을 봤어요"(caption 13/18) + 글 버튼 "멈추기"',
     '멈춘 뒤(새로): 무엇이 그대로인지 먼저("지금까지 본 12곳은 그대로 두었어요") → "이어서 하기"(작은 보조 버튼, refresh 16) + "본 곳만 보기"',
     '돌아왔을 때(새로): 마지막으로 본 곳에 "여기까지 읽었어요" 줄(강조색 40% 1px 선 + micro 12/16 굵게), 그 아래가 새 소식',
-    '채팅 속 입력(새로): 말로 쓰기 어려운 값(예산)은 대화 안 카드에서 칩으로 고르고 "이렇게 보내기", 보낸 뒤엔 같은 자리가 체크 아이콘 + 정보 줄 한 줄 + "고치기"로 접힘',
+    '채팅 속 입력(새로): 말로 쓰기 어려운 값(예산)은 대화 안 카드에서 두 칸 격자 칩(누르는 영역 44)으로 고르고 카드 안 md 버튼 "이렇게 보내기", 보낸 뒤엔 같은 자리가 체크 아이콘 + 정보 줄 한 줄 + "고치기"로 접힘',
     '긴 답 순서: 문단 세 개 → 결론 굵게(article 16/24 B) → 항목 카드(정보 줄 3개) → "그래서" 한 문장 → 한계 한 줄(caption) → "계산에 쓴 이동 시간 보기". 버드 결과 순서 참고, 사실은 지금 답과 같음',
   ],
   remaining: [
