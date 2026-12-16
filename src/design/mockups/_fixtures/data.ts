@@ -65,21 +65,21 @@ export type Candidate = {
 
 /** 교대 후보(실제 추천 순서와 근거, 2026-12-16 개발 서버). 지금 화면 문구 "조건 9개 중 7개 충족"의 수와 같습니다. */
 export const CANDIDATES: Candidate[] = [
-  {id: 'gyodae-05', name: '유성옥 돼지국밥 서초본점', short: '유성옥', category: '국물·탕·찌개', exit: '6번 출구', walk: 2, price: '1인 2~3만 원', ok: 7, check: 1, no: 1, reason: '서연 님 회·해산물만 달라요',
+  {id: 'gyodae-05', name: '유성옥 돼지국밥 서초본점', short: '유성옥', category: '국물·탕·찌개', exit: '6번 출구', walk: 2, price: '1인 2만~3만 원', ok: 7, check: 1, no: 1, reason: '서연 님 회·해산물만 달라요',
     diffs: ['서연 님은 회·해산물을 원했어요. 이곳은 돼지국밥집이에요.', '서연 님 비공개 조건 1개는 확인이 필요해요.']},
-  {id: 'gyodae-09', name: '다선칼국수 교대직영점', short: '다선칼국수', category: '한식', exit: '14번 출구', walk: 3, price: '1인 2~3만 원', ok: 4, check: 4, no: 1, reason: '민지 님 주차 조건이 달라요',
+  {id: 'gyodae-09', name: '다선칼국수 교대직영점', short: '다선칼국수', category: '한식', exit: '14번 출구', walk: 3, price: '1인 2만~3만 원', ok: 4, check: 4, no: 1, reason: '민지 님 주차 조건이 달라요',
     diffs: ['민지 님은 차로 와요. 이곳은 주차할 수 없어요.', '재원 님 조용한 곳 조건은 확인이 필요해요.', '예산이 1인 3.5만 원까지 나올 수 있어요.']},
-  {id: 'gyodae-21', name: '가츠오 교대본점', short: '가츠오', category: '일식', exit: '13번 출구', walk: 2, price: '1인 1.5~2만 원', ok: 6, check: 1, no: 2, reason: '세 곳 중 가장 저렴해요',
+  {id: 'gyodae-21', name: '가츠오 교대본점', short: '가츠오', category: '일식', exit: '13번 출구', walk: 2, price: '1인 1.5만~2만 원', ok: 6, check: 1, no: 2, reason: '세 곳 중 가장 저렴해요',
     diffs: ['민지 님은 국물 요리를 원했어요.', '서연 님은 회·해산물을 원했어요.', '민지 님 주차는 확인이 필요해요.']},
-  {id: 'gyodae-22', name: '미테이블 교대직영점', short: '미테이블', category: '양식·파스타', exit: '9번 출구', walk: 5, price: '1인 2~3만 원', ok: 6, check: 1, no: 2, reason: '재원 님 조건에 모두 맞아요', isNew: true,
+  {id: 'gyodae-22', name: '미테이블 교대직영점', short: '미테이블', category: '양식·파스타', exit: '9번 출구', walk: 5, price: '1인 2만~3만 원', ok: 6, check: 1, no: 2, reason: '재원 님 조건에 모두 맞아요', isNew: true,
     diffs: ['민지 님은 국물 요리를 원했어요.', '서연 님은 회·해산물을 원했어요.']},
-  {id: 'gyodae-01', name: '바다사랑생태찌개', short: '바다사랑', category: '해산물·회', exit: '10번 출구', walk: 2, price: '1인 3~4만 원', ok: 3, check: 4, no: 2, reason: '서연 님 회·해산물에 맞아요', isNew: true,
-    diffs: ['재원 님은 한식·고기를 원했어요.', '예산이 1인 3~4만 원이에요.']},
+  {id: 'gyodae-01', name: '바다사랑생태찌개', short: '바다사랑', category: '해산물·회', exit: '10번 출구', walk: 2, price: '1인 3만~4만 원', ok: 3, check: 4, no: 2, reason: '서연 님 회·해산물에 맞아요', isNew: true,
+    diffs: ['재원 님은 한식·고기를 원했어요.', '예산이 1인 3만~4만 원이에요.']},
 ];
 export const total = (c: Candidate) => c.ok + c.check + c.no;
 
 /** 실제 흐름의 투표 결과: 유성옥 2표(재원·민지), 다선칼국수 1표(서연). 최종도 유성옥, 가장 먼 분(서연) 44분. */
 export const FINAL = CANDIDATES[0];
 export const VOTES = [{c: CANDIDATES[0], n: 2, who: '재원·민지'}, {c: CANDIDATES[1], n: 1, who: '서연'}, {c: CANDIDATES[2], n: 0, who: ''}];
-/** 예약과 출발 알림(지금 완료 화면 값: 오후 6:26 출발, 잠실역→교대역 약 24분). 즉시 확정 장소입니다. */
+/** 예약과 출발 알림(지금 완료 화면 값: 오후 6:26 출발, 잠실역→교대역 약 24분). 후보 다섯 곳 모두 가게가 확인한 뒤 확정되는 곳(confirmType approval)입니다. */
 export const BOOKING = {date: '12월 19일(토)', time: '오후 7:00', people: 3, product: '방문 예약', leaveAt: '오후 6:26', ride: '잠실역에서 2호선 약 22분', walk: 2};

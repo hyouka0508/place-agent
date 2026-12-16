@@ -6,8 +6,9 @@
 import type {ReactNode} from 'react';
 import {AppIcon, GlassIconButton, LiquidGlass} from '../../index';
 import {photo} from '../_fixtures/data';
-import {AgentSays, Btn, ChatFrame, Col, Hairline, MockCard, Photo, RankDot, Row, SheetFrame, T, TextBtn} from '../_shared/parts';
+import {AgentSays, Btn, Col, Hairline, MockCard, Photo, RankDot, Row, SheetFrame, T, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
+import {Chat, Turn} from './_polish';
 import {CANDIDATES, PIN_XY, type Candidate} from './places/data';
 import {PlacesMap, type MapPin} from './places/map';
 import {FitLine, PressRow, clamp1, clamp2, metaShort} from './places/ui';
@@ -52,7 +53,7 @@ function ListRow({c, rank}: {c: Candidate; rank: number}) {
 
 function SheetA() {
   return (
-    <ChatFrame title="토요일 모임" placeholder="더 조용한 곳처럼 말해도 돼요" overlay={
+    <Chat placeholder="더 조용한 곳처럼 말해도 돼요" overlay={
       <SheetFrame title="후보 위치" height="80%">
         <PlacesMap mode="places" height={260} label="교대역과 후보 3곳 위치" pins={pins(undefined, false)} />
         <Col gap="tight">
@@ -65,9 +66,11 @@ function SheetA() {
         </Col>
       </SheetFrame>
     }>
+      <Turn>
       <AgentSays>교대역 근처에서 세 분 조건에 맞는 곳 3곳을 찾았어요.</AgentSays>
       <MockCard><T role="label" weight="bold">교대역 근처 후보 3곳</T></MockCard>
-    </ChatFrame>
+      </Turn>
+    </Chat>
   );
 }
 

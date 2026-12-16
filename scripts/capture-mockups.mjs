@@ -32,7 +32,9 @@ const page = await browser.newPage();
 const features = [{name: 'prefers-reduced-motion', value: 'reduce'}];
 if (arg('contrast')) features.push({name: 'prefers-contrast', value: String(arg('contrast'))});
 if (arg('reduced-transparency')) features.push({name: 'prefers-reduced-transparency', value: 'reduce'});
-await page.emulateMediaFeatures(features);
+// puppeteer의 emulateMediaFeatures는 prefers-contrast를 받지 않아서, 브라우저(CDP)에 직접 넘깁니다.
+const cdp = await page.createCDPSession();
+await cdp.send('Emulation.setEmulatedMedia', {features});
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

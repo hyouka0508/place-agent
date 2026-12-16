@@ -1,153 +1,261 @@
 /**
- * G9 최종 카드(FinalCard). 명세 §4 G9, 추천 A.
+ * G9 최종 카드(FinalCard). 명세 §4 G9, 추천 B.
  * 값은 개발 서버 흐름의 결과(유성옥 돼지국밥 서초본점, 3명 중 2명, 가장 먼 분 서연 님 44분, 조건 9개 중 맞아요 7·확인 필요 1·안 맞아요 1)입니다.
+ * 예약은 실제 자료(places.ts booking.confirmType)대로 가게가 확인한 뒤 확정되는 곳이에요.
  */
-import {AppIcon} from '../../index';
-import {AgentSays, Btn, Col, Face, InfoRow, MockCard, PeopleTally, Photo, Row, SP, T} from '../_shared/parts';
+import type {ReactNode} from 'react';
+import {AppIcon, LiquidGlass} from '../../index';
 import {BOOKING, FINAL, HUBS, photo} from '../_fixtures/data';
+import {AgentSays, Btn, Col, Hairline, InfoRow, MockCard, PeopleTally, Photo, Row, SP, SheetFrame, T, TextBtn} from '../_shared/parts';
+import {josa} from '../_shared/candidate';
 import type {Group} from '../types';
-import {Chat, Turn} from './_polish';
+import {Chat, IconLine, LargeText, Turn} from './_polish';
 
 const HUB = HUBS[0];
-const LONGEST = HUB.legs[0];
-const SAID = `${FINAL.name}으로 정했어요. 민지·서연 님에게 알렸어요.`;
-const META = `${HUB.station} ${FINAL.exit} 걸어서 ${FINAL.walk}분 · ${FINAL.price}`;
+const FAR = HUB.legs[0];
+const S = FINAL.short;
+const META = `${FINAL.category} · ${HUB.station} ${FINAL.exit} 걸어서 ${FINAL.walk}분`;
+const WHEN = `${BOOKING.date} ${BOOKING.time} · ${BOOKING.people}명`;
+const PHONE = '0507-1373-8325';
+const TALLY = [
+  {label: '맞아요', count: FINAL.ok, tone: 'good' as const},
+  {label: '확인 필요', count: FINAL.check, tone: 'check' as const},
+  {label: '안 맞아요', count: FINAL.no, tone: 'bad' as const},
+];
+const SAID = `${S}${josa(S, '으로', '로')} 정했어요. 민지·서연 님에게도 알렸어요.`;
+const PH = '날짜나 인원을 바꿔 말해도 돼요';
 
-type Opts = {noBooking?: boolean; allOk?: boolean; noPhoto?: boolean};
+type Opts = {noBooking?: boolean; allOk?: boolean; noPhoto?: boolean; isGuest?: boolean};
 
-/** 추천한 이유 다시 보기 줄: 글 버튼 + 사람 건수 줄(누르면 G6 추천 근거 시트). 점에는 늘 글이 붙어 색만으로 읽지 않습니다. */
-function ReasonRow({allOk}: {allOk?: boolean}) {
-  const items = allOk ? [{label: '맞아요', count: 9, tone: 'good' as const}] : [
-    {label: '맞아요', count: FINAL.ok, tone: 'good' as const},
-    {label: '확인 필요', count: FINAL.check, tone: 'check' as const},
-    {label: '안 맞아요', count: FINAL.no, tone: 'bad' as const},
-  ];
+/* =================== B 추천: 정한 곳 → 다음 할 일 3줄 → 버튼, 근거는 한 줄로 접기 =================== */
+
+function NextLine({n, title, sub, isNow}: {n: number; title: string; sub?: string; isNow?: boolean}) {
   return (
-    <button type="button" aria-haspopup="dialog"
-      style={{minHeight: 'var(--pa-touch-target)', display: 'flex', alignItems: 'center', gap: SP.component, background: 'none', border: 0, width: '100%', cursor: 'pointer', borderTop: '1px solid var(--color-border)', padding: 0, paddingTop: SP.component, textAlign: 'left'}}>
+    <Row gap="component" align="flex-start">
+      <span aria-hidden style={{width: 20, height: 20, borderRadius: 20, marginTop: 1, flexShrink: 0, backgroundColor: isNow ? 'var(--color-accent)' : 'var(--color-background-muted)', color: isNow ? 'var(--color-on-accent)' : 'var(--color-text-secondary)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}>
+        <T role="micro" weight="bold" tone={isNow ? 'onAccent' : 'secondary'}>{n}</T>
+      </span>
+      <Col gap="tight" style={{flex: 1}}>
+        <T role="label" weight={isNow ? 'bold' : 'medium'} tone={isNow ? 'primary' : 'secondary'}>{title}</T>
+        {sub && <T role="caption" tone="secondary">{sub}</T>}
+      </Col>
+    </Row>
+  );
+}
+
+/** 근거 한 줄(누르면 근거 시트). 점마다 글이 붙어 색만으로 읽지 않아요. */
+function WhyRow({allOk}: {allOk?: boolean}) {
+  return (
+    <button type="button" aria-haspopup="dialog" style={{minHeight: 'var(--pa-touch-target)', display: 'flex', alignItems: 'center', gap: SP.component, background: 'none', border: 0, width: '100%', padding: 0, textAlign: 'left', cursor: 'pointer'}}>
       <Col gap="text" style={{flex: 1}}>
-        <T role="body" weight="bold" tone="accent">추천한 이유 다시 보기</T>
-        <PeopleTally items={items} unit="개" />
+        <T role="body" weight="bold">왜 여기로 정했나요</T>
+        <Row gap="component" style={{flexWrap: 'wrap'}}>
+          <T role="caption" tone="secondary">2표 · 가장 먼 분 {FAR.minutes}분</T>
+          <PeopleTally items={allOk ? [{label: '맞아요', count: 9, tone: 'good'}] : TALLY} unit="개" />
+        </Row>
       </Col>
       <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
     </button>
   );
 }
 
-function FinalCardA({noBooking, allOk, noPhoto}: Opts) {
+function FinalCardB({noBooking, allOk, noPhoto, isGuest}: Opts) {
+  const steps = noBooking
+    ? [{title: '가게에 전화로 예약하기', sub: `${WHEN}으로 말하면 돼요`}, {title: '예약되면 저에게 알려 주기', sub: '민지·서연 님에게 전해 드릴게요'}, {title: '출발 30분 전에 알려 드릴게요'}]
+    : isGuest
+      ? [{title: '재원 님이 예약을 신청해요', sub: WHEN}, {title: '가게가 확인하면 알려 드릴게요'}, {title: '출발 30분 전에 알려 드릴게요'}]
+      : [{title: '예약 신청하기', sub: WHEN}, {title: '가게가 확인하면 알려 드릴게요', sub: '네이버 예약은 가게가 확인한 뒤 확정돼요'}, {title: '출발 30분 전에 알려 드릴게요'}];
   return (
-    <MockCard padding={false}>
-      <Photo src={noPhoto ? undefined : photo(FINAL.id)} alt={`${FINAL.name} 대표 사진`} radius="0" />
-      <Col style={{padding: SP.gutter, paddingTop: SP.component}}>
-        <T role="title" weight="bold" as="h3">{FINAL.name}</T>
-        <T role="body" tone="secondary" style={{marginTop: SP.text}}>{META}</T>
-        <Col gap="component" style={{marginTop: SP.block}}>
-          <InfoRow label="투표" value="3명 중 2명이 골랐어요" />
-          <InfoRow label="이동 시간" value={`가장 먼 분 ${LONGEST.minutes}분`} />
+    <MockCard>
+      <Col gap="block">
+        <Row gap="component">
+          <Photo src={noPhoto ? undefined : photo(FINAL.id)} alt={`${FINAL.name} 대표 사진`} size={64} radius="12px" />
+          <Col gap="tight" style={{flex: 1}}>
+            <T role="caption" weight="bold" tone="accent">정한 곳</T>
+            <T role="subtitle" weight="bold" as="h3">{FINAL.name}</T>
+            <T role="caption" tone="secondary">{META}</T>
+          </Col>
+        </Row>
+        <Col gap="component">
+          <T role="caption" weight="bold" tone="secondary">다음 할 일</T>
+          {steps.map((s, i) => <NextLine key={s.title} n={i + 1} title={s.title} sub={s.sub} isNow={i === 0 && !isGuest} />)}
         </Col>
-        <div style={{marginTop: SP.component}}><ReasonRow allOk={allOk} /></div>
-        <Col gap="chips" style={{marginTop: SP.component}}>
-          {noBooking ? (
-            <>
-              <T role="caption" tone="secondary" isMultiline as="p">네이버 예약을 받지 않는 곳이에요. 전화로 예약할 수 있어요.</T>
-              <Btn label="가게에 전화하기" kind="secondary" icon="phone" />
-            </>
-          ) : (
-            <Btn label="예약하기" />
-          )}
+        {!allOk && !isGuest && (
+          <Row gap="chips" align="flex-start" style={{padding: SP.component, borderRadius: 12, backgroundColor: 'var(--color-background-muted)'}}>
+            <AppIcon name="info" size="sm" tone="secondary" style={{marginTop: 3}} />
+            <T role="body" isMultiline as="p">서연 님은 회·해산물을 원했어요. 수육·냉면도 있다고 미리 알려 두면 좋아요.</T>
+          </Row>
+        )}
+        {isGuest ? null : noBooking ? (
+          <Col gap="tight">
+            <Btn label="가게에 전화하기" icon="phone" />
+            <T role="caption" tone="secondary" style={{textAlign: 'center'}}>네이버 예약을 받지 않는 곳이에요 · {PHONE}</T>
+          </Col>
+        ) : (
+          <Btn label="예약 신청하기" />
+        )}
+        <Col gap="component">
+          <Hairline />
+          <WhyRow allOk={allOk} />
         </Col>
       </Col>
     </MockCard>
   );
 }
 
-function FinalA(o: Opts) {
+const B = (o: Opts) => (
+  <Chat placeholder={PH}>
+    <Turn><AgentSays>{SAID}</AgentSays><FinalCardB {...o} /></Turn>
+  </Chat>
+);
+
+/** 근거 시트(불투명): 투표 · 이동 · 조건 세 묶음. 비공개 조건은 내용을 쓰지 않아요. */
+function WhySheet() {
   return (
-    <Chat placeholder="날짜나 인원을 바꿔 말해도 돼요">
-      <Turn>
-        <AgentSays>{SAID}</AgentSays>
-        <FinalCardA {...o} />
-      </Turn>
-    </Chat>
-  );
-}
-
-/* ---------- B 구조 재편: 최종 + 예약 초안 한 장 ---------- */
-
-function FinalB() {
-  return (
-    <Chat placeholder="날짜나 인원을 바꿔 말해도 돼요">
-      <Turn>
-        <AgentSays>{`${FINAL.name}으로 정했어요. 예약도 이대로 채워 뒀어요.`}</AgentSays>
-        <MockCard padding={false}>
-          <Row gap="component" style={{padding: SP.gutter, paddingBottom: 0}}>
-            <Photo src={photo(FINAL.id)} alt={`${FINAL.name} 대표 사진`} size={56} />
-            <Col gap="tight">
-              <T role="label" weight="bold">{FINAL.name}</T>
-              <T role="caption" tone="secondary">3명 중 2명이 골랐어요 · 가장 먼 분 {LONGEST.minutes}분</T>
-            </Col>
-          </Row>
-          <Col style={{padding: SP.gutter}}>
-            <T role="caption" weight="bold" tone="secondary" style={{marginBottom: SP.text}}>예약 초안</T>
-            <InfoRow label="날짜" value={BOOKING.date} isPressable />
-            <InfoRow label="시간" value={BOOKING.time} isPressable />
-            <InfoRow label="인원" value={`${BOOKING.people}명`} isPressable />
-            <T role="caption" tone="secondary" isMultiline as="p" style={{marginBlock: SP.component}}>예약하면 이름과 연락처를 가게에 전해요. 줄을 누르면 바꿀 수 있어요.</T>
-            <Btn label="이대로 예약하기" />
-          </Col>
-        </MockCard>
-      </Turn>
-    </Chat>
-  );
-}
-
-/* ---------- C 대담: 확정 순간 전체 화면 ---------- */
-
-function CelebrateC() {
-  return (
-    <div style={{height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: SP.block, padding: SP.gutter, textAlign: 'center', backgroundColor: 'var(--color-background-body, #fff)'}}>
-      <Face emoji="🎉" label="축하" />
-      <Col gap="chips" style={{alignItems: 'center'}}>
-        <T role="display" weight="bold" as="h1">{'유성옥 돼지국밥\n서초본점으로 정했어요'}</T>
-        <T role="article" tone="secondary">민지·서연 님에게 알렸어요.</T>
+    <SheetFrame title="왜 여기로 정했나요" height="78%">
+      <Col gap="block">
+        <Col gap="chips">
+          <T role="label" weight="bold" as="h3">투표</T>
+          <InfoRow label="유성옥" value="2표 · 재원, 민지" />
+          <InfoRow label="다선칼국수" value="1표 · 서연" />
+        </Col>
+        <Hairline />
+        <Col gap="chips">
+          <T role="label" weight="bold" as="h3">교대역까지</T>
+          {HUB.legs.map((l) => <InfoRow key={l.who} icon={l.mode === 'car' ? 'car' : 'subway'} label={`${l.name} 님`} value={`${l.minutes}분${l.transfers ? ` · 환승 ${l.transfers}번` : ''}`} />)}
+        </Col>
+        <Hairline />
+        <Col gap="chips">
+          <Row style={{justifyContent: 'space-between'}}><T role="label" weight="bold" as="h3">세 분 조건 9개</T><PeopleTally items={TALLY} unit="개" /></Row>
+          {FINAL.diffs.map((d) => <IconLine key={d} icon="info">{d}</IconLine>)}
+        </Col>
       </Col>
-      <T role="caption" tone="secondary">잠시 뒤 예약 카드로 바뀌어요</T>
+    </SheetFrame>
+  );
+}
+
+/* =================== A 다듬기: 지금 틀(사진 → 이름 → 근거 상자 → 미리 알아둘 점 → 예약하기) =================== */
+
+function FinalCardA({noBooking}: Opts) {
+  return (
+    <MockCard padding={false}>
+      <Photo src={photo(FINAL.id)} alt={`${FINAL.name} 대표 사진`} radius="0" />
+      <Col gap="block" style={{padding: SP.gutter, paddingTop: SP.component}}>
+        <Col gap="text">
+          <T role="title" weight="bold" as="h3">{FINAL.name}</T>
+          <T role="body" tone="secondary">{META}</T>
+        </Col>
+        <Col gap="chips" style={{padding: SP.component, borderRadius: 12, backgroundColor: 'var(--color-background-muted)'}}>
+          <T role="caption" weight="bold" tone="secondary">선택 근거</T>
+          <InfoRow label="투표" value="3명 중 2명이 골랐어요" />
+          <InfoRow label="이동 시간" value={`가장 먼 분 ${FAR.minutes}분`} />
+          <InfoRow label="조건" value={`9개 중 ${FINAL.ok}개 맞아요`} />
+        </Col>
+        <Col gap="chips">
+          <T role="label" weight="bold" as="h3">미리 알아둘 점</T>
+          <IconLine icon="info">서연 님은 회·해산물을 원했어요.</IconLine>
+          <IconLine icon="info">서연 님 비공개 조건 1개는 확인이 필요해요.</IconLine>
+        </Col>
+        {noBooking ? <Btn label="가게에 전화하기" kind="secondary" icon="phone" /> : <Btn label="예약하기" />}
+      </Col>
+    </MockCard>
+  );
+}
+
+/* =================== C 위에 붙는 정한 곳 알약(유리, 떠 있음) =================== */
+
+function PinC({children}: {children?: ReactNode}) {
+  return (
+    <div style={{position: 'absolute', top: 72, insetInline: SP.gutter, zIndex: 4}}>
+      <LiquidGlass tone="strong" shape="pill" elevation="floating" isRow vAlign="center" paddingInline={1} height={56} gap={3}>
+        <Photo src={photo(FINAL.id)} alt="" size={40} radius="20px" />
+        <Col gap="tight" style={{flex: 1, minWidth: 0}}>
+          <T role="label" weight="bold">{S} · 토요일 저녁 7시</T>
+          <T role="caption" tone="secondary">예약 전이에요</T>
+        </Col>
+        {children ?? <Btn size="sm" full={false} label="예약하기" />}
+      </LiquidGlass>
     </div>
+  );
+}
+/** 버블 하나(회색 면, 말풍선 모서리). C안은 카드 대신 말 여러 덩이로 결론 → 근거 → 그래서 → 가정을 나눠요. */
+function Bubble({children}: {children: ReactNode}) {
+  return <div style={{padding: `${SP.component} ${SP.gutter}`, borderRadius: 18, backgroundColor: 'var(--color-background-muted)', maxWidth: '92%'}}>{children}</div>;
+}
+function C({isStopped}: {isStopped?: boolean}) {
+  return (
+    <Chat placeholder={PH} overlay={<PinC />}>
+      <Col gap="chips" style={{paddingTop: 64}}>
+        <Bubble><T role="article" as="p"><b>유성옥으로 정했어요.</b> 3명 중 2명이 골랐고, 가장 먼 서연 님도 44분이면 와요.</T></Bubble>
+        <Bubble><T role="body" isMultiline as="p">{'투표: 유성옥 2표(재원, 민지), 다선칼국수 1표(서연)\n이동: 재원 22분 · 민지 차로 32분 · 서연 44분\n조건: 9개 중 7개 맞아요'}</T></Bubble>
+        <Bubble><T role="article" as="p"><b>그래서 지금은 예약만 신청하면 돼요.</b> 토요일 저녁 7시, 3명으로 신청할까요?</T></Bubble>
+        <Bubble><T role="body" tone="secondary" isMultiline as="p">서연 님 비공개 조건 1개는 확인하지 못했어요. 가게 자료는 12월 15일 기준이에요.</T></Bubble>
+        {isStopped ? (
+          <Row gap="chips"><AppIcon name="info" size="sm" tone="secondary" /><T role="body" tone="secondary">여기서 멈출게요. 원하실 때 이어서 예약해요.</T></Row>
+        ) : (
+          <Row gap="chips" style={{flexWrap: 'wrap'}}><Btn size="sm" full={false} label="이대로 신청하기" /><Btn size="sm" full={false} kind="outline" label="날짜 바꾸기" /></Row>
+        )}
+        <TextBtn label="출처 2" tone="secondary" icon="link" center={false} />
+      </Col>
+    </Chat>
   );
 }
 
 export const group: Group = {
   id: 'g9',
   title: '최종 카드',
-  pick: 'A',
-  why: '투표로 이미 정한 뒤라 정보는 두 줄로 줄이고, 예약 전에 근거를 다시 볼 수 있는 한 줄만 더했어요. 네이버 예약이 없으면 막다른 안내 대신 전화 버튼을 둬요.',
+  pick: 'B',
+  why: '투표로 이미 정했으니 카드는 "다음에 무엇을 하나"를 먼저 보여 줘요. 할 일 3줄로 예약 뒤 일(가게 확인, 출발 알림)까지 미리 알 수 있고, 근거는 한 줄로 접어 필요할 때만 시트로 펼쳐요.',
   now: ['g9-final'],
+  nowNote: '지금 사진은 다른 날 흐름이라 다선칼국수예요.',
   variants: [
     {
       key: 'A',
-      idea: '사진 → 이름 → 메타 → 라벨·값 2줄 → "추천한 이유 다시 보기"와 건수 → 예약하기',
-      refs: 'R17, R34, H01',
-      risk: '거의 없음. "미리 알아둘 점" 목록은 이유 시트로 들어가요',
-      render: () => <FinalA />,
-      states: [
-        {label: '네이버 예약 없음', render: () => <FinalA noBooking />},
-        {label: '조건 경고 없음', render: () => <FinalA allOk />},
-        {label: '사진 없음', render: () => <FinalA noPhoto />},
-      ],
+      idea: '지금 틀 그대로: 큰 사진 → 이름 → 회색 근거 상자(라벨·값 3줄) → 미리 알아둘 점 → 예약하기. 간격·글자·아이콘만 맞춰요',
+      refs: 'R17 R34 H01',
+      risk: '카드가 화면 한 장을 넘겨 예약하기 버튼이 아래로 밀려요',
+      render: () => <Chat placeholder={PH}><Turn><AgentSays>{SAID}</AgentSays><FinalCardA /></Turn></Chat>,
     },
     {
       key: 'B',
-      idea: '최종 카드와 예약 확인을 한 장으로: 초안 3줄을 채워 두고 "이대로 예약하기"',
-      refs: 'R29, R32',
-      risk: '동의 절차가 같은 카드에 들어와 법무 확인이 필요해요(명세 §7-1)',
-      render: () => <FinalB />,
+      idea: '정한 곳(사진 64·이름) → 다음 할 일 3줄 → 미리 알아둘 점 1줄 → 예약 신청하기 → 근거 한 줄(누르면 시트)',
+      refs: 'R17 R29 R34 W03, 네이버 버드 제안 카드(제목 + 할 일 3줄 + 꽉 찬 버튼, 참고만)',
+      risk: '큰 사진이 작아져 "어떤 곳인지" 느낌이 줄어요. 사진은 상세에서 보여요',
+      render: () => <B />,
+      states: [
+        {label: '네이버 예약 없음(전화)', render: () => <B noBooking />},
+        {label: '조건 모두 맞음(알아둘 점 없음)', render: () => <B allOk />},
+        {label: '사진 없음', render: () => <B noPhoto />},
+        {label: '동행자 화면(버튼 없음)', render: () => <B isGuest />},
+        {label: '근거 시트', render: () => <Chat placeholder={PH} overlay={<WhySheet />}><FinalCardB /></Chat>},
+        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: SP.gutter}}><FinalCardB /></div></LargeText>},
+      ],
     },
     {
       key: 'C',
-      idea: '확정 순간 1.2초 전체 화면 축하 뒤 카드로 접힘',
-      refs: 'R33',
-      risk: '대화 흐름이 끊기고, 연구에서 재는 시간에 영향을 줘요',
-      render: () => <CelebrateC />,
+      idea: '카드를 없애고 말 네 덩이로: 결론(굵게) → 근거 3줄 → "그래서" 할 일과 버튼 → 확인 못 한 것·자료 날짜 → 출처. 정한 곳은 위에 떠 있는 유리 알약으로 늘 보여요',
+      refs: 'R33 R50, 네이버 버드 결과 순서·멈춤 안내(참고만)',
+      risk: '사진과 카드 모양이 없어 "정해졌다"는 느낌이 약해요. 떠 있는 알약이 대화 첫 줄을 가려요',
+      render: () => <C />,
+      states: [{label: '멈춤(나중에 이어서)', render: () => <C isStopped />}],
     },
+  ],
+  details: [
+    '큰 사진(16:9, 카드 폭 가득) → 왼쪽 사진 64(모서리 12) + "정한 곳" 13/18 파랑 + 정식 이름 18/24 + 메타 13/18',
+    '근거 상자(투표 바·이동 시간·조건 칩·근거 글) → 카드 맨 아래 한 줄 "왜 여기로 정했나요" + "2표 · 가장 먼 분 44분" + 건수 점(맞아요 7·확인 필요 1·안 맞아요 1), chevronRightSmall 16, 높이 44',
+    '근거 자세히는 불투명 시트(78%): 투표 2줄 · 교대역까지 3명(subway/car 16) · 조건 9개와 다른 점',
+    '새 묶음 "다음 할 일" 3줄: 번호 원 20(지금 할 일만 파랑) + 16/22 제목 + 13/18 보조',
+    '"미리 알아둘 점" 목록 2~3줄 → 회색 상자 한 줄(info 16) "서연 님은 회·해산물을 원했어요. 수육·냉면도 있다고…", 모두 맞으면 상자 없음',
+    '"예약하기" → "예약 신청하기"(가게가 확인한 뒤 확정되는 곳이라 신청이 맞아요)',
+    '네이버 예약 없음: 막다른 띠 "가게에 직접 연락해 주세요" → 주 버튼 "가게에 전화하기"(phone 16) + 번호 13/18, 할 일 3줄도 전화 흐름으로',
+    '동행자 화면: 버튼 없이 할 일 1번이 "재원 님이 예약을 신청해요"',
+    '카드 안 묶음 사이 20(--pa-space-block), 줄 사이 12(--pa-space-component)',
+    '날짜·시간 값 "12월 19일(토) 오후 7:00 · 3명", 말 속은 "토요일 저녁 7시"(C 알약)',
+  ],
+  remaining: [
+    '"출발 30분 전에 알려 드릴게요"는 지금 앱이 예약 확정 뒤에만 출발 알림을 보여 줘요. 예약 전에 약속해도 되는지 확인이 필요해요',
+    '320 너비 글자 크게(200%)에서 "예약 신청하기" 버튼 글이 잘려요. 큰 글자에서 버튼 두 줄 허용을 공통 Btn에서 정해야 해요',
+    '근거 시트는 G6 추천 근거 시트와 합칠지 팀이 정해야 해요',
+    '"수육·냉면도 있다고" 같은 맞춤 한 줄은 가게마다 새로 써야 해요(지금은 고정 문구)',
   ],
 };
