@@ -21,7 +21,7 @@ place-agent 화면을 고치거나 새로 만들 때 읽는 문서입니다. 사
 | [foundation/writing.md](foundation/writing.md) | 한국어 UX 라이팅(SEED·TDS·토스 원칙과 우리 문서 `docs/writing-principles.md`를 합친 것) |
 | [foundation/icons.md](foundation/icons.md) | 아이콘 체계(SEED 아이콘), 이름표, 크기·색, 라이선스 |
 | [foundation/liquid-glass.md](foundation/liquid-glass.md) | 리퀴드 글라스를 쓰는 곳과 쓰지 않는 곳, 부품 사용법, 접근성, 성능 |
-| [references/README.md](references/README.md) | 화면 12개별 레퍼런스(사진 50장)와 공통 패턴 |
+| [references/README.md](references/README.md) | 화면 12개별 레퍼런스(사진 57장)와 공통 패턴 |
 | [references/sites.md](references/sites.md) | 조사한 사이트별 요점 |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 아이콘, 스킬 문서, 레퍼런스 사진의 출처와 라이선스 |
 
