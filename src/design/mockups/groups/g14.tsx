@@ -10,7 +10,7 @@ import type {Group} from '../types';
 import {Chat, IconLine, Turn} from './_polish';
 import {CANDIDATES, PIN_XY, type Candidate} from './places/data';
 import {PlacesMap, type MapPin} from './places/map';
-import {FitLine, PressRow, Thumb, clamp1, clamp2, metaLine, metaShort} from './places/ui';
+import {FitLine, Meta, PressRow, ReasonLine, metaParts, Thumb, clamp1, clamp2, metaShort} from './places/ui';
 
 const top3 = CANDIDATES.slice(0, 3);
 const pins = (on?: number, withSub?: boolean, skip?: string): MapPin[] =>
@@ -81,7 +81,7 @@ function ScreenB() {
     <Screen>
       <PlacesMap mode="places" height="62%" radius={0} label="교대역에서 걸어서 5분 거리와 후보 3곳" pins={pins(undefined, true)} ring={{r: 132, label: '걸어서 5분'}} />
       <TopBar title="역에서 가까운 순" back />
-      <div style={{position: 'absolute', insetInline: 0, bottom: 0, height: '42%', backgroundColor: 'var(--color-background-body, #fff)', borderRadius: '24px 24px 0 0', boxShadow: 'var(--pa-shadow-3)', padding: 'var(--pa-space-gutter)', paddingTop: 'var(--pa-space-block)', display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-component)'}}>
+      <div style={{position: 'absolute', insetInline: 0, bottom: 0, height: '42%', backgroundColor: 'var(--color-background-body, #fff)', borderRadius: '24px 24px 0 0', boxShadow: 'var(--pa-shadow-2)', padding: 'var(--pa-space-gutter)', paddingTop: 'var(--pa-space-block)', display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-component)'}}>
         <Col gap="tight">
           <T role="title" weight="bold" as="h2">세 곳 모두 역에서 3분 안이에요</T>
           <T role="body" tone="secondary">가장 먼 가게도 교대역 14번 출구에서 3분이에요.</T>
@@ -113,13 +113,13 @@ function ScreenB() {
 
 function PinCard({c, rank, noCoord}: {c: Candidate; rank: number; noCoord?: boolean}) {
   return (
-    <div style={{flex: 1, minWidth: 0, borderRadius: 'var(--radius-page, 16px)', backgroundColor: 'var(--color-background-surface, #fff)', boxShadow: 'var(--pa-shadow-3)', padding: 'var(--pa-space-gutter)', display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-component)'}}>
+    <div style={{flex: 1, minWidth: 0, borderRadius: 'var(--radius-page, 16px)', backgroundColor: 'var(--color-background-surface, #fff)', boxShadow: 'var(--pa-shadow-2)', padding: 'var(--pa-space-gutter)', display: 'flex', flexDirection: 'column', gap: 'var(--pa-space-component)'}}>
       <Row gap="component" align="flex-start">
         <Thumb c={c} rank={rank} />
         <Col gap="tight" style={{flex: 1, minWidth: 0}}>
-          <T role="caption" weight="medium" tone="accent">{c.reason}</T>
+          <ReasonLine text={c.reason} />
           <T role="subtitle" weight="bold" as="h2" style={clamp2}>{c.name}</T>
-          <T role="caption" tone="secondary">{`${c.category} · ${metaLine(c)}`}</T>
+          <Meta parts={metaParts(c, true)} />
         </Col>
       </Row>
       {noCoord ? <IconLine icon="info">정확한 위치가 없어 지도에는 안 보여요.</IconLine> : <FitLine c={c} />}
@@ -199,7 +199,7 @@ export const group: Group = {
     },
     {
       key: 'C',
-      idea: '화면 가득 지도 + 위쪽 유리 닫기·제목 알약. 핀을 누르면 핀이 32로 커지고 아래에 그 가게 카드(사진 72, 이유, 맞음 줄, 버튼 둘)가 떠요. 카드를 옆으로 넘기면 다음 핀으로',
+      idea: '화면 가득 지도 + 위쪽 유리 닫기·제목 알약. 핀을 누르면 핀이 32로 커지고 아래에 그 가게 카드(썸네일 64, 이유, 조건 줄, 추천 근거·상세보기)가 떠요. 카드를 옆으로 넘기면 다음 핀으로',
       refs: '네이버 지도·카카오맵 장소 카드, liquidglass(떠 있는 것만 유리), 버드 탭바·뒤로 버튼만 유리',
       risk: '지도 대역이라 실제 네이버 지도에서 핀이 겹칠 때 처리(묶음 핀)가 따로 필요해요',
       render: () => <ScreenC />,
@@ -211,15 +211,17 @@ export const group: Group = {
     },
   ],
   details: [
-    '[C] 새 화면: 화면 가득 지도(--pa-color-map-bg), 위쪽 12에 유리 닫기 44(close 24) + 가운데 유리 제목 알약 44 "교대역 근처 후보 3곳"(본문 14/19 굵게). 유리는 이 둘과 "교대역으로 가운데 맞추기" 버튼, 셋뿐',
-    '[C] 핀: 숫자 원 24(흰 테두리 2, 1순위 파랑, 나머지 검정) + 짧은 이름표 24. 고른 핀은 32 + 그림자 2, 나머지 핀은 회색(--color-icon-secondary)으로 낮춤',
-    '[C] 가게 카드: 불투명 흰 면(모서리 16, 그림자 2, 안쪽 16), 사진 72 + 순위 원 20 + 이유 캡션 파랑 + 이름 라벨 굵게 + 메타 캡션, 맞음 줄(체크 원 16), 버튼 둘 md 44 "이유 보기"(회색) + "자세히 보기"(채움)',
+    '[C] 새 화면(지금은 큰 지도 없음): 화면 가득 지도, 위쪽 12에 유리 닫기 44(close 24) + 가운데 유리 제목 알약 44 "교대역 근처 후보 3곳"(라벨 16 굵게). 유리는 이 둘과 "교대역으로 가운데 맞추기"뿐',
+    '[C] "교대역으로 가운데 맞추기"(subway 20, 유리 44): 오른쪽 16, 가게 카드 위 12. 지역 카드(G5 C) 지도의 "지도 크게 보기"와 같은 오른쪽 아래 자리',
+    '[C] 핀: 숫자 원 24(흰 테두리 2, 1순위 파랑, 나머지 검정) + 짧은 이름표 24, 그림자 1(지도 핀, 정한 것 13). 고른 핀은 32, 나머지는 회색으로 낮춤',
+    '[C] 가게 카드: 불투명 흰 면(모서리 16, 그림자 2, 안쪽 16), 썸네일 64(1:1, 모서리 8) + 순위 원 + 이유 줄(주황·초록, G7과 같음) + 이름 subtitle 18 굵게 2줄 + "국물·탕·찌개 · 6번 출구에서 걸어서 2분 · 1인 2만~3만 원"',
+    '[C] 조건 줄: 공통 ConditionCount sm "조건 7/9 충족" + "미리 알아둘 점 2개"(G7 B와 같음)',
+    '[C] 버튼 둘 md 40: "추천 근거"(회색) + "상세보기"(채움). 앱 버튼 글 그대로(1차의 "이유 보기"·"자세히 보기"를 되돌림)',
     '[C] 옆 카드 끝자락 12를 보여 넘길 수 있다는 걸 알림. 넘기면 지도 핀도 바뀜',
-    '[C] 역 표시: 초록 원 24(--pa-color-map-center) 안 지하철 12 + 초록 이름표 "교대역"',
-    '[상태] 위치가 없는 후보: 핀을 그리지 않고 카드에 info 16 + "정확한 위치가 없어 지도에는 안 보여요."(지금 앱은 좌표 없으면 지도 전체를 숨김)',
+    '[C] 역 표시: 초록 원 24(--pa-color-map-center) 안 지하철 16 + 초록 이름표 "교대역"',
+    '[상태] 위치가 없는 후보: 핀을 그리지 않고 카드에 info 16 + "정확한 위치가 없어 지도에는 안 보여요."(지금 앱은 좌표가 없으면 지도 전체를 숨김)',
     '[상태] 지도 실패: 지도 아이콘 24 + "지도를 불러오지 못했어요" + "후보와 순서는 그대로예요. 아래 목록으로 볼 수 있어요." + "지도 다시 불러오기", 가게 카드는 그대로',
-    '[A] 시트는 불투명 흰 면(정한 것 10), 위 모서리 24, 손잡이 36×5, 제목 20/27, 목록 줄 56 + 구분선',
-    '[B] 걸어서 5분 원: 파랑 점선 1.5 + 옅은 파랑 6% 채움 + 위쪽 이름표 "걸어서 5분"(walk 12). 아래 흰 면 위 모서리 24, 결론 title 20/27 "세 곳 모두 역에서 3분 안이에요"',
+    '[A·B] 고르지 않은 안(대화 위 시트, 걷는 거리 원)은 비교용으로 그대로 둠',
   ],
   remaining: [
     '교대 후보 좌표가 앱 데이터에 없어요. 지금 핀 자리는 출구와 걷는 시간으로 어림한 값이라, 실제 좌표(PLACE_LOCATIONS)를 넣어야 이 화면을 쓸 수 있어요.',

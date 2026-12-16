@@ -5,7 +5,7 @@
 import type {CSSProperties, ReactNode} from 'react';
 import {AppIcon, type AppIconName} from '../../../index';
 import {photo} from '../../_fixtures/data';
-import {Avatar, Col, Photo, RankDot, Row, T, Tag, TextBtn} from '../../_shared/parts';
+import {Avatar, Col, ConditionCount, Photo, RankDot, Row, T, Tag, TextBtn} from '../../_shared/parts';
 import {EASE_WORD, ease, legDetail, type Candidate, type Hub, type Leg} from './data';
 
 /* ---------- 누르는 줄 ---------- */
@@ -115,7 +115,7 @@ export function CardError({title, body, action}: {title: string; body: string; a
  */
 export function SnackBar({text, action, icon = 'checkCircle'}: {text: string; action?: string; icon?: AppIconName}) {
   return (
-    <div role="status" style={{position: 'absolute', insetInline: 'var(--pa-space-gutter)', bottom: 132, zIndex: 6, minHeight: 48, borderRadius: 'var(--pa-radius-photo)', backgroundColor: 'var(--color-text-primary)', boxShadow: 'var(--pa-shadow-2)', display: 'flex', alignItems: 'center', gap: 'var(--pa-space-component)', paddingInline: 'var(--pa-space-gutter)', paddingInlineEnd: action ? 'var(--pa-space-between-chips)' : undefined}}>
+    <div role="status" style={{position: 'absolute', insetInline: 'var(--pa-space-gutter)', bottom: 132, zIndex: 6, minHeight: 48, borderRadius: 'var(--pa-radius-photo)', backgroundColor: 'var(--color-text-primary)', boxShadow: 'var(--pa-glass-shadow)', display: 'flex', alignItems: 'center', gap: 'var(--pa-space-component)', paddingInline: 'var(--pa-space-gutter)', paddingInlineEnd: action ? 'var(--pa-space-between-chips)' : undefined}}>
       <AppIcon name={icon} size="sm" tone="onAccent" isFilled />
       <T role="body" weight="medium" tone="onAccent" style={{flex: 1}}>{text}</T>
       {action && (
@@ -135,35 +135,47 @@ export function SnackBar({text, action, icon = 'checkCircle'}: {text: string; ac
  */
 export const walkLine = (c: Candidate) => `${c.exit}에서 걸어서 ${c.walk}분`;
 export const metaLine = (c: Candidate) => `${walkLine(c)} · ${c.price}`;
+/**
+ * 메타 글: 가운뎃점 사이 조각은 한 덩어리(inline-block)라 줄이 넘치면 가운뎃점 자리에서 내립니다("1인 2만~" / "3만 원"처럼 갈리지 않게).
+ * 조각 하나가 한 줄보다 길면(200% 글자) 그 조각 안에서만 줄을 바꿉니다.
+ */
+export function Meta({parts, role = 'caption'}: {parts: string[]; role?: 'caption' | 'body'}) {
+  return (
+    <T role={role} tone="secondary">
+      {parts.map((p, i) => (
+        <span key={p}>
+          {/* 가운뎃점은 앞 조각 끝에 붙여, 줄이 바뀌어도 새 줄이 점으로 시작하지 않게 합니다. */}
+          <span style={{display: 'inline-block', maxWidth: '100%'}}>{i < parts.length - 1 ? `${p} ·` : p}</span>
+          {i < parts.length - 1 && ' '}
+        </span>
+      ))}
+    </T>
+  );
+}
+export const metaParts = (c: Candidate, withCategory?: boolean) => [...(withCategory ? [c.category] : []), walkLine(c), c.price];
 /** 예전 이름(1차 시안). 지금은 metaLine과 같습니다. */
 export const metaShort = metaLine;
 
 /**
- * 조건 충족 줄: 체크 원 + "조건 9개 중 7개 충족" + "· 미리 알아둘 점 2개"(있을 때만).
- * 앱 글("조건 9개 중 7개 충족")과 최종 카드(G9, 재원 님이 고른 글)와 같은 모양입니다. 아이콘은 caption 옆 16, body 옆 20.
+ * 조건 충족 줄: 공통 부품 ConditionCount(정한 것 14)를 그대로 씁니다. "조건 7/9 충족" + "미리 알아둘 점 2개".
+ * 표기·색·체크 위치는 공통 부품이 정하므로 여기서 따로 그리지 않습니다.
  */
-export function FitLine({c, role = 'body', isStacked}: {c: Candidate; role?: 'body' | 'caption'; isStacked?: boolean}) {
-  const all = c.ok + c.check + c.no;
-  const rest = all - c.ok;
-  const head = `조건 ${all}개 중 ${c.ok}개 충족`;
-  const tail = `미리 알아둘 점 ${rest}개`;
-  if (isStacked) {
-    // 넓지 않은 줄 안(추천 근거 줄): 두 줄로 나눠 가운뎃점이 줄 앞에 오지 않게 합니다.
-    return (
-      <Row gap="chips" align="flex-start">
-        <AppIcon name="checkCircle" size="md" tone="positive" isFilled style={{flexShrink: 0}} />
-        <Col gap="tight">
-          <T role="body" weight="medium">{head}</T>
-          {rest > 0 && <T role="caption" tone="secondary">{tail}</T>}
-        </Col>
-      </Row>
-    );
-  }
+export function FitLine({c}: {c: Candidate}) {
+  const total = c.ok + c.check + c.no;
+  return <ConditionCount ok={c.ok} total={total} notes={total - c.ok} size="sm" />;
+}
+
+/**
+ * 이름 위 이유 한 줄. 파랑은 고름·누르는 것에만 쓰므로(정한 것 14) 뜻에 따라 색을 나눕니다.
+ * 다른 점("…달라요")은 주황 + 느낌표 16, 맞는 점("…맞아요")은 초록 + 체크 16, 그 밖의 사실("가장 저렴해요")은 회색.
+ */
+export function ReasonLine({text}: {text: string}) {
+  const kind = /달라요$/.test(text) ? 'diff' : /맞아요$/.test(text) ? 'fit' : 'plain';
+  const tone = kind === 'diff' ? 'caution' : kind === 'fit' ? 'positive' : 'secondary';
   return (
-    <Row gap="text" style={{flexWrap: 'wrap', rowGap: 0}}>
-      <AppIcon name="checkCircle" size={role === 'body' ? 'md' : 'sm'} tone="positive" isFilled />
-      <T role={role} weight="medium">{head}</T>
-      {rest > 0 && <T role={role} tone="secondary">{`· ${tail}`}</T>}
+    <Row gap="text" style={{gap: 'var(--pa-icon-gap-md)'}}>
+      {kind !== 'plain' && <AppIcon name={kind === 'diff' ? 'warning' : 'checkCircle'} size="sm" tone={tone} style={{flexShrink: 0}} />}
+      <T role="caption" weight="medium" tone={tone}>{text}</T>
     </Row>
   );
 }
@@ -176,12 +188,13 @@ export const clamp1: CSSProperties = {overflow: 'hidden', textOverflow: 'ellipsi
 export function CandRow({c, rank, noPhoto, name, badge}: {c: Candidate; rank: number; noPhoto?: boolean; name?: string; badge?: ReactNode}) {
   const n = name ?? c.name;
   return (
-    <PressRow label={`${rank}순위 ${n} 상세보기`} minHeight={80} style={{alignItems: 'flex-start', paddingBlock: 'var(--pa-space-between-chips)'}}>
+    <PressRow label={`${rank}순위 ${n} 상세보기`} minHeight={80} style={{alignItems: 'flex-start', flexWrap: 'wrap', paddingBlock: 'var(--pa-space-between-chips)'}}>
       <Thumb c={c} rank={rank} noPhoto={noPhoto} name={n} />
-      <Col gap="tight" style={{flex: 1}}>
-        {badge ?? <T role="caption" weight="medium" tone="accent">{c.reason}</T>}
+      {/* 글자를 크게 해 옆 칸이 120보다 좁아지면 글 묶음이 사진 아래로 내려갑니다. */}
+      <Col gap="tight" style={{flex: '1 1 120px', minWidth: 0}}>
+        {badge ?? <ReasonLine text={c.reason} />}
         <T role="label" weight="bold" style={clamp2}>{n}</T>
-        <T role="caption" tone="secondary">{metaLine(c)}</T>
+        <Meta parts={metaParts(c)} />
       </Col>
       <AppIcon name="chevronRightSmall" size="sm" tone="secondary" style={{alignSelf: 'center'}} />
     </PressRow>
@@ -198,8 +211,8 @@ export const Thumb = ({c, rank, noPhoto, name}: {c: Candidate; rank: number; noP
 /** 새로 찾은 곳 이름표 + 이유(한 줄에). */
 export const NewBadge = ({c}: {c: Candidate}) => (
   <Col gap="tight">
-    <div><Tag label="새로 찾은 곳" tone="accent" /></div>
-    <T role="caption" weight="medium" tone="accent">{c.reason}</T>
+    <div><Tag label="새로 찾은 곳" /></div>
+    <ReasonLine text={c.reason} />
   </Col>
 );
 
