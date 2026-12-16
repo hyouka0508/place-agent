@@ -29,16 +29,13 @@ const PRODUCT = REC.booking?.products[0];
 type Stage = 'vote' | 'final';
 type Opts = {stage?: Stage; noPhoto?: boolean; isEmpty?: boolean; longName?: boolean};
 
-/** 사진 위 떠 있는 유리 버튼 줄(뒤로 · 저장 · 공유). 사진이 없으면 강한 유리. */
+/** 사진 위 떠 있는 유리 버튼(뒤로 · 공유). 앱에 저장 기능이 없어 저장 버튼은 두지 않아요. 사진이 없으면 강한 유리. */
 function TopBar({noPhoto, name}: {noPhoto?: boolean; name: string}) {
   const tone = noPhoto ? 'strong' : 'regular';
   return (
     <Row style={{position: 'absolute', top: 8, insetInline: SP.gutter, justifyContent: 'space-between', zIndex: 3}}>
       <GlassIconButton icon="back" label="대화로 돌아가기" tone={tone} />
-      <Row gap="chips">
-        <GlassIconButton icon="bookmark" label={`${name} 저장하기`} tone={tone} />
-        <GlassIconButton icon="share" label={`${name} 공유하기`} tone={tone} />
-      </Row>
+      <GlassIconButton icon="share" label={`${name} 공유하기`} tone={tone} />
     </Row>
   );
 }
@@ -313,7 +310,7 @@ export const group: Group = {
     '"영업 전 · 11:00에 영업 시작" → 초록 점 6 + "토요일 영업" + "11:00~22:00 · 쉬는 시간 15:00~17:00"(모이는 날 기준)',
     '분류를 이름 위 13/18로 올리고 이름 20/27 한 줄, 긴 이름은 두 줄로 줄바꿈(말줄임 없음)',
     '행동 칩 6개(출발·도착·예약·공유·전화·알림) → 4개(전화·길찾기·예약·공유), 아이콘 20 + 12/16 글, 칸 높이 56',
-    '저장은 사진 위 유리 버튼(bookmark 20)으로, 사진 위 버튼은 뒤로 · 저장 · 공유 3개(44 원)',
+    '사진 위 유리 버튼은 뒤로 · 공유 2개(44 원). 저장은 앱에 기능이 없어 빼요(공통 큰 후보 카드와 같게)',
     '새 한 줄 "세 분 조건 9개 중 7개 맞아요"(people 16 + 건수 점, 회색 상자, 높이 44 이상, 누르면 근거 시트)',
     '네이버 예약 칸: "방문예약 2~6명 · 신청후확정" → "방문 예약 · 2~6명 · 12월 19일(토)" + 이름표 "가게 확인 후 확정" + 시간 칩(오후 5:00~9:00, 실제 칸)',
     '정보 줄: pin·clock·car·phone 16 + 14 라벨 + 14 굵은 값, 전화만 눌러서 걸기(chevronRightSmall)',
@@ -323,6 +320,7 @@ export const group: Group = {
   remaining: [
     '손으로 만든 상세(할머니의 부뚜막, 탭 7개)는 이 시안에 넣지 않았어요. 일반 상세와 탭 수를 맞출지 팀이 정해야 해요',
     '리뷰·사진·정보 탭 속은 지금 화면 그대로라 따로 그리지 않았어요',
+    '320 너비 글자 크게(200%)에서 아래 고정 버튼 "예약 신청하기" 글이 잘려요. 큰 글자에서 버튼 두 줄 허용을 공통 Btn에서 정해야 해요',
     '별점 5.0은 다이닝코드 기준(방문자 리뷰 4)이라 출처를 밝힐지 정해야 해요',
   ],
 };
