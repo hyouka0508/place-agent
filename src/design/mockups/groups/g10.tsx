@@ -7,7 +7,7 @@ import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
 import {BOOKING, FINAL, photo} from '../_fixtures/data';
 import {josa} from '../_shared/candidate';
-import {AgentSays, Btn, Chip, Col, Face, Hairline, InfoRow, Mark, MockCard, Photo, Row, SP, SheetFrame, T, TextBtn} from '../_shared/parts';
+import {AgentSays, Btn, Chip, Col, ConditionCount, Face, Hairline, InfoRow, Mark, MockCard, Photo, Row, SheetFrame, SP, T, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
 import {Chat, LargeText, Screen, Turn} from './_polish';
 
@@ -29,27 +29,6 @@ const ask = <AgentSays>{`${S}에 토요일 저녁 7시, 3명으로 예약을 신
 /* =================== B 추천: 한 카드 안에서 고치고, 동의하고, 상태까지 =================== */
 
 
-/** 조건 점수 한 줄: "조건 7/9"(기본 글자색, 숫자 tabular). 모두 맞으면 "조건 9/9" 뒤에 초록 체크(채움).
- *  알아둘 점은 주황 느낌표 삼각 + "미리 알아둘 점 2개". 색만으로 나누지 않게 아이콘이 서로 달라요.
- *  대비는 회색 면(#F5F6F8) 위 초록(--pa-color-positive) 4.9:1, 주황(--color-text-warning) 4.9:1, 정한 것 14. 파랑은 선택에만 써서 피해요. */
-function Score({allOk, small}: {allOk?: boolean; small?: boolean}) {
-  const role = small ? 'caption' : 'body';
-  const total = FINAL.ok + FINAL.check + FINAL.no;
-  return (
-    <Row gap="component" style={{flexWrap: 'wrap', rowGap: 4}}>
-      <span style={{display: 'inline-flex', alignItems: 'center', gap: 4, fontVariantNumeric: 'tabular-nums'}}>
-        <T role={role} weight="bold">{`조건 ${allOk ? total : FINAL.ok}/${total}`}</T>
-        {allOk && <AppIcon name="checkCircle" size="sm" tone="positive" isFilled label="모두 충족" />}
-      </span>
-      {!allOk && (
-        <span style={{display: 'inline-flex', alignItems: 'center', gap: 4}}>
-          <AppIcon name="warning" size="sm" tone="caution" />
-          <T role={role} weight="bold" tone="caution">{`미리 알아둘 점 ${FINAL.diffs.length}개`}</T>
-        </span>
-      )}
-    </Row>
-  );
-}
 
 function Place() {
   return (
@@ -58,7 +37,7 @@ function Place() {
       <Col gap="tight" style={{flex: 1}}>
         <T role="subtitle" weight="bold">{SHOP}</T>
         <T role="caption" tone="secondary">{c.category} · 교대역 {c.exit} 걸어서 {c.walk}분</T>
-        <Score small />
+        <ConditionCount size="sm" ok={FINAL.ok} total={FINAL.ok + FINAL.check + FINAL.no} notes={FINAL.diffs.length} />
       </Col>
     </Row>
   );
@@ -424,6 +403,10 @@ export const group: Group = {
     '인원 안내 "2~6명까지 선택 가능" → "2~6명", 최대면 파랑 "6명까지 예약할 수 있어요"',
     '완료 화면: 초록 체크 64 + "예약이 확정됐어요" → 🎉 48(그림 자리 하나) + "토요일 저녁 7시,\\n유성옥에서 만나요" 20/27 + 출발 시각 20/27 굵게(26은 소개·설문 끝 제목에만) + 출발 30분 전 알림 스위치 줄(누르는 영역 44)',
     '시간 표기: 말 속 "토요일 저녁 7시", 줄·칩·버튼 값 "오후 7:00", 날짜 "12월 19일(토)"',
+    '움직임: 줄 누름 Press card → 바꾸기 시트 MotionSheet(300/200ms). 시트에서 바꾼 값은 카드 줄 값만 Swap(200ms)으로 바뀌어요',
+    '움직임: 동의 체크 CheckPop(150ms), 버튼이 꺼짐 → 켜짐으로 색만 150ms, 아래 안내 글 Swap(200ms). "보기" 펼침 Expand 250 + Chevron 200',
+    '움직임: 신청 뒤 같은 카드가 단계 막대로 200ms 겹쳐 바뀌고, 막대 칸은 Bar 250. 확정은 400ms(emphasis) 한 번. 완료 화면은 ScreenTransition up(300ms), 축하 그림은 Face 한 자리만 움직이지 않아요',
+    '움직임: 실패 안내는 200ms 겹쳐 바뀜, 시간 칩 고름 150ms. 출발 알림 스위치는 150ms',
   ],
   remaining: [
     '운영 코드: regionFirst일 때 승인 안내 뒤 바로 확정돼요(reducer.ts agreeBooking). 안내와 실제가 어긋나 운영에서 먼저 고칠 일이에요',

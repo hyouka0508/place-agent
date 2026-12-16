@@ -7,7 +7,7 @@ import {photosOf} from '../../../pages/placeDetail/generic/data';
 import {PLACES} from '../../../shared/places';
 import {AppIcon, GlassIconButton, type AppIconName} from '../../index';
 import {FINAL, HUBS, photo} from '../_fixtures/data';
-import {Btn, Chip, Col, Hairline, InfoRow, MapStandIn, Photo, Row, SP, T, Tag} from '../_shared/parts';
+import {Btn, Chip, Col, ConditionCount, Hairline, InfoRow, MapStandIn, Photo, Row, SP, T, Tag} from '../_shared/parts';
 import type {Group} from '../types';
 import {IconLine, LargeText} from './_polish';
 
@@ -102,33 +102,12 @@ function Action({icon, label}: {icon: AppIconName; label: string}) {
 }
 
 
-/** 조건 점수 한 줄: "조건 7/9"(기본 글자색, 숫자 tabular). 모두 맞으면 "조건 9/9" 뒤에 초록 체크(채움).
- *  알아둘 점은 주황 느낌표 삼각 + "미리 알아둘 점 2개". 색만으로 나누지 않게 아이콘이 서로 달라요.
- *  대비는 회색 면(#F5F6F8) 위 초록(--pa-color-positive) 4.9:1, 주황(--color-text-warning) 4.9:1, 정한 것 14. 파랑은 선택에만 써서 피해요. */
-function Score({allOk, small}: {allOk?: boolean; small?: boolean}) {
-  const role = small ? 'caption' : 'body';
-  const total = FINAL.ok + FINAL.check + FINAL.no;
-  return (
-    <Row gap="component" style={{flexWrap: 'wrap', rowGap: 4}}>
-      <span style={{display: 'inline-flex', alignItems: 'center', gap: 4, fontVariantNumeric: 'tabular-nums'}}>
-        <T role={role} weight="bold">{`조건 ${allOk ? total : FINAL.ok}/${total}`}</T>
-        {allOk && <AppIcon name="checkCircle" size="sm" tone="positive" isFilled label="모두 충족" />}
-      </span>
-      {!allOk && (
-        <span style={{display: 'inline-flex', alignItems: 'center', gap: 4}}>
-          <AppIcon name="warning" size="sm" tone="caution" />
-          <T role={role} weight="bold" tone="caution">{`미리 알아둘 점 ${FINAL.diffs.length}개`}</T>
-        </span>
-      )}
-    </Row>
-  );
-}
 
 /** 우리 모임 한 줄(누르면 근거 시트). 네이버식 틀은 두고 이 한 줄만 더해요. */
 function FitStrip() {
   return (
     <button type="button" aria-haspopup="dialog" style={{display: 'flex', alignItems: 'center', gap: SP.component, minHeight: 'var(--pa-touch-target)', width: '100%', padding: SP.component, borderRadius: 12, border: 0, backgroundColor: 'var(--color-background-muted)', textAlign: 'left', cursor: 'pointer'}}>
-      <div style={{flex: 1}}><Score /></div>
+      <div style={{flex: 1}}><ConditionCount ok={FINAL.ok} total={FINAL.ok + FINAL.check + FINAL.no} notes={FINAL.diffs.length} /></div>
       <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
     </button>
   );
@@ -230,7 +209,7 @@ function DetailB() {
         <T role="body" tone="secondary">{REC.categoryLabel} · 교대역 {REC.station.exit} 걸어서 {REC.station.walkMinutes}분</T>
       </Col>
       <Section title="우리 모임에는">
-        <Score />
+        <ConditionCount ok={FINAL.ok} total={FINAL.ok + FINAL.check + FINAL.no} notes={FINAL.diffs.length} />
         {FINAL.diffs.map((d) => <IconLine key={d} icon="info">{d}</IconLine>)}
       </Section>
       <Section title="토요일 저녁 7시에는">
@@ -334,6 +313,9 @@ export const group: Group = {
     '정보 줄: pin·clock·car·phone 16 + 14 라벨 + 14 굵은 값, 전화만 눌러서 걸기(chevronRightSmall)',
     '아래 고정 버튼 새로: 투표 중 "이곳에 투표하기", 정한 뒤 "예약 신청하기"(lg 52, 위 선 1px)',
     '정보 없음: 같은 "정보가 없어요" 네 줄 대신 빈 상태 하나(info 24 + "가게 정보를 아직 모으지 못했어요" + 갈 곳 한 줄), 예약 칸은 숨김',
+    '움직임: 가게 상세는 ScreenTransition push(300ms), 뒤로는 back(250ms). 사진 위 유리 버튼 누름 Press icon 0.92',
+    '움직임: 탭 밑줄과 탭 속은 200ms 겹쳐 바뀜, 조건 줄 누름 Press card → 근거 시트 MotionSheet. 시간 칩 고름 150ms',
+    '움직임: C 지도 시트는 세 높이(핀 줄·반·끝까지)에 멈추고, 핀 고름 PopScale 1.15(pop 250ms)',
   ],
   remaining: [
     '손으로 만든 상세(할머니의 부뚜막, 탭 7개)는 이 시안에 넣지 않았어요. 일반 상세와 탭 수를 맞출지 팀이 정해야 해요',

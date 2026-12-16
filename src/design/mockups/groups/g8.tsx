@@ -5,6 +5,7 @@
  */
 import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
+import {Bar} from '../_shared/motion';
 import {CANDIDATES, photo, type Candidate} from '../_fixtures/data';
 import {NewTag, josa} from '../_shared/candidate';
 import {AgentSays, Avatar, Btn, Chip, Col, Hairline, Mark, MockCard, Photo, RankDot, Row, SP, StatusBand, T, TextBtn, Toast, type Who} from '../_shared/parts';
@@ -158,9 +159,7 @@ function ResultB({rows, isGuest}: {rows: Tally[]; isGuest?: boolean}) {
                     <T role="label" weight={isTop ? 'bold' : 'medium'}>{r.c.short}</T>
                     <T role="label" weight="bold" tone={isTop ? 'accent' : 'primary'} style={{fontVariantNumeric: 'tabular-nums'}}>{r.who.length}표</T>
                   </Row>
-                  <div aria-hidden style={{height: 6, borderRadius: 3, backgroundColor: 'var(--color-background-muted)'}}>
-                    <div style={{width: `${(r.who.length / 3) * 100}%`, height: '100%', borderRadius: 3, backgroundColor: isTop ? 'var(--color-accent)' : 'var(--pa-color-radio-border)'}} />
-                  </div>
+                  <div aria-hidden><Bar value={r.who.length / 3} tone={isTop ? 'var(--color-accent)' : 'var(--pa-color-radio-border)'} /></div>
                   <T role="caption" tone="secondary">{r.who.join(', ')}</T>
                 </Col>
               </Row>
@@ -336,6 +335,10 @@ export const group: Group = {
     '동행자 화면: 정하기 버튼 없이 "재원 님이 정하면 알려 드릴게요"',
     '글자 크게(200%)에서는 후보 사진 48을 빼고 글에 자리를 줘요(넘침 없음)',
     '토스트: 어두운 유리 알약 44, voted 16 + "2곳에 투표했어요"',
+    '움직임: 후보 줄·체크 누름 Press card 0.985(100ms), 체크 켜짐 CheckPop(150ms), 아래 버튼 글 "2곳에 투표하기" 숫자 Swap(200ms)',
+    '움직임: 투표 반영 순서 버튼 바탕 150 → 표 수 Swap 200 → 결과 막대 Bar 250 → 내 얼굴 동그라미 pop. 친구 표는 그 줄 옅은 파랑이 1초에 빠짐',
+    '움직임: 모두 투표하면 결과 카드 한 번 400ms(emphasis), 축하 그림 없음. 내 투표 토스트는 MotionToast(입력창 위 250ms, 3초 뒤 200ms)',
+    '움직임: "표를 받지 않은 3곳 보기" Expand 250 + Chevron 200, 움직임 줄이기는 공통 부품이 투명도 150ms로 바꿈',
   ],
   remaining: [
     '투표 중 남이 고른 곳을 숨길지(지금 시안) 실시간으로 보일지 팀이 정해야 해요. 보이면 표가 한쪽으로 쏠려요',

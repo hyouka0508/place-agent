@@ -6,7 +6,7 @@
 import type {ReactNode} from 'react';
 import {AppIcon, LiquidGlass} from '../../index';
 import {BOOKING, FINAL, HUBS, photo} from '../_fixtures/data';
-import {AgentSays, Btn, Col, Hairline, InfoRow, MockCard, Photo, Row, SP, SheetFrame, T, TextBtn} from '../_shared/parts';
+import {AgentSays, Btn, Col, ConditionCount, Hairline, InfoRow, MockCard, Photo, Row, SheetFrame, SP, T, TextBtn} from '../_shared/parts';
 import {josa} from '../_shared/candidate';
 import type {Group} from '../types';
 import {Chat, IconLine, LargeText, Turn} from './_polish';
@@ -39,33 +39,12 @@ function NextLine({n, title, sub, isNow}: {n: number; title: string; sub?: strin
 }
 
 
-/** 조건 점수 한 줄: "조건 7/9"(기본 글자색, 숫자 tabular). 모두 맞으면 "조건 9/9" 뒤에 초록 체크(채움).
- *  알아둘 점은 주황 느낌표 삼각 + "미리 알아둘 점 2개". 색만으로 나누지 않게 아이콘이 서로 달라요.
- *  대비는 회색 면(#F5F6F8) 위 초록(--pa-color-positive) 4.9:1, 주황(--color-text-warning) 4.9:1, 정한 것 14. 파랑은 선택에만 써서 피해요. */
-function Score({allOk, small}: {allOk?: boolean; small?: boolean}) {
-  const role = small ? 'caption' : 'body';
-  const total = FINAL.ok + FINAL.check + FINAL.no;
-  return (
-    <Row gap="component" style={{flexWrap: 'wrap', rowGap: 4}}>
-      <span style={{display: 'inline-flex', alignItems: 'center', gap: 4, fontVariantNumeric: 'tabular-nums'}}>
-        <T role={role} weight="bold">{`조건 ${allOk ? total : FINAL.ok}/${total}`}</T>
-        {allOk && <AppIcon name="checkCircle" size="sm" tone="positive" isFilled label="모두 충족" />}
-      </span>
-      {!allOk && (
-        <span style={{display: 'inline-flex', alignItems: 'center', gap: 4}}>
-          <AppIcon name="warning" size="sm" tone="caution" />
-          <T role={role} weight="bold" tone="caution">{`미리 알아둘 점 ${FINAL.diffs.length}개`}</T>
-        </span>
-      )}
-    </Row>
-  );
-}
 
 /** 조건 요약 + 미리 알아둘 점. 요약은 굵은 한 줄, 알아둘 점은 다른 화면 안내 행과 같은 모양(info 16 + 본문). */
 function Notice({allOk}: {allOk?: boolean}) {
   return (
     <Col gap="chips" style={{padding: SP.component, borderRadius: 12, backgroundColor: 'var(--color-background-muted)'}}>
-      <Score allOk={allOk} />
+      {allOk ? <ConditionCount ok={FINAL.ok + FINAL.check + FINAL.no} total={FINAL.ok + FINAL.check + FINAL.no} /> : <ConditionCount ok={FINAL.ok} total={FINAL.ok + FINAL.check + FINAL.no} notes={FINAL.diffs.length} />}
       {!allOk && FINAL.diffs.map((d) => <IconLine key={d} icon="info">{d}</IconLine>)}
     </Col>
   );
@@ -274,6 +253,9 @@ export const group: Group = {
     '동행자 화면: 버튼 없이 할 일 1번이 "재원 님이 예약을 신청해요"',
     '카드 안 묶음 사이 20(--pa-space-block), 줄 사이 12(--pa-space-component)',
     '날짜·시간 값 "12월 19일(토) 오후 7:00 · 3명", 말 속은 "토요일 저녁 7시"(C 알약)',
+    '움직임: 최종 카드는 정해질 때 한 번만 400ms(emphasis)로 나타나요. 다음 할 일·조건 줄은 그 안에서 함께 나타나고 따로 움직이지 않아요',
+    '움직임: "왜 여기로 정했나요" 누름 Press card → 근거 시트 MotionSheet(열림 300ms expressive, 닫힘 200ms, 끌어서 25%·500px/s 넘으면 닫힘)',
+    '움직임: "예약 신청하기" 누름 Press button 0.97(100ms) → 예약 확인 카드는 대화 속 에이전트 말과 같은 등장(아래에서 10px, 320ms)',
   ],
   remaining: [
     '"출발 30분 전에 알려 드릴게요"는 지금 앱이 예약 확정 뒤에만 출발 알림을 보여 줘요. 예약 전에 약속해도 되는지 확인이 필요해요',
