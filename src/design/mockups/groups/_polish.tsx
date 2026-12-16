@@ -44,7 +44,7 @@ export function Mascot({size = 40, isTyping, status}: {size?: number; isTyping?:
 export function GlassTextButton({label}: {label: string}) {
   return (
     <LiquidGlass tone="regular" shape="pill" elevation="resting" isRow vAlign="center" paddingInline={4} height={44}>
-      <T role="body" weight="bold">{label}</T>
+      <T role="body" weight="bold" style={{whiteSpace: 'nowrap'}}>{label}</T>
     </LiquidGlass>
   );
 }
