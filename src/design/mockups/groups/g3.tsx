@@ -1,140 +1,511 @@
-/** G3 조건 대화 카드(ConditionChat). 명세 §4 G3. 추천 B. 값은 실제 흐름의 재원 님 조건(잠실역·대중교통·1인 2~3만 원·한식·고기·시끄러운 곳 빼기는 나만 보기). */
+/**
+ * G3 조건 카드(src/cards/ConditionChat.tsx). 명세 §4 G3.
+ * 값은 실제 흐름의 재원 님 조건입니다: 출발지는 기록에 없어 직접 고르고(잠실역), 이동 수단·예산·먹고 싶은 것·빼고 싶은 것은
+ * 연결한 기록(src/shared/people.ts CONDITION_SOURCES)으로 채웁니다. 빼고 싶은 것(시끄러운 곳)은 나만 보기.
+ * 2026-12-16 2차: 세 안을 구조부터 다르게 다시 그렸습니다. A 지금 틀 다듬기, B 친구에게 보이는 것 기준으로 묶기, C 확인형 입력 폼(보내면 기록 줄로 접힘).
+ */
+import type {ReactNode} from 'react';
+import {IconLockFill} from '@karrotmarket/react-monochrome-icon';
+import blogIcon from '../../../assets/services/blog.svg';
 import cafeIcon from '../../../assets/services/cafe.webp';
 import payIcon from '../../../assets/services/pay.svg';
 import reservationIcon from '../../../assets/services/reservation.webp';
 import {AppIcon, type AppIconName} from '../../index';
-import {AgentSays, Btn, ChatFrame, Chip, Col, Hairline, InfoRow, MockCard, MySays, Row, StatusBand, T, TextBtn} from '../_shared/parts';
+import {AgentProgressLine, AgentSays, Btn, Chip, Col, Hairline, MockCard, MySays, Row, SheetFrame, SP, StatusBand, T, Tag, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
+import {Chat, Turn} from './_polish';
 
 const PH = '출발지나 예산을 말해 주세요';
-const Src = ({src}: {src: string}) => <img src={src} alt="" aria-hidden width={16} height={16} style={{borderRadius: 4, flexShrink: 0}} />;
-const intro = <AgentSays>토요일 저녁 7시, 민지·서연 님과 만날 때 쓸 조건이에요.</AgentSays>;
 
-type Cond = {icon: AppIconName; label: string; value: string; src?: string; isPrivate?: boolean};
-const FILLED: Cond[] = [
-  {icon: 'won', label: '예산', value: '1인 2~3만 원', src: payIcon},
-  {icon: 'restaurant', label: '먹고 싶은 것', value: '한식·고기', src: reservationIcon},
-  {icon: 'close', label: '빼고 싶은 것', value: '시끄러운 곳', src: cafeIcon, isPrivate: true},
-];
-const ALL: Cond[] = [{icon: 'pin', label: '출발지', value: '잠실역'}, {icon: 'subway', label: '이동 수단', value: '지하철·버스'}, ...FILLED];
+/* ---------- 데이터 ---------- */
 
-const PrivateChip = () => <span style={{marginLeft: 6, padding: '0 6px', borderRadius: 999, backgroundColor: 'var(--color-background-muted)', fontSize: 'var(--pa-text-micro-size)', lineHeight: '18px', fontWeight: 700, color: 'var(--pa-color-text-tag)'}}>나만 보기</span>;
+type Key = 'start' | 'transport' | 'budget' | 'foods' | 'avoid';
+type Cond = {
+  key: Key;
+  icon: AppIconName;
+  label: string;
+  value: string;
+  /** 연결한 기록의 서비스 로고(없으면 직접 고른 값). */
+  logos: string[];
+  /** 출처 한 줄(시트·폼에서 씀). */
+  from?: string;
+  isPrivate?: boolean;
+  options: string[];
+};
 
-/* ---------- A 다듬기 ---------- */
-function CardA() {
+const C: Record<Key, Cond> = {
+  start: {key: 'start', icon: 'pin', label: '출발지', value: '잠실역', logos: [], options: ['잠실역', '홍대입구역', '신림역', '왕십리역', '노원역', '판교역']},
+  transport: {key: 'transport', icon: 'subway', label: '이동 수단', value: '대중교통', logos: [payIcon], from: '네이버페이 교통 결제', options: ['대중교통', '자동차']},
+  budget: {key: 'budget', icon: 'won', label: '예산', value: '1인 2~3만 원', logos: [reservationIcon, payIcon], from: '예약 3번 · 네이버페이 결제', options: ['1인 1~2만 원', '1인 2~3만 원', '1인 3~5만 원', '상관없어요']},
+  foods: {key: 'foods', icon: 'restaurant', label: '먹고 싶은 것', value: '한식·고기', logos: [blogIcon], from: '블로그 글 4개', options: ['회', '해산물', '국물', '고기', '한식', '중식', '일식', '양식', '면', '술자리']},
+  avoid: {key: 'avoid', icon: 'close', label: '빼고 싶은 것', value: '시끄러운 곳', logos: [cafeIcon], from: '카페 글 1개', isPrivate: true, options: ['날것', '매운 음식', '해산물', '고기', '주차 불가', '시끄러운 곳']},
+};
+const ORDER: Key[] = ['start', 'transport', 'budget', 'foods', 'avoid'];
+
+/* ---------- 이 묶음 안 작은 부품 ---------- */
+
+/** 서비스 로고 16(겹쳐 놓기, 최대 2개). */
+function Logos({srcs}: {srcs: string[]}) {
+  if (!srcs.length) return null;
   return (
-    <MockCard>
-      <Col gap="component">
-        {ALL.map((c) => (
-          <InfoRow key={c.label} icon={c.icon} label={c.label} isPressable value={<Row gap="text" style={{justifyContent: 'flex-end'}}>{c.src && <Src src={c.src} />}{c.value}{c.isPrivate && <PrivateChip />}</Row>} />
-        ))}
-        <T role="body" tone="secondary" isMultiline as="p">네이버 기록으로 채웠어요. 다르면 눌러서 바꿔 주세요.</T>
-        <Btn label="조건 보내기" />
-      </Col>
-    </MockCard>
+    <span aria-hidden style={{display: 'inline-flex', flexShrink: 0}}>
+      {srcs.slice(0, 2).map((s, i) => (
+        <img key={s} src={s} alt="" width={16} height={16} style={{borderRadius: 4, marginLeft: i ? -4 : 0, boxShadow: i ? '0 0 0 1.5px #fff' : undefined, backgroundColor: '#fff'}} />
+      ))}
+    </span>
   );
 }
 
-/* ---------- B 구조 재편(추천) ---------- */
-function Question({q, chips, picked}: {q: string; chips: string[]; picked?: string}) {
+/** 자물쇠 16(SEED IconLockFill). icons.ts에 아직 없어 이 파일에서 바로 가져옵니다(남은 문제 참고). */
+const Lock = ({label}: {label?: string}) => (
+  <IconLockFill size={16} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={{color: 'var(--color-icon-secondary)', flexShrink: 0}} />
+);
+
+/** iOS 모양 켜고 끄기(51×31, 누르는 영역 44). */
+function Switch({isOn, label}: {isOn: boolean; label: string}) {
   return (
-    <Col gap="chips">
-      <T role="label" weight="bold" as="p">{q}</T>
-      <Row gap="chips" style={{flexWrap: 'wrap'}}>{chips.map((c) => <Chip key={c} label={c} isSelected={c === picked} />)}</Row>
+    <span role="switch" aria-checked={isOn} aria-label={label} className="mk-hit-self" style={{display: 'inline-block', width: 51, height: 31, borderRadius: 'var(--pa-radius-full)', flexShrink: 0, backgroundColor: isOn ? 'var(--color-accent)' : 'var(--color-background-muted)', boxShadow: isOn ? undefined : 'inset 0 0 0 1px var(--color-border)'}}>
+      <span style={{position: 'absolute', top: 2, left: isOn ? 22 : 2, width: 27, height: 27, borderRadius: 27, backgroundColor: '#fff', boxShadow: 'var(--pa-shadow-1)'}} />
+    </span>
+  );
+}
+
+/** 회색 기록 상자(라벨·값). 보낸 값을 대화 속 기록으로 남깁니다. */
+function RecordBox({rows}: {rows: {label: string; value: ReactNode}[]}) {
+  return (
+    <Col gap="chips" style={{padding: SP.gutter, borderRadius: 'var(--pa-radius-notice)', backgroundColor: 'var(--color-background-muted)'}}>
+      {rows.map((r) => (
+        <Row key={r.label} gap="component" align="flex-start">
+          <span style={{width: 84, flexShrink: 0}}><T role="body" tone="secondary">{r.label}</T></span>
+          <span style={{flex: 1, minWidth: 0}}><T role="body" isMultiline>{r.value}</T></span>
+        </Row>
+      ))}
     </Col>
   );
 }
 
-function Preview({open, hidden = 1}: {open?: boolean; hidden?: number}) {
+const intro = (
+  <Turn>
+    <MySays>토요일 저녁 7시에 민지, 서연이랑 밥 먹을 곳 찾아 줘</MySays>
+  </Turn>
+);
+const agent = <AgentSays>토요일 저녁 7시, 세 분이 만날 식당을 찾아볼게요.</AgentSays>;
+const after = <Turn><AgentSays>민지·서연 님 조건이 오면 만날 지역부터 골라 드릴게요.</AgentSays></Turn>;
+
+/* ======================================================================
+ * A 지금 틀 다듬기: '내 약속 조건' 카드 + 다섯 줄 + 줄 안에서 펼쳐 고르기
+ * ==================================================================== */
+
+function LineA({c, isOpen, isMissing}: {c: Cond; isOpen?: boolean; isMissing?: boolean}) {
   return (
-    <Col gap="chips">
-      <Row gap="text" style={{justifyContent: 'space-between', minHeight: 44}}>
-        <T role="body" weight="bold">민지·서연 님에게는 이렇게 보여요</T>
-        <AppIcon name={open ? 'chevronDown' : 'chevronRightSmall'} size="sm" tone="secondary" />
+    <Col>
+      <Row gap="chips" style={{minHeight: 'var(--pa-touch-target)'}}>
+        <AppIcon name={c.icon} size="sm" tone="secondary" />
+        <T role="body" tone="secondary" style={{flexShrink: 0}}>{c.label}</T>
+        <span style={{flex: 1}} />
+        {!isMissing && <Logos srcs={c.logos} />}
+        <T role="body" weight="bold" tone={isMissing ? 'accent' : 'primary'} style={{textAlign: 'right'}}>{isMissing ? '골라 주세요' : c.value}</T>
+        {c.isPrivate && !isMissing && <Lock label="나만 보기" />}
+        <AppIcon name="chevronDown" size="sm" tone="secondary" style={{transform: isOpen ? 'rotate(180deg)' : undefined}} />
       </Row>
-      {open && (
-        <Col gap="tight" style={{padding: 12, borderRadius: 12, backgroundColor: 'var(--color-background-muted)'}}>
-          <T role="body" isMultiline as="p">재원 님 조건: 잠실역 출발 · 지하철 · 1인 2~3만 원까지 · 한식·고기 좋아요</T>
-          <T role="caption" tone="secondary" as="p">비공개 조건 {hidden}개</T>
+      {isOpen && (
+        <Col gap="component" style={{paddingInlineStart: 24, paddingBottom: SP.component}}>
+          <Row gap="chips" style={{flexWrap: 'wrap'}}>{c.options.map((o) => <Chip key={o} label={o} isSelected={o === c.value} />)}</Row>
+          {c.from && <Row gap="text"><Logos srcs={c.logos} /><T role="caption" tone="secondary">{c.from}에서 가져왔어요</T></Row>}
         </Col>
       )}
     </Col>
   );
 }
 
-function CardB({state}: {state: 'missing' | 'filled' | 'manual' | 'sent'}) {
-  const ask = state === 'missing' ? ['출발지', '이동 수단'] : state === 'manual' ? ['출발지', '이동 수단', '예산', '먹고 싶은 것', '빼고 싶은 것'] : [];
-  const filled = ALL.filter((c) => !ask.includes(c.label));
-  const result = state === 'sent' ? '조건을 보냈어요' : state === 'manual' ? '조건을 알려 주세요' : ask.length ? `조건 5개 중 ${5 - ask.length}개를 채웠어요` : '조건 5개를 모두 채웠어요';
-  const guide = state === 'sent' ? '민지·서연 님 조건이 오면 지역을 골라 드릴게요' : ask.length ? '출발지와 이동 수단만 정하면 보낼 수 있어요' : '맞으면 보내 주세요';
+function CardA({missing}: {missing?: boolean}) {
   return (
     <MockCard>
-      <Col gap="block">
-        <StatusBand hasRule={false} result={result} guide={state === 'manual' ? '다섯 가지를 고르면 바로 보낼 수 있어요' : guide} isUrgent={ask.length > 0} />
-        {ask.length > 0 && (
-          <Col gap="block">
-            <T role="caption" weight="bold" tone="secondary">확인해 주세요</T>
-            <Question q="어디서 출발해요?" chips={['잠실역', '홍대입구역', '신림역', '왕십리역', '다른 곳']} />
-            <Question q="무엇을 타고 와요?" chips={['지하철·버스', '자동차']} />
-            {state === 'manual' && <Question q="예산은 얼마까지 괜찮아요?" chips={['1인 1~2만 원', '1인 2~3만 원', '1인 3~5만 원', '상관없어요']} />}
-          </Col>
-        )}
-        {filled.length > 0 && (
-          <Col gap="component">
-            {ask.length > 0 && <Hairline />}
-            {ask.length > 0 && <T role="caption" weight="bold" tone="secondary">채웠어요</T>}
-            {filled.map((c) => (
-              <InfoRow key={c.label} icon={c.icon} label={c.label} isPressable={state !== 'sent'} value={<Row gap="text" style={{justifyContent: 'flex-end'}}>{c.src && <Src src={c.src} />}{c.value}{c.isPrivate && <PrivateChip />}</Row>} />
-            ))}
-          </Col>
-        )}
-        {state !== 'manual' && <Preview open={state === 'filled'} />}
-        {state === 'sent' ? <TextBtn label="조건 바꾸기" /> : <Btn label="조건 보내기" />}
+      <Col gap="component">
+        <Col gap="tight">
+          <Row gap="chips" style={{justifyContent: 'space-between'}}>
+            <T role="label" weight="bold" as="h3">내 약속 조건</T>
+            {missing ? <Tag label="1개 남음" tone="accent" /> : <Tag label="다 채웠어요" tone="positive" />}
+          </Row>
+          <T role="caption" tone="secondary" as="p">네이버 기록으로 채웠어요. 누르면 바꿀 수 있어요.</T>
+        </Col>
+        <Hairline />
+        <Col>{ORDER.map((k) => <LineA key={k} c={C[k]} isMissing={missing && k === 'start'} isOpen={!missing && k === 'budget'} />)}</Col>
+        <Row gap="text">
+          <Lock />
+          <T role="caption" tone="secondary">자물쇠 표시는 추천에만 쓰고 친구에게 보이지 않아요</T>
+        </Row>
+        <Btn label={missing ? '출발지 고르기' : '조건 보내기'} />
       </Col>
     </MockCard>
   );
 }
 
-/* ---------- C 대담: 한 번에 한 질문 ---------- */
-function OneByOne() {
+/* ======================================================================
+ * B 구조 바꾸기: 물어볼 것 → 친구에게 보여요 → 나만 알아요 → 보내기
+ * ==================================================================== */
+
+function LineB({c, isEdited}: {c: Cond; isEdited?: boolean}) {
   return (
-    <Col gap="block">
-      <AgentSays>네이버 기록으로 예산, 먹고 싶은 것, 빼고 싶은 것은 채웠어요. 두 가지만 물어볼게요.</AgentSays>
-      <Col gap="component">
-        <AgentSays>어디서 출발해요?</AgentSays>
-        <Row gap="chips" style={{flexWrap: 'wrap'}}>{['잠실역', '홍대입구역', '신림역', '다른 곳'].map((c) => <Chip key={c} label={c} />)}</Row>
-      </Col>
-      <MySays>잠실역</MySays>
-      <Col gap="component">
-        <AgentSays>무엇을 타고 와요?</AgentSays>
-        <Row gap="chips"><Chip label="지하철·버스" /><Chip label="자동차" /></Row>
-        <T role="caption" tone="secondary">2 / 2 · 답하면 요약 카드로 모아 드릴게요</T>
-      </Col>
+    <Row gap="chips" style={{minHeight: 'var(--pa-touch-target)'}}>
+      <AppIcon name={c.icon} size="sm" tone="secondary" />
+      <T role="body" tone="secondary" style={{flexShrink: 0}}>{c.label}</T>
+      <span style={{flex: 1}} />
+      {isEdited ? <Tag label="방금 바꿈" tone="accent" /> : <Logos srcs={c.logos} />}
+      <T role="body" weight="bold" isMultiline style={{textAlign: 'right'}}>{c.value}</T>
+      <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
+    </Row>
+  );
+}
+
+function Question({q, options, picked, dashed}: {q: string; options: string[]; picked?: string; dashed?: string}) {
+  return (
+    <Col gap="chips">
+      <T role="label" weight="bold" as="p">{q}</T>
+      <Row gap="chips" style={{flexWrap: 'wrap'}}>
+        {options.map((o) => <Chip key={o} label={o} isSelected={o === picked} />)}
+        {dashed && <Chip label={dashed} isDashed />}
+      </Row>
     </Col>
   );
 }
 
+function SectionHead({icon, children}: {icon: ReactNode; children: ReactNode}) {
+  return (
+    <Row gap="text">
+      {icon}
+      <T role="caption" weight="bold" tone="secondary">{children}</T>
+    </Row>
+  );
+}
+
+type BState = 'ask' | 'ready' | 'manual' | 'edited';
+
+function CardB({state, conds = C}: {state: BState; conds?: Record<Key, Cond>}) {
+  const asks: Key[] = state === 'ask' ? ['start'] : state === 'manual' ? ['start', 'transport', 'budget'] : [];
+  const pub = (['start', 'transport', 'budget', 'foods'] as Key[]).filter((k) => !asks.includes(k) && !(state === 'manual' && k === 'foods'));
+  const priv = state === 'manual' ? [] : (['avoid'] as Key[]);
+  const canSend = asks.length === 0;
+  const result = state === 'manual' ? '조건 세 가지를 알려 주세요' : asks.length ? '네이버 기록으로 4개를 채웠어요' : '조건 5개를 모두 채웠어요';
+  const guide = state === 'manual' ? '먹고 싶은 것과 빼고 싶은 것은 건너뛰어도 돼요' : asks.length ? '출발지만 고르면 보낼 수 있어요' : '친구에게 보일 내용을 확인하고 보내 주세요';
+  return (
+    <MockCard>
+      <Col gap="block">
+        <StatusBand hasRule={false} result={result} guide={guide} isUrgent={!canSend} />
+        {asks.length > 0 && (
+          <Col gap="block">
+            {asks.includes('start') && <Question q="어디서 출발해요?" options={C.start.options.slice(0, 4)} dashed="다른 역" />}
+            {asks.includes('transport') && <Question q="무엇을 타고 와요?" options={C.transport.options} />}
+            {asks.includes('budget') && <Question q="1인 예산은 얼마까지 괜찮아요?" options={C.budget.options} />}
+          </Col>
+        )}
+        {pub.length > 0 && (
+          <Col gap="tight">
+            {asks.length > 0 && <Hairline style={{marginBottom: SP.component}} />}
+            <SectionHead icon={<AppIcon name="people" size="sm" tone="secondary" />}>민지·서연 님에게 보여요</SectionHead>
+            {pub.map((k) => <LineB key={k} c={conds[k]} isEdited={state === 'edited' && k === 'budget'} />)}
+          </Col>
+        )}
+        {priv.length > 0 && (
+          <Col gap="tight">
+            <SectionHead icon={<Lock />}>나만 알아요 · 추천에만 써요</SectionHead>
+            {priv.map((k) => <LineB key={k} c={conds[k]} />)}
+          </Col>
+        )}
+        {state === 'manual' && <TextBtn label="먹고 싶은 것·빼고 싶은 것 더하기" icon="plus" center={false} />}
+        <Col gap="chips">
+          <T role="caption" tone="secondary" as="p" style={{textAlign: 'center'}}>
+            {canSend ? '보낸 뒤에도 이 대화에서 바꿀 수 있어요' : '결제·예약 내역과 글 내용은 보내지 않아요'}
+          </T>
+          <Btn label="조건 보내기" isDisabled={!canSend} />
+        </Col>
+      </Col>
+    </MockCard>
+  );
+}
+
+/** B 줄을 누르면 여는 시트(예산). 출처는 회색 상자에, 공개 범위는 켜고 끄기로. */
+function EditSheetB() {
+  return (
+    <SheetFrame title="예산" height="66%" footer={<Btn label="1인 3~5만 원으로 바꾸기" size="lg" />}>
+      <Col gap="block">
+        <Col gap="chips">
+          <T role="body" tone="secondary">1인 기준이에요</T>
+          <Row gap="chips" style={{flexWrap: 'wrap'}}>{C.budget.options.map((o) => <Chip key={o} label={o} isSelected={o === '1인 3~5만 원'} />)}</Row>
+        </Col>
+        <Col gap="text" style={{padding: SP.gutter, borderRadius: 'var(--pa-radius-notice)', backgroundColor: 'var(--color-background-muted)'}}>
+          <Row gap="chips"><Logos srcs={C.budget.logos} /><T role="body" weight="bold">예약 3번 · 네이버페이 결제</T></Row>
+          <T role="body" tone="secondary" isMultiline as="p">최근 예약이 1인 2~3만 원대 한식이었어요. 금액 범위만 쓰고 결제 내역은 보내지 않아요.</T>
+        </Col>
+        <Row gap="component" style={{minHeight: 'var(--pa-touch-target)'}}>
+          <Col gap="tight" style={{flex: 1}}>
+            <T role="label" weight="bold">친구에게 숨기기</T>
+            <T role="caption" tone="secondary" isMultiline as="p">켜면 추천에만 쓰고 민지·서연 님에게는 보이지 않아요</T>
+          </Col>
+          <Switch isOn={false} label="예산을 친구에게 숨기기" />
+        </Row>
+      </Col>
+    </SheetFrame>
+  );
+}
+
+/** 기록을 확인하는 동안(값 자리만 회색). */
+function Loading() {
+  return (
+    <MockCard>
+      <Col gap="block">
+        <AgentProgressLine text="네이버페이 기록을 확인하고 있어요" />
+        <Col gap="tight">
+          {ORDER.map((k) => (
+            <Row key={k} gap="chips" style={{minHeight: 'var(--pa-touch-target)'}}>
+              <AppIcon name={C[k].icon} size="sm" tone="secondary" />
+              <T role="body" tone="secondary">{C[k].label}</T>
+              <span style={{flex: 1}} />
+              <span aria-hidden className="mk-shimmer" style={{width: k === 'start' ? 56 : 88, height: 14, borderRadius: 7, backgroundColor: 'var(--color-background-muted)'}} />
+            </Row>
+          ))}
+        </Col>
+        <Btn label="조건 보내기" isDisabled />
+      </Col>
+    </MockCard>
+  );
+}
+
+/** 기록을 못 가져왔을 때: 무엇이 안 됐는지 → 바뀐 것 없음 → 다시 하는 방법. */
+function Failed() {
+  return (
+    <MockCard>
+      <Col gap="block">
+        <StatusBand hasRule={false} icon="error" result="네이버 기록을 가져오지 못했어요" guide="조건은 비어 있는 그대로예요. 다시 불러오거나 아래에서 직접 골라 주세요." />
+        <Btn label="기록 다시 불러오기" kind="secondary" icon="refresh" />
+        <Hairline />
+        <Question q="어디서 출발해요?" options={C.start.options.slice(0, 4)} dashed="다른 역" />
+        <Question q="무엇을 타고 와요?" options={C.transport.options} />
+        <Btn label="조건 보내기" isDisabled />
+      </Col>
+    </MockCard>
+  );
+}
+
+const LONG: Record<Key, Cond> = {...C, start: {...C.start, value: '서울대입구역'}, foods: {...C.foods, value: '한식·고기·국물·면 외 2개'}};
+
+/* ======================================================================
+ * C 확인형 입력 폼: 질문 + 라벨 + '맞아요' 칩 → 보내면 회색 기록 줄로 접힘
+ * ==================================================================== */
+
+function FieldC({label, children, note}: {label: string; children: ReactNode; note?: ReactNode}) {
+  return (
+    <Col gap="chips">
+      <T role="caption" weight="bold" tone="secondary">{label}</T>
+      <Row gap="chips" style={{flexWrap: 'wrap'}}>{children}</Row>
+      {note}
+    </Col>
+  );
+}
+
+function ShareRow({hidden}: {hidden: number}) {
+  return (
+    <div role="button" style={{display: 'flex', alignItems: 'center', gap: SP.chips, minHeight: 'var(--pa-touch-target)', paddingInline: SP.component, borderRadius: 'var(--pa-radius-notice)', backgroundColor: 'var(--color-background-muted)'}}>
+      <AppIcon name="people" size="sm" tone="secondary" />
+      <T role="body" style={{flex: 1}}>친구에게 알려 줄 것</T>
+      <T role="body" tone="secondary">{hidden ? `${5 - hidden}개 · 나만 ${hidden}개` : '5개 모두'}</T>
+      <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
+    </div>
+  );
+}
+
+function FormC({picked, other, manual}: {picked?: boolean; other?: boolean; manual?: boolean}) {
+  return (
+    <MockCard>
+      <Col gap="block">
+        <T role="article" isMultiline as="p">
+          {manual ? '세 가지만 알려 주시면 보낼 수 있어요. 나머지는 건너뛰어도 괜찮아요.' : '기록에서 찾은 조건이 맞는지 골라 주세요. 출발지만 새로 알려 주시면 돼요.'}
+        </T>
+        <FieldC label="출발지">
+          {['잠실역', '홍대입구역', '신림역'].map((o) => <Chip key={o} label={o} isSelected={picked && o === '잠실역'} />)}
+          <Chip label="다른 역" isDashed />
+        </FieldC>
+        {manual ? (
+          <>
+            <FieldC label="이동 수단">{C.transport.options.map((o) => <Chip key={o} label={o} />)}</FieldC>
+            <FieldC label="1인 예산">{C.budget.options.map((o) => <Chip key={o} label={o.replace('1인 ', '')} />)}</FieldC>
+          </>
+        ) : (
+          <>
+            <FieldC label="이동 수단"><Chip label="대중교통이 맞아요" isSelected /><Chip label="자동차예요" /></FieldC>
+            <FieldC
+              label="1인 예산"
+              note={other ? undefined : <Row gap="text"><Logos srcs={C.budget.logos} /><T role="caption" tone="secondary">예약 3번 · 네이버페이 결제에서 찾았어요</T></Row>}
+            >
+              <Chip label="2~3만 원이 맞아요" isSelected={!other} />
+              <Chip label="다르게 할래요" isSelected={other} />
+            </FieldC>
+            {other && (
+              <Row gap="chips" style={{flexWrap: 'wrap', paddingInlineStart: SP.component, borderInlineStart: '2px solid var(--color-border)'}}>
+                {C.budget.options.filter((o) => o !== '1인 2~3만 원').map((o) => <Chip key={o} label={o.replace('1인 ', '')} />)}
+              </Row>
+            )}
+            <FieldC label="먹고 싶은 것"><Chip label="한식·고기가 맞아요" isSelected /><Chip label="다르게 할래요" /></FieldC>
+            <FieldC label="빼고 싶은 것"><Chip label="시끄러운 곳이 맞아요" isSelected /><Chip label="없어요" /><Chip label="다르게 할래요" /></FieldC>
+          </>
+        )}
+        {!manual && <ShareRow hidden={1} />}
+        <Btn label="조건 보내기" isDisabled={!picked} />
+      </Col>
+    </MockCard>
+  );
+}
+
+const SENT_ROWS = [
+  {label: '출발지', value: '잠실역'},
+  {label: '이동 수단', value: '대중교통'},
+  {label: '1인 예산', value: '2~3만 원'},
+  {label: '먹고 싶은 것', value: '한식·고기'},
+  {label: '빼고 싶은 것', value: <Row gap="text">시끄러운 곳<Lock label="나만 보기" /></Row>},
+];
+
+/** C 보낸 뒤: 질문 한 줄 + 회색 기록 줄만 남습니다. */
+function SubmittedC() {
+  return (
+    <MockCard>
+      <Col gap="component">
+        <T role="article" isMultiline as="p">기록에서 찾은 조건이 맞는지 골라 주세요. 출발지만 새로 알려 주시면 돼요.</T>
+        <RecordBox rows={SENT_ROWS} />
+      </Col>
+    </MockCard>
+  );
+}
+
+/** C '친구에게 알려 줄 것' 시트: 켜 두면 보내고, 끄면 추천에만 씁니다. 절대 보내지 않는 것을 맨 아래에. */
+function ShareSheetC() {
+  const rows: {k: Key; desc: string; on: boolean}[] = [
+    {k: 'budget', desc: '금액 범위만 보내고 결제 내역은 빼요', on: true},
+    {k: 'foods', desc: '음식 종류만 보내고 글 내용은 빼요', on: true},
+    {k: 'avoid', desc: '꺼 두면 추천에만 써요', on: false},
+  ];
+  return (
+    <SheetFrame title="친구에게 알려 줄 것" height="72%" closeLabel="완료">
+      <Col gap="block">
+        <T role="body" tone="secondary" isMultiline as="p">출발지와 이동 수단은 만날 곳을 정하는 데 필요해서 늘 보여요.</T>
+        <Col>
+          {rows.map((r, i) => (
+            <Col key={r.k}>
+              {i > 0 && <Hairline />}
+              <Row gap="component" style={{minHeight: 64, paddingBlock: SP.component}}>
+                <Col gap="tight" style={{flex: 1}}>
+                  <T role="label" weight="bold">{C[r.k].label} · {C[r.k].value}</T>
+                  <T role="caption" tone="secondary" isMultiline as="p">{r.desc}</T>
+                </Col>
+                <Switch isOn={r.on} label={`${C[r.k].label} 친구에게 알려 주기`} />
+              </Row>
+            </Col>
+          ))}
+        </Col>
+        <T role="caption" tone="secondary" isMultiline as="p">결제·예약 내역, 블로그·카페 글, 정확한 위치는 누구에게도 보내지 않아요.</T>
+      </Col>
+    </SheetFrame>
+  );
+}
+
+/* ---------- 묶음 ---------- */
+
 export const group: Group = {
   id: 'g3',
-  title: '조건 대화 카드',
-  pick: 'B',
-  why: '이미 아는 값은 확인만 하고 갈리는 값만 칩으로 물어요. 연결로 대부분 채워지면 "확인해 주세요"가 0~2개라 오히려 짧아지고, 미리보기가 나만 보기에 대한 불안을 줄여요.',
+  title: '조건 카드',
+  pick: 'C',
+  why: '기록으로 채운 값은 다시 고르게 하지 않고 "맞아요"만 누르게 해 탭이 줄어요. 보내면 회색 기록 줄로 접혀 대화가 짧아지고, 친구에게 무엇이 보이는지는 시트 한 곳에서 켜고 꺼요. 설문 패널·말로 바꾸기와 같은 "묻고 고르는" 모양이라 새로 배울 게 없어요.',
   now: ['g3-conditions'],
-  nowNote: '연결 버튼을 누르면 온보딩 설문이 먼저 열려 조건 쪽은 설문 뒤에 있어요(사진은 설문 문턱).',
+  nowNote:
+    '지금 사진은 조건 앞의 설문 문턱이에요. 실제 조건 카드(src/cards/ConditionChat.tsx)는 제목 "내 약속 조건"과 "N개 남음", 회색 설명 세 문장(아이콘 출처·눌러서 수정·나만 보기), 다섯 줄(라벨 + 출처 아이콘 14 + 값 + 아래 화살표), 줄을 펼치면 칩과 "이 조건은 나만 보기" 버튼, 맨 아래 "공개 조건 보내기"예요. 보낸 뒤에도 카드가 같은 모양으로 남아요.',
   variants: [
-    {key: 'A', idea: '라벨·값 5줄, 값 앞 출처 로고, 나만 보기는 작은 칩, 안내는 한 줄로', refs: 'R15 R17 K01', risk: '거의 없음. 맞는 것과 확인할 것이 같은 무게예요', render: () => <ChatFrame title="토요일 모임" placeholder={PH}>{intro}<CardA /></ChatFrame>},
+    {
+      key: 'A',
+      idea: '지금 카드 그대로: 제목 옆 남은 개수 이름표, 설명은 한 줄, 다섯 줄 안에서 펼쳐 고르기, 나만 보기는 자물쇠 16',
+      refs: 'R15 R17 K01',
+      risk: '거의 없음. 맞는 값과 확인할 값이 같은 무게라 다섯 줄을 다 읽어야 해요',
+      render: () => <Chat placeholder={PH}>{intro}<Turn>{agent}<CardA missing /></Turn></Chat>,
+      states: [{label: '다 채움 + 예산 펼침', render: () => <Chat placeholder={PH}><Turn>{agent}<CardA /></Turn></Chat>}],
+    },
     {
       key: 'B',
-      idea: '결과·가이드 띠 → 확인해 주세요(질문+칩) → 채웠어요(라벨·값) → 친구에게 보이는 모습 미리보기 → 보내기',
-      refs: 'R09 R10 R28 K01 W04',
-      risk: '빠진 값이 많으면(직접 입력) 카드가 길어져요',
-      render: () => <ChatFrame title="토요일 모임" placeholder={PH}>{intro}<CardB state="missing" /></ChatFrame>,
+      idea: '결과·가이드 띠 → 물어볼 것(칩) → "민지·서연 님에게 보여요" 줄 → "나만 알아요" 줄 → 안내 한 줄 + 비활성 보내기. 줄을 누르면 시트에서 바꿔요',
+      refs: 'R09 R10 R28 K01 W04 버드 27',
+      risk: '줄을 누를 때마다 시트가 열려 바꾸는 데 한 번 더 눌러야 해요',
+      render: () => <Chat placeholder={PH}>{intro}<Turn>{agent}<CardB state="ask" /></Turn></Chat>,
       states: [
-        {label: '모두 채움 + 미리보기 펼침', render: () => <ChatFrame title="토요일 모임" placeholder={PH}>{intro}<CardB state="filled" /></ChatFrame>},
-        {label: '연결 없이 직접 입력', render: () => <ChatFrame title="토요일 모임" placeholder={PH}>{intro}<CardB state="manual" /></ChatFrame>},
-        {label: '보낸 뒤(읽기 전용)', render: () => <ChatFrame title="토요일 모임" placeholder={PH}>{intro}<CardB state="sent" /></ChatFrame>},
+        {label: '모두 채움', render: () => <Chat placeholder={PH}><Turn>{agent}<CardB state="ready" /></Turn></Chat>},
+        {label: '줄을 눌러 바꾸기(시트)', render: () => <Chat placeholder={PH} overlay={<EditSheetB />}><Turn>{agent}<CardB state="ready" /></Turn></Chat>},
+        {label: '연결 없이 직접 입력', render: () => <Chat placeholder={PH}><Turn>{agent}<CardB state="manual" /></Turn></Chat>},
+        {label: '말로 바꾼 줄 표시', render: () => <Chat placeholder={PH}><Turn><CardB state="edited" conds={{...C, budget: {...C.budget, value: '1인 3~5만 원'}}} /></Turn></Chat>},
       ],
     },
-    {key: 'C', idea: '카드 대신 한 번에 한 질문(말풍선 + 칩), 끝나면 요약 카드', refs: 'R09 R37 W04', risk: '탭 수가 늘고 설문 조건 문항과 비교가 바뀌어 UT 필요', render: () => <ChatFrame title="토요일 모임" placeholder={PH}><OneByOne /></ChatFrame>},
+    {
+      key: 'C',
+      idea: '대화 속 입력 폼: 질문 한 줄 + 라벨 + 칩. 기록으로 채운 값은 "○○이 맞아요 / 다르게 할래요"로 확인만, 보내면 회색 기록 줄로 접혀요. 공개 범위는 "친구에게 알려 줄 것" 시트 한 곳',
+      refs: 'R09 R37 W04 버드 27·29·30',
+      risk: '칩 문구가 길어 320px에서 두 줄로 내려가요. 채팅 버튼 문구(chatButtons.ts)와 에이전트 안내를 함께 바꿔야 해요',
+      render: () => <Chat placeholder={PH}><Turn><FormC /></Turn></Chat>,
+      states: [
+        {label: '출발지 고름 → 보내기 켜짐', render: () => <Chat placeholder={PH}><Turn><FormC picked /></Turn></Chat>},
+        {label: '"다르게 할래요"를 누름', render: () => <Chat placeholder={PH}><Turn><FormC picked other /></Turn></Chat>},
+        {label: '친구에게 알려 줄 것(시트)', render: () => <Chat placeholder={PH} overlay={<ShareSheetC />}><Turn><FormC picked /></Turn></Chat>},
+        {label: '보낸 뒤(기록 줄로 접힘)', render: () => <Chat placeholder={PH}>{intro}<Turn>{agent}<SubmittedC /></Turn>{after}</Chat>},
+        {
+          label: '말로 바꿈',
+          render: () => (
+            <Chat placeholder={PH}>
+              <Turn><SubmittedC /></Turn>
+              <Turn><MySays>예산은 3만 원 넘어도 괜찮아</MySays></Turn>
+              <Turn><AgentSays>예산을 1인 3~5만 원으로 바꿨어요. 민지·서연 님에게도 바뀐 값이 보여요.</AgentSays><RecordBox rows={[{label: '1인 예산', value: '2~3만 원 → 3~5만 원'}]} /></Turn>
+            </Chat>
+          ),
+        },
+        {
+          label: '조건이 아닌 말',
+          render: () => (
+            <Chat placeholder={PH}>
+              <Turn><SubmittedC /></Turn>
+              <Turn><MySays>근데 서연이 요즘 다이어트 한다던데 괜찮을까</MySays></Turn>
+              <Turn>
+                <AgentSays>지금은 내 조건만 바꿀 수 있어요. 이렇게 말해 보세요.</AgentSays>
+                <Row gap="chips" style={{flexWrap: 'wrap'}}><Chip label="가벼운 음식이 좋아" /><Chip label="1인 2만 원까지" /><Chip label="매운 음식은 빼 줘" /></Row>
+              </Turn>
+            </Chat>
+          ),
+        },
+        {label: '기록 확인 중', render: () => <Chat placeholder={PH}>{intro}<Turn>{agent}<Loading /></Turn></Chat>},
+        {label: '기록을 못 가져옴', render: () => <Chat placeholder={PH}><Turn>{agent}<Failed /></Turn></Chat>},
+        {label: '연결 없이 직접 입력', render: () => <Chat placeholder={PH}><Turn>{agent}<FormC manual /></Turn></Chat>},
+        {label: '값이 길 때', render: () => <Chat placeholder={PH}><Turn><MockCard><Col gap="component"><T role="article" isMultiline as="p">기록에서 찾은 조건이 맞는지 골라 주세요. 출발지만 새로 알려 주시면 돼요.</T><RecordBox rows={[{label: '출발지', value: LONG.start.value}, ...SENT_ROWS.slice(1, 3), {label: '먹고 싶은 것', value: '한식·고기·국물·면·중식·술자리'}, SENT_ROWS[4]]} /></Col></MockCard></Turn>{after}</Chat>},
+      ],
+    },
+  ],
+  details: [
+    '구조: 고정 카드(제목·설명 3문장·5줄·펼침) → 대화 속 입력 폼(질문 한 줄 + 라벨 + 칩 + 보내기). 보내면 같은 자리가 회색 기록 상자로 접혀요(버드 29·30 참고)',
+    '기록으로 채운 값: 줄을 펼쳐 칩 2~10개 중 다시 고르기 → "대중교통이 맞아요 / 자동차예요", "2~3만 원이 맞아요 / 다르게 할래요" 두 칩으로 확인만. "다르게 할래요"를 누를 때만 나머지 칩이 왼쪽 선(2px --color-border) 안에 펼쳐져요',
+    '설명 3문장(아이콘 출처·눌러서 수정·나만 보기) → 질문 한 줄 "기록에서 찾은 조건이 맞는지 골라 주세요. 출발지만 새로 알려 주시면 돼요."(article 16/24). 같은 설명이 말과 카드에 두 번 나오던 것을 없앴어요',
+    '라벨: 줄 왼쪽 body 14 → 칩 위 caption 13/18 bold secondary("출발지", "1인 예산"). 예산 칩은 라벨이 "1인"을 말해 "2~3만 원"만',
+    '출처: 줄 끝 서비스 아이콘 14 최대 3개 → 칩 아래 caption 한 줄 + 로고 16 최대 2개 겹침("예약 3번 · 네이버페이 결제에서 찾았어요")',
+    '나만 보기: 줄마다 "이 조건은 나만 보기" 버튼 → 회색 줄 "친구에게 알려 줄 것 · 4개 · 나만 1개"(높이 44, 모서리 12) 하나 → 시트에서 켜고 끄기(51×31). 시트 맨 아래 "결제·예약 내역, 블로그·카페 글, 정확한 위치는 누구에게도 보내지 않아요"(버드 27 참고)',
+    '나만 보기 표시: EyeOff 아이콘 → SEED IconLockFill 16 secondary + 읽어 주는 이름 "나만 보기"',
+    '보내기: "공개 조건 보내기"/"<빠진 것> 선택하기" → "조건 보내기" 하나. 빠진 게 있으면 비활성(버드 29처럼), 무엇이 빠졌는지는 질문 문장이 말해요',
+    '보낸 뒤: 같은 카드가 그대로 남음 → 회색 기록 상자(안쪽 16, 모서리 12 --pa-radius-notice, 라벨 칸 84, 줄 간격 8) + 에이전트 말 "민지·서연 님 조건이 오면 만날 지역부터 골라 드릴게요." 완료 토스트는 기록 상자와 같은 말이라 넣지 않았어요',
+    '말로 바꿈: 카드 위 문단 "조건 카드의 …을 말씀하신 대로 바꿨어요" → 한 줄 "예산을 1인 3~5만 원으로 바꿨어요. 민지·서연 님에게도 바뀐 값이 보여요." + 기록 줄 "2~3만 원 → 3~5만 원"',
+    '조건이 아닌 말: 3문장 안내(조건 다섯 개 나열 + 예시 따옴표) → "지금은 내 조건만 바꿀 수 있어요. 이렇게 말해 보세요." + 예시 칩 3개',
+    '기록 확인 중: 서비스마다 말 한 줄씩 쌓기 → 진행 줄 하나를 고쳐 쓰기(AgentProgressLine) + 값 자리 회색 막대(높이 14, 모서리 7)',
+    '실패: 안내 없음 → "네이버 기록을 가져오지 못했어요 / 조건은 비어 있는 그대로예요. 다시 불러오거나 아래에서 직접 골라 주세요." + "기록 다시 불러오기"(secondary, refresh 16) + 직접 고르는 질문',
+    '이동 수단 값 "지하철·버스"(1차 시안) → 앱 값 그대로 "대중교통"',
+    '간격: 카드 안 묶음 사이 20(--pa-space-block), 라벨과 칩 8(--pa-space-between-chips), 칩 사이 8, 말과 카드 12(G4 Turn)',
+    '말 두 문장("토요일 저녁 7시…" + "연결한 기록으로…") → 에이전트 한 문장 + 카드 안 질문 한 줄',
+  ],
+  remaining: [
+    'C의 칩 문구("대중교통이 맞아요")는 chatButtons.ts와 server/agent-prompt.ts의 조건 단계 버튼·안내를 같이 바꿔야 실제 화면이 바뀌어요',
+    '자물쇠(IconLockFill)가 src/design/icons.ts에 없어 이 파일에서 SEED를 바로 가져왔어요. 통합 담당에게 lock 이름으로 넣어 달라고 요청했어요',
+    '켜고 끄기(Switch) 부품이 공통 부품에 없어 이 파일에 51×31로 그렸어요. 설정 화면에서도 쓰면 _shared로 옮기는 게 좋아요',
+    '"친구에게 알려 줄 것"의 처음 값: 빼고 싶은 것만 꺼 둘지, 모두 켜 둘지 팀이 정해야 해요(지금 앱은 사용자가 고를 때까지 모두 공개)',
+    '출발지 칩은 HOST_ORIGINS 여섯 곳 중 넷만 보여요. "다른 역"을 누르면 열릴 입력칸(높이 48, 회색 채움)은 이번에 그리지 않았어요',
+    '금액 표기 "2~3만 원"(시안) / "2~3만원"(앱 BUDGET_OPTIONS 값) 띄어쓰기는 decisions.md "팀이 정할 것"과 같이 정해야 해요',
+    'C 칩이 320px에서 두 줄로 내려가요(빼고 싶은 것 세 칩). 넘침은 없지만 줄바꿈 자리는 UT로 봐야 해요',
+    '헤더(마스코트·시나리오 버튼)는 G4 부품을 그대로 썼어요',
   ],
 };
