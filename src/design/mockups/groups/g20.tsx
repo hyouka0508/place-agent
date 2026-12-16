@@ -330,42 +330,46 @@ function HeadD({mode, stage = 0}: {mode: Aura; stage?: number}) {
   );
 }
 
-/** 시작 제안: 강조 카드 하나(선 1.5 파랑 = 누를 수 있는 첫 일) + 회색 카드 둘 + 칩. */
+/** 시작 제안(피그마 915-2101 버드 시작 화면의 틀을 우리 흐름으로): 계기 알약 + 강조 카드 하나(파랑 선 1.5 = 지금 할 일) + 회색 카드 둘 + 칩.
+ * "계기"는 연결한 네이버 서비스 중 어디서 알게 됐는지예요(G2에서 연결한 6개 안에서만). */
+const Why = ({from}: {from: string}) => (
+  <span style={{alignSelf: 'flex-start', paddingInline: 8, paddingBlock: 2, borderRadius: 999, backgroundColor: 'color-mix(in srgb, var(--color-accent) 10%, transparent)'}}><T role="micro" weight="bold" tone="accent">{`계기: ${from}`}</T></span>
+);
 function StartD() {
   return (
     <Col style={{position: 'relative', zIndex: 1, paddingInline: SP.gutter, paddingTop: 136, gap: SP.block}}>
       <Col gap="text">
-        <T role="title" weight="bold" as="h1">토요일 모임, 어디서 만날까요?</T>
-        <T role="body" tone="secondary">조건을 알려 주면 세 사람이 만날 곳을 같이 찾아요.</T>
+        <T role="title" weight="bold" as="h1">이번 주 약속을 확인했어요</T>
+        <T role="body" tone="secondary">만날 곳부터 예약까지 같이 정해요.</T>
       </Col>
-      <div>
-        <div style={{padding: SP.gutter, borderRadius: 16, border: '1.5px solid var(--color-accent)', backgroundColor: 'var(--color-background-body, #fff)', display: 'flex', flexDirection: 'column', gap: SP.component}}>
-          <span style={{alignSelf: 'flex-start', paddingInline: 8, paddingBlock: 2, borderRadius: 999, backgroundColor: 'color-mix(in srgb, var(--color-accent) 10%, transparent)'}}><T role="micro" weight="bold" tone="accent">이번 약속</T></span>
-          <Col gap="tight">
-            <T role="subtitle" weight="bold">12월 19일(토) 오후 7:00</T>
-            <T role="body" tone="secondary">민지·서연 님과 3명 · 장소 미정</T>
-          </Col>
-          <Row gap="chips">
-            <div style={{flex: 1}}><Btn label="만날 곳 정하기" size="md" full /></div>
-            <div style={{flex: 1}}><Btn label="시나리오 보기" kind="secondary" size="md" full /></div>
-          </Row>
-        </div>
+      <div style={{padding: SP.gutter, borderRadius: 16, border: '1.5px solid var(--color-accent)', backgroundColor: 'var(--color-background-body, #fff)', display: 'flex', flexDirection: 'column', gap: SP.component}}>
+        <Why from="네이버 캘린더" />
+        <Col gap="tight">
+          <T role="subtitle" weight="bold">{"토요일 저녁 7시 '친구 모임'"}</T>
+          <T role="body" tone="secondary">민지·서연 님과 3명 · 장소 미정</T>
+        </Col>
+        <Row gap="chips">
+          <div style={{flex: 1}}><Btn label="만날 곳 정하기" size="md" full /></div>
+          <div style={{flex: 1}}><Btn label="나중에 할게요" kind="secondary" size="md" full /></div>
+        </Row>
       </div>
       <Row gap="component" align="stretch">
         {[
-          ['네이버 캘린더', '토요일 저녁 7시 앞뒤로 비어 있어요'],
-          ['네이버 예약', '지난 예약에서 좋아한 음식을 찾아요'],
+          ['네이버 주소록', '민지·서연 님 조건 모으기'],
+          ['네이버 예약', '지난 예약으로 취향 맞는 식당 찾기'],
         ].map(([from, text]) => (
-          <div key={from} style={{flex: 1, minWidth: 0, padding: SP.gutter, borderRadius: 16, backgroundColor: 'var(--color-background-muted)', display: 'flex', flexDirection: 'column', gap: SP.text}}>
-            <T role="caption" weight="bold" tone="accent">{from}</T>
-            <T role="body" weight="medium" isMultiline>{text}</T>
-          </div>
+          <Press key={from} kind="card" label={text} style={{flex: 1, minWidth: 0, borderRadius: 16}}>
+            <div style={{height: '100%', padding: SP.gutter, borderRadius: 16, backgroundColor: 'var(--color-background-muted)', display: 'flex', flexDirection: 'column', gap: SP.chips}}>
+              <Why from={from} />
+              <T role="body" weight="bold" isMultiline>{text}</T>
+            </div>
+          </Press>
         ))}
       </Row>
       <Col gap="chips">
         <T role="caption" tone="secondary">이렇게 시작할 수 있어요</T>
         <Row gap="chips" style={{flexWrap: 'wrap'}}>
-          {['내 조건 알려 주기', '식당 예약하기', '지난 만남 보기'].map((c) => (
+          {['중간 지점 찾기', '내 조건 알려 주기', '식당 예약하기'].map((c) => (
             <Press key={c} kind="button" label={c} style={{borderRadius: 999}}>
               <span style={{display: 'inline-flex', alignItems: 'center', minHeight: 'var(--pa-touch-target)', paddingInline: SP.gutter, borderRadius: 999, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-background-body, #fff)'}}><T role="body" weight="medium">{c}</T></span>
             </Press>
@@ -380,7 +384,7 @@ function StartD() {
 function AgentBubble({children, isTyping}: {children?: ReactNode; isTyping?: boolean}) {
   return (
     <Row gap="chips" style={{alignItems: 'flex-end', maxWidth: '86%'}}>
-      <img src={mascotMedia.Default.image} alt="그린이" width={28} height={28} style={{flexShrink: 0}} />
+      <span role="img" aria-label="그린이" style={{width: 28, height: 28, borderRadius: 28, flexShrink: 0, overflow: 'hidden', display: 'grid', placeItems: 'center', backgroundColor: 'var(--color-background-body, #fff)'}}><img src={mascotMedia.Default.image} alt="" width={24} height={24} style={{mixBlendMode: 'multiply'}} /></span>
       <div style={{padding: '10px 14px', borderRadius: '6px 20px 20px 20px', backgroundColor: 'var(--color-background-body, #fff)'}}>
         {isTyping ? <Dots /> : <T role="article">{children}</T>}
       </div>
@@ -397,7 +401,7 @@ const MeBubble = ({children}: {children: ReactNode}) => (
 function ChatD({mode, stage = 0}: {mode: Aura; stage?: number}) {
   const st = STAGES_D[stage];
   return (
-    <div style={{position: 'absolute', insetInline: 8, top: 112, bottom: 96, zIndex: 1, borderRadius: 24, backgroundColor: 'color-mix(in srgb, var(--color-background-muted) 88%, transparent)', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: SP.component, padding: `${SP.gutter} 8px ${SP.gutter}`}}>
+    <div style={{position: 'absolute', insetInline: 8, top: 124, bottom: 96, zIndex: 1, borderRadius: 24, backgroundColor: 'color-mix(in srgb, var(--color-background-muted) 88%, transparent)', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: SP.component, padding: `${SP.gutter} 8px ${SP.gutter}`}}>
       <AgentBubble>{stage === 0 ? '토요일 모임 장소를 같이 정해 볼게요. 출발지와 이동 수단을 알려 주세요.' : STAGES_D[stage - 1].end}</AgentBubble>
       {mode !== 'idle' && <MeBubble>{st.me}</MeBubble>}
       {(mode === 'reply' || mode === 'working') && <AgentBubble isTyping />}
@@ -527,7 +531,7 @@ export const group: Group = {
     '움직임(정한 것 15, 지금 그대로 두되 공통 기준만): 시나리오 창(가운데 창)은 닫힐 때 200ms(exit). 나타날 때 값은 정한 것 15에 가운데 창이 없어 통합 담당에게 물어봤어요. 버튼 누름 0.97, 머리 유리 버튼 0.92(Press)',
     '(D, 재원 님 요청 새 안) 위쪽 빛: 대기는 색 없음. 말을 보내거나 그린이가 반응하면 왼쪽 위에서 초록(place-green 34%)이 300ms enter로 피어나요. 그린이가 친구 에이전트에게 묻는 동안은 오른쪽 위에서 파랑(accent 30%)이 섞이고 6초 주기로 옆으로 천천히 흘러요(기다림 동안만 반복). 끝나면 초록이 1.08배로 한 번 짙어졌다 400ms exit로 가라앉아요. 움직임 줄이기면 흐름·커짐 없이 투명도만 150ms',
     '(D) 머리: 유리 메뉴 48 · 가운데 그린이 흰 원 64(유리 그림자) + 유리 이름 알약 28, 상태가 바뀌면 알약 글이 Swap 200ms("듣고 있어요" → 돌아가는 표시 + "민지·서연 님 에이전트에게 묻는 중이에요" → 초록 체크 + "조건을 다 모았어요") · 오른쪽 유리 "시나리오"',
-    '(D) 시작 화면: 제목 title 20 "토요일 모임, 어디서 만날까요?" + body 설명, 강조 카드(파랑 선 1.5, 모서리 16: "이번 약속" 알약 + 12월 19일(토) 오후 7:00 + "민지·서연 님과 3명 · 장소 미정" + 만날 곳 정하기 / 시나리오 보기), 회색 카드 둘(네이버 캘린더·네이버 예약에서 찾은 것), 칩 셋. 칩 누름 0.97(Press), 카드 안 버튼은 Btn 누름',
+    '(D, 재원 님 요청: 피그마 버드 제안을 우리 서비스로) 시작 화면: 제목 title 20 "이번 주 약속을 확인했어요" + "만날 곳부터 예약까지 같이 정해요.", 강조 카드(파랑 선 1.5, 모서리 16: "계기: 네이버 캘린더" + "토요일 저녁 7시 \'친구 모임\'" + "민지·서연 님과 3명 · 장소 미정" + 만날 곳 정하기 / 나중에 할게요), 회색 카드 둘("계기: 네이버 주소록" 민지·서연 님 조건 모으기, "계기: 네이버 예약" 지난 예약으로 취향 맞는 식당 찾기), 칩 셋(중간 지점 찾기 · 내 조건 알려 주기 · 식당 예약하기). 계기는 G2에서 연결한 서비스에서만. 회색 카드 누름 0.985, 칩 0.97(Press)',
     '(D) 대화: 흰 바탕 위 회색 판(옆 8만 띄움, 모서리 24, 머리 아래부터 입력창 위까지). 그린이 말은 왼쪽(얼굴 28 + 흰 말풍선, 모서리 6/20), 내 말은 오른쪽(초록 옅은 말풍선). 그린이가 쓰는 중은 점 셋(Dots)',
   ],
   remaining: [
