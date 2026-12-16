@@ -25,3 +25,4 @@
 /* 누르는 영역 44: 눈에 보이는 크기(카드 버튼 40, 칩 34)는 두고, 위아래로 보이지 않는 영역을 늘립니다(명세 §2-8). */
 .mk-hit > button, .mk-hit-self { position: relative; }
 .mk-hit > button::after, .mk-hit-self::after { content: ''; position: absolute; inset-inline: 0; top: 50%; height: max(100%, var(--pa-touch-target)); transform: translateY(-50%); }
+.mk-press:active { background-image: linear-gradient(rgba(0,0,0,.04), rgba(0,0,0,.04)); }
