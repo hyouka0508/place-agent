@@ -51,6 +51,8 @@ export type SessionBackend = {
   listMeta(limit?: number): Promise<SessionMeta[]>;
   /** 이번 분에 bucket이 limit 번 넘게 불렀으면 false입니다. */
   hit(bucket: string, limit: number): Promise<boolean>;
+  /** 응답자 방, 요약, 목록 자리를 지웁니다(진행자 삭제). 설문 답과 기록은 LogStore.clearAttempt로 따로 지웁니다. */
+  remove(sid: string): Promise<void>;
 };
 
 /** 개발 서버와 검사용 저장소입니다. 서버를 다시 켜면 비워집니다. */
@@ -89,6 +91,11 @@ export function createMemoryBackend(): SessionBackend & {dump(): Map<string, str
       const count = (hits.get(key) ?? 0) + 1;
       hits.set(key, count);
       return count <= limit;
+    },
+    async remove(sid) {
+      metas.delete(sid);
+      data.delete(KEYS.session(sid));
+      data.delete(KEYS.meta(sid));
     },
     dump() {
       return data;

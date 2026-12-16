@@ -314,6 +314,56 @@ function useParticipantReset(password: string, refresh: () => void) {
   return {open: setTarget, feedback};
 }
 
+/**
+ * 참여자 한 명을 아예 지웁니다(2026-12-16 재원 님 요청). 초기화와 달리 참여 현황 목록에서도 빠지고, 모든 시도의 설문 결과와 기록이 지워집니다.
+ * 되돌릴 수 없으므로 확인 문구 '삭제'를 직접 입력해야 누를 수 있습니다.
+ */
+function useParticipantDelete(password: string, refresh: () => void) {
+  const [rid, setRid] = useState<string>();
+  const [phrase, setPhrase] = useState('');
+  const close = () => {setRid(undefined); setPhrase('');};
+  const client = useQueryClient();
+  const action = useMutation({
+    mutationFn: async (target: string): Promise<{deleted: number}> => {
+      const response = await fetch('/api/log', {
+        method: 'DELETE',
+        headers: {'Content-Type': 'application/json', 'x-admin-password': password},
+        body: JSON.stringify({rid: target}),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? '삭제하지 못했어요.');
+      return data;
+    },
+    onSettled: () => {
+      close();
+      refresh();
+      void client.invalidateQueries({queryKey: ['survey-preview']});
+    },
+  });
+  const feedback = (
+    <>
+      {action.isError && <Banner status="error" title="삭제 실패" description={action.error.message} />}
+      {action.isSuccess && <Text role="status" color="secondary">{action.variables} 참여자를 목록과 설문 결과에서 모두 지웠어요.</Text>}
+      <Dialog aria-label="참여자 삭제 확인" isOpen={!!rid} onOpenChange={open => {if (!open && !action.isPending) close();}} padding={5}>
+        <VStack gap={4}>
+          <Heading level={2}>{rid} 참여자를 삭제할까요?</Heading>
+          <Text>이 참여자의 모든 시도의 설문 결과, 대화와 투표 기록, 참여 현황이 모두 지워져요. 목록, 응답 미리보기, CSV에도 남지 않아요. 다른 참여자의 결과는 그대로 남아요.</Text>
+          <Banner status="error" title="삭제하면 되돌릴 수 없어요"
+            description="필요한 결과는 먼저 CSV로 내려받아 주세요. 계속하려면 아래에 ‘삭제’를 입력해 주세요." />
+          <TextInput label="확인 문구" value={phrase} onChange={setPhrase} autoComplete="off" />
+          <HStack gap={2} hAlign="end">
+            <Button label="취소" variant="outline" isDisabled={action.isPending} onClick={close} />
+            <Button label="삭제하기" variant="destructive" isLoading={action.isPending}
+              isDisabled={action.isPending || phrase !== '삭제'}
+              onClick={() => rid && action.mutate(rid)} />
+          </HStack>
+        </VStack>
+      </Dialog>
+    </>
+  );
+  return {open: setRid, feedback};
+}
+
 type PreviewRow = {attemptId: string; completed: boolean; answers: Record<string, string>};
 
 function SurveyPreview({password}: {password: string}) {
@@ -708,6 +758,7 @@ function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
     setFilter('전체');
     void summary.refetch();
   });
+  const remove = useParticipantDelete(password, () => void summary.refetch());
   const rows = summary.data ?? [];
   const submitted = rows.filter(row => row.completed).length;
   const filtered = rows.filter(row => filter === '전체' || row.completed === (filter === '제출 완료'));
@@ -732,6 +783,7 @@ function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
               onClick={() => reset.open({scope: 'all'})} />
           </HStack>
           {reset.feedback}
+          {remove.feedback}
           <HStack hAlign="between" gap={2}>
             {['전체', '진행 중', '제출 완료'].map((label, i) => (
               <VStack key={label} gap={1} style={{flex: 1}}>
@@ -758,6 +810,7 @@ function Dashboard({password, onExit}: {password: string; onExit: () => void}) {
                   <Text size="sm">{row.count}/20</Text>
                   <StatusChip kind={row.completed ? 'done' : 'waiting'} label={row.stage} />
                   <Button label="초기화" variant="outline" size="sm" onClick={() => reset.open({scope: 'one', rid: row.rid, attempt: row.attempt})} />
+                  <Button label="삭제" variant="destructive" size="sm" onClick={() => remove.open(row.rid)} />
                 </HStack>
               </HStack>
             ))}

@@ -56,5 +56,9 @@ export function createRedisBackend(): SessionBackend {
       if (count === 1) await redis.expire(key, 120);
       return count <= limit;
     },
+    async remove(sid) {
+      await redis.del(KEYS.session(sid), KEYS.meta(sid));
+      await redis.zrem(KEYS.index, sid);
+    },
   };
 }

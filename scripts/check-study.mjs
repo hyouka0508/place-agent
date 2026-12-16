@@ -231,7 +231,19 @@ try {
   // 다시 시작한 응답자의 새 답은 정상으로 모입니다.
   assert.equal((await logs.postLog(backend, store, {sid, attempt: 3, answers: {V4_CONNECT_1: '4'}}, now)).status, 200);
   assert.equal(JSON.parse((await preview(auth.password)).body).rows.length, 1);
-  console.log('✓ 관리자 권한, 자세한 기기 이름, 개별 초기화와 전체 초기화의 설문 결과 삭제, 미리보기 및 통합 CSV 검사 통과');
+  // 삭제(2026-12-16 재원 님 요청)는 참여자를 목록, 방, 모든 시도의 설문 기록에서 아예 지웁니다. 다른 참여자는 남습니다.
+  const del = (input, password = auth.password) => logs.deleteParticipant(backend, store, input, password, auth);
+  assert.equal((await del({rid: row.rid}, 'wrong')).status, 401);
+  assert.equal((await del({rid: 'x'})).status, 400);
+  assert.deepEqual((await del({rid: row.rid})).body, {deleted: 1});
+  assert.equal(await backend.room(sid).read(), null);
+  assert.ok(!(await backend.listMeta()).some(meta => meta.sid === sid));
+  assert.ok(!store.keys().some(key => key.includes(sid)), '삭제 뒤 설문 기록 키가 남으면 안 돼요');
+  assert.ok(!backend.dump().has('pa:v2:meta:' + sid));
+  assert.deepEqual(JSON.parse((await preview(auth.password)).body).rows, []);
+  assert.ok((await backend.room(second.body.sid).read()) !== null);
+  assert.equal((await del({rid: row.rid})).status, 404);
+  console.log('✓ 관리자 권한, 자세한 기기 이름, 개별 초기화와 전체 초기화의 설문 결과 삭제, 참여자 삭제, 미리보기 및 통합 CSV 검사 통과');
 
   // 실제 저장소 코드(createRedisLogStore)를 Upstash REST 흉내 위에서 돌립니다.
   // automaticDeserialization: false인 클라이언트는 HGETALL을 [필드, 값, …] 배열로 돌려주므로, 이를 객체로 읽는지 봅니다(진행자 '제출 완료' 버그).

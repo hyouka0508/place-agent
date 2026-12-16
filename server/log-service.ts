@@ -506,6 +506,31 @@ export async function resetParticipants(
   return {status: 200, body: {reset, failed, cleared}};
 }
 
+const deleteSchema = z.object({rid: z.string().regex(/^R[0-9]{3,}$/)}).strict();
+
+/**
+ * 참여자 한 명을 아예 지웁니다(2026-12-16 재원 님 요청, 초기화 옆 '삭제').
+ * 모든 시도의 설문 답·화면 기록·서버 기록을 지운 뒤 방과 요약, 참여 현황 목록 자리까지 지웁니다.
+ * 지운 참여자는 현황·미리보기·CSV에 남지 않고, 같은 주소로 들어오면 처음 주소로 다시 들어오라는 안내를 봅니다.
+ */
+export async function deleteParticipant(
+  backend: SessionBackend, store: LogStore, input: unknown, password: string | null | undefined, auth: AdminAuth,
+): Promise<ServiceResponse> {
+  const denied = checkAdmin(auth, password);
+  if (denied) return denied;
+  const parsed = deleteSchema.safeParse(input);
+  if (!parsed.success) return {status: 400, body: {error: '삭제할 참여자를 확인해 주세요.'}};
+  const metas = (await backend.listMeta()).filter(meta => ridLabel(meta.rid) === parsed.data.rid);
+  if (!metas.length) return {status: 404, body: {error: '이미 지워졌거나 찾을 수 없는 참여자예요. 현황을 다시 확인해 주세요.'}};
+  for (const {sid} of metas) {
+    const raw = await backend.room(sid).read();
+    const last = raw ? ((JSON.parse(raw) as Room).session?.attempt ?? 1) : 1;
+    for (let attempt = 1; attempt <= last; attempt += 1) await store.clearAttempt(sid, attempt);
+    await backend.remove(sid);
+  }
+  return {status: 200, body: {deleted: metas.length}};
+}
+
 type Attempt = {meta: SessionMeta; room: Room; attempt: number; answers: Record<string, string>; events: MergedEvent[]; rid: string; attemptId: string};
 
 async function collect(backend: SessionBackend, store: LogStore, only?: string): Promise<Attempt[]> {
