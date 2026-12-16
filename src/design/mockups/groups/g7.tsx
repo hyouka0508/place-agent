@@ -5,8 +5,9 @@
  */
 import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
-import {AgentProgressLine, AgentSays, Btn, ChatFrame, Chip, Col, Hairline, MockCard, Photo, RankDot, Row, T, Tag, TextBtn} from '../_shared/parts';
+import {AgentProgressLine, AgentSays, Btn, Chip, Col, Hairline, MockCard, Photo, RankDot, Row, T, Tag, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
+import {Chat, Turn} from './_polish';
 import {CANDIDATES, LONG_NAME, PIN_XY, type Candidate} from './places/data';
 import {photo} from '../_fixtures/data';
 import {PlacesMap} from './places/map';
@@ -16,7 +17,7 @@ const top3 = CANDIDATES.slice(0, 3);
 const [YU, DASEON, GATSU, MITABLE] = CANDIDATES;
 const PH = '더 조용한 곳처럼 말해도 돼요';
 const Frame = ({children, anchor, overlay}: {children: ReactNode; anchor?: 'top' | 'bottom'; overlay?: ReactNode}) => (
-  <ChatFrame title="토요일 모임" placeholder={PH} anchor={anchor} overlay={overlay}>{children}</ChatFrame>
+  <Chat placeholder={PH} anchor={anchor} overlay={overlay}><Turn>{children}</Turn></Chat>
 );
 
 /* ================= A: 지금 틀 다듬기 ================= */

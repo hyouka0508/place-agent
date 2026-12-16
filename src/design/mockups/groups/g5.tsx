@@ -5,8 +5,9 @@
  */
 import type {ReactNode} from 'react';
 import {AppIcon} from '../../index';
-import {AgentProgressLine, AgentSays, B, Btn, ChatFrame, Col, Hairline, InfoRow, MockCard, Row, T, Tag, TextBtn} from '../_shared/parts';
+import {AgentProgressLine, AgentSays, B, Btn, Col, Hairline, InfoRow, MockCard, Row, T, Tag, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
+import {Chat, Turn} from './_polish';
 import {EASY_HUB, GANGNAM, GYODAE, SADANG, diffLine, josa, type Hub, type Leg} from './places/data';
 import {PlacesMap, type MapHub} from './places/map';
 import {FailedPerson, PersonTime, PressRow, Skel, WaitingPerson} from './places/ui';
@@ -16,7 +17,7 @@ const people = (n: number) => (n === 3 ? '세 분' : n === 2 ? '두 분' : `${n}
 const transferTag = (h: Hub) => (h.transfers ? `환승 최대 ${h.transfers}회` : '환승 없이');
 const byFar = (legs: Leg[]) => [...legs].sort((a, b) => b.minutes - a.minutes);
 const toHub = (h: Hub) => `${h.name}${josa(h.name, '으로', '로')} 정하기`;
-const Frame = ({children, placeholder = '다른 지역이 좋으면 말해 주세요'}: {children: ReactNode; placeholder?: string}) => <ChatFrame title="토요일 모임" placeholder={placeholder}>{children}</ChatFrame>;
+const Frame = ({children, placeholder = '다른 지역이 좋으면 말해 주세요'}: {children: ReactNode; placeholder?: string}) => <Chat placeholder={placeholder}><Turn>{children}</Turn></Chat>;
 
 /** 두 버튼을 반반으로(지금 ButtonRow). */
 const Pair = ({left, right}: {left: ReactNode; right: ReactNode}) => (
