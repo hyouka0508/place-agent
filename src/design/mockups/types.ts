@@ -27,6 +27,8 @@ export type Group = {
   why: string;
   /** 지금 화면 사진 파일 이름(now/ 폴더, 확장자 없이). */
   now: string[];
+  /** 지금 사진에 붙일 설명(사진이 화면을 다 보여 주지 못할 때). */
+  nowNote?: string;
   variants: Variant[];
   /** 법무·운영에서 먼저 볼 것(있을 때만). */
   caution?: string;

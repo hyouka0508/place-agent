@@ -73,7 +73,7 @@ function GroupPage({group}: {group: Group}) {
             <Phone wide={group.wide}>
               {nowSrc(group.now[0]) ? <img src={nowSrc(group.now[0])} alt={`${group.title} 지금 화면`} /> : <p style={{padding: 16}}>지금 화면 사진이 없어요.</p>}
             </Phone>
-            <div className="mk-caption"><b>지금</b> 개발 서버에서 찍은 실제 앱</div>
+            <div className="mk-caption"><b>지금</b> {group.nowNote ?? '개발 서버에서 찍은 실제 앱'}</div>
           </div>
           {group.variants.map((v) => (
             <div className="mk-col" key={v.key}>
@@ -108,6 +108,14 @@ function GroupPage({group}: {group: Group}) {
     </>
   );
 }
+
+/** 찍기 스크립트(scripts/capture-mockups.mjs)가 읽는 목록입니다. */
+declare global {
+  interface Window {
+    __MOCKUPS__?: {id: string; wide?: boolean; pick: VariantKey; variants: {key: VariantKey; states: string[]}[]}[];
+  }
+}
+window.__MOCKUPS__ = GROUPS.map((g) => ({id: g.id, wide: g.wide, pick: g.pick, variants: g.variants.map((v) => ({key: v.key, states: (v.states ?? []).map((s) => s.label)}))}));
 
 export function MockupGallery() {
   const [id, key, state] = useHash();

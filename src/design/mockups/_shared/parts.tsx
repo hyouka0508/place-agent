@@ -399,8 +399,8 @@ export function MapStandIn({points, height = 160, routes = true, label = '출발
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#mk-grid)" />
-        <path d="M-10 70% L110% 35%" stroke="#fff" strokeWidth="4" />
-        <path d="M30% -10 L55% 110%" stroke="#fff" strokeWidth="4" />
+        <line x1="0%" y1="70%" x2="100%" y2="35%" stroke="#fff" strokeWidth="4" />
+        <line x1="30%" y1="0%" x2="55%" y2="100%" stroke="#fff" strokeWidth="4" />
         {routes && hub && points.filter((p) => p.kind === 'origin').map((p) => (
           <line key={p.label} x1={`${p.x * 100}%`} y1={`${p.y * 100}%`} x2={`${hub.x * 100}%`} y2={`${hub.y * 100}%`} stroke="var(--pa-color-map-route)" strokeWidth="1.5" strokeDasharray="4 4" />
         ))}
