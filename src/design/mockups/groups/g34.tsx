@@ -177,7 +177,7 @@ const resetOne = <ConfirmDialog title={`${R5.rid} · ${R5.attempt}차를 초기�
 
 export const group: Group = {
   id: 'g34',
-  title: 'G34 진행자 휴대폰 화면(G13 다시 그림)',
+  title: '진행자 휴대폰 화면',
   pick: 'B',
   why: '진행자는 참여자 옆에서 휴대폰을 힐끗 봐요. B는 "지금 무엇을 하는 중인지"를 26 글씨 한 줄로 먼저 보여 주고, 여섯 설문 단계를 체크 목록으로 이어 붙여 한 번 훑으면 끝나요. 다음 사람을 받는 버튼은 엄지 자리에 고정해요.',
   now: ['g34-password'],

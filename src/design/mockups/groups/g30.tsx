@@ -160,7 +160,7 @@ function ChatC(o: Opts & {values?: number[]; isDone?: boolean; after?: boolean})
 
 export const group: Group = {
   id: 'g30',
-  title: 'G30 중간 설문 패널(G12 다시 그림)',
+  title: '중간 설문 패널',
   pick: 'A',
   why: '오늘 실제 조사가 돌고 있어요. A는 척도 방향(가로 1→5)과 버튼 흐름이 지금과 같아 앞뒤 응답을 그대로 비교할 수 있으면서, 칸·글자·버튼·실패 안내의 거친 부분은 모두 고쳐요. C는 다음 회차에 시험해 볼 만한 과감한 안이에요.',
   now: ['g30-connect', 'g30-remind-last', 'g30-folded'],

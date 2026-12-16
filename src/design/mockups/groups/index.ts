@@ -9,10 +9,13 @@ import type {Group} from '../types';
 const files = import.meta.glob<Group>('./g*.tsx', {eager: true, import: 'group'});
 
 /** 사용자가 실제로 만나는 순서. */
-const FLOW = ['g1', 'g20', 'g2', 'g3', 'g4', 'g21', 'g6', 'g5', 'g7', 'g14', 'g8', 'g9', 'g10', 'g11', 'g12', 'g13'];
+const FLOW = ['g1', 'g20', 'g2', 'g3', 'g4', 'g21', 'g6', 'g5', 'g7', 'g14', 'g8', 'g9', 'g10', 'g11', 'g30', 'g31', 'g32', 'g33', 'g34'];
+
+/** 다시 그린 묶음으로 바뀐 옛 묶음. 파일은 기록으로 두고 목록에서만 뺍니다(g12 → g30~g32, g13 → g33·g34). */
+const REPLACED = new Set(['g12', 'g13']);
 const rank = (id: string) => {
   const i = FLOW.indexOf(id);
   return i === -1 ? FLOW.length + Number(id.slice(1)) : i;
 };
 
-export const GROUPS: Group[] = Object.values(files).sort((a, b) => rank(a.id) - rank(b.id));
+export const GROUPS: Group[] = Object.values(files).filter((g) => !REPLACED.has(g.id)).sort((a, b) => rank(a.id) - rank(b.id));
