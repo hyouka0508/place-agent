@@ -517,7 +517,7 @@ export function SheetFrame({title, children, height = '62%', footer, closeLabel 
   return (
     <>
       <div aria-hidden style={{position: 'absolute', inset: 0, background: 'rgba(0,0,0,.32)', zIndex: 4}} />
-      <div role="dialog" aria-label={title} style={{position: 'absolute', insetInline: 0, bottom: 0, height, zIndex: 5, borderRadius: '24px 24px 0 0', boxShadow: 'var(--pa-shadow-3)', display: 'flex', flexDirection: 'column', ...surface}}>
+      <div role="dialog" aria-label={title} style={{position: 'absolute', insetInline: 0, bottom: 0, height, zIndex: 5, borderRadius: '24px 24px 0 0', boxShadow: 'var(--pa-shadow-2)', display: 'flex', flexDirection: 'column', ...surface}}>
         <div aria-hidden style={{width: 36, height: 5, borderRadius: 5, backgroundColor: 'var(--pa-color-radio-border)', margin: '8px auto 0'}} />
         <Row style={{justifyContent: 'space-between', paddingInline: SP.gutter, paddingTop: SP.chips}}>
           <T role="title" weight="bold" as="h2">{title}</T>
