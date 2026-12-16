@@ -10,11 +10,11 @@ import cafeIcon from '../../../assets/services/cafe.webp';
 import payIcon from '../../../assets/services/pay.svg';
 import reservationIcon from '../../../assets/services/reservation.webp';
 import {AppIcon, type AppIconName} from '../../index';
-import {AgentProgressLine, AgentSays, Btn, Chip, Col, Hairline, MockCard, MySays, Row, SheetFrame, SP, StatusBand, T, Tag, TextBtn} from '../_shared/parts';
+import {AgentProgressLine, AgentSays, Btn, Chip, Col, Hairline, InfoRow, MockCard, MySays, Row, SheetFrame, SP, StatusBand, T, Tag, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
-import {Chat, Turn} from './_polish';
+import {Chat, LargeText, Turn} from './_polish';
 
-const PH = '출발지나 예산을 말해 주세요';
+const PH = '출발지나 원하는 조건을 말해 주세요';
 
 /* ---------- 데이터 ---------- */
 
@@ -55,8 +55,8 @@ function Logos({srcs}: {srcs: string[]}) {
   );
 }
 
-/** 자물쇠 16(icons.ts lock = SEED IconLock, 작은 크기는 채움). */
-const Lock = ({label}: {label?: string}) => <AppIcon name="lock" size="sm" tone="secondary" label={label} />;
+/** 자물쇠 16 선 모양(icons.ts lock = SEED IconLock). */
+const Lock = ({label}: {label?: string}) => <AppIcon name="lock" size="sm" tone="secondary" isFilled={false} label={label} />;
 
 /** iOS 모양 켜고 끄기(51×31, 누르는 영역 44). */
 function Switch({isOn, label}: {isOn: boolean; label: string}) {
@@ -64,20 +64,6 @@ function Switch({isOn, label}: {isOn: boolean; label: string}) {
     <span role="switch" aria-checked={isOn} aria-label={label} className="mk-hit-self" style={{display: 'inline-block', width: 51, height: 31, borderRadius: 'var(--pa-radius-full)', flexShrink: 0, backgroundColor: isOn ? 'var(--color-accent)' : 'var(--color-background-muted)', boxShadow: isOn ? undefined : 'inset 0 0 0 1px var(--color-border)'}}>
       <span style={{position: 'absolute', top: 2, left: isOn ? 22 : 2, width: 27, height: 27, borderRadius: 27, backgroundColor: '#fff', boxShadow: 'var(--pa-shadow-1)'}} />
     </span>
-  );
-}
-
-/** 회색 기록 상자(라벨·값). 보낸 값을 대화 속 기록으로 남깁니다. */
-function RecordBox({rows}: {rows: {label: string; value: ReactNode}[]}) {
-  return (
-    <Col gap="chips" style={{padding: SP.gutter, borderRadius: 'var(--pa-radius-notice)', backgroundColor: 'var(--color-background-muted)'}}>
-      {rows.map((r) => (
-        <Row key={r.label} gap="component" align="flex-start">
-          <span style={{width: 84, flexShrink: 0}}><T role="body" tone="secondary">{r.label}</T></span>
-          <span style={{flex: 1, minWidth: 0}}><T role="body" isMultiline>{r.value}</T></span>
-        </Row>
-      ))}
-    </Col>
   );
 }
 
@@ -305,7 +291,7 @@ function FieldC({label, children, note}: {label: string; children: ReactNode; no
 function ShareRow({hidden}: {hidden: number}) {
   return (
     <div role="button" style={{display: 'flex', alignItems: 'center', gap: SP.chips, minHeight: 'var(--pa-touch-target)', paddingInline: SP.component, borderRadius: 'var(--pa-radius-notice)', backgroundColor: 'var(--color-background-muted)'}}>
-      <AppIcon name="people" size="sm" tone="secondary" />
+      <AppIcon name="people" size="md" tone="secondary" isFilled={false} />
       <T role="body" style={{flex: 1}}>친구에게 알려 줄 것</T>
       <T role="body" tone="secondary">{hidden ? `${5 - hidden}개 · 나만 ${hidden}개` : '5개 모두'}</T>
       <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
@@ -313,17 +299,24 @@ function ShareRow({hidden}: {hidden: number}) {
   );
 }
 
-function FormC({picked, other, manual}: {picked?: boolean; other?: boolean; manual?: boolean}) {
+function FormC({picked, other, manual, sending, failed, otherStation, budget = '2만~3만 원'}: {picked?: boolean; other?: boolean; manual?: boolean; sending?: boolean; failed?: boolean; otherStation?: boolean; budget?: string}) {
   return (
     <MockCard>
       <Col gap="block">
+        {failed && <StatusBand hasRule={false} icon="error" result="조건을 보내지 못했어요" guide="고른 값은 그대로예요. 다시 보내 주세요." />}
         <T role="article" isMultiline as="p">
           {manual ? '세 가지만 알려 주시면 보낼 수 있어요. 나머지는 건너뛰어도 괜찮아요.' : '기록에서 찾은 조건이 맞는지 골라 주세요. 출발지만 새로 알려 주시면 돼요.'}
         </T>
         <FieldC label="출발지">
           {['잠실역', '홍대입구역', '신림역'].map((o) => <Chip key={o} label={o} isSelected={picked && o === '잠실역'} />)}
-          <Chip label="다른 역" isDashed />
+          <Chip label="다른 역" isDashed={!otherStation} isSelected={otherStation} />
         </FieldC>
+        {otherStation && (
+          <div role="textbox" aria-label="출발할 역 이름" style={{display: 'flex', alignItems: 'center', gap: SP.chips, height: 48, paddingInline: SP.component, borderRadius: 'var(--pa-radius-notice)', backgroundColor: 'var(--color-background-muted)'}}>
+            <AppIcon name="search" size="md" tone="secondary" isFilled={false} />
+            <T role="body" tone="secondary">역 이름을 입력해 주세요</T>
+          </div>
+        )}
         {manual ? (
           <>
             <FieldC label="이동 수단">{C.transport.options.map((o) => <Chip key={o} label={o} />)}</FieldC>
@@ -334,9 +327,9 @@ function FormC({picked, other, manual}: {picked?: boolean; other?: boolean; manu
             <FieldC label="이동 수단"><Chip label="대중교통이 맞아요" isSelected /><Chip label="자동차예요" /></FieldC>
             <FieldC
               label="1인 예산"
-              note={other ? undefined : <Row gap="text"><Logos srcs={C.budget.logos} /><T role="caption" tone="secondary">예약 3번 · 네이버페이 결제에서 찾았어요</T></Row>}
+              note={other || budget !== '2만~3만 원' ? undefined : <Row gap="text"><Logos srcs={C.budget.logos} /><T role="caption" tone="secondary">예약 3번 · 네이버페이 결제에서 찾았어요</T></Row>}
             >
-              <Chip label="2만~3만 원이 맞아요" isSelected={!other} />
+              <Chip label={`${budget}이 맞아요`} isSelected={!other} />
               <Chip label="다르게 할래요" isSelected={other} />
             </FieldC>
             {other && (
@@ -349,27 +342,35 @@ function FormC({picked, other, manual}: {picked?: boolean; other?: boolean; manu
           </>
         )}
         {!manual && <ShareRow hidden={3} />}
-        <Btn label="조건 보내기" isDisabled={!picked} />
+        <Btn label={failed ? '다시 보내기' : '조건 보내기'} isDisabled={!picked || sending} />
       </Col>
     </MockCard>
   );
 }
 
-const SENT_ROWS = [
+/** 나만 보기 값: 값 뒤에 자물쇠 16. */
+const Private = ({children}: {children: ReactNode}) => <span style={{display: 'inline-flex', alignItems: 'center', gap: SP.text}}>{children}<Lock label="나만 보기" /></span>;
+
+type SentRow = {label: string; value: ReactNode};
+const SENT_ROWS: SentRow[] = [
   {label: '출발지', value: '잠실역'},
   {label: '이동 수단', value: '대중교통'},
   {label: '1인 예산', value: '2만~3만 원'},
   {label: '먹고 싶은 것', value: '한식·고기'},
-  {label: '빼고 싶은 것', value: <Row gap="text">시끄러운 곳<Lock label="나만 보기" /></Row>},
+  {label: '빼고 싶은 것', value: <Private>시끄러운 곳</Private>},
 ];
 
-/** C 보낸 뒤: 질문 한 줄 + 회색 기록 줄만 남습니다. */
-function SubmittedC() {
+/** C 보낸 뒤: G4 '보낸 뒤 정보 줄'과 같은 모양(체크 16 + 굵은 한 줄 + 고치기, 아래 InfoRow). */
+function SubmittedC({rows = SENT_ROWS, title = '조건을 보냈어요'}: {rows?: SentRow[]; title?: string}) {
   return (
     <MockCard>
       <Col gap="component">
-        <T role="article" isMultiline as="p">기록에서 찾은 조건이 맞는지 골라 주세요. 출발지만 새로 알려 주시면 돼요.</T>
-        <RecordBox rows={SENT_ROWS} />
+        <Row gap="chips">
+          <AppIcon name="checkCircle" size="md" tone="positive" isFilled />
+          <T role="label" weight="bold" style={{flex: 1}}>{title}</T>
+          <TextBtn label="고치기" tone="secondary" center={false} />
+        </Row>
+        <Col gap="chips">{rows.map((r) => <InfoRow key={r.label} label={r.label} value={r.value} />)}</Col>
       </Col>
     </MockCard>
   );
@@ -448,7 +449,17 @@ export const group: Group = {
       render: () => <Chat placeholder={PH}><Turn><FormC /></Turn></Chat>,
       states: [
         {label: '출발지 고름 → 보내기 켜짐', render: () => <Chat placeholder={PH}><Turn><FormC picked /></Turn></Chat>},
+        {label: '"다른 역"을 누름', render: () => <Chat placeholder={PH}><Turn><FormC otherStation /></Turn></Chat>},
         {label: '"다르게 할래요"를 누름', render: () => <Chat placeholder={PH}><Turn><FormC picked other /></Turn></Chat>},
+        {
+          label: '보내기 전에 말로 바꿈',
+          render: () => (
+            <Chat placeholder={PH}>
+              <Turn><MySays>예산은 3만 원 넘어도 괜찮아</MySays></Turn>
+              <Turn><AgentSays>조건 카드의 예산을 말씀하신 대로 바꿨어요. 맞는지 확인하고 조건 보내기를 눌러 주세요.</AgentSays><FormC picked budget="3만~5만 원" /></Turn>
+            </Chat>
+          ),
+        },
         {label: '친구에게 알려 줄 것(시트)', render: () => <Chat placeholder={PH} overlay={<ShareSheetC />}><Turn><FormC picked /></Turn></Chat>},
         {label: '보낸 뒤(예산·먹고 싶은 것을 켠 경우)', render: () => <Chat placeholder={PH}>{intro}<Turn>{agent}<SubmittedC /></Turn>{after}</Chat>},
         {
@@ -457,7 +468,7 @@ export const group: Group = {
             <Chat placeholder={PH}>
               <Turn><SubmittedC /></Turn>
               <Turn><MySays>예산은 3만 원 넘어도 괜찮아</MySays></Turn>
-              <Turn><AgentSays>예산을 1인 3만~5만 원으로 바꿨어요. 민지·서연 님에게도 바뀐 값이 보여요.</AgentSays><RecordBox rows={[{label: '1인 예산', value: '2만~3만 원 → 3만~5만 원'}]} /></Turn>
+              <Turn><SubmittedC title="예산을 바꿨어요" rows={[{label: '1인 예산', value: '3만~5만 원'}]} /><AgentSays>예산을 1인 3만~5만 원으로 바꿨어요. 다른 조건은 그대로예요.</AgentSays></Turn>
             </Chat>
           ),
         },
@@ -477,35 +488,48 @@ export const group: Group = {
         {label: '기록 확인 중', render: () => <Chat placeholder={PH}>{intro}<Turn>{agent}<Loading /></Turn></Chat>},
         {label: '기록을 못 가져옴', render: () => <Chat placeholder={PH}><Turn>{agent}<Failed /></Turn></Chat>},
         {label: '연결 없이 직접 입력', render: () => <Chat placeholder={PH}><Turn>{agent}<FormC manual /></Turn></Chat>},
-        {label: '값이 길 때', render: () => <Chat placeholder={PH}><Turn><MockCard><Col gap="component"><T role="article" isMultiline as="p">기록에서 찾은 조건이 맞는지 골라 주세요. 출발지만 새로 알려 주시면 돼요.</T><RecordBox rows={[{label: '출발지', value: LONG.start.value}, ...SENT_ROWS.slice(1, 3), {label: '먹고 싶은 것', value: '한식·고기·국물·면·중식·술자리'}, SENT_ROWS[4]]} /></Col></MockCard></Turn>{after}</Chat>},
+        {label: '값이 길 때', render: () => <Chat placeholder={PH}><Turn><SubmittedC rows={[{label: '출발지', value: LONG.start.value}, ...SENT_ROWS.slice(1, 3), {label: '먹고 싶은 것', value: '한식·고기·국물·면·중식·술자리'}, {label: '빼고 싶은 것', value: <Private>시끄러운 곳, 매운 음식, 주차 불가</Private>}]} /></Turn>{after}</Chat>},
+        {label: '보내는 중', render: () => <Chat placeholder={PH}><Turn><FormC picked sending /><AgentProgressLine text="조건을 보내고 있어요" /></Turn></Chat>},
+        {label: '보내지 못함', render: () => <Chat placeholder={PH}><Turn><FormC picked failed /></Turn></Chat>},
+        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: SP.gutter}}><SubmittedC /></div></LargeText>},
       ],
     },
   ],
   details: [
-    '구조: 고정 카드(제목·설명 3문장·5줄·펼침) → 대화 속 입력 폼(질문 한 줄 + 라벨 + 칩 + 보내기). 보내면 같은 자리가 회색 기록 상자로 접혀요(버드 29·30 참고)',
-    '기록으로 채운 값: 줄을 펼쳐 칩 2~10개 중 다시 고르기 → "대중교통이 맞아요 / 자동차예요", "2만~3만 원이 맞아요 / 다르게 할래요" 두 칩으로 확인만. "다르게 할래요"를 누를 때만 나머지 칩이 왼쪽 선(2px --color-border) 안에 펼쳐져요',
-    '설명 3문장(아이콘 출처·눌러서 수정·나만 보기) → 질문 한 줄 "기록에서 찾은 조건이 맞는지 골라 주세요. 출발지만 새로 알려 주시면 돼요."(article 16/24). 같은 설명이 말과 카드에 두 번 나오던 것을 없앴어요',
-    '라벨: 줄 왼쪽 body 14 → 칩 위 caption 13/18 bold secondary("출발지", "1인 예산"). 예산 칩은 라벨이 "1인"을 말해 "2만~3만 원"만',
+    '구조(지금 → C): 고정 카드(제목·설명 3문장·5줄·펼침) → 대화 속 입력 폼(질문 한 줄 + 라벨 + 칩 + 보내기). 보내면 같은 자리가 G4 "보낸 뒤 정보 줄"과 같은 모양으로 접혀요',
+    '기록으로 채운 값: 줄을 펼쳐 칩 2~10개 중 다시 고르기 → "대중교통이 맞아요 / 자동차예요", "2만~3만 원이 맞아요 / 다르게 할래요" 두 칩으로 확인만. "다르게 할래요"를 누를 때만 나머지 칩이 왼쪽 선(2px) 안에 펼쳐져요',
+    '설명 3문장(아이콘 출처·눌러서 수정·나만 보기) → 질문 한 줄 "기록에서 찾은 조건이 맞는지 골라 주세요. 출발지만 새로 알려 주시면 돼요."(article 16/24). 말과 카드에 같은 설명이 두 번 나오지 않아요',
+    '라벨: 줄 왼쪽 body 14 → 칩 위 caption 13/18 굵게 secondary("출발지", "1인 예산"). 예산 칩은 라벨이 "1인"을 말해 "2만~3만 원"만',
     '출처: 줄 끝 서비스 아이콘 14 최대 3개 → 칩 아래 caption 한 줄 + 로고 16 최대 2개 겹침("예약 3번 · 네이버페이 결제에서 찾았어요")',
-    '나만 보기: 줄마다 "이 조건은 나만 보기" 버튼 → 회색 줄 "친구에게 알려 줄 것 · 2개 · 나만 3개"(높이 44, 모서리 12) 하나 → 시트에서 켜고 끄기(51×31). 처음엔 예산·먹고 싶은 것·빼고 싶은 것 모두 꺼짐, 출발지·이동 수단만 늘 보여요(12월 16일 결정). 시트 맨 아래 "결제·예약 내역, 블로그·카페 글, 정확한 위치는 누구에게도 보내지 않아요"(버드 27 참고)',
-    '나만 보기 표시: EyeOff 아이콘 → 자물쇠(AppIcon lock) 16 secondary + 읽어 주는 이름 "나만 보기"',
-    '보내기: "공개 조건 보내기"/"<빠진 것> 선택하기" → "조건 보내기" 하나. 빠진 게 있으면 비활성(버드 29처럼), 무엇이 빠졌는지는 질문 문장이 말해요',
-    '보낸 뒤: 같은 카드가 그대로 남음 → 회색 기록 상자(안쪽 16, 모서리 12 --pa-radius-notice, 라벨 칸 84, 줄 간격 8) + 에이전트 말 "민지·서연 님 조건이 오면 만날 지역부터 골라 드릴게요." 완료 토스트는 기록 상자와 같은 말이라 넣지 않았어요',
-    '말로 바꿈: 카드 위 문단 "조건 카드의 …을 말씀하신 대로 바꿨어요" → 한 줄 "예산을 1인 3만~5만 원으로 바꿨어요. 민지·서연 님에게도 바뀐 값이 보여요." + 기록 줄 "2만~3만 원 → 3만~5만 원"',
+    '출발지 "다른 역": 점선 칩을 누르면 칩이 선택되고 아래에 입력칸(높이 48, 모서리 12, 회색 면, 돋보기 20 + "역 이름을 입력해 주세요")이 열려요',
+    '친구에게 알려 줄 것: 줄마다 "이 조건은 나만 보기" 버튼 → 회색 줄 하나(사람 아이콘 20 + "친구에게 알려 줄 것" + "2개 · 나만 3개", 높이 44, 모서리 12) → 시트에서 켜고 끄기(51×31). 처음엔 예산·먹고 싶은 것·빼고 싶은 것 모두 꺼짐, 출발지·이동 수단만 늘 보여요(12월 16일 재원 님 결정). 시트 맨 아래 "결제·예약 내역, 블로그·카페 글, 정확한 위치는 누구에게도 보내지 않아요"',
+    '나만 보기 표시: EyeOff 아이콘 → 자물쇠 16 선 모양(AppIcon lock) + 읽어 주는 이름 "나만 보기"',
+    '보내기: "공개 조건 보내기"/"<빠진 것> 선택하기" → "조건 보내기" 하나(카드 안이라 md). 빠진 게 있으면 비활성, 무엇이 빠졌는지는 질문 문장이 말해요',
+    '보낸 뒤: 같은 카드가 그대로 남음 → G4 보낸 뒤 줄과 같은 모양: 체크 20(초록, 채움) + "조건을 보냈어요"(label 16 굵게) + "고치기"(글 버튼) 아래 값 줄 다섯 개(InfoRow, 이름 왼쪽·값 오른쪽 굵게, 줄 사이 8). 나만 보기 값 뒤에 자물쇠 16',
+    '보내기 전에 말로 바꿈(새로): 그린이 말 "…맞는지 확인하고 공개 조건 보내기를 눌러 주세요" → "…맞는지 확인하고 조건 보내기를 눌러 주세요"(버튼 이름만 바꿈, 12월 16일 문구 결정). 카드의 예산 칩이 "3만~5만 원이 맞아요"로 바뀌고 출처 줄은 숨겨요',
+    '말로 바꿈: 카드 위 문단 "조건 카드의 …을 말씀하신 대로 바꿨어요" → 같은 보낸 뒤 줄("예산을 바꿨어요" + 1인 예산 3만~5만 원) + 말 한 줄 "예산을 1인 3만~5만 원으로 바꿨어요. 다른 조건은 그대로예요."(G4와 같은 말투)',
     '조건이 아닌 말: 3문장 안내(조건 다섯 개 나열 + 예시 따옴표) → "지금은 내 조건만 바꿀 수 있어요. 이렇게 말해 보세요." + 예시 칩 3개',
-    '기록 확인 중: 서비스마다 말 한 줄씩 쌓기 → 진행 줄 하나를 고쳐 쓰기(AgentProgressLine) + 값 자리 회색 막대(높이 14, 모서리 7)',
-    '실패: 안내 없음 → "네이버 기록을 가져오지 못했어요 / 조건은 비어 있는 그대로예요. 다시 불러오거나 아래에서 직접 골라 주세요." + "기록 다시 불러오기"(secondary, refresh 16) + 직접 고르는 질문',
-    '이동 수단 값 "지하철·버스"(1차 시안) → 앱 값 그대로 "대중교통"',
-    '간격: 카드 안 묶음 사이 20(--pa-space-block), 라벨과 칩 8(--pa-space-between-chips), 칩 사이 8, 말과 카드 12(G4 Turn)',
-    '말 두 문장("토요일 저녁 7시…" + "연결한 기록으로…") → 에이전트 한 문장 + 카드 안 질문 한 줄',
+    '보내는 중(새로): 보내기 버튼 비활성 + 카드 아래 진행 줄 "조건을 보내고 있어요". 보내지 못함(새로): 카드 맨 위 띠 "조건을 보내지 못했어요 / 고른 값은 그대로예요. 다시 보내 주세요." + 버튼 "다시 보내기"',
+    '기록 확인 중: 서비스마다 말 한 줄씩 쌓기 → 진행 줄 하나를 고쳐 쓰기(AgentProgressLine) + 값 자리 회색 막대',
+    '기록 실패: 안내 없음 → "네이버 기록을 가져오지 못했어요 / 조건은 비어 있는 그대로예요. 다시 불러오거나 아래에서 직접 골라 주세요." + "기록 다시 불러오기"(secondary) + 직접 고르는 칩',
+    '이동 수단 값은 앱 값 그대로 "대중교통"',
+    '간격(정한 것 13): 카드 안 여백 16, 묶음 사이 20, 라벨과 칩 8, 칩 사이 8, 같은 사람의 말과 카드 12. 아이콘은 caption 옆 16, body·값 줄 옆 20',
+    '200% 글자(새로): 보낸 뒤 줄이 넘침 없이 두 줄로 내려가요(320·375·402·430 점검 지적 0)',
+    '움직임(정한 것 15, motion.tsx 값만): 카드는 에이전트 말과 같이 아래에서 10px 올라오며 나타나요(chatMotion 그대로). 칩 누름 → Press button 0.97, 고름은 바탕·선 색 150ms(quick)',
+    '움직임: "다르게 할래요"·"다른 역"을 누르면 나머지 칩·입력칸이 Expand(높이 250, 글 50ms 늦게 200), 다시 누르면 200으로 접힘. 기록에서 찾은 출처 줄은 같은 Expand로 접혀요',
+    '움직임: "친구에게 알려 줄 것" 줄 → Press card 0.985 → MotionSheet(아래에서 300 expressive, 닫힘 200 exit, 끌어서 닫기). 켜고 끄기는 손잡이 위치·바탕 150ms, "2개 · 나만 3개"는 Swap(위로 200)',
+    '움직임: "조건 보내기" → Press button 0.97 → 보내는 동안 버튼 40%로 흐려지고 다시 못 눌러요. 300ms 안에 끝나면 진행 줄이 안 보이고(useWaitStage), 넘으면 "조건을 보내고 있어요" + Dots',
+    '움직임: 보낸 뒤 폼이 보낸 뒤 줄로 겹쳐 바뀜(200, 같은 자리 상태 바뀜), 체크 20은 CheckPop(positive, 0.6배에서 bounce 0.2). 실패 띠와 "다시 보내기"는 150ms로 나타나요',
+    '움직임: 말로 바꾸면 내 말풍선 pop → 새 "예산을 바꿨어요" 줄이 에이전트 말과 같이 올라오고 체크 CheckPop. "고치기" 글 버튼 → Press button 0.97. 기록 확인 중 회색 막대는 기다림 동안만 반짝이고, 움직임 줄이기에서는 멈춰요',
   ],
   remaining: [
-    'C의 칩 문구("대중교통이 맞아요")는 chatButtons.ts와 server/agent-prompt.ts의 조건 단계 버튼·안내를 같이 바꿔야 실제 화면이 바뀌어요',
-    '켜고 끄기(Switch) 부품이 공통 부품에 없어 이 파일에 51×31로 그렸어요. 설정 화면에서도 쓰면 _shared로 옮기는 게 좋아요',
-    '"친구에게 알려 줄 것"의 처음 값은 모두 끔으로 정했어요(12월 16일). 지금 앱은 모두 공개가 기본이라 ConditionChat의 기본값과 서버의 공개 조건 처리를 같이 바꿔야 해요',
-    '출발지 칩은 HOST_ORIGINS 여섯 곳 중 넷만 보여요. "다른 역"을 누르면 열릴 입력칸(높이 48, 회색 채움)은 이번에 그리지 않았어요',
-    '금액은 "2만~3만 원"으로 쓰기로 정했어요(12월 16일). 앱 BUDGET_OPTIONS 값("2~3만원")과 서버 문구, decisions.md도 같이 바꿔야 해요',
+    '문구 결정(12월 16일, 모두 추천대로): 보내기 버튼 "조건 보내기", 기록 값 확인 칩 "대중교통이 맞아요", 입력창 "출발지나 원하는 조건을 말해 주세요"(지금 앱 글). 앱에 반영하려면 ConditionChat.tsx 버튼(273줄)과 그린이 말(139줄 "공개 조건 보내기를 눌러 주세요"), server/agent-prompt.ts의 BUTTON.sendConditions와 조건 단계 안내(384줄, "나만 보기" 버튼 대신 "친구에게 알려 줄 것")를 같이 바꿔야 해요',
+    '"친구에게 알려 줄 것"의 처음 값은 모두 끔(12월 16일 결정). 지금 앱은 모두 공개가 기본이라 ConditionChat의 기본값과 서버의 공개 조건 처리를 같이 바꿔야 해요',
+    '"보낸 뒤" 상태는 재원 님이 예산·먹고 싶은 것을 켠 경우예요(G6에서 재원 님 예산·음식이 표에 보이는 흐름과 맞춤). 모두 꺼 둔 채 보내면 세 줄에 자물쇠가 붙어요',
+    '금액은 "2만~3만 원"(12월 16일 결정). 앱 BUDGET_OPTIONS 값("2~3만원")과 서버 문구를 같이 바꿔야 해요',
+    '입력창 자리 글은 앱 글 "출발지나 원하는 조건을 말해 주세요"로 정했어요. G4 시안은 아직 "출발지나 예산을 말해 주세요"라 통합 때 같이 맞춰야 해요',
+    '켜고 끄기(Switch)는 이 파일에만 있어요. 다른 묶음에서도 쓰면 _shared로 옮겨요(통합 담당과 정함)',
+    '출발지 칩은 HOST_ORIGINS 여섯 곳 중 셋 + "다른 역"만 보여요. 어떤 셋을 보일지(최근 출발지, 가까운 역)는 정해야 해요',
     'C 칩이 320px에서 두 줄로 내려가요(빼고 싶은 것 세 칩). 넘침은 없지만 줄바꿈 자리는 UT로 봐야 해요',
-    '헤더(마스코트·시나리오 버튼)는 G4 부품을 그대로 썼어요',
   ],
 };

@@ -8,9 +8,9 @@ import type {ReactNode} from 'react';
 import {AppIcon, LiquidGlass, type AppIconName} from '../../index';
 import {CANDIDATES} from '../_fixtures/data';
 import {josa} from '../_shared/candidate';
-import {AgentSays, Avatar, Btn, Col, Dot, Face, Hairline, MockCard, PeopleTally, Row, SheetFrame, SP, StatusBand, T, Tag, TextBtn, type TallyItem, type Who} from '../_shared/parts';
+import {AgentSays, Avatar, Btn, Col, ConditionCount, Face, Hairline, InfoRow, MockCard, Row, SheetFrame, SP, StatusBand, T, Tag, TextBtn, type Who} from '../_shared/parts';
 import type {Group} from '../types';
-import {Chat, Turn} from './_polish';
+import {Chat, IconLine, LargeText, Turn} from './_polish';
 
 const PH = '궁금한 걸 물어봐도 돼요';
 const yu = CANDIDATES[0];
@@ -19,8 +19,8 @@ const NAME: Record<Who, string> = {me: '재원', minji: '민지', seoyeon: '서�
 const LETTER: Record<Who, string> = {me: '재', minji: '민', seoyeon: '서'};
 const WHO: Who[] = ['me', 'minji', 'seoyeon'];
 
-/** 자물쇠(icons.ts lock = SEED IconLock). 줄 안 16, 타일 안 20. */
-const Lock = ({isLarge}: {isLarge?: boolean}) => <AppIcon name="lock" size={isLarge ? 'md' : 'sm'} tone="secondary" isFilled />;
+/** 자물쇠 16 선 모양(icons.ts lock = SEED IconLock). */
+const Lock = () => <AppIcon name="lock" size="sm" tone="secondary" isFilled={false} />;
 
 /** 두 개를 나란히 반씩(버드처럼 회색 보조 + 파랑 주 행동). */
 const Pair = ({left, right}: {left: ReactNode; right: ReactNode}) => (
@@ -30,7 +30,7 @@ const Pair = ({left, right}: {left: ReactNode; right: ReactNode}) => (
 /* ---------- 데이터 ---------- */
 
 type Item = {v: string; who: Who[]};
-type CondRow = {icon: AppIconName; label: string; items: Item[]};
+type CondRow = {icon: AppIconName; label: string; items: Item[]; isDiff?: boolean};
 
 function rows(all: boolean, long?: boolean): CondRow[] {
   const s = (w: Who[]) => (all ? w : w.filter((x) => x !== 'seoyeon'));
@@ -42,6 +42,7 @@ function rows(all: boolean, long?: boolean): CondRow[] {
     {
       icon: 'restaurant',
       label: '먹고 싶은 것',
+      isDiff: all,
       items: keep(long
         ? [{v: '한식·고기·국물·면', who: ['me']}, {v: '국물·중식·술자리', who: ['minji']}, {v: '회·해산물·일식', who: ['seoyeon']}]
         : [{v: '한식·고기', who: ['me']}, {v: '국물', who: ['minji']}, {v: '회·해산물', who: ['seoyeon']}]),
@@ -112,9 +113,9 @@ function Value({item}: {item: Item}) {
   return (
     <span style={{display: 'inline-flex', alignItems: 'center', gap: SP.text, minHeight: 24}}>
       <span style={{display: 'inline-flex'}} aria-label={item.who.map((w) => NAME[w]).join(', ')} role="img">
-        {item.who.map((w, i) => <span key={w} style={{marginLeft: i ? -4 : 0, borderRadius: 20, boxShadow: i ? '0 0 0 1.5px #fff' : undefined, display: 'inline-flex'}}><Avatar who={w} letter={LETTER[w]} size={20} /></span>)}
+        {item.who.map((w, i) => <span key={w} style={{marginLeft: i ? -4 : 0, borderRadius: 20, boxShadow: i ? '0 0 0 2px #fff' : undefined, display: 'inline-flex'}}><Avatar who={w} letter={LETTER[w]} size={20} /></span>)}
       </span>
-      <T role="body" weight="bold">{item.v}</T>
+      <T role="label" weight="bold">{item.v}</T>
     </span>
   );
 }
@@ -123,12 +124,14 @@ function Matrix({data}: {data: CondRow[]}) {
   return (
     <Col gap="component">
       {data.map((r) => (
-        <Row key={r.label} gap="component" align="flex-start">
-          <Row gap="text" style={{width: 104, flexShrink: 0, minHeight: 24}}>
-            <AppIcon name={r.icon} size="sm" tone="secondary" />
-            <T role="body" tone="secondary">{r.label}</T>
+        <Row key={r.label} gap="component" align="flex-start" style={{flexWrap: 'wrap', rowGap: SP.text}}>
+          <Row gap="text" style={{width: 100, flexShrink: 0, minHeight: 24}}>
+            {/* 서로 다른 줄은 주황 느낌표 16(정한 것 14). 파랑은 고름·누르는 것에만 써요. */}
+            {r.isDiff ? <AppIcon name="warning" size="sm" tone="caution" label="서로 달라요" /> : <AppIcon name={r.icon} size="sm" tone="secondary" isFilled={false} />}
+            <T role="caption" weight={r.isDiff ? 'bold' : undefined} tone={r.isDiff ? 'caution' : 'secondary'}>{r.label}</T>
           </Row>
-          <Row gap="chips" style={{flex: 1, flexWrap: 'wrap', rowGap: SP.text}}>
+          {/* 좁거나 글자가 크면 값 줄이 이름 아래로 내려가요(넘침 없이). */}
+          <Row gap="chips" style={{flex: '1 1 168px', minWidth: 0, flexWrap: 'wrap', rowGap: SP.text}}>
             {r.items.map((i) => <Value key={i.v} item={i} />)}
           </Row>
         </Row>
@@ -139,13 +142,21 @@ function Matrix({data}: {data: CondRow[]}) {
 
 function Legend({waiting}: {waiting?: boolean}) {
   return (
-    <Row gap="block">
+    <Row gap="block" style={{flexWrap: 'wrap', rowGap: SP.chips}}>
       {WHO.map((w) => {
         const isWaiting = waiting && w === 'seoyeon';
         return (
           <Row key={w} gap="text">
-            <Avatar who={w} letter={LETTER[w]} isWaiting={isWaiting} isDone={!isWaiting} />
-            <T role="caption" weight="bold" tone={isWaiting ? 'secondary' : 'primary'}>{w === 'me' ? '나' : NAME[w]}</T>
+            <span style={{position: 'relative', display: 'inline-flex'}}>
+              <Avatar who={w} letter={LETTER[w]} isWaiting={isWaiting} />
+              {/* 보냄은 초록 체크(정한 것 14). 공통 Avatar의 isDone은 아직 파랑이라 여기서만 따로 그려요. */}
+              {!isWaiting && (
+                <span style={{position: 'absolute', right: -3, bottom: -3, width: 14, height: 14, borderRadius: 14, backgroundColor: 'var(--pa-color-positive)', border: '2px solid var(--color-background-surface, #fff)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}>
+                  <AppIcon name="check" size="xs" tone="onAccent" isFilled label="조건 보냄" />
+                </span>
+              )}
+            </span>
+            <T role="caption" weight="bold" tone={isWaiting ? 'secondary' : 'primary'} style={{whiteSpace: 'nowrap'}}>{w === 'me' ? '나' : NAME[w]}</T>
           </Row>
         );
       })}
@@ -157,20 +168,19 @@ function CardB({waiting, long}: {waiting?: boolean; long?: boolean}) {
   return (
     <MockCard>
       <Col gap="block">
-        <StatusBand
-          hasRule={false}
-          result={waiting ? '3명 중 2명이 조건을 보냈어요' : '세 분 조건을 모두 모았어요'}
-          guide={waiting ? '서연 님은 보통 1분 안에 보내요' : '세 분 조건으로 만날 지역부터 골라 드릴게요'}
-          isUrgent={waiting}
-        >
+        <Col gap="component">
           <Legend waiting={waiting} />
-        </StatusBand>
+          <Row gap="chips" align="flex-start">
+            {!waiting && <AppIcon name="warning" size="sm" tone="caution" style={{marginTop: 3}} />}
+            <Col gap="tight" style={{flex: 1}}>
+              <T role="label" weight="bold" tone={waiting ? 'primary' : 'caution'} as="p">{waiting ? '두 분 조건으로 먼저 볼 수 있어요' : '먹고 싶은 것만 서로 달라요'}</T>
+              <T role="body" tone="secondary" isMultiline as="p">{waiting ? '서연 님 조건이 오면 이 표에 더해져요' : '세 분 조건으로 만날 지역부터 골라 드릴게요'}</T>
+            </Col>
+          </Row>
+        </Col>
         <Hairline />
         <Matrix data={rows(!waiting, long)} />
-        <Row gap="text">
-          <Lock />
-          <T role="caption" tone="secondary">비공개 조건 {waiting ? 2 : 3}개는 내용 없이 추천에만 써요</T>
-        </Row>
+        <Row gap="chips" align="flex-start"><span style={{marginTop: 3, display: 'inline-flex'}}><Lock /></span><T role="body" tone="secondary" isMultiline as="p">비공개 조건 {waiting ? 2 : 3}개는 내용 없이 추천에만 써요.</T></Row>
         {waiting ? <Pair left={<Btn label="기다리기" kind="secondary" />} right={<Btn label="먼저 추천받기" />} /> : <Btn label="추천받기" />}
       </Col>
     </MockCard>
@@ -206,25 +216,6 @@ function Segmented({mine}: {mine?: boolean}) {
   );
 }
 
-function Tile({children}: {children: ReactNode}) {
-  return <span aria-hidden style={{width: 36, height: 36, borderRadius: 10, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-background-muted)'}}>{children}</span>;
-}
-
-function DiffRow({tile, title, detail, tone, state}: {tile: ReactNode; title: string; detail: string; tone: TallyItem['tone']; state: string}) {
-  return (
-    <Row gap="component" align="flex-start">
-      <Tile>{tile}</Tile>
-      <Col gap="tight" style={{flex: 1}}>
-        <Row gap="chips" style={{justifyContent: 'space-between'}}>
-          <T role="body" weight="bold">{title}</T>
-          <Row gap="text"><Dot tone={tone} /><T role="caption" tone="secondary">{state}</T></Row>
-        </Row>
-        <T role="body" tone="secondary" isMultiline as="p">{detail}</T>
-      </Col>
-    </Row>
-  );
-}
-
 const sheetFooter = (
   <Col gap="chips">
     <T role="caption" tone="secondary" as="p" style={{textAlign: 'center'}}>빼도 대화에서 바로 되돌릴 수 있어요</T>
@@ -233,38 +224,28 @@ const sheetFooter = (
 );
 
 function ReasonSheetB({mine}: {mine?: boolean}) {
+  const total = yu.ok + yu.check + yu.no;
   return (
-    <SheetFrame title={`${yu.short}${josa(yu.short, '을', '를')} 추천한 이유`} height="68%" footer={sheetFooter}>
+    <SheetFrame title={`${yu.short} · 조건 비교`} height="68%" footer={sheetFooter}>
       <Col gap="block">
         <Segmented mine={mine} />
         {mine ? (
           <Col gap="component">
-            <Row gap="chips"><AppIcon name="checkCircle" size="md" tone="positive" isFilled /><T role="label" weight="bold">내 조건에는 모두 맞아요</T></Row>
-            {[
-              {icon: 'won' as const, l: '예산', v: '1인 2만~3만 원'},
-              {icon: 'restaurant' as const, l: '먹고 싶은 것', v: '한식·고기'},
-              {icon: 'close' as const, l: '빼고 싶은 것', v: '시끄러운 곳'},
-            ].map((r) => (
-              <Row key={r.l} gap="component">
-                <Tile><AppIcon name={r.icon} size="md" tone="secondary" /></Tile>
-                <T role="body" tone="secondary" style={{width: 84, flexShrink: 0}}>{r.l}</T>
-                <T role="body" weight="bold" style={{flex: 1}}>{r.v}</T>
-                {r.l === '빼고 싶은 것' ? <Lock /> : <AppIcon name="check" size="sm" tone="positive" />}
-              </Row>
-            ))}
+            <ConditionCount ok={3} total={3} />
+            <Col gap="chips">
+              <InfoRow icon="won" label="예산" value="1인 2만~3만 원" />
+              <InfoRow icon="restaurant" label="먹고 싶은 것" value="한식·고기" />
+              <InfoRow icon="close" label="빼고 싶은 것" value={<span style={{display: 'inline-flex', alignItems: 'center', gap: SP.text}}>시끄러운 곳<Lock /></span>} />
+            </Col>
           </Col>
         ) : (
           <>
-            <Col gap="chips">
-              <T role="caption" tone="secondary">세 분 조건 {yu.ok + yu.check + yu.no}개 중</T>
-              <PeopleTally unit="개" items={[{label: '맞아요', count: yu.ok, tone: 'good'}, {label: '확인 필요', count: yu.check, tone: 'check'}, {label: '안 맞아요', count: yu.no, tone: 'bad'}]} />
-            </Col>
-            <Col gap="block">
-              <DiffRow tile={<AppIcon name="restaurant" size="md" tone="secondary" />} title="회·해산물" state="안 맞아요" tone="bad" detail="서연 님이 원했어요. 이곳은 돼지국밥집이에요." />
-              <DiffRow tile={<Lock isLarge />} title="비공개 조건 1개" state="확인 필요" tone="check" detail="서연 님 조건이에요. 내용은 서연 님만 알아요." />
+            <Col gap="component">
+              <ConditionCount ok={yu.ok} total={total} notes={yu.diffs.length} />
+              {yu.diffs.map((d) => <IconLine key={d} icon="info" tone="primary">{d}</IconLine>)}
             </Col>
             <Hairline />
-            <TextBtn label={`맞는 조건 ${yu.ok}개 보기`} icon="chevronDown" center={false} tone="secondary" />
+            <TextBtn label={`충족한 조건 ${yu.ok}개 보기`} icon="chevronDown" center={false} tone="secondary" />
           </>
         )}
       </Col>
@@ -368,11 +349,12 @@ export const group: Group = {
       render: () => <Chat placeholder={PH}><Turn>{say2}<CardB waiting /></Turn></Chat>,
       states: [
         {label: '세 분 모두 모임', render: () => <Chat placeholder={PH}><Turn>{say3}<CardB /></Turn></Chat>},
-        {label: '추천 이유 시트(세 분 모두)', render: () => <Chat placeholder={PH} overlay={<ReasonSheetB />}><Turn><CardB /></Turn></Chat>},
-        {label: '추천 이유 시트(내 조건만, 다른 점 없음)', render: () => <Chat placeholder={PH} overlay={<ReasonSheetB mine />}><Turn><CardB /></Turn></Chat>},
+        {label: '조건 비교 시트(세 분 모두)', render: () => <Chat placeholder={PH} overlay={<ReasonSheetB />}><Turn><CardB /></Turn></Chat>},
+        {label: '조건 비교 시트(내 조건만)', render: () => <Chat placeholder={PH} overlay={<ReasonSheetB mine />}><Turn><CardB /></Turn></Chat>},
         {label: '후보를 뺀 뒤 되돌리기', render: () => <Chat placeholder={PH} overlay={<UndoBar />}><Turn>{say3}<CardB /></Turn><Turn><AgentSays>{yu.short}{josa(yu.short, '을', '를')} 빼고 남은 후보로 다시 볼게요.</AgentSays></Turn><div style={{height: 60}} /></Chat>},
-        {label: '불러오지 못함', render: () => <Chat placeholder={PH}><Turn>{say3}<Failed /></Turn></Chat>},
+        {label: '불러오지 못함', render: () => <Chat placeholder={PH}><Turn><Failed /></Turn></Chat>},
         {label: '조건이 길 때', render: () => <Chat placeholder={PH}><Turn><CardB long /></Turn></Chat>},
+        {label: '글자 크게(200%)', render: () => <LargeText><div style={{padding: SP.gutter}}><CardB /></div></LargeText>},
       ],
     },
     {
@@ -385,29 +367,37 @@ export const group: Group = {
     },
   ],
   details: [
-    '구조: 사람별 줄(얼굴 + 이름 + 값을 " · "로 이은 한 줄) → 조건별 표(왼쪽 라벨 칸 104, 오른쪽 값마다 고른 사람 얼굴 20). 대중교통처럼 같은 값은 얼굴 두 개를 겹쳐 한 번만 보여요',
-    '맨 위: 제목 "모인 조건" xl + "3명 중 2명이 조건을 보냈어요" → 얼굴 28 세 개 범례(보냄은 파란 체크 14, 고르는 중은 점선 원) + 결과 줄 label 16/22 bold + 가이드 줄 body 14 secondary "서연 님은 보통 1분 안에 보내요"',
-    '상태 칩 "완료/대기" → 얼굴 아래 체크와 점선으로 대신(글자 이름표 없앰)',
-    '비공개: 사람 줄마다 "비공개 1개" → 표 아래 한 줄 "비공개 조건 2개는 내용 없이 추천에만 써요" + 자물쇠 16',
-    '버튼: secondary "기다리기" + primary "먼저 추천받기"(지금과 같은 말) → 같은 너비 두 칸(간격 8)으로, 카드 아래 회색 설명 "먼저 추천받거나, 서연 님 조건을 기다릴 수 있어요."는 버튼과 같은 말이라 뺐어요',
-    '모두 모였을 때 버튼 "식당 추천받기" → "추천받기"(흐름상 지역부터 고르므로 가이드 줄이 "만날 지역부터 골라 드릴게요"를 말해요)',
-    '추천 이유 시트 제목 "유성옥 · 조건 비교" → "유성옥을 추천한 이유"(받침에 따라 을/를)',
-    '시트 순서: 회색 상자 한 덩어리 → 누구 기준 두 칸 → "세 분 조건 9개 중" + 맞아요 7·확인 필요 1·안 맞아요 1 → 다른 점(가장 먼저) → 맞는 조건 7개는 접어 둠',
-    '다른 점 줄: Tossface 그림 + 조건 + 이름 → 회색 타일 36(모서리 10) 안 SEED 아이콘 20 + 조건 body bold + 오른쪽 점 8과 "안 맞아요/확인 필요" caption + 아래 한 줄 이유("서연 님이 원했어요. 이곳은 돼지국밥집이에요.")',
-    '누구 기준 두 칸: 높이 32·글자 13/17.6(지난 점검 지적) → 칸 높이 40 + 누르는 영역 44, 글자 caption 13/18, 이름 "세 분 모두 | 나" → "세 분 모두 | 내 조건만"',
-    '내 조건만 + 다른 점 없음: "맞지 않는 조건이 없어요" → 초록 체크 20 + "내 조건에는 모두 맞아요" + 내 조건 세 줄(나만 보기는 자물쇠)',
-    '시트 아래 버튼: "확인했어요"(lg) + 글 버튼 "이 후보 빼기" → 같은 너비 두 칸 lg(회색 "이 후보 빼기" + 파랑 "확인했어요") + 위에 caption "빼도 대화에서 바로 되돌릴 수 있어요"(버드 02·10처럼 결정 버튼 바로 위 한 줄)',
-    '후보를 뺀 뒤: 안내 없음 → 흰 유리 알약(높이 48, 입력창 위 12) + 초록 체크 16 "유성옥을 후보에서 뺐어요" + "되돌리기"(누르는 영역 44)',
-    '불러오지 못함: 안내 없음 → "모인 조건을 불러오지 못했어요 / 보낸 조건은 그대로예요. 다시 불러오면 이어서 볼 수 있어요." + "다시 불러오기"(secondary, refresh 16)',
-    '시트 바탕: 반쯤 열린 유리 → 흰 불투명(decisions.md 10)',
-    '간격: 카드 안 묶음 20(--pa-space-block), 표 줄 사이 12(--pa-space-component), 값 사이 8, 값이 두 줄로 내려가면 줄 사이 6(--pa-space-between-text)',
+    '구조(지금 → B): 사람별 줄(얼굴 + 이름 + 값을 " · "로 이은 한 줄) → 조건별 표(왼쪽 아이콘 16 + 이름 caption 13 칸 100, 오른쪽 값 label 16 굵게, 값마다 고른 사람 얼굴 20). 같은 값은 얼굴 두 개를 겹쳐(흰 테두리 2) 한 번만 보여요. 좁거나 글자가 크면 값이 이름 아래 줄로 내려가요',
+    '맨 위: 제목 "모인 조건" + "3명 중 2명이 조건을 보냈어요" → 얼굴 28 세 개 범례(보냄은 초록 체크, 고르는 중은 점선 원) + 결과 줄 + 가이드 줄. 서로 다른 점이 있으면 결과 줄 앞에 주황 느낌표 16 + 주황 굵은 글 "먹고 싶은 것만 서로 달라요", 표의 그 줄 이름도 주황 느낌표 16 + 주황 굵게(정한 것 14, 파랑은 고름·누르는 것에만). 기다리는 중의 파란 점은 뺐어요',
+    '결과 줄: 그린이 말("세 분의 조건이 모두 모였어요.", 앱 글)을 카드가 되풀이하던 것 → 카드는 새 정보 "먹고 싶은 것만 서로 달라요" / "세 분 조건으로 만날 지역부터 골라 드릴게요". 기다리는 중은 "두 분 조건으로 먼저 볼 수 있어요" / "서연 님 조건이 오면 이 표에 더해져요"',
+    '상태 칩 "완료/대기" → 얼굴 아래 체크와 점선으로 대신',
+    '비공개: 사람 줄마다 "비공개 1개" → 표 아래 안내 줄 하나(자물쇠 16 선 모양 + body "비공개 조건 3개는 내용 없이 추천에만 써요.")',
+    '버튼: secondary "기다리기" + primary "먼저 추천받기"(지금과 같은 말) → 같은 너비 두 칸(간격 8). 모두 모이면 "추천받기" 하나',
+    '조건 비교 시트(제목은 앱 그대로 "유성옥 · 조건 비교"): 회색 상자 한 덩어리 → 누구 기준 두 칸 → 공통 ConditionCount(초록 "조건 7/9" · 주황 느낌표 "미리 알아둘 점 2개", G9 최종 카드와 같은 표기·색) → 알아둘 점 줄 두 개 → 충족한 조건 7개는 접어 둠',
+    '미리 알아둘 점 줄: Tossface 그림 + 조건 + 이름 / 1차 시안의 회색 타일·점·"안 맞아요/확인 필요" → G9와 같은 안내 줄(정보 아이콘 16 + body "서연 님은 회·해산물을 원했어요. 이곳은 돼지국밥집이에요.", "서연 님 비공개 조건 1개는 확인이 필요해요."). 맞아요·확인 필요·안 맞아요 점 세 개는 없앴어요',
+    '누구 기준 두 칸: 높이 32·글자 13/17.6 → 칸 높이 40 + 누르는 영역 44, 글자 caption 13/18, "세 분 모두 | 내 조건만"',
+    '내 조건만: "맞지 않는 조건이 없어요" → ConditionCount "조건 3/3"(모두 충족, 초록 체크) + 값 줄 세 개(InfoRow, 나만 보기 값 뒤 자물쇠)',
+    '시트 아래 버튼: "확인했어요"(lg) + 글 버튼 "이 후보 빼기" → 같은 너비 두 칸 lg(회색 "이 후보 빼기" + 파랑 "확인했어요") + 위에 caption "빼도 대화에서 바로 되돌릴 수 있어요"',
+    '후보를 뺀 뒤: 안내 없음 → 흰 유리 알약(높이 48, 입력창 위 12) + 체크 16 "유성옥을 후보에서 뺐어요" + "되돌리기"(누르는 영역 44)',
+    '불러오지 못함: 안내 없음 → "모인 조건을 불러오지 못했어요 / 보낸 조건은 그대로예요. 다시 불러오면 이어서 볼 수 있어요." + "다시 불러오기"',
+    '시트 바탕: 반쯤 열린 유리 → 흰 불투명(정한 것 10)',
+    '간격(정한 것 13): 카드 안 여백 16, 묶음 20, 표 줄 사이 12, 값 사이 8, 값이 두 줄로 내려가면 6',
+    '200% 글자(새로): 표 값이 이름 아래로 내려가 넘침이 없어요(320·375·402·430 점검 지적 0)',
+    '움직임(정한 것 15, motion.tsx 값만): 카드는 에이전트 말과 같이 아래에서 10px 올라오며 나타나요. 서연 님 조건이 오면 범례 얼굴이 점선 원에서 채운 원으로 150ms, 초록 체크는 CheckPop(positive), 표에 새 값이 200ms로 겹쳐 나타나고 결과 줄 글은 Swap(위로 200)',
+    '움직임: "먼저 추천받기"·"기다리기"·"추천받기" → Press button 0.97. 후보 카드의 "조건 비교"를 누르면 MotionSheet(300 expressive 등장, 200 exit 닫힘, 끌어서 닫기)',
+    '움직임: 시트의 "세 분 모두 / 내 조건만"은 흰 칸이 150ms로 옮겨 가고, ConditionCount 숫자와 아래 줄은 Swap(200)으로 바뀌어요. "충족한 조건 7개 보기" → Expand(250) + Chevron(180도 200)',
+    '움직임: "이 후보 빼기" → 시트가 200 exit로 닫히고 후보 카드가 200으로 사라진 뒤, 되돌리기 알림이 MotionToast(입력창 위 12px, 250 등장, 5초 뒤 200으로 사라짐)',
   ],
   remaining: [
-    '다른 점 줄 그림: 팀이 2026-12-16에 정한 Tossface 그림(조건마다 하나)을 B에서는 SEED 아이콘 타일로 바꿨어요. 시안 규칙(글 속 이모지 금지·그림은 한 자리)과 부딪혀서예요. A에 Tossface 그대로를 두었으니 팀이 둘 중 하나로 정해 주세요',
-    '"이 후보 빼기"는 지금 누르면 바로 서버에 보내요(excludePlace, 투표 전·추천이 나온 뒤에만 보임). 되돌리기 알약과 시트 위 안내 한 줄은 되돌리는 처리가 생겨야 쓸 수 있어요',
-    '얼굴 글자(재·민·서)는 이름 첫 글자라 같은 성이나 같은 글자로 시작하는 사람이 있으면 헷갈려요. 사람 색(파랑·초록·주황)으로 나누지만 색만으로 구분하지 않게 범례를 두었어요',
-    'C의 "그래서 …로 찾을게요" 문장은 지금 서버가 만들지 않아요. 고른다면 서버 프롬프트에 정리 규칙과 근거 표시가 필요하고 UT로 믿음을 봐야 해요',
-    '예산을 재원 님만 정했을 때 "재원 님만 정함"을 표에서도 보여 줄지(지금은 얼굴 하나로만) 팀이 정해야 해요',
-    '헤더와 대화 간격은 G4 부품을 그대로 썼어요',
+    '조건 비교 시트의 "미리 알아둘 점"은 Tossface 그림 대신 SEED 정보 아이콘으로 G9와 맞췄어요. 앱 ConditionWarnings는 팀이 정한 Tossface 그림을 쓰고 있어 둘 중 하나로 정해야 해요(A에 Tossface 그대로를 남김)',
+    '"이 후보 빼기"는 지금 누르면 바로 서버에 보내요(excludePlace). 되돌리기 알약과 시트 위 안내 한 줄은 되돌리는 처리가 생겨야 쓸 수 있어요',
+    '"충족한 조건 7개 보기"를 펼친 모습은 그리지 않았어요. 펼치면 InfoRow 일곱 줄(조건 이름 · 누구 · 값)로 두려고 해요',
+    '얼굴 글자(재·민·서)는 이름 첫 글자라 같은 글자로 시작하는 사람이 있으면 헷갈려요. 범례로 이름을 함께 보여요',
+    '이 흐름에서 재원 님은 예산·먹고 싶은 것을 친구에게 켜 두었다고 봤어요(G3 "보낸 뒤"와 같음). 모두 꺼 두면 표에 재원 님 값은 출발지·이동 수단만 남아요',
+    '공통 안내 줄(IconLine)과 값 줄(InfoRow)의 아이콘이 16·채움이에요. 정한 것 13(body 옆 20, 선 모양 기본)에 맞추려면 공통 부품을 바꿔야 해요(통합 담당에게 요청)',
+    '카드 결과 줄 "먹고 싶은 것만 서로 달라요"는 모인 값을 비교해 만들어야 해요(지금 앱에 없음). 다른 게 없으면 "세 분 조건이 잘 맞아요", 여럿이면 "출발지와 먹고 싶은 것이 서로 달라요"처럼 써요',
+    'C의 "그래서 …로 찾을게요" 문장은 지금 서버가 만들지 않아요',
+    '범례의 보냄 체크는 이 파일에서 초록으로 따로 그렸어요. 공통 Avatar의 isDone이 아직 파랑(--color-accent)이라, 공통을 초록으로 바꾸면 여기 따로 그린 것을 지워요(통합 담당에게 요청)',
+    '시트 제목은 앱 글 "유성옥 · 조건 비교" 그대로 정했어요(12월 16일, 재원 님 "모두 추천대로")',
   ],
 };
