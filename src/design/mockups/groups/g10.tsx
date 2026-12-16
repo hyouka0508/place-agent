@@ -31,10 +31,10 @@ const ask = <AgentSays>{`${S}에 토요일 저녁 7시, 3명으로 예약을 신
 function Place() {
   return (
     <Row gap="component">
-      <Photo src={photo(c.id)} alt={`${SHOP} 사진`} size={48} radius="10px" />
+      <Photo src={photo(c.id)} alt={`${SHOP} 사진`} size={64} radius="8px" />
       <Col gap="tight" style={{flex: 1}}>
-        <T role="label" weight="bold">{SHOP}</T>
-        <T role="caption" tone="secondary">교대역 {c.exit} 걸어서 {c.walk}분</T>
+        <T role="subtitle" weight="bold">{SHOP}</T>
+        <T role="caption" tone="secondary">{c.category} · 교대역 {c.exit} 걸어서 {c.walk}분</T>
       </Col>
     </Row>
   );
@@ -46,7 +46,7 @@ function Rows({press, request}: {press?: boolean; request?: string}) {
       <InfoRow icon="calendar" label="날짜" value={BOOKING.date} isPressable={press} />
       <InfoRow icon="clock" label="시간" value={BOOKING.time} isPressable={press} />
       <InfoRow icon="people" label="인원" value={`${BOOKING.people}명`} isPressable={press} />
-      <InfoRow icon="bookmark" label="상품" value={BOOKING.product} isPressable={press} />
+      <InfoRow icon="restaurant" label="상품" value={BOOKING.product} isPressable={press} />
       {press && <InfoRow icon="edit" label="요청 사항" value={request ? <span>{request.length > 18 ? `${request.slice(0, 18)}…` : request}</span> : <span style={{color: 'var(--color-text-secondary)', fontWeight: 500}}>없음</span>} isPressable />}
     </Col>
   );
@@ -189,7 +189,7 @@ function Stepper({n, max}: {n: number; max?: boolean}) {
   return (
     <Row gap="component">
       {btn('minus', '한 명 빼기', n <= 2)}
-      <T role="title" weight="bold" style={{minWidth: 40, textAlign: 'center', fontVariantNumeric: 'tabular-nums'}}>{n}명</T>
+      <T role="subtitle" weight="bold" style={{minWidth: 40, textAlign: 'center', fontVariantNumeric: 'tabular-nums'}}>{n}명</T>
       {btn('plus', '한 명 더하기', max)}
     </Row>
   );
@@ -244,7 +244,7 @@ function Reserved() {
         <MockCard>
           <Col gap="component">
             <Row gap="text"><AppIcon name="bell" size="sm" tone="accent" /><T role="label" weight="bold" as="h2">출발 알림</T></Row>
-            <T role="display" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{BOOKING.leaveAt}</T>
+            <T role="title" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{BOOKING.leaveAt}</T>
             <Col gap="text">
               <Row gap="text"><AppIcon name="subway" size="sm" tone="secondary" /><T role="body" tone="secondary">{BOOKING.ride}</T></Row>
               <Row gap="text"><AppIcon name="walk" size="sm" tone="secondary" /><T role="body" tone="secondary">교대역 {c.exit}에서 걸어서 {c.walk}분</T></Row>
@@ -386,7 +386,7 @@ export const group: Group = {
     },
   ],
   details: [
-    '요약 회색 상자(이름·날짜·인원·상품·56 사진) → 사진 48 + 이름 16/22 + "교대역 6번 출구 걸어서 2분" 13/18, 아래 라벨·값 줄 5개(calendar·clock·people·bookmark·edit 16, chevronRightSmall 16, 줄 높이 44)',
+    '요약 회색 상자(이름·날짜·인원·상품·56 사진) → 최종 카드와 같은 머리: 사진 64(모서리 12) + 정식 이름 18/24 굵게 + "국물·탕·찌개 · 교대역 6번 출구 걸어서 2분" 13/18, 아래 InfoRow 5개(calendar·clock·people·restaurant·edit 16, chevronRightSmall 16, 줄 높이 44). 상품 아이콘은 저장과 헷갈리는 bookmark 대신 restaurant',
     '"예약 변경" 버튼 → 줄마다 눌러서 바꾸기 + "줄을 누르면 바꿀 수 있어요" 13/18',
     '"이 장소는 사장님 확인 후 예약이 확정돼요. 확정되면 네이버앱 알림으로 안내 드릴게요."(펼쳐보기 안) → 회색 상자 한 줄(clock 16) "가게가 확인한 뒤 확정돼요. 확정되면 바로 알려 드릴게요."(14/22)',
     '동의 글 "예약에 필요한 정보가 업체에 전달됩니다…"(습니다체) → 체크 한 줄 "(필수) 예약 정보를 유성옥에 전해요" 14/22 굵게 + "개인정보 수집·이용과 제3자 제공 동의" 13/18 + "보기"(chevronDown 12, 누르는 영역 44)',
@@ -398,7 +398,7 @@ export const group: Group = {
     '새 실패 상태: error 20 빨강 + "오후 7:00 자리가 마감됐어요" → "예약은 신청되지 않았고, 다른 것도 바뀌지 않았어요. 다른 시간을 고르면 다시 신청할게요." → 남은 시간 칩 + "오후 6:00으로 다시 신청하기"',
     '바꾸기 시트(불투명, 86%): 날짜 칩 "19일(토)" 5개 → 시간 칩 3열(오후 5:00~9:00, 실제 칸) → 인원 44 원 버튼(2명·6명에서 꺼짐) → 요청 사항 칸 + 0/100',
     '인원 안내 "2~6명까지 선택 가능" → "2~6명", 최대면 파랑 "6명까지 예약할 수 있어요"',
-    '완료 화면: 초록 체크 64 + "예약이 확정됐어요" → 🎉 48(그림 자리 하나) + "토요일 저녁 7시,\\n유성옥에서 만나요" 20/27 + 출발 시각 26/35 + 출발 30분 전 알림 스위치 줄(누르는 영역 44)',
+    '완료 화면: 초록 체크 64 + "예약이 확정됐어요" → 🎉 48(그림 자리 하나) + "토요일 저녁 7시,\\n유성옥에서 만나요" 20/27 + 출발 시각 20/27 굵게(26은 소개·설문 끝 제목에만) + 출발 30분 전 알림 스위치 줄(누르는 영역 44)',
     '시간 표기: 말 속 "토요일 저녁 7시", 줄·칩·버튼 값 "오후 7:00", 날짜 "12월 19일(토)"',
   ],
   remaining: [
