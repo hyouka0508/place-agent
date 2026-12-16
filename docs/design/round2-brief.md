@@ -41,7 +41,7 @@
    - 대화 화면 헤더는 `_polish`의 `Chat`·`ChatHeader`만 씁니다. 입력창 자리 글은 단계마다 다릅니다. 저장(북마크) 버튼은 두지 않고, 동의 체크는 처음엔 꺼 둡니다.
 4. **한 흐름으로 보기:** 앞뒤 묶음의 고른 안과 이어서 봅니다(`npm run dev` → `mockups.html#/gN/X`). 같은 종류의 정보는 같은 모양(값 줄은 `InfoRow`, 안내 줄은 같은 아이콘+caption 행, 칩은 같은 칩)으로 두고, 버튼은 아래 고정이면 lg, 카드 안이면 md로 씁니다.
 5. **문구:** 앱의 기존 한국어 글(`src/cards`, `src/pages`, `src/shared`, `server/agent-prompt.ts`, `chatButtons.ts`, docs)을 기준으로 다듬습니다. 설문 문항·보기·척도 값은 그대로 둡니다. 버튼 이름을 바꾸려면 `chatButtons.ts`와 `server/agent-prompt.ts`도 바뀌어야 하니 시안만 고치지 말고 후보로 올립니다. 헷갈리는 문구는 고르지 말고 '지금 글 + 후보 2~3개 + 추천 하나'로 보고합니다.
-6. **검사:** `npx tsc -p . --noEmit`, `node scripts/audit-mockups.mjs --all --width 402`와 `--width 320`으로 자기 묶음 문제를 0으로 만들거나 `remaining`에 적습니다. `node scripts/capture-mockups.mjs --only gN --out shots/gN`로 고른 안을 찍어 직접 봅니다.
+6. **검사:** `npx tsc -p tsconfig.app.json --noEmit`(`-p .`는 아무것도 검사하지 않아요), `node scripts/audit-mockups.mjs --all --width 402`와 `--width 320`으로 자기 묶음 문제를 0으로 만들거나 `remaining`에 적습니다. `node scripts/capture-mockups.mjs --only gN --out shots/gN`로 고른 안을 찍어 직접 봅니다.
 7. **하지 않을 것:** main·배포 사이트·설문 사이트를 건드리지 않습니다. PR, `npx prettier --write`, `vercel env pull`, 새 실사람 사진, 레퍼런스 사진을 제품 화면에 쓰는 일도 하지 않습니다.
 8. **끝나면:** 자기 가지에 커밋·push하고, 바꾼 것 요약, 문구 후보 목록, 공통 파일 요청을 보고합니다.
 
