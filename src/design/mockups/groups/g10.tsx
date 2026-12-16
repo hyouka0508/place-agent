@@ -299,7 +299,7 @@ function Label({children}: {children: ReactNode}) {
   return <T role="caption" weight="bold" tone="secondary">{children}</T>;
 }
 /** 대화 안 폼 한 장: 묻는 말 + 칩 답 + 요청 칸 + 동의 + 보내기. 고칠 게 없으면 칩만 누르고 보내요. */
-function FormC() {
+function FormC({agreed}: {agreed?: boolean}) {
   return (
     <MockCard>
       <Col gap="block">
@@ -307,8 +307,8 @@ function FormC() {
         <Col gap="chips"><Label>12월 19일(토) 시간</Label><Row gap="chips" style={{flexWrap: 'wrap'}}>{SLOTS.slice(1, 4).map((t) => <Chip key={t} label={t} isSelected={t === BOOKING.time} />)}</Row></Col>
         <Col gap="chips"><Label>인원</Label><Row gap="chips" style={{flexWrap: 'wrap'}}>{['3명이 맞아요', '더 와요'].map((t, i) => <Chip key={t} label={t} isSelected={i === 0} />)}</Row></Col>
         <Col gap="chips"><Label>요청 사항(안 적어도 돼요)</Label><div style={{minHeight: 'var(--pa-touch-target)', display: 'flex', alignItems: 'center', paddingInline: SP.component, borderRadius: 12, backgroundColor: 'var(--color-background-muted)'}}><T role="body" tone="secondary">가게에 전할 말</T></div></Col>
-        <Consent isOn />
-        <Btn label="신청 보내기" />
+        <Consent isOn={agreed} />
+        <Btn label="신청 보내기" isDisabled={!agreed} />
       </Col>
     </MockCard>
   );
@@ -323,7 +323,7 @@ function SentC() {
     </Col>
   );
 }
-function C({isSent}: {isSent?: boolean}) {
+function C({isSent, agreed}: {isSent?: boolean; agreed?: boolean}) {
   return (
     <Chat placeholder={PH}>
       {isSent ? (
@@ -331,7 +331,7 @@ function C({isSent}: {isSent?: boolean}) {
           <SentC />
           <Turn><AgentSays>신청했어요. 가게가 확인하면 알려 드릴게요.</AgentSays><Steps at={2} /></Turn>
         </>
-      ) : <FormC />}
+      ) : <FormC agreed={agreed} />}
     </Chat>
   );
 }
@@ -357,9 +357,9 @@ export const group: Group = {
       idea: '고칠 수 있는 줄(눌러서 시트) → 확정 방식 한 줄 → 동의 한 줄(제공받는 곳이 보임, 펼치기) → 버튼 하나. 신청 뒤엔 같은 카드에서 3단계',
       refs: 'R29 R30 R31 R32 R33 R34, 네이버 버드 "중요한 일은 승인받고"·실패 안내 순서(참고만)',
       risk: '동의 모양이 바뀌어 법무 확인이 먼저 필요해요',
-      render: () => <Chat placeholder={PH}><Turn>{ask}<ConfirmB agreed /></Turn></Chat>,
+      render: () => <Chat placeholder={PH}><Turn>{ask}<ConfirmB /></Turn></Chat>,
       states: [
-        {label: '동의 전(버튼 꺼짐)', render: () => <Chat placeholder={PH}><Turn>{ask}<ConfirmB /></Turn></Chat>},
+        {label: '동의한 뒤(버튼 켜짐)', render: () => <Chat placeholder={PH}><Turn>{ask}<ConfirmB agreed /></Turn></Chat>},
         {label: '동의 내용 펼침(제공받는 곳)', render: () => <Chat placeholder={PH}><ConfirmB open /></Chat>},
         {label: '바꾸기 시트', render: () => <Chat placeholder={PH} overlay={<PickerSheet />}><ConfirmB /></Chat>},
         {label: '인원 최대 · 요청 100자', render: () => <Chat placeholder={PH} overlay={<PickerSheet people={6} request={LONG_REQ} />}><ConfirmB /></Chat>},
@@ -377,7 +377,10 @@ export const group: Group = {
       refs: 'R24 R32 W02, 네이버 버드 대화 속 폼(참고만)',
       risk: '이미 정한 값(토요일·3명)도 다시 고르게 해 한 번 더 누르게 돼요. 보낸 뒤 고치려면 새 폼이 필요해요',
       render: () => <C />,
-      states: [{label: '보낸 뒤(정보 줄로 접힘)', render: () => <C isSent />}],
+      states: [
+        {label: '동의한 뒤(버튼 켜짐)', render: () => <C agreed />},
+        {label: '보낸 뒤(정보 줄로 접힘)', render: () => <C isSent />},
+      ],
     },
   ],
   details: [
@@ -399,6 +402,8 @@ export const group: Group = {
   remaining: [
     '운영 코드: regionFirst일 때 승인 안내 뒤 바로 확정돼요(reducer.ts agreeBooking). 안내와 실제가 어긋나 운영에서 먼저 고칠 일이에요',
     '_fixtures BOOKING 주석의 "즉시 확정 장소"는 사실과 달라요(세 후보 모두 approval). 통합 담당에게 알렸어요',
+    '320 너비 글자 크게(200%)에서 "예약 신청하기" 버튼 글이 잘려요(g9-B-6, g10-B-10, g11-A-5 같은 문제). 큰 글자에서 버튼을 두 줄 허용할지 공통 Btn에서 정해야 해요',
+    '동의 체크는 처음에 늘 꺼진 채로 보여요(대표 그림도 동의 전). 미리 켜 두지 않아요',
     '동의 한 줄 체크는 법무 확인 전까지 시안만이에요. 수집·이용과 제3자 제공을 한 체크로 묶어도 되는지 확인이 필요해요',
     '"신청 취소하기"는 운영에 아직 없는 기능이에요. 넣을지 팀이 정해야 해요',
     '자리 마감·가게 거절은 운영 흐름에 없어요(지금은 3초 뒤 늘 확정). 실패 안내는 시안만 있어요',
