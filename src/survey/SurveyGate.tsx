@@ -7,8 +7,9 @@ import {Spinner} from '@astryxdesign/core/Spinner';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {CircleCheck} from 'lucide-react';
-import {AnimatePresence} from 'motion/react';
+import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {ScenarioStart} from '../pages/StartPage';
+import {SCENARIO_PUSH, scenarioPush} from '../pages/scenarioMotion';
 import {setChatCovered} from '../components/chatCover';
 import type {Room} from '../shared/room';
 import type {Action} from '../shared/actions';
@@ -19,6 +20,8 @@ import {answered, questions, sequence, type Section} from './study';
 import {lastRegionCard} from '../shared/v2/chatButtons';
 import {StudyContext} from './studyContext';
 import StudyPanel, {PostSurvey} from './StudyPanel';
+
+const MotionStack = motion.create(VStack);
 
 export default function SurveyGate({children}: {children: ReactNode}) {
   const {data: room} = useRoomQuery('me');
@@ -79,6 +82,8 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
   const active = enabled ? (progress?.active ?? late ?? (connecting ? 'connect' : undefined)) : undefined;
   const scenario = !active && (showGuide || (step === 'done' && !room.meeting && !progress?.seen.scenario));
   const loaded = Boolean(progress);
+  const reduced = useReducedMotion();
+  const push = scenarioPush(reduced);
   const blocked = scenario || Boolean(active && (active === 'post' || !folded));
   useEffect(() => {
     setChatCovered('study', blocked);
@@ -212,10 +217,16 @@ function Gate({sid, attempt, room, enabled, children}: Props) {
 
   return (
     <StudyContext value={{enabled, waitingForConnection: active === 'connect', showScenario: () => setShowGuide(true), intercept, finish}}>
-      <VStack height="100%" style={{position: 'relative', overflow: 'hidden', minHeight: 0}} inert={blocked}>
+      <MotionStack
+        height="100%"
+        initial={false}
+        animate={{x: scenario && !reduced ? SCENARIO_PUSH : 0}}
+        transition={scenario ? push.enter : push.exit}
+        style={{position: 'relative', overflow: 'hidden', minHeight: 0}}
+        inert={blocked}>
         {action.isError && <Banner status="error" title="다시 시도해 주세요" description={action.error.message} isDismissable />}
         {children}
-      </VStack>
+      </MotionStack>
       <AnimatePresence>
         {scenario && (
           <ScenarioStart

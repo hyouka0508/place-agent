@@ -1,39 +1,22 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef} from 'react';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Icon} from '@astryxdesign/core/Icon';
 import {X} from 'lucide-react';
-import {motion, useReducedMotion} from 'motion/react';
+import {motion, useIsPresent, useReducedMotion} from 'motion/react';
 import illustration from '../assets/onboarding/scenario.webp';
+import {SKY_EDGE} from '../components/ConversationSky';
 import {logEvent} from '../survey/log';
+import {scenarioPush} from './scenarioMotion';
 
 const Stack = motion.create(VStack);
-
-/** 시나리오 버튼 위치를 읽어 모달이 오른쪽 위 '시나리오' 버튼에서 자연스럽게 펼쳐지고 빨려 들어가도록 기준점을 계산합니다. */
-function measureScenarioOrigin(): {originX: string; originY: string; dx: number; dy: number} {
-  if (typeof document === 'undefined') return {originX: '88%', originY: '28px', dx: 120, dy: -24};
-  const frame = document.querySelector<HTMLElement>('[data-pa-frame]');
-  const btn = document.querySelector<HTMLElement>('[data-scenario-btn]');
-  if (!frame || !btn) return {originX: '88%', originY: '28px', dx: 110, dy: -20};
-  const f = frame.getBoundingClientRect();
-  const b = btn.getBoundingClientRect();
-  if (!b.width || !f.width) return {originX: '88%', originY: '28px', dx: 110, dy: -20};
-  const cx = b.left + b.width / 2 - f.left;
-  const cy = b.top + b.height / 2 - f.top;
-  return {
-    originX: `${Math.round(cx)}px`,
-    originY: `${Math.round(cy)}px`,
-    dx: Math.round(cx - f.width / 2),
-    dy: Math.round(cy - Math.min(f.height * 0.24, 160)),
-  };
-}
 
 export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; survey: boolean}) {
   const close = useRef<HTMLButtonElement>(null);
   const reduced = useReducedMotion();
-  const [origin] = useState(measureScenarioOrigin);
-  const enterDuration = reduced ? 0 : 0.42;
-  const exitDuration = reduced ? 0 : 0.32;
+  const isPresent = useIsPresent();
+  const {enter, exit} = scenarioPush(reduced);
+  const offscreen = reduced ? {opacity: 0} : {x: '110%'};
   useEffect(() => {
     const start = Date.now();
     logEvent('scenario_start_shown');
@@ -41,7 +24,7 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
     return () => logEvent('scenario_viewed', {ms: Date.now() - start});
   }, []);
   return (
-    <Stack
+    <VStack
       role="dialog"
       aria-modal="true"
       aria-labelledby="scenario-title"
@@ -50,41 +33,43 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
       onKeyDown={(event) => {
         if (event.key === 'Escape') onConfirm();
       }}
-      initial={{opacity: 0}}
-      animate={{opacity: 1}}
-      exit={{opacity: 0}}
-      transition={{duration: reduced ? 0 : 0.24}}
       style={{
         position: 'absolute',
         inset: 0,
         zIndex: 20,
         paddingBlockStart: 'max(5.7dvh, env(safe-area-inset-top))',
         paddingBlockEnd: 'var(--spacing-5)',
-        backgroundColor: 'rgba(17, 24, 39, 0.26)',
-        backdropFilter: 'blur(6px)',
-        WebkitBackdropFilter: 'blur(6px)',
+        // 나가는 동안에는 뒤 화면을 바로 누를 수 있게 합니다.
+        pointerEvents: isPresent ? 'auto' : 'none',
       }}
     >
+      {/* 뒤 화면과 함께 밀려 들어와 오른쪽에 드러나는 자리의 빛을 이어 줍니다. */}
+      {!reduced && <Stack aria-hidden initial={{x: 0}} animate={{x: '-100%'}} exit={{x: 0, transition: exit}} transition={enter} style={SKY_EDGE} />}
+      {/* 어두움과 흐림만 서서히 나타나고, 카드는 또렷한 채로 들어와 뒤 글자와 겹쳐 보이지 않습니다. */}
+      <Stack
+        aria-hidden
+        initial={{opacity: 0}}
+        animate={{opacity: 1}}
+        exit={{opacity: 0, transition: exit}}
+        transition={enter}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          backgroundColor: 'rgba(17, 24, 39, 0.26)',
+          backdropFilter: 'blur(6px)',
+          WebkitBackdropFilter: 'blur(6px)',
+        }}
+      />
       <Stack
         padding={5}
         gap={4}
-        initial={reduced ? {opacity: 1} : {opacity: 0, scale: 0.14, x: origin.dx, y: origin.dy, borderRadius: '999px'}}
-        animate={{opacity: 1, scale: 1, x: 0, y: 0, borderRadius: '24px'}}
-        exit={
-          reduced
-            ? {opacity: 0}
-            : {
-                opacity: 0,
-                scale: 0.12,
-                x: origin.dx,
-                y: origin.dy,
-                borderRadius: '999px',
-                transition: {duration: exitDuration, ease: [0.32, 0, 0.2, 1]},
-              }
-        }
-        transition={{duration: enterDuration, ease: [0.22, 1, 0.36, 1]}}
+        initial={offscreen}
+        animate={{x: 0, opacity: 1}}
+        exit={{...offscreen, transition: exit}}
+        transition={enter}
         style={{
-          transformOrigin: `${origin.originX} ${origin.originY}`,
+          position: 'relative',
           background: 'var(--pa-scenario-bg)',
           borderRadius: 'var(--radius-page)',
           color: 'var(--pa-scenario-text)',
@@ -128,6 +113,6 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
           </Text>
         </VStack>
       </Stack>
-    </Stack>
+    </VStack>
   );
 }
