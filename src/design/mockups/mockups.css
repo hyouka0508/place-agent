@@ -1,0 +1,23 @@
+/* 시안 비교 페이지 전용 스타일입니다. 운영 화면에서는 불러오지 않습니다. */
+.mk-page { min-height: 100vh; background: var(--color-background-muted, #f4f5f7); color: var(--color-text-primary); }
+.mk-top { position: sticky; top: 0; z-index: 10; display: flex; gap: 12px; align-items: center; padding: 12px 24px; background: var(--color-background-body, #fff); border-bottom: 1px solid var(--color-border); }
+.mk-top a { color: var(--color-text-accent); text-decoration: none; font-size: 14px; }
+.mk-wrap { padding: 24px; }
+.mk-row { display: flex; gap: 24px; align-items: flex-start; overflow-x: auto; padding-bottom: 8px; }
+.mk-col { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.mk-phone { position: relative; width: 402px; height: 874px; overflow: hidden; background: var(--color-background-body, #fff); border-radius: 28px; box-shadow: 0 0 0 1px var(--color-border), 0 8px 24px rgba(16, 24, 40, 0.08); }
+.mk-phone.is-wide { width: 1280px; height: 800px; border-radius: 12px; }
+.mk-phone > img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.mk-zoom { zoom: var(--mk-zoom, 0.72); }
+.mk-pick { outline: 3px solid var(--color-accent); outline-offset: 4px; }
+.mk-caption { max-width: 402px; font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+.mk-caption b { color: var(--color-text-primary); }
+.mk-badge { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--color-accent); color: var(--color-on-accent, #fff); font-size: 12px; line-height: 20px; font-weight: 700; }
+.mk-solo { width: 402px; height: 874px; position: relative; overflow: hidden; background: var(--color-background-body, #fff); }
+.mk-solo.is-wide { width: 1280px; height: 800px; }
+.mk-table { border-collapse: collapse; background: var(--color-background-body, #fff); font-size: 14px; line-height: 22px; }
+.mk-table th, .mk-table td { border-bottom: 1px solid var(--color-border); padding: 10px 14px; text-align: left; vertical-align: top; }
+.mk-table a { color: var(--color-text-accent); }
+.mk-shimmer { background: linear-gradient(90deg, var(--color-text-secondary) 0%, var(--color-text-primary) 50%, var(--color-text-secondary) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mk-shimmer var(--pa-duration-6, 600ms) linear infinite; }
+@keyframes mk-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .mk-shimmer { animation: none; color: var(--color-text-secondary); background: none; } }
