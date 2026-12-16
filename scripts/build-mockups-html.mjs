@@ -77,6 +77,23 @@ const CHECKS = [
   ['지금 사진의 한계(G3)', '조건 화면은 연결 버튼 뒤에 온보딩 설문 문턱이 있어, 지금 사진은 설문 문턱을 보여 줘요.'],
 ];
 
+/** 화면 전체 규칙(docs/design/decisions.md 10). */
+const RULES = [
+  '간격은 --pa-space-* 토큰만(2·6·8·12·16·20·32), 글자는 8단계 역할만(26/35, 20/27, 18/24, 16/24, 16/22, 14/19·22, 13/18, 12/16).',
+  '아이콘은 SEED 아이콘 하나로, 크기 12·16·20·24. 이모지는 축하·빈 상태 그림 자리 하나(Tossface)만, 글 속에는 넣지 않아요.',
+  '누르는 것은 44×44 이상. 카드 버튼 40·칩 34는 보이는 크기를 두고 누르는 영역을 44로 늘려요.',
+  '유리는 떠 있는 것(헤더 버튼, 입력창, 사진·지도 위 버튼, 토스트)에만. 카드·시트·설문은 불투명이에요.',
+  '문구는 해요체, 버튼은 동사로 끝, 한 화면에 같은 설명 두 번 금지. 시간은 말 속 "저녁 7시", 값은 "오후 7:00", 날짜는 "12월 19일(토)".',
+  '실패 안내는 무엇이 안 됐는지 → 바뀐 것 없음 → 다시 하는 방법 순서예요.',
+  '앱은 라이트 고정이라 다크는 따로 그리지 않았어요. 320px 너비에서 넘침이 없는지 점검 스크립트로 확인했어요.',
+];
+/** 레퍼런스 요약(자세한 목록은 docs/design/screen-specs.md 부록 R, docs/design/references). */
+const REFS = [
+  ['한국 앱', '토스, 카카오, 배달의민족, 캐치테이블, 화해, 뱅크샐러드, 필라이즈 등 화면 50여 장(명세 부록 R01~R50). 간격·위계·문구 판단의 근거예요.'],
+  ['애플', 'iOS 리퀴드 글라스(떠 있는 것에만, 위치 일관), Human Interface Guidelines의 44pt 누르는 영역.'],
+  ['네이버 에이전트 버드(참고만, 2026-12-16 출시)', '첫 제안 카드(제목+할 일 3줄+꽉 찬 확인 버튼), 실패 안내 순서, 유리는 탭바·뒤로 버튼에만 쓰는 점을 판단 근거로만 봤어요. 캐릭터·그라데이션·로고·고유 문구는 쓰지 않았어요.'],
+];
+
 const img = (src, alt, cls = '') => src ? `<button class="shot ${cls}" data-full aria-label="${esc(alt)} 크게 보기"><img src="${src}" alt="${esc(alt)}" loading="lazy"></button>` : `<div class="shot empty">사진 없음</div>`;
 
 function section(g) {
@@ -92,7 +109,7 @@ function section(g) {
   return `<section id="${g.id}">
   <h2><span class="gid">${g.id.toUpperCase()}</span> ${esc(g.title)} <span class="pickTag">추천 ${g.pick}</span></h2>
   <p class="why">${esc(g.why)}</p>${g.caution ? `\n  <p class="caution">${esc(g.caution)}</p>` : ''}
-  <div class="row">${cols.join('')}</div>${states.length ? `\n  <h3>추천안 ${g.pick}의 다른 상태</h3>\n  <div class="row">${states.join('')}</div>` : ''}
+  <div class="row">${cols.join('')}</div>${states.length ? `\n  <h3>추천안 ${g.pick}의 다른 상태</h3>\n  <div class="row">${states.join('')}</div>` : ''}${g.details?.length ? `\n  <h3>세부 변경(지금 → 추천안 ${g.pick})</h3>\n  <ul class="list">${g.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}${g.remaining?.length ? `\n  <h3>남은 문제</h3>\n  <ul class="list rem">${g.remaining.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
   <a class="top" href="#top">맨 위로</a>
 </section>`;
 }
@@ -121,6 +138,7 @@ main{max-width:1240px;margin:0 auto;padding:8px 24px 64px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--sub);font-weight:600}
+th:nth-child(-n+3),td:nth-child(-n+3){white-space:nowrap}
 td a{color:var(--blue);text-decoration:none;font-weight:600}
 td.k{font-weight:700;white-space:nowrap}
 section{background:var(--card);border-radius:16px;padding:20px 24px;margin:16px 0;scroll-margin-top:60px}
@@ -143,6 +161,7 @@ figcaption{font-size:12px;line-height:18px;margin-top:8px;color:var(--sub)}
 figcaption b{color:var(--text)}
 .dim{color:var(--dim)}
 .badge{display:inline-block;margin-left:6px;background:var(--blue);color:#fff;border-radius:999px;padding:0 8px;font-size:11px;line-height:18px;font-weight:600}
+.list{margin:0;padding-left:20px;max-width:900px}.list li{margin:3px 0}.rem li::marker{color:var(--red)}
 .top{display:inline-block;margin-top:8px;font-size:12px;color:var(--dim);text-decoration:none}
 footer{color:var(--dim);font-size:12px;max-width:1240px;margin:0 auto;padding:0 24px 40px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:10;cursor:zoom-out;padding:24px}
@@ -163,6 +182,10 @@ footer{color:var(--dim);font-size:12px;max-width:1240px;margin:0 auto;padding:0 
     <ul class="checks">${CHECKS.map(([k, v]) => `<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join('')}</ul>
   </div>
   <div class="box">
+    <h2>화면 전체 규칙</h2>
+    <ul class="checks">${RULES.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+  </div>
+  <div class="box">
     <h2>묶음별 추천</h2>
     <table><thead><tr><th>묶음</th><th>화면</th><th>추천</th><th>이유</th></tr></thead><tbody>
 ${groups.map((g) => `      <tr><td><a href="#${g.id}">${g.id.toUpperCase()}</a></td><td>${esc(g.title)}</td><td class="k">${g.pick}</td><td>${esc(g.why)}</td></tr>`).join('\n')}
@@ -170,6 +193,10 @@ ${groups.map((g) => `      <tr><td><a href="#${g.id}">${g.id.toUpperCase()}</a><
   </div>
 ${groups.map(section).join('\n')}
 </main>
+<div class="box" style="max-width:1192px;margin:16px auto">
+  <h2>레퍼런스</h2>
+  <ul class="checks">${REFS.map(([k, v]) => `<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join('')}</ul>
+</div>
 <footer>place-agent 브랜치 design/mockups, ${today}에 scripts/build-mockups-html.mjs로 만들었어요. 시안 ${count}장. 자세한 설명은 docs/design/mockups.md, 명세는 docs/design/screen-specs.md에 있어요.</footer>
 <div id="lb" role="dialog" aria-label="크게 보기"><img alt=""></div>
 <script>
