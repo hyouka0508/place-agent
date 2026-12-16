@@ -5,7 +5,9 @@
 import type {ReactNode} from 'react';
 import {sections, sequence, type Section} from '../../../survey/study';
 import {AppIcon, type AppIconName} from '../../index';
+import {Swap} from '../_shared/motion';
 import {Btn, Col, Row, SP, T} from '../_shared/parts';
+import {COLOR_TR, WIDTH_TR} from './_survey';
 
 export const TOTAL: Record<Section, number> = {connect: 3, region: 3, merge: 3, picks: 3, remind: 3, post: 5};
 export const STAGES = sequence;
@@ -28,13 +30,13 @@ export const current = (p: Person): Section | undefined => STAGES.find((s) => (p
 
 /**
  * 사람 상태 네 가지(현황판 G33·휴대폰 G34가 같은 이름·색·아이콘을 씁니다).
- * 빨강은 진행자가 손을 써야 하는 두 가지에만. 노랑 토큰이 없어 '오래 머묾'도 빨강이고, 아이콘(timer/error)과 글로 나눕니다.
+ * 빨강은 진행자가 손을 써야 하는 두 가지에만. 노랑 토큰이 없어 '멈춤'도 빨강이고, 아이콘(timer/error)과 글로 나눕니다.
  */
 export type Status = 'now' | 'stuck' | 'failed' | 'done';
 export const STATUS: Record<Status, {name: string; tone: 'accent' | 'critical' | 'positive'; icon: AppIconName}> = {
   /* icon은 '지금 볼 것' 같은 큰 자리에서만 씁니다. */
   now: {name: '답하는 중', tone: 'accent', icon: 'edit'},
-  stuck: {name: '오래 머묾', tone: 'critical', icon: 'timer'},
+  stuck: {name: '멈춤', tone: 'critical', icon: 'timer'},
   failed: {name: '저장 실패', tone: 'critical', icon: 'error'},
   done: {name: '제출 완료', tone: 'positive', icon: 'checkCircle'},
 };
@@ -49,8 +51,8 @@ export function StatusTag({p}: {p: Person}) {
   const st = STATUS[statusOf(p)];
   return (
     <Row gap="text" style={{whiteSpace: 'nowrap'}}>
-      <span aria-hidden style={{width: 8, height: 8, borderRadius: 8, flexShrink: 0, backgroundColor: COLOR[st.tone]}} />
-      <T role="caption" weight="bold" tone={st.tone}>{st.name}</T>
+      <span aria-hidden style={{width: 8, height: 8, borderRadius: 8, flexShrink: 0, backgroundColor: COLOR[st.tone], transition: COLOR_TR}} />
+      <T role="caption" weight="bold" tone={st.tone}><Swap k={st.name}>{st.name}</Swap></T>
     </Row>
   );
 }
@@ -69,9 +71,9 @@ export function Progress({p, width = 96}: {p: Person; width?: number}) {
   return (
     <Row gap="chips" style={{flexWrap: 'wrap', rowGap: 'var(--pa-space-tight)'}}>
       <span aria-hidden style={{width, maxWidth: '100%', height: 4, borderRadius: 4, backgroundColor: 'var(--color-background-muted)', overflow: 'hidden', flexShrink: 1}}>
-        <span style={{display: 'block', width: `${(n / 20) * 100}%`, height: '100%', backgroundColor: COLOR[STATUS[statusOf(p)].tone]}} />
+        <span style={{display: 'block', width: `${(n / 20) * 100}%`, height: '100%', backgroundColor: COLOR[STATUS[statusOf(p)].tone], transition: `${WIDTH_TR}, ${COLOR_TR}`}} />
       </span>
-      <T role="caption" tone="secondary" style={{fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap'}}>{`${n}/20문항`}</T>
+      <T role="caption" tone="secondary" style={{fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap'}}><Swap k={n}>{`${n}/20문항`}</Swap></T>
     </Row>
   );
 }
@@ -94,7 +96,7 @@ export function Numbers({items}: {items: {label: string; value: number; tone?: '
       {items.map((i) => (
         <Col key={i.label} gap="tight">
           <T role="caption" tone="secondary">{i.label}</T>
-          <T role="display" weight="bold" tone={i.tone ?? 'primary'} style={{fontVariantNumeric: 'tabular-nums'}}>{`${i.value}명`}</T>
+          <T role="display" weight="bold" tone={i.tone ?? 'primary'} style={{fontVariantNumeric: 'tabular-nums'}}><Swap k={i.value}>{`${i.value}명`}</Swap></T>
         </Col>
       ))}
     </Row>

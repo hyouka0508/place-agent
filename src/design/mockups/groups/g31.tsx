@@ -5,11 +5,13 @@
  */
 import {questions} from '../../../survey/study';
 import type {SurveyItem} from '../../../survey/types';
+import {motion} from 'motion/react';
 import {AppIcon} from '../../index';
+import {Swap} from '../_shared/motion';
 import {Btn, Chip, Col, InfoRow, Mark, MockCard, Row, SP, T, Tag} from '../_shared/parts';
 import type {Group} from '../types';
 import {IconLine, LargeText, Screen} from './_polish';
-import {FailLine, FEATURE_LOOK, IconDisc, PageHead, Pair, Scale5, WrapButton} from './_survey';
+import {FailLine, FEATURE_LOOK, IconDisc, PageHead, Pair, Scale5, useTap, WrapButton} from './_survey';
 
 const POST = questions('post');
 const MULTI = POST[0];
@@ -132,8 +134,9 @@ function StartB() {
 function FeatureRow({feature, isOn, isLast, isLarge}: {feature: string; isOn: boolean; isLast?: boolean; isLarge?: boolean}) {
   const look = FEATURE_LOOK[feature];
   const example = <T role="caption" tone="secondary" isMultiline>{`예: “${look.example}”`}</T>;
+  const tap = useTap('card');
   return (
-    <div role="checkbox" aria-checked={isOn} aria-label={`${feature}, 예: ${look.example}`}
+    <motion.div role="checkbox" aria-checked={isOn} aria-label={`${feature}, 예: ${look.example}`} whileTap={tap}
       style={{minHeight: 64, paddingBlock: SP.component, display: 'flex', flexDirection: 'column', gap: SP.tight, borderBottom: isLast ? undefined : '1px solid var(--color-border)'}}>
       <Row gap="component">
         <IconDisc icon={look.icon} tone={isOn ? 'accent' : 'secondary'} />
@@ -144,7 +147,7 @@ function FeatureRow({feature, isOn, isLast, isLarge}: {feature: string; isOn: bo
         <Mark isOn={isOn} />
       </Row>
       {isLarge && example}
-    </div>
+    </motion.div>
   );
 }
 
@@ -154,7 +157,7 @@ function Page1B({picked = [], isLarge}: {picked?: string[]; isLarge?: boolean}) 
       <Head page={1} />
       <Col gap="text">
         <T role="subtitle" weight="bold" as="h2" isMultiline>{qTitle(MULTI, 1)}</T>
-        {picked.length > 0 && <T role="caption" weight="bold" tone="accent" aria-live="polite">{`${picked.length}개 골랐어요`}</T>}
+        {picked.length > 0 && <T role="caption" weight="bold" tone="accent" aria-live="polite"><Swap k={picked.length}>{`${picked.length}개 골랐어요`}</Swap></T>}
       </Col>
       <div role="group" aria-label={MULTI.ko} style={{marginTop: SP.component}}>
         {OPTIONS.map((o, i) => <FeatureRow key={o} feature={o} isOn={picked.includes(o)} isLast={i === OPTIONS.length - 1} isLarge={isLarge} />)}
@@ -253,6 +256,9 @@ export const group: Group = {
   ],
   caution: '문항 글·보기 글·척도 값과 순서는 study.ts 그대로예요. B와 C는 1번을 보는 방식이 바뀌어 이번 회차 안에서 바꾸면 응답 분포를 비교하기 어려워요.',
   details: [
+    '[움직임] 사후 설문은 따로 뜬 흐름이라 아래에서 300ms로 올라옴(ScreenTransition up). 시작→1쪽→2쪽은 오른쪽에서 300ms(push), 이전은 250ms(back)',
+    '[움직임] 기능 줄: 누르는 동안 0.985배, 아이콘 원 색과 동그라미 150ms, "N개 골랐어요" 숫자는 위로 바뀜 200ms(Swap). 척도 칸은 G30과 같음(0.97배, 색 150ms)',
+    '[움직임] 빠진 문항 안내는 150ms로 나타나고 그 문항으로 300ms 스크롤. 제출 중 기다림은 G30과 같고, 제출되면 끝 화면(G32)으로 200ms 겹쳐 바뀜',
     '[2차] 머리: 위 20부터 시작 → G4 A 헤더와 같은 자리(위 8 + 줄 56)에 "사후 설문" title 20 + 쪽 번호, 아래 칸 진행 막대',
     '[2차] 1쪽 "여러 개 골라도 돼요": 문항 글("모두 골라 주세요")과 같은 말이라 뺌(지금 FeatureVote도 두지 않음). 고른 뒤에만 "2개 골랐어요"(caption 13 B 파랑)',
     '[2차] 시작 화면 제목 display 26 → title 20(정한 것 13: display는 소개·설문 끝 제목만), 안내 세 줄 label 16 + 아이콘 20 → 다른 화면 안내 줄과 같은 아이콘 16 + body 14(IconLine)',

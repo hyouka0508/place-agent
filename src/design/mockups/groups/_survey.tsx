@@ -4,15 +4,29 @@
  * 문항 글·보기 글·척도 수는 src/survey/study.ts에서 그대로 가져옵니다(복사해서 고치지 않음).
  */
 import type {CSSProperties, ReactNode} from 'react';
+import {motion} from 'motion/react';
 import type {SurveyItem} from '../../../survey/types';
 import {AppIcon, type AppIconName} from '../../index';
 import {AgentSays, Btn, Col, MockCard, Row, SP, T, Tag, TextBtn} from '../_shared/parts';
+import {DUR, EASE, PRESS, useMotion} from '../_shared/motion';
 import {Chat, Spinner, Turn} from './_polish';
 import {GANGNAM, GYODAE, SADANG, type Hub} from './places/data';
 import {PlacesMap, type MapHub} from './places/map';
 
 /** 설문 바로 앞에 본 지역(교대). 값은 지역 카드(G5)와 같은 places/data에서 가져옵니다. */
 export const HUB = GYODAE;
+
+/* 움직임(정한 것 15): 값은 _shared/motion의 DUR·EASE·PRESS만 씁니다. 색 바뀜은 150ms standard. */
+const ease = (d: number, e: readonly number[] = EASE.standard) => `${Math.round(d * 1000)}ms cubic-bezier(${e.join(',')})`;
+/** 고름·상태 색 바뀜(150ms). */
+export const COLOR_TR = `background-color ${ease(DUR.quick)}, color ${ease(DUR.quick)}, box-shadow ${ease(DUR.quick)}`;
+/** 막대 길이 바뀜(250ms). */
+export const WIDTH_TR = `width ${ease(DUR.medium)}`;
+/** 누르는 동안 줄어듦(100ms). 움직임 줄이기면 없음. motion 요소의 whileTap에 넣어요. */
+export function useTap(kind: keyof typeof PRESS = 'button') {
+  const {isReduced, t} = useMotion();
+  return isReduced ? undefined : {scale: PRESS[kind], transition: {duration: t(DUR.press), ease: EASE.standard}};
+}
 
 /** 척도 양 끝 이름('1 매우 싫어요' → '매우 싫어요'). 가운데 점수에는 이름을 지어 붙이지 않습니다. */
 export function ends(item: SurveyItem) {
@@ -27,6 +41,7 @@ const radioName = (item: SurveyItem, n: number) => {
 /** 가로 5칸 척도(지금 방향 그대로). 칸은 회색 채움·선 없음, 고르면 파랑 채움에 흰 숫자. 양 끝 이름은 칸 아래 micro 12/16. */
 export function Scale5({item, picked, height = 52, endsOnTop}: {item: SurveyItem; picked?: number; height?: number; endsOnTop?: boolean}) {
   const {low, high} = ends(item);
+  const tap = useTap('button');
   const names = (
     <Row style={{justifyContent: 'space-between'}} aria-hidden>
       <T role="micro" tone="secondary">{low}</T>
@@ -40,12 +55,12 @@ export function Scale5({item, picked, height = 52, endsOnTop}: {item: SurveyItem
         {[1, 2, 3, 4, 5].map((n) => {
           const isOn = picked === n;
           return (
-            <span key={n} role="radio" aria-checked={isOn} aria-label={radioName(item, n)}
-              style={{flex: 1, minWidth: 0, height, borderRadius: 'var(--pa-radius-field)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            <motion.span key={n} role="radio" aria-checked={isOn} aria-label={radioName(item, n)} whileTap={tap}
+              style={{transition: COLOR_TR, flex: 1, minWidth: 0, height, borderRadius: 'var(--pa-radius-field)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                 backgroundColor: isOn ? 'var(--color-accent)' : 'var(--color-background-muted)', color: isOn ? 'var(--color-on-accent)' : 'var(--color-text-primary)',
                 fontSize: 'var(--pa-text-label-size)', lineHeight: 'var(--pa-text-label-leading)', fontWeight: 700, fontVariantNumeric: 'tabular-nums'}}>
               {n}
-            </span>
+            </motion.span>
           );
         })}
       </div>
@@ -63,11 +78,11 @@ export function ScaleRows({item, picked}: {item: SurveyItem; picked?: number}) {
         const isOn = picked === n;
         const name = n === 1 ? low : n === 5 ? high : '';
         return (
-          <Row key={n} gap="component" style={{minHeight: 52, paddingInline: SP.gutter, borderRadius: 'var(--pa-radius-field)', backgroundColor: isOn ? 'var(--color-accent-muted)' : 'var(--color-background-muted)'}}>
+          <Row key={n} gap="component" style={{minHeight: 52, paddingInline: SP.gutter, borderRadius: 'var(--pa-radius-field)', backgroundColor: isOn ? 'var(--color-accent-muted)' : 'var(--color-background-muted)', transition: COLOR_TR}}>
             <span role="radio" aria-checked={isOn} aria-label={radioName(item, n)} style={{display: 'contents'}}>
               <T role="label" weight="bold" tone={isOn ? 'accent' : 'primary'} style={{width: 16, fontVariantNumeric: 'tabular-nums'}}>{n}</T>
               <T role="body" tone={isOn ? 'accent' : 'secondary'} style={{flex: 1}}>{name}</T>
-              {isOn && <AppIcon name="check" size="md" tone="accent" />}
+              {isOn && <AppIcon name="check" size="md" tone="accent" />/* CheckPop(md)은 이 줄 안에서 13×13으로 그려져 점검에 걸려 공통 부품 확인을 요청함 */}
             </span>
           </Row>
         );
@@ -192,13 +207,14 @@ export function Pair({prev, main, isDisabled, isBusy, isStacked}: {prev?: string
  */
 export function WrapButton({label, kind = 'primary', isDisabled}: {label: string; kind?: 'primary' | 'secondary'; isDisabled?: boolean}) {
   const isMain = kind === 'primary';
+  const tap = useTap('button');
   return (
-    <button type="button" disabled={isDisabled}
+    <motion.button type="button" disabled={isDisabled} whileTap={isDisabled ? undefined : tap}
       style={{width: '100%', minHeight: 'var(--pa-button-lg-height)', paddingBlock: SP.component, paddingInline: SP.gutter, borderRadius: 'var(--pa-radius-button-lg)', border: 0,
         backgroundColor: isMain ? 'var(--color-accent)' : 'var(--pa-color-button-neutral)', color: isMain ? 'var(--color-on-accent)' : 'var(--color-text-primary)', opacity: isDisabled ? 0.4 : 1,
         fontSize: 'var(--pa-text-label-size)', lineHeight: 'var(--pa-text-label-leading)', fontWeight: 700, whiteSpace: 'normal', wordBreak: 'keep-all', textAlign: 'center'}}>
       {label}
-    </button>
+    </motion.button>
   );
 }
 
@@ -231,7 +247,7 @@ export function Segments({total, done, style}: {total: number; done: number; sty
   return (
     <div role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${total}개 중 ${done}번째`} style={{display: 'flex', gap: SP.tight, ...style}}>
       {Array.from({length: total}, (_, i) => (
-        <span key={i} style={{flex: 1, height: 4, borderRadius: 4, backgroundColor: i < done ? 'var(--color-accent)' : 'var(--color-background-muted)'}} />
+        <span key={i} style={{flex: 1, height: 4, borderRadius: 4, backgroundColor: i < done ? 'var(--color-accent)' : 'var(--color-background-muted)', transition: COLOR_TR}} />
       ))}
     </div>
   );
@@ -240,7 +256,7 @@ export function Segments({total, done, style}: {total: number; done: number; sty
 /** 아이콘 원(40, 회색 바탕). 기능 예시·끝 화면 줄 앞에 씁니다. */
 export function IconDisc({icon, tone = 'secondary', size = 40}: {icon: AppIconName; tone?: 'secondary' | 'accent' | 'onAccent'; size?: number}) {
   return (
-    <span aria-hidden style={{width: size, height: size, borderRadius: size, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', backgroundColor: tone === 'onAccent' ? 'var(--color-accent)' : tone === 'accent' ? 'var(--color-accent-muted)' : 'var(--color-background-muted)'}}>
+    <span aria-hidden style={{width: size, height: size, borderRadius: size, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', transition: COLOR_TR, backgroundColor: tone === 'onAccent' ? 'var(--color-accent)' : tone === 'accent' ? 'var(--color-accent-muted)' : 'var(--color-background-muted)'}}>
       <AppIcon name={icon} size="md" tone={tone} />
     </span>
   );
