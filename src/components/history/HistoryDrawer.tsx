@@ -1,23 +1,24 @@
-// 햄버거 B안(모임 타임라인 + 대화별 전환):
-// 원래 모임, 친구, 에이전트 대화 기록을 단계별 타임라인과 대화별 탭으로 정리해 보여 줍니다.
-// 메뉴를 열 때 ConversationFrame이 본문을 오른쪽으로 밀고, 닫으면 메뉴 버튼으로 초점을 돌립니다.
-import {useEffect, useRef, useState, type CSSProperties, type Ref} from 'react';
+// 사이드바(햄버거 메뉴): '토요일 저녁 약속'이 정해지는 전체 흐름과, 친구·에이전트와 나눈 대화로 가는 길입니다(2026-12-17).
+// 본 화면 뒤에 깔려 있고, 열면 ConversationFrame이 본 화면을 오른쪽으로 밀어 드러냅니다. 닫으면 메뉴 버튼으로 초점을 돌립니다.
+import {use, useEffect, useRef, type CSSProperties, type MouseEvent, type Ref} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {VStack} from '@astryxdesign/core/Stack';
-import {Text} from '@astryxdesign/core/Text';
-import {Check, ChevronRight, X} from 'lucide-react';
+import {X} from 'lucide-react';
 import {AnimatePresence, motion, useReducedMotion, type PanInfo} from 'motion/react';
+import {placePhoto} from '../../cards/cardHelpers';
 import {glassSurfaceStyle} from '../../design/glassStyle';
+import {Col, Photo, T} from '../../design/parts';
 import {useReducedTransparency} from '../../design/useReducedTransparency';
 import {Pressable} from '../Pressable';
+import {DrawerHost} from '../conversationLayout';
 import {MEETING} from '../../shared/people';
 import {PLACES} from '../../shared/places';
-import {currentPlaces, invitedPeople, submitted, type Room} from '../../shared/room';
-import {HUBS} from '../../shared/v2/travel';
-import {useStudy} from '../../survey/studyContext';
-import {clockText, FRIEND_THREADS, latestHistoryId, threadSummary, type HistoryThreadId, type ThreadSummary} from './model';
+import type {Room} from '../../shared/room';
+import type {TalkFrom} from '../../shared/v2/script';
+import {flowSteps, type FlowState, type FlowStep} from './flow';
+import {latestHistoryId, threadSummary, type HistoryThreadId} from './model';
 import {NewDot, SpeakerAvatar} from './parts';
 import {historyMotion} from './motion';
 import ThreadView from './ThreadView';
@@ -25,116 +26,20 @@ import type {useHistorySeen} from './useHistorySeen';
 
 const MotionStack = motion.create(VStack);
 
-const ROOT: CSSProperties = {position: 'absolute', inset: 0, zIndex: 20};
-const SCRIM: CSSProperties = {position: 'absolute', inset: 0, backgroundColor: 'transparent'};
+const ROOT: CSSProperties = {position: 'absolute', inset: 0};
+// 사이드바는 본 화면(ConversationFrame, 1) 뒤에 깔리고, 밀린 본 화면을 누르는 자리만 그 위에 둡니다.
 const PANEL: CSSProperties = {
   position: 'absolute',
   insetBlock: 0,
   insetInlineStart: 0,
+  zIndex: 0,
   width: 'var(--pa-drawer-width)',
   backgroundColor: 'var(--pa-drawer-bg)',
   paddingBlockStart: 'var(--pa-header-top)',
   outline: 'none',
+  touchAction: 'pan-y',
 };
-const SCROLL: CSSProperties = {overflowY: 'auto', flex: 1, minHeight: 0};
-const MEETING_CARD: CSSProperties = {
-  backgroundColor: 'var(--color-background-body)',
-  borderRadius: '18px',
-  boxShadow: '0 2px 10px rgba(24, 53, 81, 0.06), 0 0 0 1px rgba(17, 24, 39, 0.04)',
-};
-const SEG_WRAP: CSSProperties = {
-  padding: '3px',
-  borderRadius: '12px',
-  backgroundColor: 'var(--color-border)',
-};
-const SEG_BTN: CSSProperties = {
-  flex: '1 1 0',
-  minHeight: '34px',
-  borderRadius: '9px',
-};
-const SEG_ACTIVE: CSSProperties = {
-  ...SEG_BTN,
-  backgroundColor: 'var(--color-background-body)',
-  boxShadow: '0 1px 4px rgba(17, 24, 39, 0.08)',
-};
-const STAGE_PILL: CSSProperties = {
-  paddingBlock: '2px',
-  paddingInline: '8px',
-  borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--color-accent-muted)',
-};
-const TL_CARD: CSSProperties = {
-  backgroundColor: 'var(--color-background-body)',
-  borderRadius: '12px',
-  border: '1px solid var(--color-border)',
-};
-const TL_RAIL: CSSProperties = {width: '20px', flexShrink: 0, alignSelf: 'stretch'};
-const TL_DOT_DONE: CSSProperties = {
-  width: '18px',
-  height: '18px',
-  borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--color-text-primary)',
-  color: 'var(--color-on-accent)',
-  flexShrink: 0,
-};
-const TL_DOT_NOW: CSSProperties = {
-  width: '18px',
-  height: '18px',
-  borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--color-background-body)',
-  border: '2.5px solid var(--color-accent)',
-  boxShadow: '0 0 0 3px var(--color-accent-muted)',
-  flexShrink: 0,
-};
-const TL_DOT_TODO: CSSProperties = {
-  width: '18px',
-  height: '18px',
-  borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--color-background-body)',
-  border: '1.5px solid var(--color-border-emphasized)',
-  flexShrink: 0,
-};
-const TL_LINE_DONE: CSSProperties = {
-  width: '1.5px',
-  flex: 1,
-  minHeight: '16px',
-  backgroundColor: 'var(--color-text-primary)',
-  marginBlockStart: '4px',
-};
-const TL_LINE_TODO: CSSProperties = {
-  width: '1.5px',
-  flex: 1,
-  minHeight: '16px',
-  backgroundColor: 'var(--color-border-emphasized)',
-  marginBlockStart: '4px',
-};
-const NEW_LINE: CSSProperties = {
-  flex: 1,
-  height: '1px',
-  backgroundColor: 'var(--color-accent)',
-  opacity: 0.45,
-};
-const STACKED_RING: CSSProperties = {
-  border: '2px solid var(--color-background-body)',
-  borderRadius: 'var(--pa-radius-full)',
-  marginInlineStart: '-6px',
-};
-const FOOTER_BAR: CSSProperties = {
-  flexShrink: 0,
-  borderBlockStart: '1px solid var(--color-border)',
-  paddingBlockStart: '10px',
-  paddingBlockEnd: 'var(--pa-cta-bottom)',
-  paddingInline: 'var(--pa-page-inset)',
-};
-const ROW: CSSProperties = {
-  borderRadius: 'var(--pa-radius-notice)',
-  backgroundColor: 'var(--color-background-body)',
-  border: '1px solid var(--color-border)',
-};
-const SHRINK_0: CSSProperties = {flexShrink: 0};
-const MIN_0: CSSProperties = {minWidth: 0};
-const DRAG_LIMIT = {left: 0, right: 0};
-const DRAG_ELASTIC = {left: 0.9, right: 0};
+const PAGE: CSSProperties = {position: 'absolute', insetBlock: 0, insetInlineEnd: 0, insetInlineStart: 'var(--pa-drawer-width)', zIndex: 2, touchAction: 'pan-y'};
 
 type Seen = ReturnType<typeof useHistorySeen>;
 
@@ -214,40 +119,49 @@ export default function HistoryDrawer({isOpen, onClose, thread, onThreadChange, 
     if (isOpen && thread === null) closeRef.current?.focus({preventScroll: true});
   }, [isOpen, thread]);
 
-  const onDragEnd = (_: unknown, info: PanInfo) => {
-    if (info.offset.x < -DRAG_CLOSE_PX || info.velocity.x < -DRAG_CLOSE_SPEED) close('swipe');
+  // 왼쪽으로 끌면 본 화면이 손가락을 따라 제자리로 돌아옵니다. 끈 뒤에 이어지는 누르기는 무시합니다.
+  const frame = use(DrawerHost);
+  const isPanned = useRef(false);
+  const pan = {
+    onPointerDownCapture: () => {
+      isPanned.current = false;
+    },
+    onClickCapture: (event: MouseEvent) => {
+      if (!isPanned.current) return;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    onPan: (_: unknown, info: PanInfo) => {
+      if (Math.abs(info.offset.x) < Math.abs(info.offset.y) && !isPanned.current) return;
+      isPanned.current = true;
+      frame?.drag(info.offset.x);
+    },
+    onPanEnd: (_: unknown, info: PanInfo) => {
+      if (!isPanned.current) return;
+      if (info.offset.x < -DRAG_CLOSE_PX || info.velocity.x < -DRAG_CLOSE_SPEED) close('swipe');
+      frame?.drag(null);
+    },
   };
 
-  const motionToken = historyMotion();
-  const duration = reduce ? 0 : motionToken.duration;
+  const {open: openTime, close: closeTime, drawerEase} = historyMotion();
+  const enter = {duration: reduce ? 0 : openTime, ease: drawerEase};
+  const leave = {duration: reduce ? 0 : closeTime, ease: drawerEase};
   return (
     <AnimatePresence>
       {isOpen && (
         <VStack key="history" ref={rootRef} style={ROOT}>
-          <MotionStack
-            style={SCRIM}
-            aria-hidden
-            onClick={() => close('scrim')}
-            initial={{opacity: 0}}
-            animate={{opacity: 1}}
-            exit={{opacity: 0}}
-            transition={{duration}}
-          />
+          <MotionStack style={PAGE} aria-hidden onClick={() => close('scrim')} {...pan} />
           <MotionStack
             role="dialog"
             aria-modal="true"
             aria-label="대화 기록"
             inert={thread !== null}
             style={PANEL}
-            drag="x"
-            dragConstraints={DRAG_LIMIT}
-            dragElastic={DRAG_ELASTIC}
-            dragMomentum={false}
-            onDragEnd={onDragEnd}
-            initial={{x: '-18%', opacity: 0}}
-            animate={{x: 0, opacity: 1}}
-            exit={{x: '-18%', opacity: 0}}
-            transition={{duration, ease: motionToken.ease}}>
+            {...pan}
+            // 본 화면보다 조금 덜 움직여 뒤에 깔린 것처럼 보입니다. 옅어지지 않고, 본 화면이 비켜난 만큼만 드러납니다.
+            initial={{x: '-12%'}}
+            animate={{x: 0, transition: enter}}
+            exit={{x: '-12%', transition: leave}}>
             <ThreadList
               room={room}
               seen={seen.seen}
@@ -266,7 +180,8 @@ export default function HistoryDrawer({isOpen, onClose, thread, onThreadChange, 
                 onBack={() => onThreadChange(null)}
                 onClose={() => close('button')}
                 onSeen={(id) => markSeen(thread, id)}
-                duration={duration}
+                enter={enter}
+                leave={leave}
               />
             )}
           </AnimatePresence>
@@ -274,39 +189,6 @@ export default function HistoryDrawer({isOpen, onClose, thread, onThreadChange, 
       )}
     </AnimatePresence>
   );
-}
-
-type StageState = 'done' | 'now' | 'todo';
-
-function stageProgress(room: Room): {
-  step: number;
-  cond: StageState;
-  place: StageState;
-  vote: StageState;
-  final: StageState;
-  booking: StageState;
-  hubName?: string;
-} {
-  const people = invitedPeople(room);
-  const doneCount = submitted(room).filter((id) => people.includes(id)).length;
-  const condDone = doneCount >= people.length && people.length > 0;
-  const hasPlaces = room.recommend === 'provisional' || room.recommend === 'final' || room.voting !== 'none';
-  const hasRegion = room.recommend !== 'none' || !!room.hub;
-  const voteDone = room.voting === 'done' || !!room.finalPlace;
-  const voteNow = room.voting === 'open' && !room.finalPlace;
-  const finalDone = !!room.finalPlace;
-  const bookingDone = room.reservation?.status === 'confirmed';
-  const bookingNow = !!room.reservation && !bookingDone;
-
-  const cond: StageState = condDone ? 'done' : 'now';
-  const place: StageState = voteNow || voteDone || finalDone ? 'done' : hasRegion || hasPlaces ? 'now' : 'todo';
-  const vote: StageState = voteDone ? 'done' : voteNow ? 'now' : 'todo';
-  const final: StageState = finalDone ? 'done' : room.voteResult && !finalDone ? 'now' : 'todo';
-  const booking: StageState = bookingDone ? 'done' : bookingNow || finalDone ? 'now' : 'todo';
-
-  const step = bookingDone ? 5 : finalDone ? 5 : voteNow || voteDone ? 4 : hasRegion ? 3 : condDone ? 2 : 1;
-  const hubName = room.hub ? HUBS[room.hub]?.area : room.finalPlace ? PLACES[room.finalPlace].final.area : undefined;
-  return {step, cond, place, vote, final, booking, hubName};
 }
 
 type ThreadListProps = {
@@ -317,390 +199,107 @@ type ThreadListProps = {
   closeRef?: Ref<HTMLButtonElement>;
 };
 
+const THREADS: {id: HistoryThreadId; from: TalkFrom; label: string}[] = [
+  {id: 'minji', from: 'minji', label: '민지와 대화'},
+  {id: 'seoyeon', from: 'seoyeon', label: '서연과 대화'},
+  {id: 'agents', from: 'greeni', label: '에이전트 대화'},
+];
+const SCROLL: CSSProperties = {overflowY: 'auto', flex: 1, minHeight: 0, touchAction: 'pan-y', paddingInline: 'var(--spacing-5)'};
+const THREAD: CSSProperties = {width: 'auto', padding: 'var(--spacing-2)', borderRadius: 'var(--pa-radius-notice)'};
+
 function ThreadList({room, seen, onOpenThread, onClose, closeRef}: ThreadListProps) {
   const opaque = useReducedTransparency();
-  const {showScenario} = useStudy();
-  const [tab, setTab] = useState<'flow' | 'chat'>('flow');
-  const friends = FRIEND_THREADS.map((id) => threadSummary(room, id));
-  const agents = threadSummary(room, 'agents');
-  const isNew = (summary: ThreadSummary) => summary.lastId > (seen[summary.thread] ?? 0);
-  const activeThreads = friends.filter((s) => s.count > 0).length + (agents.count > 0 ? 1 : 0);
-  const progress = stageProgress(room);
-  const people = invitedPeople(room);
-  const doneCount = submitted(room).filter((id) => people.includes(id)).length;
-  const placeCount = currentPlaces(room).length;
-  const hasUnreadFriend = friends.some((s) => s.count > 0 && isNew(s));
-
+  const threads = THREADS.map((item) => ({...item, summary: threadSummary(room, item.id)})).filter((item) => item.summary.count > 0);
+  const steps = flowSteps(room);
   return (
     <VStack height="100%">
-      {/* 헤더: 제목 + 원형 리퀴드 글라스 닫기 */}
-      <HStack height={56} hAlign="between" vAlign="center" style={{...SHRINK_0, paddingInline: 'var(--pa-page-inset)'}}>
-        <Text size="xl" weight="bold">
-          대화 기록
-        </Text>
+      <HStack hAlign="between" vAlign="start" style={{flexShrink: 0, paddingInline: 'var(--spacing-5) var(--pa-page-inset)', paddingBlockStart: 'var(--spacing-1)'}}>
+        <Col gap="tight" style={{paddingBlockStart: 'var(--spacing-2)'}}>
+          <T role="display" weight="bold" as="h2">토요일 저녁 약속</T>
+          <T tone="secondary">{`${MEETING.dateTime}, ${MEETING.size}명`}</T>
+        </Col>
         <Button
           ref={closeRef}
           variant="ghost"
           isIconOnly
           label="대화 기록 닫기"
-          style={{...glassSurfaceStyle({shape: 'circle'}, opaque), width: 44, height: 44}}
+          style={{...glassSurfaceStyle({shape: 'circle'}, opaque), width: 44, height: 44, flexShrink: 0}}
           icon={<Icon icon={X} size="lg" />}
           onClick={onClose}
         />
       </HStack>
-
-      {/* 상단 모임 요약 카드 (누르면 모임 방으로 복귀) */}
-      <VStack style={{...SHRINK_0, paddingInline: 'var(--pa-page-inset)'}} paddingBlockStart={1} paddingBlockEnd={3}>
-        <Pressable label="모임 방으로 돌아가기" onClick={onClose} width="100%" style={MEETING_CARD}>
-          <VStack gap={3} padding={4} width="100%">
-            <HStack hAlign="between" vAlign="center" gap={2}>
-              <VStack gap={0.5} style={MIN_0}>
-                <Text weight="bold" maxLines={1}>
-                  그린이와 모임 정하기
-                </Text>
-                <Text type="supporting" size="sm" maxLines={1}>
-                  {room.meeting ? `${MEETING.dateTime} · ${MEETING.size}명` : '지금 보고 있는 대화예요'}
-                </Text>
-              </VStack>
-              <HStack vAlign="center" style={SHRINK_0} aria-hidden>
-                <HStack style={{borderRadius: 'var(--pa-radius-full)', border: '2px solid var(--color-background-body)'}}>
-                  <SpeakerAvatar from="me" size={24} hasAgentMark={false} />
-                </HStack>
-                <HStack style={STACKED_RING}>
-                  <SpeakerAvatar from="minji" size={24} hasAgentMark={false} />
-                </HStack>
-                <HStack style={STACKED_RING}>
-                  <SpeakerAvatar from="seoyeon" size={24} hasAgentMark={false} />
-                </HStack>
-              </HStack>
-            </HStack>
-            <HStack
-              hAlign="between"
-              vAlign="center"
-              paddingBlockStart={2}
-              style={{borderBlockStart: '1px solid var(--color-border)'}}>
-              <Text size="sm" color="secondary" maxLines={1}>
-                {progress.hubName ? `${progress.hubName} 근처 · ${MEETING.size}명 참여` : `${MEETING.size}명 참여`}
-              </Text>
-              <HStack vAlign="center" style={STAGE_PILL}>
-                <Text size="xsm" weight="bold" color="accent">
-                  {progress.step} / 5단계
-                </Text>
-              </HStack>
-            </HStack>
-          </VStack>
-        </Pressable>
-      </VStack>
-
-      {/* 세그먼트 탭: 진행 흐름 / 대화별 */}
-      <VStack style={{...SHRINK_0, paddingInline: 'var(--pa-page-inset)'}} paddingBlockEnd={3}>
-        <HStack style={SEG_WRAP} role="tablist" aria-label="기록 보기 방식">
-          <Pressable
-            isRow
-            hAlign="center"
-            vAlign="center"
-            label="진행 흐름"
-            isPressed={tab === 'flow'}
-            onClick={() => setTab('flow')}
-            style={tab === 'flow' ? SEG_ACTIVE : SEG_BTN}>
-            <Text size="sm" weight={tab === 'flow' ? 'bold' : 'medium'} color={tab === 'flow' ? 'primary' : 'secondary'}>
-              진행 흐름
-            </Text>
-          </Pressable>
-          <Pressable
-            isRow
-            hAlign="center"
-            vAlign="center"
-            label={`대화별 ${activeThreads}개`}
-            isPressed={tab === 'chat'}
-            onClick={() => setTab('chat')}
-            style={tab === 'chat' ? SEG_ACTIVE : SEG_BTN}>
-            <Text size="sm" weight={tab === 'chat' ? 'bold' : 'medium'} color={tab === 'chat' ? 'primary' : 'secondary'}>
-              {activeThreads > 0 ? `대화별 (${activeThreads})` : '대화별'}
-            </Text>
-          </Pressable>
-        </HStack>
-      </VStack>
-
-      {/* 본문: 진행 흐름 타임라인 OR 대화별 목록 */}
-      <VStack style={{...SCROLL, paddingInline: 'var(--pa-page-inset)'}} paddingBlockStart={1} paddingBlockEnd={6}>
-        {tab === 'flow' ? (
-          <VStack gap={0}>
-            {/* 1. 조건 모으기 */}
-            <TimelineStage
-              state={progress.cond}
-              title="조건 모으기"
-              badge={progress.cond === 'done' ? `${doneCount}/${people.length} 완료` : '진행 중'}
-              badgeTone={progress.cond === 'done' ? 'positive' : 'accent'}>
-              {friends.some((s) => s.count > 0) ? (
-                <VStack style={TL_CARD} padding={3} gap={2}>
-                  {friends
-                    .filter((s) => s.count > 0)
-                    .map((summary, idx) => {
-                      const unread = isNew(summary);
-                      const showDivider = idx === 1 && hasUnreadFriend && unread;
-                      return (
-                        <VStack key={summary.thread} gap={2}>
-                          {showDivider && (
-                            <HStack gap={1.5} vAlign="center" aria-hidden>
-                              <HStack style={NEW_LINE} />
-                              <Text size="xsm" weight="bold" color="accent">
-                                여기부터 새 기록
-                              </Text>
-                              <HStack style={NEW_LINE} />
-                            </HStack>
-                          )}
-                          <Pressable
-                            isRow
-                            gap={2}
-                            vAlign="center"
-                            width="100%"
-                            label={`${summary.title} 대화 보기${unread ? ', 새 기록 있음' : ''}`}
-                            onClick={() => onOpenThread(summary.thread)}
-                            style={{borderRadius: '8px', padding: '4px'}}>
-                            <SpeakerAvatar from={summary.thread as 'minji' | 'seoyeon'} size={32} />
-                            <VStack gap={0} style={{flex: 1, ...MIN_0}}>
-                              <HStack hAlign="between" vAlign="center" gap={1}>
-                                <Text size="sm" weight="bold" maxLines={1}>
-                                  {summary.title} 님과 나눈 말
-                                </Text>
-                                {unread && <NewDot />}
-                              </HStack>
-                              <Text size="xsm" color="secondary" maxLines={1}>
-                                {summary.lastAt !== undefined ? `${clockText(summary.lastAt)} · ` : ''}
-                                {summary.preview}
-                              </Text>
-                            </VStack>
-                            <Icon icon={ChevronRight} size="sm" color="secondary" />
-                          </Pressable>
-                        </VStack>
-                      );
-                    })}
-                </VStack>
-              ) : (
-                <Text size="sm" color="secondary" style={{paddingBlockStart: '4px'}}>
-                  조건을 보내면 친구들과 나눈 말이 여기에 쌓여요.
-                </Text>
-              )}
-            </TimelineStage>
-
-            {/* 2. 지역 · 식당 후보 */}
-            <TimelineStage
-              state={progress.place}
-              title="지역 · 식당 후보"
-              badge={progress.place === 'now' ? '지금' : progress.place === 'done' ? '완료' : '아직이에요'}
-              badgeTone={progress.place === 'now' ? 'accent' : progress.place === 'done' ? 'positive' : 'muted'}>
-              {agents.count > 0 && (
-                <VStack style={TL_CARD} padding={3}>
-                  <Pressable
-                    isRow
-                    gap={2}
-                    vAlign="center"
-                    width="100%"
-                    label={`${agents.title} 대화 보기${isNew(agents) ? ', 새 기록 있음' : ''}`}
-                    onClick={() => onOpenThread('agents')}
-                    style={{borderRadius: '8px', padding: '4px'}}>
-                    <SpeakerAvatar from="greeni" size={32} />
-                    <VStack gap={0} style={{flex: 1, ...MIN_0}}>
-                      <HStack hAlign="between" vAlign="center" gap={1}>
-                        <Text size="sm" weight="bold" maxLines={1}>
-                          {placeCount > 0
-                            ? `${progress.hubName ?? '추천 지역'} 후보 ${placeCount}곳을 찾았어요`
-                            : '에이전트끼리 조건을 맞추고 있어요'}
-                        </Text>
-                        {isNew(agents) && <NewDot />}
-                      </HStack>
-                      <Text size="xsm" color="secondary" maxLines={1}>
-                        에이전트 협의 {agents.count}건 · 자세히 보기
-                      </Text>
-                    </VStack>
-                    <Icon icon={ChevronRight} size="sm" color="secondary" />
-                  </Pressable>
-                </VStack>
-              )}
-            </TimelineStage>
-
-            {/* 3. 투표 */}
-            <TimelineStage
-              state={progress.vote}
-              title="투표"
-              badge={progress.vote === 'now' ? '지금' : progress.vote === 'done' ? '완료' : '아직이에요'}
-              badgeTone={progress.vote === 'now' ? 'accent' : progress.vote === 'done' ? 'positive' : 'muted'}
-            />
-
-            {/* 4. 장소 결정 */}
-            <TimelineStage
-              state={progress.final}
-              title="장소 결정"
-              badge={
-                room.finalPlace
-                  ? PLACES[room.finalPlace].name
-                  : progress.final === 'now'
-                    ? '지금'
-                    : '아직이에요'
-              }
-              badgeTone={room.finalPlace ? 'positive' : progress.final === 'now' ? 'accent' : 'muted'}
-            />
-
-            {/* 5. 예약 */}
-            <TimelineStage
-              state={progress.booking}
-              title="예약"
-              badge={
-                room.reservation?.status === 'confirmed'
-                  ? '예약 확정'
-                  : progress.booking === 'now'
-                    ? '진행 중'
-                    : '아직이에요'
-              }
-              badgeTone={
-                room.reservation?.status === 'confirmed' ? 'positive' : progress.booking === 'now' ? 'accent' : 'muted'
-              }
-              isLast
-            />
-          </VStack>
-        ) : (
-          <VStack gap={5}>
-            <VStack gap={2}>
-              <SectionLabel>친구</SectionLabel>
-              {friends.some((summary) => summary.count > 0) ? (
-                friends
-                  .filter((summary) => summary.count > 0)
-                  .map((summary) => (
-                    <ThreadRow key={summary.thread} summary={summary} isNew={isNew(summary)} onClick={() => onOpenThread(summary.thread)} />
-                  ))
-              ) : (
-                <EmptyNote>대화가 이어지면 민지 님, 서연 님과 나눈 말이 여기에 쌓여요.</EmptyNote>
-              )}
-            </VStack>
-            <VStack gap={2}>
-              <SectionLabel>에이전트끼리 나눈 대화</SectionLabel>
-              {agents.count > 0 ? (
-                <ThreadRow summary={agents} isNew={isNew(agents)} onClick={() => onOpenThread('agents')} />
-              ) : (
-                <EmptyNote>그린이가 친구 에이전트와 주고받은 말이 여기에 쌓여요.</EmptyNote>
-              )}
-            </VStack>
-          </VStack>
+      <VStack style={SCROLL}>
+        {threads.length > 0 && (
+          <HStack hAlign="between" style={{flexShrink: 0, paddingBlockStart: 'var(--spacing-5)', marginInline: 'calc(-1 * var(--spacing-2))'}}>
+            {threads.map(({id, from, label, summary}) => {
+              const isNew = summary.lastId > (seen[id] ?? 0);
+              return (
+                <Pressable key={id} label={`${label} 보기${isNew ? ', 새 기록 있음' : ''}`} onClick={() => onOpenThread(id)} hAlign="center" gap={1.5} style={THREAD}>
+                  <HStack style={{position: 'relative'}}>
+                    <SpeakerAvatar from={from} size="md" />
+                    {isNew && <HStack style={{position: 'absolute', insetBlockStart: 0, insetInlineEnd: 0}}><NewDot isOnButton /></HStack>}
+                  </HStack>
+                  <T role="caption" weight="medium" style={{whiteSpace: 'nowrap'}}>{label}</T>
+                </Pressable>
+              );
+            })}
+          </HStack>
         )}
+        <VStack as="ol" style={FLOW}>
+          {steps.map((step, index) => <FlowRow key={step.key} step={step} next={steps[index + 1]?.state} />)}
+        </VStack>
       </VStack>
-
-      {/* 하단 유틸리티 바 */}
-      <HStack hAlign="between" vAlign="center" style={FOOTER_BAR}>
-        <Pressable
-          isRow
-          vAlign="center"
-          label="시나리오 보기"
-          onClick={() => {
-            onClose();
-            showScenario();
-          }}
-          style={{minHeight: '32px', paddingInline: '2px'}}>
-          <Text size="sm" weight="medium" color="secondary">
-            시나리오 보기
-          </Text>
-        </Pressable>
-        <Text size="xsm" color="secondary">
-          메뉴 3초 누름 · 진행자
-        </Text>
-      </HStack>
     </VStack>
   );
 }
 
-function TimelineStage({
-  state,
-  title,
-  badge,
-  badgeTone,
-  isLast = false,
-  children,
-}: {
-  state: StageState;
-  title: string;
-  badge: string;
-  badgeTone: 'positive' | 'accent' | 'muted';
-  isLast?: boolean;
-  children?: React.ReactNode;
-}) {
-  const badgeColor =
-    badgeTone === 'positive'
-      ? {color: 'var(--pa-color-positive)'}
-      : badgeTone === 'accent'
-        ? {color: 'var(--color-text-accent)'}
-        : {color: 'var(--color-text-secondary)'};
+// 다섯 단계가 남은 높이를 고르게 나눠 써서 화면을 채웁니다. 낮은 화면에서는 넘겨 봅니다.
+const FLOW: CSSProperties = {
+  flex: '1 0 auto', margin: 0, padding: 0, listStyle: 'none',
+  paddingBlock: 'var(--spacing-7) calc(var(--spacing-8) + env(safe-area-inset-bottom, 0px))',
+};
+const RAIL: CSSProperties = {position: 'relative', width: 12, flexShrink: 0};
+const DOT: CSSProperties = {position: 'absolute', insetInlineStart: '50%', insetBlockStart: 9, translate: '-50% -50%', borderRadius: 'var(--pa-radius-full)'};
+const DOT_OF: Record<FlowState, CSSProperties> = {
+  done: {...DOT, width: 8, height: 8, backgroundColor: 'var(--color-text-primary)'},
+  now: {...DOT, width: 10, height: 10, backgroundColor: 'var(--color-accent)', boxShadow: '0 0 0 4px rgba(51, 139, 255, 0.18)'},
+  next: {...DOT, width: 8, height: 8, backgroundColor: 'var(--color-border-emphasized)'},
+};
+const LINE: CSSProperties = {position: 'absolute', insetInlineStart: '50%', insetBlock: '20px -2px', width: 0, translate: '-50% 0'};
 
+function FlowRow({step, next}: {step: FlowStep; next?: FlowState}) {
+  const isNext = step.state === 'next';
   return (
-    <HStack gap={3} vAlign="start" style={{paddingBlockEnd: isLast ? 0 : '14px'}}>
-      <VStack hAlign="center" style={TL_RAIL} aria-hidden>
-        <HStack
-          hAlign="center"
-          vAlign="center"
-          style={state === 'done' ? TL_DOT_DONE : state === 'now' ? TL_DOT_NOW : TL_DOT_TODO}>
-          {state === 'done' && <Icon icon={Check} size="sm" color="inherit" />}
-        </HStack>
-        {!isLast && <VStack style={state === 'done' ? TL_LINE_DONE : TL_LINE_TODO} />}
+    <HStack as="li" aria-current={step.state === 'now' ? 'step' : undefined} gap={4} vAlign="stretch" style={{flex: next ? '1 0 auto' : '0 0 auto'}}>
+      <VStack aria-hidden style={RAIL}>
+        <VStack style={DOT_OF[step.state]} />
+        {/* 지나온 길은 실선, 남은 길은 점선입니다. */}
+        {next && <VStack style={{...LINE, borderInlineStart: next === 'next' ? '2px dotted var(--color-border-emphasized)' : '1.5px solid var(--color-text-primary)'}} />}
       </VStack>
-      <VStack gap={2} style={{flex: 1, ...MIN_0}}>
-        <HStack hAlign="between" vAlign="center" gap={2}>
-          <Text size="base" weight="bold" color={state === 'todo' ? 'secondary' : 'primary'}>
-            {title}
-          </Text>
-          <Text size="xsm" weight={badgeTone === 'muted' ? 'medium' : 'bold'} style={badgeColor} maxLines={1}>
-            {badge}
-          </Text>
-        </HStack>
-        {children}
-      </VStack>
-    </HStack>
-  );
-}
-
-function SectionLabel({children}: {children: string}) {
-  return (
-    <HStack paddingInline={1}>
-      <Text type="supporting" size="sm" weight="bold">
-        {children}
-      </Text>
-    </HStack>
-  );
-}
-
-function EmptyNote({children}: {children: string}) {
-  return (
-    <HStack paddingInline={1} paddingBlock={2}>
-      <Text type="supporting">{children}</Text>
-    </HStack>
-  );
-}
-
-function ThreadRow({summary, isNew, onClick}: {summary: ThreadSummary; isNew: boolean; onClick: () => void}) {
-  const isAgents = summary.thread === 'agents';
-  return (
-    <Pressable onClick={onClick} isRow width="100%" style={ROW} label={`${summary.title} 대화 보기${isNew ? ', 새 기록 있음' : ''}`}>
-      <HStack gap={3} vAlign="center" padding={3} width="100%">
-        <HStack style={SHRINK_0}>
-          <SpeakerAvatar from={isAgents ? 'greeni' : (summary.thread as 'minji' | 'seoyeon')} size="md" />
-        </HStack>
-        <VStack gap={1} width="100%" style={MIN_0}>
-          <HStack gap={2} hAlign="between" vAlign="center">
-            <Text weight="bold" maxLines={1}>
-              {summary.title}
-            </Text>
-            {summary.lastAt !== undefined && (
-              <Text type="supporting" size="xsm" style={SHRINK_0}>
-                {clockText(summary.lastAt)}
-              </Text>
-            )}
+      <Col style={{flex: 1, paddingBlockEnd: next ? 'var(--spacing-6)' : 0}}>
+        <T role="caption" weight={isNext ? 'normal' : 'medium'} tone={step.state === 'now' ? 'accent' : 'secondary'}>{step.label}</T>
+        <T role={isNext ? 'article' : 'subtitle'} weight={isNext ? 'normal' : 'bold'} tone={isNext ? 'secondary' : 'primary'} style={{marginBlockStart: 2}}>{step.title}</T>
+        {step.detail && <T tone="secondary" isMultiline style={{marginBlockStart: 2}}>{step.detail}</T>}
+        {step.legs && (
+          <HStack gap={4} style={{marginBlockStart: 'var(--spacing-2)'}}>
+            {step.legs.map(({who, minutes}) => (
+              <HStack key={who} gap={1.5} vAlign="center">
+                <SpeakerAvatar from={who} size={24} />
+                <T weight="medium">{`${minutes}분`}</T>
+              </HStack>
+            ))}
           </HStack>
-          <HStack gap={2} vAlign="center">
-            <Text type="supporting" maxLines={2} style={{flex: 1}}>
-              {isAgents && summary.count > 0 ? `${summary.count}번 주고받았어요 · ${summary.preview}` : summary.preview}
-            </Text>
-            {isNew && <NewDot />}
+        )}
+        {step.places && (
+          <HStack gap={1.5} style={{marginBlockStart: 'var(--spacing-3)'}}>
+            {step.places.map((place) => (
+              <VStack key={place} style={{flex: '1 1 0', minWidth: 0, maxWidth: step.places?.length === 1 ? undefined : 104}}>
+                <Photo src={placePhoto(place)} alt={PLACES[place].name} ratio={step.places?.length === 1 ? '21 / 9' : '4 / 3'} radius="var(--pa-radius-notice)" />
+              </VStack>
+            ))}
           </HStack>
-        </VStack>
-      </HStack>
-    </Pressable>
+        )}
+      </Col>
+    </HStack>
   );
 }

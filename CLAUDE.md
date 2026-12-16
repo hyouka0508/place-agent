@@ -144,6 +144,9 @@
 - 응답자 화면의 바깥 틀은 `position: fixed; inset: 0`입니다(App.tsx). iOS 26 Safari가 100dvh를 실제보다 작게 계산해 아래 버튼이 떠 보였기 때문입니다. 화면 아래 고정 버튼 띠의 아래 여백은 모두 `--pa-cta-bottom` 토큰이고, 공통 띠는 `src/components/cards.tsx`의 `BottomCTA`입니다.
 - 카드 안의 결정 버튼은 `CardButton`(Button md, 모서리 8), 대화를 잇는 제안은 카드 밖 `ActionChip`(variant `suggest`, 높이 34 알약)과 `SuggestionRow`입니다(`src/components/ActionChip.tsx`).
 - 대화 기록 서랍은 대화 화면에 꺼내 보인 말까지만 보여 줍니다(`history/model.ts`의 `revealedRoom`). 서버는 모임을 만들 때 talk를 미리 쌓습니다.
+- 대화 화면의 헤더는 대화 위에 떠 있습니다(position absolute, 높이 `--pa-chat-head`). 대화 목록은 그만큼 비우고 시작하고, 넘기는 자리를 계산할 때는 `smoothScroll.ts`의 `headerOverlap`을 뺍니다.
+- 사이드바는 본 화면 아래층에 있습니다. 겹치는 순서는 `ConversationFrame.tsx` 위에 적혀 있습니다(사이드바 0, 본 화면 1, 밀린 화면을 누르는 자리 2, 사이드바에서 연 대화 3). 단계 글은 `history/flow.ts`에서 만듭니다.
+- `usePresence`의 `remove`는 부모가 다시 그려질 때마다 새 함수가 됩니다. 나가는 움직임을 시작하는 effect의 의존값에 넣으면 1초마다 오는 새 상태 때문에 움직임이 처음부터 다시 시작하므로 ref에 담아 씁니다(`StartPage.tsx`).
 - 네이버 연결 화면은 시안 G2 A의 한 줄 목록입니다(`src/components/connect/ServiceAccordion.tsx`, 내용은 `src/assets/services/naverServices.ts`의 takes·usage·skips). 줄은 펼치기, 오른쪽 단추(`Switch`)는 켜고 끄기입니다.
 - 조건 비교 시트, 최종 카드, 장소 선정 이유는 토스페이스 그림을 씁니다(`cards/ConditionItems.tsx`, `components/Tossface.tsx`, index.html의 jsDelivr CSS). 첫 화면 아래의 라이선스 출처 문구는 2026-12-16 팀 요청으로 뺐습니다. 그 밖의 주의는 아이콘 없이 주황 글씨로만 씁니다(`docs/design/decisions.md` 20).
 - 대화 카드는 2026-12-16에 고른 시안으로 다시 만들었습니다(`docs/design/decisions.md` 19). 지역 카드는 `RegionCard.tsx`, 후보는 `CandidateList.tsx`, 함께 쓰는 조각은 `cards/pieces.tsx`, 글자·줄·이름표·단추는 `src/design/parts.tsx`, 펼침과 막대는 `src/design/motion.tsx`입니다. 조건 비교 시트(`ReasonsSheet`)는 대화와 가게 상세가 함께 쓰므로 `Participant.tsx`에 있습니다.

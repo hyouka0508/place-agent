@@ -1,13 +1,13 @@
 /**
  * 대화 기록 서랍의 움직임 값입니다. 새 값을 만들지 않고 테마의 움직임 토큰을 읽어 씁니다(V3 토큰 검토, S7·C10).
- * - 서랍·대화 화면: --duration-medium(플레이스 테마 300ms), 곡선 --ease-entrance
- * - 친구 답 알림: --duration-medium-min(225ms), 같은 곡선
+ * - 서랍·대화 화면: 열 때 --pa-drawer-open(560ms), 닫을 때 --pa-drawer-close(480ms), 곡선 --pa-drawer-ease. 밀리는 본 화면(ConversationFrame)과 같은 값입니다.
+ * - 친구 답 알림: --duration-medium-min(225ms), 곡선 --ease-entrance
  * motion/react는 초와 숫자 배열을 받으므로, 테마가 붙은 요소에서 계산된 값을 읽어 바꿉니다. 읽지 못하면 테마와 같은 값을 씁니다.
  */
 type Ease = [number, number, number, number];
-type HistoryMotion = {duration: number; toastDuration: number; ease: Ease};
+type HistoryMotion = {open: number; close: number; drawerEase: Ease; toastDuration: number; ease: Ease};
 
-const FALLBACK: HistoryMotion = {duration: 0.3, toastDuration: 0.225, ease: [0.24, 1, 0.4, 1]};
+const FALLBACK: HistoryMotion = {open: 0.56, close: 0.48, drawerEase: [0.32, 0.72, 0, 1], toastDuration: 0.225, ease: [0.24, 1, 0.4, 1]};
 let cached: HistoryMotion | null = null;
 
 function seconds(value: string, fallback: number) {
@@ -30,7 +30,9 @@ export function historyMotion(): HistoryMotion {
   if (!themed) return FALLBACK;
   const style = getComputedStyle(themed);
   cached = {
-    duration: seconds(style.getPropertyValue('--duration-medium'), FALLBACK.duration),
+    open: seconds(style.getPropertyValue('--pa-drawer-open'), FALLBACK.open),
+    close: seconds(style.getPropertyValue('--pa-drawer-close'), FALLBACK.close),
+    drawerEase: bezier(style.getPropertyValue('--pa-drawer-ease'), FALLBACK.drawerEase),
     toastDuration: seconds(style.getPropertyValue('--duration-medium-min'), FALLBACK.toastDuration),
     ease: bezier(style.getPropertyValue('--ease-entrance'), FALLBACK.ease),
   };
