@@ -84,19 +84,53 @@ function LongAnswerA() {
   );
 }
 
+/** 오류: 무엇이 안 됐는지 → 바뀐 것 없음 → 다시 하는 방법 순서로 한 덩어리(네이버 버드 실패 안내 순서 참고). */
 function ErrorA() {
   return (
     <Chat placeholder={PLACEHOLDER.conditions}>
       <BaseConversation tail={
-        <Col gap="text" style={{alignItems: 'flex-end'}}>
+        <Col gap="chips" style={{width: '100%'}}>
           <MySays>예산은 3만 원까지로 바꿔 줘</MySays>
-          <Row gap="text">
-            <AppIcon name="error" size="sm" tone="critical" />
-            <T role="body" tone="critical">답을 보내지 못했어요.</T>
-            <TextBtn label="다시 보내기" center={false} />
+          <Row gap="chips" align="flex-start">
+            <AppIcon name="error" size="sm" tone="critical" style={{marginTop: 2, flexShrink: 0}} />
+            <Col gap="tight" style={{flex: 1}}>
+              <T role="body" weight="bold" tone="critical">이 말을 보내지 못했어요</T>
+              <T role="body" tone="secondary" isMultiline>조건은 바뀌지 않고 그대로예요.</T>
+              <TextBtn label="다시 보내기" center={false} />
+            </Col>
           </Row>
         </Col>
       } />
+    </Chat>
+  );
+}
+
+/** 첫 제안: 무엇을 할지 제목 + 할 일 3줄 + 꽉 찬 확인 버튼(네이버 버드 첫 제안 카드 구조 참고, 모양은 우리 카드). */
+function FirstPlanA() {
+  const steps = ['세 분 조건을 모아요', '모두 가기 편한 지역과 식당을 골라요', '투표로 정하고 예약까지 해요'];
+  return (
+    <Chat placeholder={PLACEHOLDER.end}>
+      <MySays>토요일 저녁 모임 장소 정해 줘</MySays>
+      <Turn>
+        <AgentSays>좋아요. 이렇게 진행할게요.</AgentSays>
+        <MockCard>
+          <Col gap="component">
+            <T role="subtitle" weight="bold" as="h3">{`${BOOKING.date} 저녁, 민지·서연 님과 만날 곳 정하기`}</T>
+            <Col gap="chips">
+              {steps.map((t, i) => (
+                <Row key={t} gap="chips">
+                  <span aria-hidden style={{width: 20, height: 20, borderRadius: 20, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-background-muted)'}}>
+                    <T role="micro" weight="bold" tone="secondary">{i + 1}</T>
+                  </span>
+                  <T role="body">{t}</T>
+                </Row>
+              ))}
+            </Col>
+            <Btn label="이렇게 시작하기" />
+            <T role="caption" tone="secondary">예약과 결제는 고른 뒤에 한 번 더 물어봐요.</T>
+          </Col>
+        </MockCard>
+      </Turn>
     </Chat>
   );
 }
@@ -322,6 +356,7 @@ export const group: Group = {
       risk: '거의 없음. 대기 문구는 방 상태에서 지역·인원을 채워야 해요',
       render: () => <ChatA />,
       states: [
+        {label: '첫 제안(할 일 3줄)', render: () => <FirstPlanA />},
         {label: '쓰는 중(지역 계산)', render: () => <TypingA text="세 분 출발지에서 이동 시간을 재고 있어요" />},
         {label: '쓰는 중(후보 찾기)', render: () => <TypingA text="교대역 근처에서 3명 자리가 있는 식당을 찾고 있어요" />},
         {label: '긴 답(접지 않음)', render: () => <LongAnswerA />},
@@ -360,7 +395,8 @@ export const group: Group = {
     '대기 "답을 쓰고 있어요" → 하는 일 한 줄("세 분 출발지에서 이동 시간을 재고 있어요"), 캐릭터는 쓰는 중 모습',
     '만남 요약 날짜 값 "12월 19일(토) 저녁 7시" → "12월 19일(토) 오후 7:00"(정보 줄 표기), 말 속은 "저녁 7시" 그대로',
     '만남 요약 지역 값 "조건 모은 뒤 확정" → "조건을 모은 뒤 정해요"(해요체)',
-    '오류: 말 아래 빨간 글 한 줄 "답을 보내지 못했어요." + 글 버튼 "다시 보내기"(누르는 영역 44)',
+    '오류: 서버 글("~습니다") 대신 세 마디 순서로 "이 말을 보내지 못했어요" → "조건은 바뀌지 않고 그대로예요." → 그 아래 "다시 보내기"(글 버튼, 누르는 영역 44). 순서는 네이버 버드 실패 안내 참고',
+    '첫 제안 카드(새 상태): 제목 subtitle 18/24 + 할 일 3줄(번호 원 20) + 꽉 찬 버튼 "이렇게 시작하기" + 예약·결제는 다시 묻는다는 캡션 13/18',
     '친구 답 알림: 위에서 내려오던 알림 → 입력창 위 유리 알약 토스트 44(다른 화면 토스트와 같은 모양)',
     '기록 서랍: 화면 84% 너비, 불투명, 줄 56, 지금 대화는 왼쪽 파란 막대 3, 덮개 rgba(0,0,0,.32)',
   ],
@@ -368,5 +404,7 @@ export const group: Group = {
     '키보드 그림은 시안용 흉내(키 33×42, 회색 #D1D4DA)라 토큰이 없어요. 실제 기기에서 입력창이 키보드 위로 붙는지 따로 확인해야 해요',
     '헤더 오른쪽 "시나리오"는 개발·설문용 버튼이라 운영에서 남길지 팀이 정해야 해요',
     '쓰는 중 캐릭터 모습은 정지 그림으로만 그렸어요. 움직임은 지금 mascot 영상 그대로예요',
+    '입력창 아래 "AI가 만든 정보는 틀릴 수 있어요" 같은 한 줄은 넣지 않았어요. 넣을지는 팀이 정해야 해요(설문 화면 높이에 영향)',
+    '첫 제안 카드는 지금 흐름에 없는 단계라, 넣으면 시작 화면(G1)과 말이 겹치지 않게 같이 맞춰야 해요',
   ],
 };
