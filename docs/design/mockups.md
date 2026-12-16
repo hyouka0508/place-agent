@@ -21,7 +21,10 @@ node scripts/capture-mockups.mjs --out shots/mockups              # 모든 시�
 node scripts/capture-mockups.mjs --out shots/mockups --only g5 --page   # 비교 페이지 전체도
 node scripts/capture-mockups.mjs --out shots/mockups --contrast more    # 고대비
 node scripts/capture-now.mjs --out shots/now                      # 지금 앱을 흐름대로(약 2분, 친구 대기 시간 포함)
+node scripts/audit-mockups.mjs --all --width 320 --out shots/audit.json   # 넘침·작은 아이콘·토큰 밖 값 점검
+node scripts/build-mockups-html.mjs                               # 한 장 비교 HTML(docs/design/mockups-compare.html, 약 2분)
 ```
+`mockups-compare.html`은 서버 없이 열리는 한 파일입니다. 묶음마다 지금 사진과 A·B·C를 나란히 두고 추천·세부 변경·남은 문제를 붙이며, 위쪽 '먼저 확인할 것'과 '화면 전체 규칙'은 `build-mockups-html.mjs`의 `CHECKS`·`RULES`에서 고칩니다. 시안을 바꾸면 다시 만들어 함께 커밋합니다.
 `capture-now.mjs`는 개발 서버의 메모리 서버에 새 세션을 만들고 행동을 차례로 보내며 찍습니다(배포 사이트는 찍지 않음). 사진은 `src/design/mockups/now/`에 WebP로 넣습니다.
 
 ## 파일
