@@ -501,10 +501,13 @@ export function BottomBar({children}: {children: ReactNode}) {
 }
 
 /** 바텀 시트(위 모서리 24, 손잡이, 제목 20). 반쯤 열림이면 유리, 끝까지면 불투명. */
-export function SheetFrame({title, children, height = '62%', isGlass, footer, closeLabel = '닫기'}: {title: string; children: ReactNode; height?: string; isGlass?: boolean; footer?: ReactNode; closeLabel?: string}) {
-  const surface: CSSProperties = isGlass
-    ? {background: 'var(--pa-lg-tint-strong)', backdropFilter: 'var(--pa-lg-blur)', WebkitBackdropFilter: 'var(--pa-lg-blur)'}
-    : {background: 'var(--color-background-body, #fff)'};
+/**
+ * 반쯤 열린 시트. 모든 화면에서 불투명(흰 바탕)으로 통일합니다(2026-12-16 화면 전체 검수).
+ * 시트는 읽고 고르는 면이라 유리를 쓰지 않습니다. 유리는 떠 있는 것(헤더 버튼, 입력창, 사진·지도 위 버튼, 토스트)에만.
+ * isGlass는 예전 호출을 깨지 않으려고 받기만 하고 쓰지 않습니다.
+ */
+export function SheetFrame({title, children, height = '62%', footer, closeLabel = '닫기'}: {title: string; children: ReactNode; height?: string; isGlass?: boolean; footer?: ReactNode; closeLabel?: string}) {
+  const surface: CSSProperties = {background: 'var(--color-background-body, #fff)'};
   return (
     <>
       <div aria-hidden style={{position: 'absolute', inset: 0, background: 'rgba(0,0,0,.32)', zIndex: 4}} />
