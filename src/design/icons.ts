@@ -78,6 +78,8 @@ import {
   IconILowercaseSerifCircleLine,
   IconLocationpinFill,
   IconLocationpinLine,
+  IconLockFill,
+  IconLockLine,
   IconMagnifyingglassFill,
   IconMagnifyingglassLine,
   IconMapFill,
@@ -206,6 +208,7 @@ export const appIcons = {
   phone: seed(IconPhoneLine, IconPhoneFill),
   bell: seed(IconBellLine, IconBellFill),
   settings: seed(IconGearLine, IconGearFill),
+  lock: seed(IconLockLine, IconLockFill), // 나만 보기·다른 사람에게 안 보이는 조건
   link: lucide(Link),
   externalLink: lucide(ExternalLink),
 

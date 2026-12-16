@@ -58,6 +58,7 @@ import {AppIcon, GlassIconButton} from '../design';
 | 날짜 정해짐, 시간, 금액 | calendarDone, clock, won | IconCheckmarkCalendar, IconClock, IconWon |
 | 친구, 초대, 주최자 | people, invite, host | IconPeople3, IconPersonPlus, IconCrown |
 | 공유 | share | IconArrowUpBracketDown(iOS 공유 모양) |
+| 나만 보기(다른 사람에게 안 보임) | lock | IconLock |
 
 정확한 SEED 이름은 `src/design/icons.ts`에 있습니다.
 
