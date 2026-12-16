@@ -10,22 +10,25 @@
 
 상태 이름은 피그마 `Mascot` 컴포넌트(`681:1201`)의 State 이름과 같습니다.
 
-| 상태 | 정지 그림 | 영상 | 피그마 노드 | 받은 영상 이름 |
-|---|---|---|---|---|
-| Default | `default.webp` | `default.mp4` | `681:1192` | `01-idle.mp4` |
-| Talking | `talking.webp` | `talking.mp4` | `681:1198` | `02-flying.mp4` |
-| Thinking | `thinking.webp` | `thinking.mp4` | `681:1199` | `03-thinking.mp4` |
-| Paying | `paying.webp` | `paying.mp4` | `681:1197` | `04-payment.mp4` |
-| Typing | `typing.webp` | `typing.mp4` | `681:1195` | `05-working.mp4` |
-| Calling | `calling.webp` | `calling.mp4` | `681:1196` | `06-phone.mp4` |
-| Tired | `tired.webp` | `tired.mp4` | `681:1194` | `07-tired.mp4` |
-| Enjoying | `enjoying.webp` | `enjoying.mp4` | `681:1200` | `08-excited.mp4` |
-| Noticing | `noticing.webp` | `noticing.mp4` | `681:1193` | `09-announcement.mp4` |
+| 상태 | 정지 그림 | 움직임(사파리·아이폰) | 움직임(크롬·안드로이드) | 피그마 노드 | 받은 영상 이름 |
+|---|---|---|---|---|---|
+| Default | `default.webp` | `default.anim.webp` | `default.webm` | `681:1192` | `01-idle.mp4` |
+| Talking | `talking.webp` | `talking.anim.webp` | `talking.webm` | `681:1198` | `02-flying.mp4` |
+| Thinking | `thinking.webp` | `thinking.anim.webp` | `thinking.webm` | `681:1199` | `03-thinking.mp4` |
+| Paying | `paying.webp` | `paying.anim.webp` | `paying.webm` | `681:1197` | `04-payment.mp4` |
+| Typing | `typing.webp` | `typing.anim.webp` | `typing.webm` | `681:1195` | `05-working.mp4` |
+| Calling | `calling.webp` | `calling.anim.webp` | `calling.webm` | `681:1196` | `06-phone.mp4` |
+| Tired | `tired.webp` | `tired.anim.webp` | `tired.webm` | `681:1194` | `07-tired.mp4` |
+| Enjoying | `enjoying.webp` | `enjoying.anim.webp` | `enjoying.webm` | `681:1200` | `08-excited.mp4` |
+| Noticing | `noticing.webp` | `noticing.anim.webp` | `noticing.webm` | `681:1193` | `09-announcement.mp4` |
 
-- 영상은 소리 없이 반복 재생합니다. 정지 그림은 영상을 불러오기 전과 휴대폰의 '동작 줄이기'가 켜져 있을 때 보여 줍니다.
-- 정지 그림은 피그마 원본(1254px)을 피그마 화면과 같은 구도로 정사각형에 맞춘 뒤 256×256 WebP로 줄였습니다. Default 원본만 가로로 길어서, 피그마처럼 위아래를 흰색으로 채웠습니다.
-- 영상은 240×240이고 소리가 없습니다. 받은 파일의 이름만 바꿔서 넣었습니다.
-- 정지 그림과 영상 모두 배경이 흰색입니다. 헤더의 흰 원 안에 둥글게 잘라서 보여 줍니다.
+- 2026-12-16 재원 님 요청으로 배경을 모두 지웠습니다(피그마 `917:2519`처럼 그린이만 떠 있게). 그 전에는 흰 배경 영상(mp4)과 피그마 정지 그림을 흰 원 안에 보여 줬습니다.
+- 만든 법: 팀이 준 240×240, 24fps 반복 영상(소리 없음)을 장면마다 낱장으로 풀고, 배경 지우기 모델 BiRefNet(가벼운 판, `rembg`의 `birefnet-general-lite`)으로 그린이 모양을 땄습니다. 흰 날개가 흰 바탕과 섞여도 살아남는 모델을 골랐습니다(isnet은 날개를 지웠습니다).
+  - 가장자리 떨림: 각 장면의 투명도를 앞뒤 장면과의 중앙값으로 맞췄습니다(반복이라 처음과 끝도 이어서). 움직이는 가장자리는 그대로 두고 한 장면만 튀는 값만 지웁니다.
+  - 흰 번짐: 반투명 가장자리의 색에서 바탕 흰색을 빼서(관찰 색 = 투명도×원래 색 + (1−투명도)×바탕) 어두운 바탕에서도 흰 테두리가 남지 않게 했습니다.
+  - 구워진 바닥 그림자는 모델이 지웠고, 남은 작은 부스러기도 지웠습니다. 그림자는 `Mascot.tsx`가 따로 깝니다.
+- 파일: 움직임은 투명 애니메이션 WebP(품질 72, 투명 품질 60, 사파리·아이폰용)와 투명 webm(VP9, CRF 30, 크롬·안드로이드·파이어폭스용) 두 가지입니다. 사파리는 VP9 영상의 투명을 그리지 못하고, 사파리용 투명 HEVC는 이 환경에서 만들 수 없어 WebP로 대신했습니다. 정지 그림은 움직임의 첫 장면(투명 WebP)이라 움직임으로 넘어갈 때 그림이 튀지 않습니다.
+- 다시 만들 때: 원본 흰 바탕 영상은 이 저장소 기록(이 커밋의 부모)에 `mascot/*.mp4`로 남아 있습니다.
 
 ## places/ 음식점
 

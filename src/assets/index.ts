@@ -3,23 +3,32 @@
  * 어디에서 가져왔는지와 어떻게 줄였는지는 같은 폴더의 README.md에 적었습니다.
  */
 import mascotCallingImage from './mascot/calling.webp';
-import mascotCallingVideo from './mascot/calling.mp4';
+import mascotCallingVideo from './mascot/calling.webm';
+import mascotCallingAnimated from './mascot/calling.anim.webp';
 import mascotDefaultImage from './mascot/default.webp';
-import mascotDefaultVideo from './mascot/default.mp4';
+import mascotDefaultVideo from './mascot/default.webm';
+import mascotDefaultAnimated from './mascot/default.anim.webp';
 import mascotEnjoyingImage from './mascot/enjoying.webp';
-import mascotEnjoyingVideo from './mascot/enjoying.mp4';
+import mascotEnjoyingVideo from './mascot/enjoying.webm';
+import mascotEnjoyingAnimated from './mascot/enjoying.anim.webp';
 import mascotNoticingImage from './mascot/noticing.webp';
-import mascotNoticingVideo from './mascot/noticing.mp4';
+import mascotNoticingVideo from './mascot/noticing.webm';
+import mascotNoticingAnimated from './mascot/noticing.anim.webp';
 import mascotPayingImage from './mascot/paying.webp';
-import mascotPayingVideo from './mascot/paying.mp4';
+import mascotPayingVideo from './mascot/paying.webm';
+import mascotPayingAnimated from './mascot/paying.anim.webp';
 import mascotTalkingImage from './mascot/talking.webp';
-import mascotTalkingVideo from './mascot/talking.mp4';
+import mascotTalkingVideo from './mascot/talking.webm';
+import mascotTalkingAnimated from './mascot/talking.anim.webp';
 import mascotThinkingImage from './mascot/thinking.webp';
-import mascotThinkingVideo from './mascot/thinking.mp4';
+import mascotThinkingVideo from './mascot/thinking.webm';
+import mascotThinkingAnimated from './mascot/thinking.anim.webp';
 import mascotTiredImage from './mascot/tired.webp';
-import mascotTiredVideo from './mascot/tired.mp4';
+import mascotTiredVideo from './mascot/tired.webm';
+import mascotTiredAnimated from './mascot/tired.anim.webp';
 import mascotTypingImage from './mascot/typing.webp';
-import mascotTypingVideo from './mascot/typing.mp4';
+import mascotTypingVideo from './mascot/typing.webm';
+import mascotTypingAnimated from './mascot/typing.anim.webp';
 
 import gugudangPhoto from './places/gugudang.webp';
 import halmeoniPhoto from './places/halmeoni.webp';
@@ -69,20 +78,20 @@ export const mascotStates = [
 export type MascotState = (typeof mascotStates)[number];
 
 /**
- * 상태마다 반복 영상과 정지 그림이 하나씩 있습니다.
- * 영상은 소리 없이 반복 재생하고, 정지 그림은 영상을 불러오기 전과
- * 휴대폰의 '동작 줄이기'가 켜져 있을 때 보여 줍니다.
+ * 상태마다 배경을 지운(투명) 반복 움직임 두 가지와 정지 그림이 하나씩 있습니다.
+ * video는 투명 webm(VP9, 크롬·안드로이드용), animated는 투명 애니메이션 WebP(사파리·아이폰용)이고,
+ * 정지 그림은 움직임의 첫 장면입니다. 움직임을 불러오기 전과 휴대폰의 '동작 줄이기'가 켜져 있을 때 보여 줍니다.
  */
-export const mascotMedia: Record<MascotState, {video: string; image: string}> = {
-  Default: {video: mascotDefaultVideo, image: mascotDefaultImage},
-  Thinking: {video: mascotThinkingVideo, image: mascotThinkingImage},
-  Noticing: {video: mascotNoticingVideo, image: mascotNoticingImage},
-  Enjoying: {video: mascotEnjoyingVideo, image: mascotEnjoyingImage},
-  Paying: {video: mascotPayingVideo, image: mascotPayingImage},
-  Talking: {video: mascotTalkingVideo, image: mascotTalkingImage},
-  Typing: {video: mascotTypingVideo, image: mascotTypingImage},
-  Calling: {video: mascotCallingVideo, image: mascotCallingImage},
-  Tired: {video: mascotTiredVideo, image: mascotTiredImage},
+export const mascotMedia: Record<MascotState, {video: string; animated: string; image: string}> = {
+  Default: {video: mascotDefaultVideo, animated: mascotDefaultAnimated, image: mascotDefaultImage},
+  Thinking: {video: mascotThinkingVideo, animated: mascotThinkingAnimated, image: mascotThinkingImage},
+  Noticing: {video: mascotNoticingVideo, animated: mascotNoticingAnimated, image: mascotNoticingImage},
+  Enjoying: {video: mascotEnjoyingVideo, animated: mascotEnjoyingAnimated, image: mascotEnjoyingImage},
+  Paying: {video: mascotPayingVideo, animated: mascotPayingAnimated, image: mascotPayingImage},
+  Talking: {video: mascotTalkingVideo, animated: mascotTalkingAnimated, image: mascotTalkingImage},
+  Typing: {video: mascotTypingVideo, animated: mascotTypingAnimated, image: mascotTypingImage},
+  Calling: {video: mascotCallingVideo, animated: mascotCallingAnimated, image: mascotCallingImage},
+  Tired: {video: mascotTiredVideo, animated: mascotTiredAnimated, image: mascotTiredImage},
 };
 
 /**

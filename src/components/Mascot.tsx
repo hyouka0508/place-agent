@@ -1,29 +1,28 @@
 /**
- * 캐릭터입니다. 흰 원 안에 상태별 반복 영상을 소리 없이 보여 줍니다.
+ * 캐릭터(그린이)입니다. 배경 없이 그린이만 떠 있고, 상태별 반복 움직임을 소리 없이 보여 줍니다.
  * 상태 이름은 피그마 Mascot 컴포넌트(681:1201)와 같습니다.
  *
- * - 영상을 불러오는 동안에는 같은 상태의 정지 그림을 보여 주고, 영상이 재생되기 시작하면 서서히 바꿉니다.
- *   (영상의 첫 장면과 정지 그림은 크기가 조금 달라서, 바로 바꾸면 그림이 튀어 보입니다.)
- * - 휴대폰의 '동작 줄이기'가 켜져 있으면 영상을 불러오지 않고 정지 그림만 보여 줍니다.
- * - 저전력 모드처럼 자동 재생이 막힌 경우에도 정지 그림이 그대로 남습니다.
+ * - 2026-12-16 재원 님 요청으로 흰 원을 빼고 배경을 지운 그림·움직임으로 바꿨습니다(피그마 917:2519처럼).
+ *   바닥 그림자는 그림에서 지웠고, 여기서 옅은 그림자를 따로 깝니다.
+ * - 움직임 파일은 두 가지입니다. 투명 영상(webm VP9)을 제대로 그리는 브라우저(크롬·안드로이드·파이어폭스)는
+ *   가벼운 영상을, 사파리와 아이폰의 모든 브라우저는 투명 애니메이션 WebP를 씁니다.
+ *   사파리는 VP9 영상의 투명을 그리지 못합니다.
+ * - 움직임을 불러오는 동안에는 같은 상태의 정지 그림(움직임의 첫 장면과 같은 그림)을 보여 주고, 재생되면 서서히 바꿉니다.
+ * - 상태가 바뀌면 새 상태가 살짝 커지며 나타나고(200ms, 등장 곡선), 이전 상태는 빨리 사라집니다(130ms, 퇴장 곡선).
+ * - 휴대폰의 '동작 줄이기'가 켜져 있으면 움직임을 불러오지 않고 정지 그림만 바로 바꿉니다.
+ * - 저전력 모드처럼 영상 자동 재생이 막힌 경우에도 정지 그림이 그대로 남습니다.
  *
- * 그림과 영상을 겹쳐 놓기 위해 위치 값을 인라인 스타일로 넣었습니다.
- * Astryx에는 두 미디어를 한자리에 겹치는 부품이 없어서, 값은 모두 토큰을 씁니다.
+ * 그림을 겹쳐 놓기 위해 위치 값을 인라인 스타일로 넣었습니다.
+ * Astryx에는 두 미디어를 한자리에 겹치는 부품이 없어서, 크기 값은 토큰을 씁니다.
  */
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {VStack} from '@astryxdesign/core/Stack';
-import {motion, useReducedMotion} from 'motion/react';
-import {mascotMedia, type MascotState} from '../assets';
+import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
+import {mascotMedia, mascotStates, type MascotState} from '../assets';
 
-// 원의 그림자는 헤더의 유리 버튼과 같습니다(팀 테마의 --pa-glass-shadow, 2026-12-07 팀 요청).
-// 가장자리의 두께(테두리 빛)는 그리지 않습니다(2026-12-07 팀 요청으로 뺌).
 const FRAME: CSSProperties = {
   position: 'relative',
   flexShrink: 0,
-  overflow: 'hidden',
-  borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--color-background-surface)',
-  boxShadow: 'var(--pa-glass-shadow)',
 };
 
 const LAYER: CSSProperties = {
@@ -34,52 +33,105 @@ const LAYER: CSSProperties = {
   objectFit: 'contain',
 };
 
+// 그린이 발밑의 옅은 그림자입니다. 그림의 발끝(세로 86% 자리)에 맞춰 깔고, 가장자리는 부드럽게 흐립니다.
+const SHADOW: CSSProperties = {
+  position: 'absolute',
+  left: '24%',
+  right: '24%',
+  top: '83%',
+  height: '10%',
+  borderRadius: 'var(--pa-radius-full)',
+  background: 'radial-gradient(closest-side, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0))',
+  pointerEvents: 'none',
+};
+
+// 등장 곡선과 퇴장 곡선은 테마의 --pa-ease-enter, --pa-ease-exit와 같습니다(motion/react는 CSS 변수를 못 읽습니다).
+const EASE_ENTER = [0, 0, 0.15, 1] as const;
+const EASE_EXIT = [0.35, 0, 1, 1] as const;
+
+/** 투명 영상(VP9 알파)을 제대로 그리는 브라우저인지 봅니다. 사파리 계열(아이폰의 모든 브라우저 포함)은 아닙니다. */
+function canPlayAlphaVideo(): boolean {
+  if (typeof navigator === 'undefined' || typeof document === 'undefined') return false;
+  const ua = navigator.userAgent;
+  const isAppleTouch = /iPhone|iPad|iPod/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+  const isSafari = /AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Edg|Android/.test(ua);
+  if (isAppleTouch || isSafari) return false;
+  return document.createElement('video').canPlayType('video/webm; codecs="vp9"') !== '';
+}
+
+let isPreloaded = false;
+/** 정지 그림 9장(한 장에 10KB 안팎)을 미리 받아, 상태가 바뀔 때 빈자리 없이 바로 보이게 합니다. */
+function preloadStills() {
+  if (isPreloaded || typeof Image === 'undefined') return;
+  isPreloaded = true;
+  for (const state of mascotStates) {
+    const image = new Image();
+    image.src = mascotMedia[state].image;
+  }
+}
+
 type MascotProps = {
   /** 캐릭터 상태입니다. 기본값은 Default입니다. */
   state?: MascotState;
 };
 
 export default function Mascot({state = 'Default'}: MascotProps) {
-  const media = mascotMedia[state];
-  const isReducedMotion = useReducedMotion();
+  const isReducedMotion = useReducedMotion() ?? false;
+  const [useVideo] = useState(canPlayAlphaVideo);
+
+  useEffect(preloadStills, []);
 
   return (
     <VStack width="var(--pa-mascot-size)" height="var(--pa-mascot-size)" style={FRAME}>
-      <img src={media.image} alt="" style={LAYER} />
-      {/* 상태가 바뀌면 영상을 새로 불러오고, 그동안 새 상태의 정지 그림이 보입니다. */}
-      {!isReducedMotion && <MascotVideo key={state} src={media.video} />}
+      <span style={SHADOW} aria-hidden />
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={state}
+          style={LAYER}
+          initial={isReducedMotion ? {opacity: 1} : {opacity: 0, scale: 0.94}}
+          animate={{opacity: 1, scale: 1, transition: {duration: isReducedMotion ? 0 : 0.2, ease: EASE_ENTER}}}
+          exit={{opacity: 0, transition: {duration: isReducedMotion ? 0 : 0.13, ease: EASE_EXIT}}}>
+          <img src={mascotMedia[state].image} alt="" style={LAYER} />
+          {!isReducedMotion && <MascotMotion state={state} useVideo={useVideo} />}
+        </motion.div>
+      </AnimatePresence>
     </VStack>
   );
 }
 
-function MascotVideo({src}: {src: string}) {
+/** 정지 그림 위에 움직임을 겹치고, 재생이 시작되면 서서히 보이게 합니다. */
+function MascotMotion({state, useVideo}: {state: MascotState; useVideo: boolean}) {
+  const media = mascotMedia[state];
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    // iOS Safari는 소리를 끈 영상만 자동 재생합니다. React의 muted 속성만으로는 부족할 때가 있어 한 번 더 끕니다.
+    // 소리를 끈 영상만 자동 재생됩니다. React의 muted 속성만으로는 부족할 때가 있어 한 번 더 끕니다.
     video.muted = true;
     video.play().catch(() => {
       // 자동 재생이 막히면 정지 그림을 그대로 둡니다.
     });
   }, []);
 
-  return (
-    <motion.video
-      ref={videoRef}
-      src={src}
-      muted
-      loop
-      playsInline
-      preload="auto"
-      aria-hidden
-      onPlaying={() => setIsPlaying(true)}
-      initial={{opacity: 0}}
-      animate={{opacity: isPlaying ? 1 : 0}}
-      transition={{duration: 0.25}}
-      style={LAYER}
-    />
-  );
+  const fade = {initial: {opacity: 0}, animate: {opacity: isReady ? 1 : 0}, transition: {duration: 0.15}};
+
+  if (useVideo) {
+    return (
+      <motion.video
+        ref={videoRef}
+        src={media.video}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden
+        onPlaying={() => setIsReady(true)}
+        style={LAYER}
+        {...fade}
+      />
+    );
+  }
+  return <motion.img src={media.animated} alt="" aria-hidden onLoad={() => setIsReady(true)} style={LAYER} {...fade} />;
 }
