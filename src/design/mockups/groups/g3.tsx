@@ -5,7 +5,6 @@
  * 2026-12-16 2차: 세 안을 구조부터 다르게 다시 그렸습니다. A 지금 틀 다듬기, B 친구에게 보이는 것 기준으로 묶기, C 확인형 입력 폼(보내면 기록 줄로 접힘).
  */
 import type {ReactNode} from 'react';
-import {IconLockFill} from '@karrotmarket/react-monochrome-icon';
 import blogIcon from '../../../assets/services/blog.svg';
 import cafeIcon from '../../../assets/services/cafe.webp';
 import payIcon from '../../../assets/services/pay.svg';
@@ -56,10 +55,8 @@ function Logos({srcs}: {srcs: string[]}) {
   );
 }
 
-/** 자물쇠 16(SEED IconLockFill). icons.ts에 아직 없어 이 파일에서 바로 가져옵니다(남은 문제 참고). */
-const Lock = ({label}: {label?: string}) => (
-  <IconLockFill size={16} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={{color: 'var(--color-icon-secondary)', flexShrink: 0}} />
-);
+/** 자물쇠 16(icons.ts lock = SEED IconLock, 작은 크기는 채움). */
+const Lock = ({label}: {label?: string}) => <AppIcon name="lock" size="sm" tone="secondary" label={label} />;
 
 /** iOS 모양 켜고 끄기(51×31, 누르는 영역 44). */
 function Switch({isOn, label}: {isOn: boolean; label: string}) {
@@ -488,7 +485,7 @@ export const group: Group = {
     '라벨: 줄 왼쪽 body 14 → 칩 위 caption 13/18 bold secondary("출발지", "1인 예산"). 예산 칩은 라벨이 "1인"을 말해 "2~3만 원"만',
     '출처: 줄 끝 서비스 아이콘 14 최대 3개 → 칩 아래 caption 한 줄 + 로고 16 최대 2개 겹침("예약 3번 · 네이버페이 결제에서 찾았어요")',
     '나만 보기: 줄마다 "이 조건은 나만 보기" 버튼 → 회색 줄 "친구에게 알려 줄 것 · 4개 · 나만 1개"(높이 44, 모서리 12) 하나 → 시트에서 켜고 끄기(51×31). 시트 맨 아래 "결제·예약 내역, 블로그·카페 글, 정확한 위치는 누구에게도 보내지 않아요"(버드 27 참고)',
-    '나만 보기 표시: EyeOff 아이콘 → SEED IconLockFill 16 secondary + 읽어 주는 이름 "나만 보기"',
+    '나만 보기 표시: EyeOff 아이콘 → 자물쇠(AppIcon lock) 16 secondary + 읽어 주는 이름 "나만 보기"',
     '보내기: "공개 조건 보내기"/"<빠진 것> 선택하기" → "조건 보내기" 하나. 빠진 게 있으면 비활성(버드 29처럼), 무엇이 빠졌는지는 질문 문장이 말해요',
     '보낸 뒤: 같은 카드가 그대로 남음 → 회색 기록 상자(안쪽 16, 모서리 12 --pa-radius-notice, 라벨 칸 84, 줄 간격 8) + 에이전트 말 "민지·서연 님 조건이 오면 만날 지역부터 골라 드릴게요." 완료 토스트는 기록 상자와 같은 말이라 넣지 않았어요',
     '말로 바꿈: 카드 위 문단 "조건 카드의 …을 말씀하신 대로 바꿨어요" → 한 줄 "예산을 1인 3~5만 원으로 바꿨어요. 민지·서연 님에게도 바뀐 값이 보여요." + 기록 줄 "2~3만 원 → 3~5만 원"',
@@ -501,7 +498,6 @@ export const group: Group = {
   ],
   remaining: [
     'C의 칩 문구("대중교통이 맞아요")는 chatButtons.ts와 server/agent-prompt.ts의 조건 단계 버튼·안내를 같이 바꿔야 실제 화면이 바뀌어요',
-    '자물쇠(IconLockFill)가 src/design/icons.ts에 없어 이 파일에서 SEED를 바로 가져왔어요. 통합 담당에게 lock 이름으로 넣어 달라고 요청했어요',
     '켜고 끄기(Switch) 부품이 공통 부품에 없어 이 파일에 51×31로 그렸어요. 설정 화면에서도 쓰면 _shared로 옮기는 게 좋아요',
     '"친구에게 알려 줄 것"의 처음 값: 빼고 싶은 것만 꺼 둘지, 모두 켜 둘지 팀이 정해야 해요(지금 앱은 사용자가 고를 때까지 모두 공개)',
     '출발지 칩은 HOST_ORIGINS 여섯 곳 중 넷만 보여요. "다른 역"을 누르면 열릴 입력칸(높이 48, 회색 채움)은 이번에 그리지 않았어요',

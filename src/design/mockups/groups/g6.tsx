@@ -5,7 +5,6 @@
  * 2026-12-16 2차: A 사람별 줄 다듬기, B 조건별 표(누가 무엇을 골랐는지 작은 얼굴로), C 에이전트가 한 문단으로 정리(결론 → 항목 → 그래서 → 한계).
  */
 import type {ReactNode} from 'react';
-import {IconLockFill} from '@karrotmarket/react-monochrome-icon';
 import {AppIcon, LiquidGlass, type AppIconName} from '../../index';
 import {CANDIDATES} from '../_fixtures/data';
 import {josa} from '../_shared/candidate';
@@ -20,8 +19,8 @@ const NAME: Record<Who, string> = {me: '재원', minji: '민지', seoyeon: '서�
 const LETTER: Record<Who, string> = {me: '재', minji: '민', seoyeon: '서'};
 const WHO: Who[] = ['me', 'minji', 'seoyeon'];
 
-/** 자물쇠 16(SEED IconLockFill). icons.ts에 아직 없어 바로 가져옵니다. */
-const Lock = ({size = 16}: {size?: number}) => <IconLockFill size={size} aria-hidden style={{color: 'var(--color-icon-secondary)', flexShrink: 0}} />;
+/** 자물쇠(icons.ts lock = SEED IconLock). 줄 안 16, 타일 안 20. */
+const Lock = ({isLarge}: {isLarge?: boolean}) => <AppIcon name="lock" size={isLarge ? 'md' : 'sm'} tone="secondary" isFilled />;
 
 /** 두 개를 나란히 반씩(버드처럼 회색 보조 + 파랑 주 행동). */
 const Pair = ({left, right}: {left: ReactNode; right: ReactNode}) => (
@@ -262,7 +261,7 @@ function ReasonSheetB({mine}: {mine?: boolean}) {
             </Col>
             <Col gap="block">
               <DiffRow tile={<AppIcon name="restaurant" size="md" tone="secondary" />} title="회·해산물" state="안 맞아요" tone="bad" detail="서연 님이 원했어요. 이곳은 돼지국밥집이에요." />
-              <DiffRow tile={<Lock size={20} />} title="비공개 조건 1개" state="확인 필요" tone="check" detail="서연 님 조건이에요. 내용은 서연 님만 알아요." />
+              <DiffRow tile={<Lock isLarge />} title="비공개 조건 1개" state="확인 필요" tone="check" detail="서연 님 조건이에요. 내용은 서연 님만 알아요." />
             </Col>
             <Hairline />
             <TextBtn label={`맞는 조건 ${yu.ok}개 보기`} icon="chevronDown" center={false} tone="secondary" />
@@ -405,7 +404,6 @@ export const group: Group = {
     '다른 점 줄 그림: 팀이 2026-12-16에 정한 Tossface 그림(조건마다 하나)을 B에서는 SEED 아이콘 타일로 바꿨어요. 시안 규칙(글 속 이모지 금지·그림은 한 자리)과 부딪혀서예요. A에 Tossface 그대로를 두었으니 팀이 둘 중 하나로 정해 주세요',
     '"이 후보 빼기"는 지금 누르면 바로 서버에 보내요(excludePlace, 투표 전·추천이 나온 뒤에만 보임). 되돌리기 알약과 시트 위 안내 한 줄은 되돌리는 처리가 생겨야 쓸 수 있어요',
     '얼굴 글자(재·민·서)는 이름 첫 글자라 같은 성이나 같은 글자로 시작하는 사람이 있으면 헷갈려요. 사람 색(파랑·초록·주황)으로 나누지만 색만으로 구분하지 않게 범례를 두었어요',
-    '자물쇠 아이콘이 src/design/icons.ts에 없어 SEED를 바로 가져왔어요(통합 담당에게 요청함)',
     'C의 "그래서 …로 찾을게요" 문장은 지금 서버가 만들지 않아요. 고른다면 서버 프롬프트에 정리 규칙과 근거 표시가 필요하고 UT로 믿음을 봐야 해요',
     '예산을 재원 님만 정했을 때 "재원 님만 정함"을 표에서도 보여 줄지(지금은 얼굴 하나로만) 팀이 정해야 해요',
     '헤더와 대화 간격은 G4 부품을 그대로 썼어요',
