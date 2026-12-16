@@ -16,8 +16,7 @@ const PHOTOS = photosOf(REC, ['food', 'interior', 'exterior']);
 const SAT = REC.hours.weekly.find((d) => d.day === '토');
 const BREAK = SAT?.breakTime?.replace('-', '~');
 const LONG_NAME = '유성옥 돼지국밥 서초본점 교대역 6번 출구 1층 별관';
-/** 최종 카드(G9 B)와 같은 요약 한 줄. 앱 기존 글 "조건 N개 중 M개 충족" + "미리 알아둘 점". */
-const SUMMARY = `조건 ${FINAL.ok + FINAL.check + FINAL.no}개 중 ${FINAL.ok}개 충족 · 미리 알아둘 점 ${FINAL.diffs.length}개`;
+
 const SLOTS = (REC.booking?.timeSlots ?? []).map((t) => {
   const h = Number(t.slice(0, 2));
   return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${t.slice(3)}`;
@@ -102,12 +101,34 @@ function Action({icon, label}: {icon: AppIconName; label: string}) {
   );
 }
 
+
+/** 조건 점수 한 줄: "조건 7/9"(기본 글자색, 숫자 tabular). 모두 맞으면 "조건 9/9" 뒤에 초록 체크(채움).
+ *  알아둘 점은 주황 느낌표 삼각 + "미리 알아둘 점 2개". 색만으로 나누지 않게 아이콘이 서로 달라요.
+ *  대비는 회색 면(#F5F6F8) 위 초록(--pa-color-positive) 4.9:1, 주황(--color-text-warning) 4.9:1, 정한 것 14. 파랑은 선택에만 써서 피해요. */
+function Score({allOk, small}: {allOk?: boolean; small?: boolean}) {
+  const role = small ? 'caption' : 'body';
+  const total = FINAL.ok + FINAL.check + FINAL.no;
+  return (
+    <Row gap="component" style={{flexWrap: 'wrap', rowGap: 4}}>
+      <span style={{display: 'inline-flex', alignItems: 'center', gap: 4, fontVariantNumeric: 'tabular-nums'}}>
+        <T role={role} weight="bold">{`조건 ${allOk ? total : FINAL.ok}/${total}`}</T>
+        {allOk && <AppIcon name="checkCircle" size="sm" tone="positive" isFilled label="모두 충족" />}
+      </span>
+      {!allOk && (
+        <span style={{display: 'inline-flex', alignItems: 'center', gap: 4}}>
+          <AppIcon name="warning" size="sm" tone="caution" />
+          <T role={role} weight="bold" tone="caution">{`미리 알아둘 점 ${FINAL.diffs.length}개`}</T>
+        </span>
+      )}
+    </Row>
+  );
+}
+
 /** 우리 모임 한 줄(누르면 근거 시트). 네이버식 틀은 두고 이 한 줄만 더해요. */
 function FitStrip() {
   return (
     <button type="button" aria-haspopup="dialog" style={{display: 'flex', alignItems: 'center', gap: SP.component, minHeight: 'var(--pa-touch-target)', width: '100%', padding: SP.component, borderRadius: 12, border: 0, backgroundColor: 'var(--color-background-muted)', textAlign: 'left', cursor: 'pointer'}}>
-      <AppIcon name="checkCircle" size="sm" tone="positive" />
-      <T role="body" weight="bold" isMultiline style={{flex: 1}}>{SUMMARY}</T>
+      <div style={{flex: 1}}><Score /></div>
       <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
     </button>
   );
@@ -209,10 +230,7 @@ function DetailB() {
         <T role="body" tone="secondary">{REC.categoryLabel} · 교대역 {REC.station.exit} 걸어서 {REC.station.walkMinutes}분</T>
       </Col>
       <Section title="우리 모임에는">
-        <Row gap="chips" align="flex-start">
-          <AppIcon name="checkCircle" size="sm" tone="positive" style={{marginTop: 3, flexShrink: 0}} />
-          <T role="body" weight="bold" isMultiline as="p">{SUMMARY}</T>
-        </Row>
+        <Score />
         {FINAL.diffs.map((d) => <IconLine key={d} icon="info">{d}</IconLine>)}
       </Section>
       <Section title="토요일 저녁 7시에는">
@@ -235,7 +253,7 @@ function DetailC({isOpen}: {isOpen?: boolean}) {
         <GlassIconButton icon="back" label="대화로 돌아가기" />
         <GlassIconButton icon="myLocation" label="내 위치 보기" />
       </Row>
-      <div role="dialog" aria-label={`${REC.name} 자세히 보기`} style={{position: 'absolute', insetInline: 0, bottom: 0, height: isOpen ? '82%' : '46%', zIndex: 4, borderRadius: '24px 24px 0 0', backgroundColor: 'var(--color-background-body, #fff)', boxShadow: 'var(--pa-shadow-3)', display: 'flex', flexDirection: 'column'}}>
+      <div role="dialog" aria-label={`${REC.name} 자세히 보기`} style={{position: 'absolute', insetInline: 0, bottom: 0, height: isOpen ? '82%' : '46%', zIndex: 4, borderRadius: '24px 24px 0 0', backgroundColor: 'var(--color-background-body, #fff)', boxShadow: 'var(--pa-shadow-2)', display: 'flex', flexDirection: 'column'}}>
         <div aria-hidden style={{width: 36, height: 5, borderRadius: 5, backgroundColor: 'var(--pa-color-radio-border)', margin: '8px auto 0'}} />
         <Col gap="component" style={{flex: 1, overflow: 'hidden', padding: SP.gutter}}>
           <Row gap="component">
@@ -269,7 +287,7 @@ export const group: Group = {
   pick: 'A',
   chosen: 'A',
   chosenNote: '추천대로(재원 님).',
-  why: '연구 참여자가 네이버 지도에서 익숙한 순서(사진 → 이름·별점·영업 → 전화·길찾기 → 탭)를 그대로 두어 설문 비교가 흔들리지 않아요. 대신 이름 아래 "조건 9개 중 7개 충족 · 미리 알아둘 점 2개" 한 줄과 단계에 맞는 아래 버튼(투표 중엔 투표, 정한 뒤엔 예약 신청)만 더해 왜 이곳인지와 다음 행동을 바로 이어요.',
+  why: '연구 참여자가 네이버 지도에서 익숙한 순서(사진 → 이름·별점·영업 → 전화·길찾기 → 탭)를 그대로 두어 설문 비교가 흔들리지 않아요. 대신 이름 아래 "조건 7/9 · 미리 알아둘 점 2개" 한 줄과 단계에 맞는 아래 버튼(투표 중엔 투표, 정한 뒤엔 예약 신청)만 더해 왜 이곳인지와 다음 행동을 바로 이어요.',
   now: ['g11-detail'],
   variants: [
     {
@@ -311,7 +329,7 @@ export const group: Group = {
     '분류를 이름 위 13/18로 올리고 이름 20/27 한 줄, 긴 이름은 두 줄로 줄바꿈(말줄임 없음)',
     '행동 칩 6개(출발·도착·예약·공유·전화·알림) → 4개(전화·길찾기·예약·공유), 아이콘 20 + 12/16 글, 칸 높이 56',
     '사진 위 유리 버튼은 뒤로 · 공유 2개(44 원). 저장은 앱에 기능이 없어 빼요(공통 큰 후보 카드와 같게)',
-    '새 한 줄 "조건 9개 중 7개 충족 · 미리 알아둘 점 2개"(checkCircle 16 초록 + 16 굵게, 회색 상자, 높이 44 이상, 누르면 근거 시트). 최종 카드와 같은 말이고 건수 점(맞아요·확인 필요·안 맞아요)은 두지 않아요',
+    '새 한 줄: 최종 카드와 같은 점수 줄 "조건 7/9"(14 굵게) + 주황 warning 16 "미리 알아둘 점 2개"(모두 맞으면 "조건 9/9" 뒤 초록 체크)( 회색 상자, 높이 44 이상, 누르면 근거 시트). 최종 카드와 같은 말이고 건수 점(맞아요·확인 필요·안 맞아요)은 두지 않아요',
     '네이버 예약 칸: "방문예약 2~6명 · 신청후확정" → "방문 예약 · 2~6명 · 12월 19일(토)" + 이름표 "가게 확인 후 확정" + 시간 칩(오후 5:00~9:00, 실제 칸)',
     '정보 줄: pin·clock·car·phone 16 + 14 라벨 + 14 굵은 값, 전화만 눌러서 걸기(chevronRightSmall)',
     '아래 고정 버튼 새로: 투표 중 "이곳에 투표하기", 정한 뒤 "예약 신청하기"(lg 52, 위 선 1px)',

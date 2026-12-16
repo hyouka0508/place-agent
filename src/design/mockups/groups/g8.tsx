@@ -54,6 +54,17 @@ function People({done}: {done: string[]}) {
 
 /* =================== B 추천: 한 카드가 투표 → 기다림 → 결과로 바뀌어요 =================== */
 
+/** 후보 한 줄 이유: 다른 점("~달라요")은 주황 warning 12, 맞는 점은 초록 checkCircle 12(정한 것 14). 파랑은 고름에만. */
+function Reason({text}: {text: string}) {
+  const isDiff = /달라요$/.test(text);
+  return (
+    <Row gap="tight">
+      <AppIcon name={isDiff ? 'warning' : 'checkCircle'} size="xs" tone={isDiff ? 'caution' : 'positive'} />
+      <T role="caption" weight="medium" tone={isDiff ? 'caution' : 'positive'}>{text}</T>
+    </Row>
+  );
+}
+
 /** 후보 한 줄: 왼쪽 고르기(44), 가운데 정보(누르면 상세), 오른쪽 화살표. 줄 높이 72. */
 function BallotRow({c, rank, isOn, isLocked, isLarge}: {c: Candidate; rank: number; isOn: boolean; isLocked?: boolean; isLarge?: boolean}) {
   return (
@@ -73,7 +84,7 @@ function BallotRow({c, rank, isOn, isLocked, isLarge}: {c: Candidate; rank: numb
           </Photo>
         )}
         <Col gap="tight" style={{flex: 1}}>
-          <T role="caption" weight="medium" tone="accent">{c.reason}</T>
+          <Reason text={c.reason} />
           <Row gap="text" style={{flexWrap: 'wrap'}}><T role="label" weight="bold">{c.short}</T>{c.isNew && <NewTag />}</Row>
           <T role="caption" tone="secondary">{rowMeta(c)}</T>
         </Col>
@@ -305,6 +316,7 @@ export const group: Group = {
     },
   ],
   details: [
+    '후보 한 줄 이유 13/18 파랑 → 다른 점("~달라요")은 주황 warning 12 + caution 글자, 맞는 점은 초록 checkCircle 12 + positive 글자(정한 것 14, 파랑은 고름에만)',
     '투표 카드 3장(투표·기다림·결과) → 한 카드가 상태를 바꿔요. 화면 높이 약 1.8장 → 1장',
     '줄마다 "상세보기"·"투표하기" 두 버튼 → 왼쪽 고르기 원(Mark 24, 누르는 영역 44×44) + 사진·글·chevronRightSmall 16 전체가 상세 열기(줄 높이 72)',
     '후보 사진 → 줄 썸네일 48(모서리 8, 결과 줄도 같은 48) + 순위 원 20, 추가로 찾은 2곳은 이름 옆 "새로 찾은 곳" 이름표(높이 22)',
