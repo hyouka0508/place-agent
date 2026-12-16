@@ -6,6 +6,7 @@
  */
 import type {CSSProperties, ReactNode} from 'react';
 import {AppIcon, GlassIconButton} from '../../../index';
+import {PopScale} from '../../_shared/motion';
 import {T} from '../../_shared/parts';
 import {HUB_XY, ORIGIN_XY, STATION_XY, type XY} from './data';
 
@@ -77,14 +78,15 @@ function Marker({p, dot, label, labelAt = 'below'}: {p: XY; dot: ReactNode; labe
   );
 }
 
-/** 후보 핀: 숫자 원. 1순위 파랑, 나머지 검정. 고른 핀은 32로 커지고 이름표가 붙습니다. */
+/** 후보 핀: 숫자 원. 1순위 파랑, 나머지 검정. 고른 핀은 28에서 PopScale 1.15로 '톡' 커지고(약 32) 이름표가 붙습니다. */
 function Pin({pin}: {pin: MapPin}) {
-  const size = pin.isOn ? 32 : 24;
+  const size = pin.isOn ? 28 : 24;
   const bg = pin.isDim ? 'var(--color-icon-secondary, #8A8F98)' : pin.n === 1 ? 'var(--color-accent)' : 'var(--color-text-primary)';
   return (
     <Marker
       p={pin.at}
       dot={
+        <PopScale selected={!!pin.isOn} origin="50% 50%">
         <span
           aria-label={`${pin.n}순위${pin.name ? ` ${pin.name}` : ''}`}
           style={{
@@ -98,13 +100,13 @@ function Pin({pin}: {pin: MapPin}) {
             alignItems: 'center',
             justifyContent: 'center',
             boxSizing: 'border-box',
-            transition: 'width var(--pa-duration-3) var(--pa-ease-standard), height var(--pa-duration-3) var(--pa-ease-standard)',
           }}
         >
           <T role={pin.isOn ? 'body' : 'micro'} weight="bold" tone="onAccent" style={{fontVariantNumeric: 'tabular-nums'}}>{pin.n}</T>
         </span>
+        </PopScale>
       }
-      label={pin.name ? <MapLabel text={pin.sub ? `${pin.name} · ${pin.sub}` : pin.name} tone={pin.isOn ? (pin.n === 1 ? 'first' : 'dark') : pin.n === 1 ? 'first' : 'plain'} /> : undefined}
+      label={pin.name ? <MapLabel text={pin.sub ? `${pin.name} · ${pin.sub}` : pin.name} tone={pin.isOn ? (pin.n === 1 ? 'first' : 'dark') : pin.n === 1 && !pin.isDim ? 'first' : 'plain'} /> : undefined}
     />
   );
 }
@@ -186,7 +188,7 @@ export function PlacesMap({
 
       {mode === 'region' && showOrigins &&
         Object.values(ORIGIN_XY).map((o) => (
-          <Marker key={o.label} p={o} dot={<Dot size={isMini ? '10px' : 'var(--pa-map-dot-size, 16px)'} color="var(--pa-color-map-route)" thin={isMini} />} label={isMini ? undefined : <MapLabel text={o.label} />} />
+          <Marker key={o.label} p={o} dot={<Dot size={isMini ? '10px' : 'var(--pa-map-dot-size, 16px)'} color="var(--pa-color-map-route)" thin={isMini} />} label={isMini ? undefined : <MapLabel text={o.label} />} labelAt={o.label === '수유역' ? 'right' : 'below'} />
         ))}
 
       {mode === 'region' &&
