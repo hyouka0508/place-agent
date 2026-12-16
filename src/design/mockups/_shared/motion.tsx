@@ -15,7 +15,7 @@
 import {createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject} from 'react';
 import {AnimatePresence, MotionConfig, motion, useReducedMotion, type PanInfo, type Transition} from 'motion/react';
 import {AppIcon, LiquidGlass, type AppIconName} from '../../index';
-import {Row, SP, T, TextBtn} from './parts';
+import {Row, SP, T} from './parts';
 
 /* ---------- 값 ---------- */
 
@@ -236,8 +236,8 @@ export function MotionSheet({open, onClose, title, children, height = '62%', foo
           <div aria-hidden style={{width: 36, height: 5, borderRadius: 5, backgroundColor: 'var(--pa-color-radio-border)', margin: '8px auto 0', cursor: 'grab'}} />
           <Row style={{justifyContent: 'space-between', paddingInline: SP.gutter, paddingTop: SP.chips}}>
             <T role="title" weight="bold" as="h2">{title}</T>
-            <button type="button" onClick={onClose} style={{appearance: 'none', border: 0, background: 'none', padding: 0, cursor: 'pointer'}}>
-              <TextBtn label={closeLabel} tone="secondary" center={false} />
+            <button type="button" onClick={onClose} style={{appearance: 'none', border: 0, background: 'none', padding: 0, minWidth: 44, minHeight: 44, cursor: 'pointer'}}>
+              <T role="body" weight="bold" tone="secondary">{closeLabel}</T>
             </button>
           </Row>
           <div style={{flex: 1, overflow: 'auto', padding: SP.gutter, paddingTop: SP.block, display: 'flex', flexDirection: 'column', gap: SP.component}}>{children}</div>
@@ -316,7 +316,7 @@ export function PushDrawer({open, onOpen, onClose, menu, children, peek = 72, me
         <div inert={open} style={{height: '100%'}}>{children}</div>
         <AnimatePresence initial={false}>
           {open && (
-            <motion.div key="dim" aria-label="대화 화면으로 돌아가기" role="button" onClick={onClose} style={{position: 'absolute', inset: 0, background: 'rgba(0,0,0,.24)', cursor: 'pointer'}} initial={{opacity: 0}} animate={{opacity: 1, transition: go}} exit={{opacity: 0, transition: go}} />
+            <motion.div key="dim" data-flow-ignore aria-label="대화 화면으로 돌아가기" role="button" onClick={onClose} style={{position: 'absolute', inset: 0, background: 'rgba(0,0,0,.24)', cursor: 'pointer'}} initial={{opacity: 0}} animate={{opacity: 1, transition: go}} exit={{opacity: 0, transition: go}} />
           )}
         </AnimatePresence>
         {!open && onOpen && !isReduced && (

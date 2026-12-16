@@ -4,6 +4,7 @@
  */
 import {useEffect, useState, type ReactNode} from 'react';
 import {GROUPS} from './groups';
+import {Flow} from './flow/Flow';
 import type {Group, VariantKey} from './types';
 
 const nowShots = import.meta.glob<string>('./now/*.webp', {eager: true, query: '?url', import: 'default'});
@@ -29,6 +30,7 @@ function Index() {
   return (
     <div className="mk-wrap" style={{display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1100}}>
       <h1 style={{fontSize: 26, lineHeight: '35px', fontWeight: 700}}>화면 시안 비교</h1>
+      <p style={{fontSize: 14, lineHeight: '22px'}}><a href="#/flow"><b>고른 안을 한 흐름으로 눌러 보기 →</b></a> 버튼을 누르면 정한 움직임(정한 것 15)으로 다음 화면이 와요. 움직임 견본 탭에서 시트·서랍·토스트·핀·투표를 직접 눌러 볼 수 있어요.</p>
       <p style={{fontSize: 14, lineHeight: '22px', color: 'var(--color-text-secondary)'}}>
         묶음을 열면 지금 화면(개발 서버에서 찍은 실제 앱) 옆에 A 다듬기, B 구조 재편, C 대담을 같은 크기로 놓았어요. 파란 테두리가 명세가 고른 추천안이고, 아래 줄은 추천안의 다른 상태예요.
         값은 개발 서버에서 흐름을 돌려 나온 실제 값(교대, 유성옥 돼지국밥 등)이에요. 자세한 설명은 docs/design/mockups.md에 있어요.
@@ -143,6 +145,7 @@ window.__MOCKUPS__ = GROUPS.map((g) => ({
 
 export function MockupGallery() {
   const [id, key, state] = useHash();
+  if (id === 'flow' || id === 'motion') return <Flow />;
   const group = GROUPS.find((g) => g.id === id);
   if (group && key) {
     const variant = group.variants.find((v) => v.key === key);

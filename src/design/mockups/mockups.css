@@ -26,3 +26,28 @@
 .mk-hit > button, .mk-hit-self { position: relative; }
 .mk-hit > button::after, .mk-hit-self::after { content: ''; position: absolute; inset-inline: 0; top: 50%; height: max(100%, var(--pa-touch-target)); transform: translateY(-50%); }
 .mk-press:active { background-image: linear-gradient(rgba(0,0,0,.04), rgba(0,0,0,.04)); }
+
+/* 눌러 보는 흐름(#/flow)과 움직임 견본 */
+.mk-tab { appearance: none; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--color-text-secondary); padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+.mk-tab.is-on { background: var(--color-text-primary); color: #fff; }
+.mk-flow { display: flex; gap: 32px; padding: 24px; align-items: flex-start; }
+.mk-flow-stage { display: flex; flex-direction: column; gap: 12px; align-items: center; position: sticky; top: 72px; }
+.mk-flow-phone { transform-origin: top center; }
+@media (max-height: 1000px) { .mk-flow-phone:not(.is-wide) { zoom: 0.84; } }
+@media (max-height: 860px) { .mk-flow-phone:not(.is-wide) { zoom: 0.72; } }
+.mk-flow-phone.is-wide { zoom: 0.62; }
+.mk-flow-nav { display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--color-text-secondary); }
+.mk-flow-nav button, .mk-mini { appearance: none; border: 1px solid var(--color-border); background: #fff; border-radius: 8px; height: 36px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.mk-flow-nav button:disabled { opacity: .4; cursor: default; }
+.mk-flow-list { position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow-y: auto; flex: 1; min-width: 240px; max-width: 420px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+.mk-flow-help { font-size: 13px; line-height: 20px; color: var(--color-text-secondary); margin: 0; }
+.mk-flow-group { display: flex; flex-direction: column; gap: 2px; }
+.mk-flow-group b { font-size: 13px; margin-bottom: 2px; }
+.mk-flow-group button { appearance: none; border: 0; background: none; text-align: left; font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; cursor: pointer; color: var(--color-text-primary); }
+.mk-flow-group button span { color: var(--color-text-secondary); }
+.mk-flow-group button.is-on { background: var(--color-accent-muted); color: var(--color-text-accent); font-weight: 700; }
+.mk-hint button, .mk-hint [role="button"], .mk-hint a { outline: 2px solid rgba(0, 108, 255, .55); outline-offset: 2px; border-radius: 8px; transition: outline-color 150ms; }
+.mk-specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(402px, 1fr)); gap: 32px; }
+.mk-spec { display: flex; flex-direction: column; gap: 8px; }
+.mk-spec h2 { font-size: 18px; line-height: 24px; font-weight: 700; margin: 0; }
+.mk-spec p { font-size: 13px; line-height: 20px; color: var(--color-text-secondary); margin: 0; min-height: 40px; max-width: 402px; }

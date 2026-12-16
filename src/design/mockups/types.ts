@@ -46,6 +46,11 @@ export type Group = {
   details?: string[];
   /** 남은 문제: 못 고쳤거나 팀이 정해야 하는 세부(숨기지 않고 적기). */
   remaining?: string[];
+  /**
+   * 서랍 안 내용만(G21). 눌러 보는 흐름(#/flow)과 PushDrawer가 대화 화면 뒤에 깔아 씁니다(정한 것 15).
+   * 없으면 고른 안의 한 장을 그대로 깝니다.
+   */
+  menu?: () => ReactNode;
   /** 넓은 화면(진행자 화면 1280×800)일 때. */
   wide?: boolean;
 };
