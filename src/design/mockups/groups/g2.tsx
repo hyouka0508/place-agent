@@ -6,10 +6,10 @@
 import type {ReactNode} from 'react';
 import {naverServiceIcons} from '../../../assets';
 import {NAVER_SERVICES, SERVICE_BY_ID, type ServiceId} from '../../../assets/services/naverServices';
-import {AppIcon} from '../../index';
+import {AppIcon, GlassIconButton} from '../../index';
 import {Btn, Col, Row, SheetFrame, SP, T, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
-import {Screen, Spinner} from './_polish';
+import {LargeText, Screen, Spinner} from './_polish';
 
 const ALL = NAVER_SERVICES.map((s) => s.id);
 const NOT_PAY: ServiceId[] = ['calendar', 'contacts', 'reservation', 'cafe', 'blog'];
@@ -32,18 +32,19 @@ function Switch({on, label}: {on: boolean; label: string}) {
   );
 }
 
-/** 위 줄: 뒤로(44, 불투명 — 떠 있지 않은 화면 맨 위라 유리 안 씀) + 1 / 2 + 진행 막대 4. */
+/**
+ * 위 줄: G4 채팅 머리와 같은 자리(위 8, 옆 16, 유리 버튼 48)에 뒤로 가기, 가운데는 진행 막대, 오른쪽 1 / 2.
+ * 상단만 가운데로 좁히지 않고 옆 마진 16 한 줄로 맞춰요(정한 것 13).
+ */
 function StepBar() {
   return (
-    <Col gap="tight" style={{paddingInline: SP.gutter, paddingTop: SP.chips}}>
-      <Row style={{justifyContent: 'space-between'}}>
-        <span role="button" aria-label="뒤로 가기" style={{width: 44, height: 44, display: 'inline-flex', alignItems: 'center', marginLeft: -10, justifyContent: 'center'}}><AppIcon name="back" size="lg" /></span>
-        <T role="caption" weight="bold" tone="secondary" style={{fontVariantNumeric: 'tabular-nums'}}>1 / 2</T>
-      </Row>
-      <div role="progressbar" aria-label="시작 단계" aria-valuenow={1} aria-valuemax={2} style={{height: 4, borderRadius: 2, backgroundColor: 'var(--color-background-muted)'}}>
+    <Row gap="component" style={{paddingInline: SP.gutter, paddingTop: 8, minHeight: 64, alignItems: 'center'}}>
+      <GlassIconButton icon="back" label="뒤로 가기" />
+      <div role="progressbar" aria-label="시작 단계" aria-valuenow={1} aria-valuemin={0} aria-valuemax={2} style={{flex: 1, height: 4, borderRadius: 2, backgroundColor: 'var(--color-background-muted)'}}>
         <div style={{width: '50%', height: '100%', borderRadius: 2, backgroundColor: 'var(--color-text-primary)'}} />
       </div>
-    </Col>
+      <T role="caption" weight="bold" tone="secondary" style={{minWidth: 48, textAlign: 'right', fontVariantNumeric: 'tabular-nums'}}>1 / 2</T>
+    </Row>
   );
 }
 
@@ -51,13 +52,14 @@ function Frame({children, footer, top}: {children: ReactNode; footer: ReactNode;
   return (
     <div style={{height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--color-background-body, #fff)'}}>
       {top ?? <StepBar />}
-      <div style={{flex: 1, minHeight: 0, display: 'flex'}}>
+      <div style={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}>
         <Screen top={SP.block} footer={footer}>{children}</Screen>
       </div>
     </div>
   );
 }
 
+/** 전체 화면 제목: title 20 굵게 + 설명 body 14, 사이 6(정한 것 13). */
 const Title = ({title = TITLE, desc = DESC}: {title?: string; desc?: string}) => (
   <Col gap="text">
     <T role="title" weight="bold" as="h1">{title}</T>
@@ -65,22 +67,30 @@ const Title = ({title = TITLE, desc = DESC}: {title?: string; desc?: string}) =>
   </Col>
 );
 
-/* ---------- A 지금 틀(펼치는 목록) + 세부 ---------- */
+/* ---------- A 지금 틀(펼치는 목록) + 세부(고른 안) ---------- */
 
-/** 펼친 내용: 지금은 초록·파랑 옅은 면 3칸 → 회색 면 하나에 세 덩어리(색은 '고름'에만). */
+/** 펼친 칸의 한 줄: 아이콘 16 + body 14. */
+const Fact = ({icon, children, tone = 'primary'}: {icon: 'check' | 'close'; children: ReactNode; tone?: 'primary' | 'secondary'}) => (
+  <Row gap="chips" align="flex-start">
+    <AppIcon name={icon} size="sm" tone={tone} style={{marginTop: 3, flexShrink: 0}} />
+    <T role="body" tone={tone} isMultiline>{children}</T>
+  </Row>
+);
+
+/** 펼친 내용: 지금은 초록·파랑 옅은 면 3칸 → 회색 면 하나(모서리 12, 안 여백 16)에 세 덩어리. 색은 켠 스위치에만. */
 function Expanded({id}: {id: ServiceId}) {
   const s = SERVICE_BY_ID[id];
   return (
-    <Col gap="component" style={{margin: `0 ${SP.component} ${SP.component}`, padding: SP.component, borderRadius: 'var(--pa-radius-notice, 12px)', backgroundColor: 'var(--color-background-muted)'}}>
-      <Col gap="tight">
+    <Col gap="component" style={{marginBottom: SP.component, padding: SP.gutter, borderRadius: 12, backgroundColor: 'var(--color-background-muted)'}}>
+      <Col gap="chips">
         <T role="caption" weight="bold">가져와요</T>
-        {s.takes.map((t) => <Row key={t} gap="chips" align="flex-start"><AppIcon name="check" size="sm" tone="primary" style={{marginTop: 3, flexShrink: 0}} /><T role="body" isMultiline>{t}</T></Row>)}
+        {s.takes.map((t) => <Fact key={t} icon="check">{t}</Fact>)}
       </Col>
-      <Col gap="tight">
+      <Col gap="chips">
         <T role="caption" weight="bold" tone="secondary">보지 않아요</T>
-        {s.skips.map((t) => <Row key={t} gap="chips" align="flex-start"><AppIcon name="close" size="sm" tone="secondary" style={{marginTop: 3, flexShrink: 0}} /><T role="body" tone="secondary" isMultiline>{t}</T></Row>)}
+        {s.skips.map((t) => <Fact key={t} icon="close" tone="secondary">{t}</Fact>)}
       </Col>
-      <Col gap="tight" style={{paddingTop: SP.component, borderTop: '1px solid var(--color-border)'}}>
+      <Col gap="chips" style={{paddingTop: SP.component, borderTop: '1px solid var(--color-border)'}}>
         <T role="caption" weight="bold" tone="secondary">이렇게 써요 · {s.usage.when}</T>
         <T role="body" isMultiline as="p">{s.usage.parts.map((p, i) => (p.strong ? <b key={i}>{p.text}</b> : <span key={i}>{p.text}</span>))}</T>
       </Col>
@@ -89,80 +99,99 @@ function Expanded({id}: {id: ServiceId}) {
 }
 
 type RowState = 'idle' | 'loading' | 'done' | 'failed';
-function AccordionA({picked, open}: {picked: ServiceId[]; open?: ServiceId}) {
+
+/** 서비스 6줄: 바깥 테두리 상자 없이 내용 폭(옆 마진 16 안쪽) 그대로, 줄 사이 1px 선. 오른쪽 끝은 스위치 끝이 마진에 맞아요. */
+/** isLarge(글자 200%): 꺾쇠 버튼을 빼고 줄 전체를 눌러 펼쳐요(스위치와 이름이 한 줄에 들어가게). */
+function AccordionA({picked, open, ids = ALL, isLarge}: {picked: ServiceId[]; open?: ServiceId; ids?: ServiceId[]; isLarge?: boolean}) {
   return (
-    <div style={{border: '1px solid var(--color-border)', borderRadius: 'var(--radius-page, 16px)', overflow: 'hidden'}}>
-      {NAVER_SERVICES.map((s, i) => (
-        <div key={s.id} style={{borderTop: i ? '1px solid var(--color-border)' : undefined}}>
-          <Row gap="component" style={{minHeight: 64, paddingLeft: SP.component, paddingRight: SP.chips}}>
-            <Logo id={s.id} />
-            <Col gap="tight" style={{flex: 1, minWidth: 0}}>
-              <T role="label" weight="bold">{s.name}</T>
-              <T role="caption" tone="secondary" isMultiline>{s.line}</T>
-            </Col>
-            <span role="button" aria-expanded={open === s.id} aria-label={`${s.name} 자세히 보기`} style={{width: 44, height: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', transform: open === s.id ? 'rotate(180deg)' : undefined}}>
-              <AppIcon name="chevronDown" size="sm" tone="secondary" />
-            </span>
-            <Switch on={picked.includes(s.id)} label={`${s.name} 기록 가져오기`} />
-          </Row>
-          {open === s.id && <Expanded id={s.id} />}
-        </div>
-      ))}
+    <div style={{borderTop: '1px solid var(--color-border)'}}>
+      {ids.map((id) => {
+        const s = SERVICE_BY_ID[id];
+        return (
+          <div key={id} style={{borderBottom: '1px solid var(--color-border)'}}>
+            <Row gap="component" style={{minHeight: 64, paddingBlock: SP.component}}>
+              {!isLarge && <Logo id={id} />}
+              <Col gap="tight" style={{flex: 1, minWidth: 0}}>
+                <T role="label" weight="bold">{s.name}</T>
+                <T role="caption" tone="secondary" isMultiline>{s.line}</T>
+              </Col>
+              <Row gap="tight" style={{flexShrink: 0}}>
+                {!isLarge && (
+                  <span role="button" aria-expanded={open === id} aria-label={`${s.name} 자세히 보기`} style={{width: 44, height: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', transform: open === id ? 'rotate(180deg)' : undefined}}>
+                    <AppIcon name="chevronDown" size="md" tone="secondary" />
+                  </span>
+                )}
+                <Switch on={picked.includes(id)} label={`${s.name} 기록 가져오기`} />
+              </Row>
+            </Row>
+            {open === id && <Expanded id={id} />}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-function PickA({picked = ALL}: {picked?: ServiceId[]}) {
+function PickA({picked = ALL, open = 'calendar', state, isLarge}: {picked?: ServiceId[]; open?: ServiceId | null; state?: 'saved'; isLarge?: boolean}) {
   const n = picked.length;
+  const isAll = n === ALL.length;
+  const footer = state === 'saved'
+    ? <Btn label="연결 완료" size="lg" />
+    : n > 0
+      ? (<><Btn label={`${n}개 서비스 연결하기`} size="lg" /><Btn label="나중에 할게요" kind="ghost" size="lg" /></>)
+      : <Btn label="연결 없이 계속하기" kind="secondary" size="lg" />;
   return (
-    <Frame
-      footer={n > 0 ? (
-        <>
-          <Btn label={`${n}개 서비스 연결하기`} size="lg" />
-          <Btn label="나중에 할게요" kind="ghost" size="lg" />
-        </>
-      ) : <Btn label="연결 없이 계속하기" kind="secondary" size="lg" />}
-    >
+    <Frame footer={footer}>
       <Title />
-      <Row style={{justifyContent: 'space-between', marginTop: SP.block, marginBottom: SP.chips}}>
-        <T role="body" tone="secondary" style={{fontVariantNumeric: 'tabular-nums'}}>{n ? `6개 중 ${n}개를 가져와요` : '가져올 기록을 골라 주세요'}</T>
-        <span role="button" style={{minHeight: 44, display: 'inline-flex', alignItems: 'center'}}><T role="body" weight="bold">{n ? '전체 해제' : '전체 선택'}</T></span>
+      <Row style={{justifyContent: 'space-between', marginTop: SP.block, minHeight: 44, flexWrap: 'wrap', columnGap: SP.component}}>
+        <T role="body" tone="secondary" aria-live="polite" style={{fontVariantNumeric: 'tabular-nums'}}>{n ? `${ALL.length}개 중 ${n}개를 가져와요` : '가져올 기록을 골라 주세요'}</T>
+        {state !== 'saved' && <span role="button" style={{minHeight: 44, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap'}}><T role="label" weight="bold">{isAll ? '전체 해제' : '전체 선택'}</T></span>}
       </Row>
-      <AccordionA picked={picked} open={n ? 'calendar' : undefined} />
+      <div style={{marginTop: SP.chips}}><AccordionA picked={picked} open={open ?? undefined} isLarge={isLarge} /></div>
     </Frame>
   );
 }
 
-/** 가져오는 시트(지금 PlaceSheet). 불투명 흰 시트, 줄마다 로고 32 + 이름 + 가져오는 것 첫 줄 + 상태. */
-function LoadingSheetA({done, failed}: {done: number; failed?: ServiceId}) {
-  const finished = done >= ALL.length;
-  const okCount = failed ? ALL.length - 1 : ALL.length;
-  const state = (i: number, id: ServiceId): RowState => (id === failed && finished ? 'failed' : i < done ? 'done' : i === done ? 'loading' : 'idle');
-  const title = !finished ? '내 네이버에서 가져오고 있어요' : failed ? `${okCount}개 서비스를 연결했어요` : `${ALL.length}개 서비스를 연결했어요`;
+/** 가져오는 시트(지금 PlaceSheet). 불투명 흰 시트, 켠 서비스만 줄마다 로고 32 + 이름 label + 가져오는 것 첫 줄 caption + 상태 20. */
+function LoadingSheetA({done, failed, ids = ALL}: {done: number; failed?: ServiceId | 'all'; ids?: ServiceId[]}) {
+  const finished = done >= ids.length;
+  const isAllFailed = failed === 'all' && finished;
+  const okCount = failed ? (failed === 'all' ? 0 : ids.length - 1) : ids.length;
+  const state = (i: number, id: ServiceId): RowState => ((failed === 'all' || id === failed) && finished ? 'failed' : i < done ? 'done' : i === done ? 'loading' : 'idle');
+  const title = !finished ? '내 네이버에서 가져오고 있어요' : isAllFailed ? '기록을 가져오지 못했어요' : `${okCount}개 서비스를 연결했어요`;
+  const desc = !finished
+    ? undefined
+    : isAllFailed
+      ? '네이버 기록을 하나도 가져오지 못했어요. 바뀐 건 없어요. 다시 가져오거나, 연결 없이 채팅에서 직접 입력할 수 있어요.'
+      : failed
+        ? `${SERVICE_BY_ID[failed as ServiceId].name} 기록은 가져오지 못했어요. 나머지로 채팅에서 약속 조건을 제안할게요.`
+        : '연결한 기록으로 채팅에서 약속 조건을 제안할게요.';
+  const footer = !finished
+    ? <div role="status" style={{minHeight: 52, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><T role="body" tone="secondary" style={{fontVariantNumeric: 'tabular-nums'}}>{`${ids.length}개 중 ${done}개를 가져왔어요`}</T></div>
+    : isAllFailed
+      ? <><Btn label="다시 가져오기" size="lg" /><Btn label="연결 없이 계속하기" kind="ghost" size="lg" /></>
+      : <Btn label="채팅 시작하기" size="lg" />;
   return (
     <div style={{position: 'relative', height: '100%'}}>
-      <PickA />
+      <PickA picked={ids} />
       <div aria-hidden style={{position: 'absolute', inset: 0, background: 'var(--color-overlay, rgba(0,0,0,.35))'}} />
-      <SheetFrame
-        title={title}
-        height="78%"
-        footer={finished ? <Btn label="채팅 시작하기" size="lg" /> : <div role="status" style={{height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><T role="body" tone="secondary">{`${done}/${ALL.length}`} 가져왔어요</T></div>}
-      >
+      <SheetFrame title={title} height="78%" footer={footer}>
         <Col gap="component">
-          {finished && <T role="body" tone="secondary" isMultiline as="p">{failed ? `${SERVICE_BY_ID[failed].name} 기록은 가져오지 못했어요. 나머지로 채팅에서 약속 조건을 제안할게요.` : '연결한 기록으로 채팅에서 약속 조건을 제안할게요.'}</T>}
-          {ALL.map((id, i) => {
+          {desc && <T role="body" tone="secondary" isMultiline as="p">{desc}</T>}
+          {ids.map((id, i) => {
             const s = SERVICE_BY_ID[id];
             const st = state(i, id);
             return (
-              <Row key={id} gap="component" style={{minHeight: 44}}>
+              <Row key={id} gap="component" style={{minHeight: 48}}>
                 <Logo id={id} />
                 <Col gap="tight" style={{flex: 1, minWidth: 0}}>
-                  <T role="body" weight="bold">{s.name}</T>
-                  <T role="caption" tone={st === 'failed' ? 'critical' : 'secondary'} isMultiline>{st === 'failed' ? '가져오지 못했어요. 바뀐 건 없어요.' : s.takes[0]}</T>
+                  <T role="label" weight="bold">{s.name}</T>
+                  <T role="caption" tone={st === 'failed' && failed !== 'all' ? 'critical' : 'secondary'} isMultiline>{st === 'failed' && failed !== 'all' ? '가져오지 못했어요. 바뀐 건 없어요.' : s.takes[0]}</T>
                 </Col>
                 {st === 'loading' && <Spinner size={20} />}
                 {st === 'done' && <span role="img" aria-label="가져왔어요" style={{display: 'inline-flex'}}><AppIcon name="checkCircle" size="md" tone="positive" /></span>}
-                {st === 'failed' && <Btn label="다시 가져오기" kind="secondary" size="sm" full={false} />}
+                {st === 'failed' && failed !== 'all' && <Btn label="다시 가져오기" kind="secondary" size="sm" full={false} />}
+                {st === 'failed' && failed === 'all' && <span role="img" aria-label="가져오지 못했어요" style={{display: 'inline-flex'}}><AppIcon name="error" size="md" tone="critical" /></span>}
                 {st === 'idle' && <T role="caption" tone="secondary">기다리는 중</T>}
               </Row>
             );
@@ -173,7 +202,7 @@ function LoadingSheetA({done, failed}: {done: number; failed?: ServiceId}) {
   );
 }
 
-/** 0개로 넘어간 뒤 화면(지금 있음). */
+/** 0개로 넘어간 뒤 화면(지금 있음, 글 그대로). */
 function SkippedA() {
   return (
     <Frame footer={<Btn label="채팅에서 직접 입력하기" size="lg" />}>
@@ -337,39 +366,49 @@ export const group: Group = {
   chosenNote: 'A안으로(재원 님).',
   why: '지금은 무엇을 가져오고 무엇을 안 보는지가 줄을 하나씩 펼쳐야 보여요(팀 피드백 "열리는 건 줄 몰랐어"). B는 줄마다 가져오는 것을 바로 쓰고, 안 보는 것을 한곳에 모아 한 번에 안심하게 해요. 쓰는 때로 묶어서 왜 필요한지도 같이 보여요.',
   now: ['g2-connect'],
-  nowNote: '가져오는 시트와 0개로 넘어간 화면은 now/ 사진에 없어요. 개발 서버에서 찍어 비교했어요.',
+  nowNote: '가져오는 시트와 0개로 넘어간 화면은 now/ 사진에 없어요. 지금 앱 src/pages/Onboarding.tsx를 읽고 개발 서버에서 찍어 비교했어요.',
   details: [
-    '서비스 6줄을 쓰는 때 3묶음으로: "약속 시간과 친구를 정할 때"(캘린더·주소록), "예산과 이동 수단을 고를 때"(예약·페이), "먹고 싶은 것과 빼고 싶은 것을 고를 때"(블로그·카페). 묶음 제목 caption 13 굵게 회색',
-    '줄 아래 한 줄: 지금 line("일정을 보고 빈 시간을 체크해요") → 가져오는 것 첫 줄(takes[0], 예: "이번 주와 다음 주의 비어 있는 시간대")',
-    '오른쪽: 펼침 화살표 + 파란 체크 원 → 스위치 하나(44×26, 누르는 영역 44). 펼침은 없앰',
-    '"보지 않아요" 6개 서비스 것을 회색 면 하나 "이건 가져오지 않아요"로 모음 + "서비스별로 자세히 보기"(chevronRight 16)',
-    '펼친 칸의 초록(가져와요)·파랑(이렇게 써요) 옅은 면 → 없앰. 파랑은 켜진 스위치에만',
-    '제목 "가져올 기록을 확인해 주세요" → "네이버 기록으로 조건을 채울까요?", 설명은 지금 문장 그대로',
-    '"6개 중 6개를 가져와요" + "전체 해제" 줄 → 없앰(버튼 "6개 연결하기"에 개수)',
-    '버튼 세로 두 개(파랑 "6개 서비스 연결하기" + 글자 "나중에 할게요") → 가로 한 쌍(회색 "나중에 하기" 1 : 파랑 "6개 연결하기" 2), 버튼 위 caption "연결한 기록은 채팅에서 조건을 제안할 때만 써요."',
-    '스위치를 끄면 시트 "네이버페이는 연결하지 않았어요": 연결하면 달라지는 한 가지(지금 "이렇게 써요" 예시) + "빼고 두기"/"다시 켜기"',
-    '뒤로 버튼 lucide ChevronLeft lg → SEED back 24, 누르는 영역 44. 진행 막대 색 --pa-color-selected-border → 글자색(파랑은 고름에만)',
-    '가져오는 시트: 줄 오른쪽 Spinner → 완료 checkCircle 20 초록(+aria "가져왔어요"), 기다리는 줄은 "기다리는 중" 글자, 실패 줄은 빨간 "가져오지 못했어요. 바뀐 건 없어요." + "다시 가져오기"',
+    '(고른 A, 지금 → A) 위 줄: 뒤로(lucide ChevronLeft, 맨 위 왼쪽 붙음) + 오른쪽 "1 / 2" + 그 아래 따로 진행 막대 → 한 줄 64: 유리 뒤로 가기 48(SEED back 24, G4 메뉴 버튼과 같은 자리 위 8·옆 16) · 진행 막대(4, 가운데 남은 폭 다) · "1 / 2" caption 13 굵게',
+    '옆 마진 24 → 16 한 줄로(정한 것 13). 목록을 감싸던 테두리 상자(안쪽에 또 여백)를 없애 줄이 내용 폭 끝까지 가요. 줄 사이·위아래만 1px 선',
+    '진행 막대 색 --pa-color-selected-border(파랑) → 글자색. 파랑은 켠 스위치·주 버튼에만',
+    '제목 "가져올 기록을 확인해 주세요" xl → title 20/27 굵게, 설명 sm → body 14/22 회색, 사이 6. 글은 그대로',
+    '"6개 중 6개를 가져와요"(supporting) + "전체 해제"(작은 ghost 버튼) → body 14 회색 + 글자 버튼 label 16 굵게, 줄 높이 44, 제목 묶음과 20, 목록과 8',
+    '서비스 줄: 높이 지금 그대로 64 이상, 위아래 12, 로고 32 · 이름 label 16 굵게 · 한 줄 설명 caption 13 회색',
+    '오른쪽: 펼침 꺾쇠 16 + 파란 체크 원 → 꺾쇠 20(누르는 영역 44) + 스위치(보이는 44×26, 누르는 영역 44). 펼치면 꺾쇠가 위로',
+    '펼친 칸: 초록 "가져와요"·파랑 "이렇게 써요" 옅은 면 3칸 → 회색 면 하나(모서리 12, 안 여백 16) 안에 가져와요(check 16) · 보지 않아요(close 16, 회색) · 선 아래 "이렇게 써요 · 약속 시간을 잡을 때" 예시. 덩어리 사이 12, 줄 사이 8',
+    '버튼: "6개 서비스 연결하기"(lg 파랑) + "나중에 할게요"(ghost) 그대로, 0개면 "연결 없이 계속하기"(회색) 하나, 다시 들어오면 "연결 완료"',
+    '가져오는 시트: 불투명 흰 시트(위 모서리 24), 줄 이름 sm 굵게 → label 16 굵게, 오른쪽 Check(초록) → checkCircle 20 초록(aria "가져왔어요"), 아직 차례가 아닌 줄은 도는 표시 대신 "기다리는 중" 글자, 아래 "6개 중 3개를 가져왔어요"',
+    '하나 실패(지금 없음): 그 줄 빨간 caption "가져오지 못했어요. 바뀐 건 없어요." + 작은 "다시 가져오기", 시트 제목은 연결한 수만큼 "5개 서비스를 연결했어요"',
+    '모두 실패(지금 없음): 제목 "기록을 가져오지 못했어요" + "네이버 기록을 하나도 가져오지 못했어요. 바뀐 건 없어요. 다시 가져오거나, 연결 없이 채팅에서 직접 입력할 수 있어요." + "다시 가져오기"/"연결 없이 계속하기"',
+    '연결 없이 넘어간 화면: 글·버튼 "채팅에서 직접 입력하기" 그대로, 위 줄과 제목 자리만 위와 같게',
+    '움직임(정한 것 15): 네이버 연결은 아래에서 올라오는 흐름(ScreenTransition up 300ms, 끝나면 down). 줄 펼침 Expand 250ms + 꺾쇠 Chevron 200ms, 다른 줄은 밀리되 튀지 않음. 스위치 색 150ms, "6개 중 N개" 숫자 Swap 200ms. 가져오는 시트는 MotionSheet(300ms expressive로 올라오고 200ms exit로 닫힘, 25% 또는 휙 내리면 닫힘), 줄마다 끝나면 CheckPop, 실패 줄 글·"다시 가져오기"는 150ms. 누름: 큰 버튼 0.97, 뒤로 유리 버튼 0.92',
   ],
   remaining: [
     'B의 "이건 가져오지 않아요" 목록은 6개 서비스 skips에서 골라 이었어요. 전부 넣을지 대표만 넣을지 팀이 정해요.',
     '가져오는 중 실패는 지금 앱에 없는 상태예요(체험용이라 실패하지 않음). 실제 연결을 붙일 때 쓰려고 그렸어요.',
-    '연결 설문(3문항)이 "연결하기" 바로 뒤에 열리는 순서는 G12 설문 담당과 맞춰야 해요.',
+    '연결 설문(3문항)이 "연결하기" 바로 뒤에 열리는 순서는 G30 설문 담당과 맞춰야 해요.',
+    '(A) 유리 뒤로 가기는 지금 앱 OnboardingFrame에 없는 모양이에요. 소개(G1)에는 뒤로 가기가 없어서, 시작 흐름에서 머리 버튼은 G2와 G4가 같은 유리 48로 이어져요.',
+    '(A) "나중에 할게요"와 "연결 없이 계속하기"는 둘 다 연결 없이 넘어가요(로그만 later·none으로 나뉨). 한 화면에 둘이 함께 나오지는 않아요.',
     'C의 조건 값(토요일 저녁 7시 비어 있음, 1인 2만~3만 원 등)은 지금 "이렇게 써요" 예시에서 가져왔어요. 실제로는 조건 입력 화면(G3)과 같은 값을 써야 해요.',
   ],
   variants: [
     {
       key: 'A',
-      idea: '지금 틀(펼치는 6줄 + 세로 버튼 둘) 그대로, 스위치·회색 펼침 칸·44 영역·실패 상태만 다듬음',
+      idea: '지금 틀(펼치는 6줄 + 세로 버튼 둘) 그대로, 위 줄을 G4 머리 자리에 맞추고 목록을 내용 폭 끝까지, 스위치·회색 펼침 칸·44 영역·실패 상태를 다듬음',
       refs: 'R03, R42',
       risk: '안 보는 것은 여전히 줄마다 펼쳐야 보여요',
       render: () => <PickA />,
       states: [
-        {label: '0개 고름', render: () => <PickA picked={[]} />},
+        {label: '네이버페이·카페 끔(4개)', render: () => <PickA picked={['calendar', 'contacts', 'reservation', 'blog']} open={null} />},
+        {label: '0개 고름', render: () => <PickA picked={[]} open={null} />},
+        {label: '긴 글 펼침(네이버페이)', render: () => <PickA open="pay" />},
         {label: '가져오는 중(시트)', render: () => <LoadingSheetA done={3} />},
         {label: '모두 가져옴', render: () => <LoadingSheetA done={6} />},
         {label: '하나 실패', render: () => <LoadingSheetA done={6} failed="pay" />},
+        {label: '모두 실패', render: () => <LoadingSheetA done={6} failed="all" />},
         {label: '연결 없이 넘어감', render: () => <SkippedA />},
+        {label: '돌아왔을 때(연결 완료)', render: () => <PickA state="saved" open={null} />},
+        {label: '글자 크게(200%)', render: () => <LargeText><PickA open={null} isLarge /></LargeText>},
       ],
     },
     {

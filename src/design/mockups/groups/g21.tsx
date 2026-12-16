@@ -9,7 +9,8 @@ import {AppIcon, GlassIconButton, LiquidGlass, type AppIconName} from '../../ind
 import {AgentSays, Avatar, Btn, Col, Hairline, MySays, Row, SP, T, type Who} from '../_shared/parts';
 import {PEOPLE} from '../_fixtures/data';
 import type {Group} from '../types';
-import {Chat, ChatHeader, GlassTextButton, Mascot, Turn} from './_polish';
+import {Chat, ChatHeader, GlassTextButton, LargeText, Mascot, Turn} from './_polish';
+import {PushDrawer} from '../_shared/motion';
 
 /* ---------- 같이 쓰는 조각 ---------- */
 
@@ -39,8 +40,8 @@ function Face({who, size = 40}: {who: Speaker; size?: number}) {
     <span aria-hidden style={{position: 'relative', flexShrink: 0, display: 'inline-flex'}}>
       <Avatar who={person} letter={letter} size={size} />
       {isAgent && (
-        <span style={{position: 'absolute', right: -4, bottom: -4, width: 18, height: 18, borderRadius: 18, border: '2px solid #fff', backgroundColor: 'var(--color-accent-muted)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}>
-          <img src={mascotMedia.Default.image} alt="" width={14} height={14} />
+        <span style={{position: 'absolute', right: size < 32 ? -3 : -4, bottom: size < 32 ? -3 : -4, width: size < 32 ? 12 : 18, height: size < 32 ? 12 : 18, borderRadius: 18, border: `${size < 32 ? 1.5 : 2}px solid #fff`, backgroundColor: 'var(--color-accent-muted)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}>
+          <img src={mascotMedia.Default.image} alt="" width={size < 32 ? 9 : 14} height={size < 32 ? 9 : 14} />
         </span>
       )}
     </span>
@@ -187,8 +188,8 @@ const HoldFrame = () => <Room header={<HoldHeader />} />;
 function AdminGate({isError}: {isError?: boolean}) {
   return (
     <div style={{height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--color-background-body, #fff)'}}>
-      <Row style={{paddingInline: SP.chips, paddingTop: SP.chips}}>
-        <PlainIcon icon="back" label="참가자 화면으로 돌아가기" />
+      <Row style={{paddingInline: SP.gutter, paddingTop: 8, minHeight: 64}}>
+        <GlassIconButton icon="back" label="참가자 화면으로 돌아가기" />
       </Row>
       <Col gap="text" style={{paddingInline: SP.gutter, paddingTop: SP.block}}>
         <T role="title" weight="bold" as="h1">플레이스 관리자</T>
@@ -350,10 +351,11 @@ function ThreadA({kind}: {kind: 'agents' | 'minji'}) {
   );
 }
 
-/* ---------- B 구조 재편: 사람별이 아니라 모임 단계별 기록 ---------- */
+/* ---------- B 구조 재편(고른 안): 사람별이 아니라 모임 단계별 기록 ---------- */
 
 type StageItem = {who: Speaker; text: string; time: string};
-const STAGE_LOG: {label: string; state: 'done' | 'now' | 'next'; items: StageItem[]; newFrom?: number}[] = [
+type Stage = {label: string; state: 'done' | 'now' | 'next'; items: StageItem[]; newFrom?: number; summary?: string};
+const STAGE_LOG: Stage[] = [
   {label: '조건 모으기', state: 'done', items: [
     {who: 'minjiAgent', text: '민지 님 조건을 받았어요', time: '오후 2:05'},
     {who: 'seoyeonAgent', text: '서연 님 조건을 받았어요', time: '오후 2:06'},
@@ -363,6 +365,21 @@ const STAGE_LOG: {label: string; state: 'done' | 'now' | 'next'; items: StageIte
   {label: '장소 결정', state: 'next', items: []},
   {label: '예약', state: 'next', items: []},
 ];
+/** 예약까지 끝난 뒤: 지난 단계는 접어 한 줄 요약만, 마지막 단계만 펼쳐요. */
+const STAGE_DONE: Stage[] = [
+  {label: '조건 모으기', state: 'done', items: [], summary: '세 분 조건이 모였어요 · 오후 2:06'},
+  {label: '친구 요청', state: 'done', items: [], summary: '서연 님 요청 1개 · 오후 2:06'},
+  {label: '투표', state: 'done', items: [], summary: '세 분이 투표했어요 · 오후 2:31'},
+  {label: '장소 결정', state: 'done', items: [], summary: '교대역 근처 한식당으로 정했어요 · 오후 2:33'},
+  {label: '예약', state: 'done', items: [
+    {who: 'greeni', text: '예약 신청을 보냈어요', time: '오후 2:35'},
+    {who: 'minjiAgent', text: '민지 님이 예약 내용을 확인했어요', time: '오후 2:36'},
+  ]},
+];
+/** 친구가 길게 쓴 요청(긴 글 상태). 두 줄에서 접고, 누르면 대화 보기에서 다 보여요. */
+const STAGE_LONG: Stage[] = STAGE_LOG.map((st) => (st.label === '친구 요청'
+  ? {...st, items: [{who: 'seoyeon', text: '"다른 후보도 보고 싶어요. 교대역 쪽은 퇴근길에 너무 붐벼서 강남역이나 신논현역 근처면 좋겠어요"', time: '오후 2:06'}]}
+  : st));
 
 function StageNode({state}: {state: 'done' | 'now' | 'next'}) {
   return (
@@ -372,76 +389,178 @@ function StageNode({state}: {state: 'done' | 'now' | 'next'}) {
   );
 }
 
-function StageDrawerB({isEmpty}: {isEmpty?: boolean}) {
+/**
+ * 뒤에서 나오는 메뉴(재원 님, 네이버 버드 18 참고만). 공통 PushDrawer(decisions.md 15)를 그대로 써요:
+ * 대화 화면이 (폭 - 72) 밀리고 0.94배·모서리 24·24% 어두움·shadow-2, 메뉴는 24px 뒤에서 50% → 100% 또렷해지며 따라와요.
+ * 열림 300ms enter, 닫힘 250ms exit. 한 장 그림은 열린 모습(open)으로 찍혀요.
+ * 여는 중 한 장은 같은 값을 절반만 옮긴 정지 그림이에요(움직이는 부품은 중간을 멈춰 찍을 수 없어서).
+ */
+function MenuPanel({children}: {children: ReactNode}) {
+  return <nav aria-label="대화 기록" style={{height: '100%', display: 'flex', flexDirection: 'column'}}>{children}</nav>;
+}
+function DrawerB({progress, menu, children}: {progress: 0 | 0.5 | 1; menu: ReactNode; children: ReactNode}) {
+  if (progress !== 0.5) return <PushDrawer open={progress === 1} onOpen={() => {}} onClose={() => {}} menu={<MenuPanel>{menu}</MenuPanel>}>{children}</PushDrawer>;
+  const half = 0.5;
   return (
-    <Room
-      isEmpty={isEmpty}
-      header={<ChatHeader hasDot={!isEmpty} right={<span style={{width: 44}} />} />}
-      overlay={
-        <DrawerShell
-          footer={
-            <div style={{padding: SP.component, paddingBottom: 'calc(var(--pa-space-gutter) + 8px)', borderTop: '1px solid var(--color-border)'}}>
-              <Hit gap="component" style={{minHeight: 'var(--pa-touch-target)', paddingInline: SP.component}} label="시나리오 다시 보기">
-                <AppIcon name="info" size="md" tone="secondary" />
-                <T role="label" weight="bold" style={{flex: 1}}>시나리오 다시 보기</T>
-                <AppIcon name="chevronRight" size="sm" tone="secondary" />
-              </Hit>
-            </div>
-          }
-        >
-          <Col gap="tight" style={{paddingInline: SP.component}}>
-            <T role="label" weight="bold">토요일 저녁 모임</T>
-            <T role="caption" tone="secondary">12월 19일(토) 오후 7:00 · 3명</T>
-          </Col>
-          {isEmpty ? (
-            <Col gap="component" style={{padding: SP.gutter, borderRadius: 'var(--radius-page, 16px)', backgroundColor: 'var(--color-background-muted)'}}>
-              <T role="body" isMultiline as="p">이야기가 시작되면 단계마다 누가 무엇을 보냈는지 여기에 쌓여요.</T>
-              <Tagged label="예시" />
-              <Row gap="chips" style={{opacity: 0.72}}>
-                <StageNode state="done" />
-                <T role="label" weight="bold">조건 모으기</T>
-              </Row>
-              <Row gap="chips" style={{paddingInlineStart: 28, opacity: 0.72}}>
-                <Face who="minjiAgent" size={24} />
-                <T role="body" tone="secondary">민지 님 조건을 받았어요</T>
-              </Row>
-            </Col>
-          ) : (
-            <Col>
-              {STAGE_LOG.map((s, i) => (
-                <Row key={s.label} gap="component" align="stretch">
-                  <Col style={{alignItems: 'center', width: 20}}>
-                    <StageNode state={s.state} />
-                    {i < STAGE_LOG.length - 1 && <span aria-hidden style={{flex: 1, width: 2, minHeight: 12, backgroundColor: s.state === 'done' ? 'var(--color-text-primary)' : 'var(--color-border)'}} />}
-                  </Col>
-                  <Col gap="chips" style={{flex: 1, paddingBottom: SP.block, minWidth: 0}}>
-                    <Row style={{justifyContent: 'space-between'}}>
-                      <T role="label" weight="bold" tone={s.state === 'next' ? 'secondary' : 'primary'}>{s.label}</T>
-                      {s.state === 'next' && <T role="caption" tone="secondary">아직이에요</T>}
-                      {s.state === 'now' && <T role="caption" weight="bold" tone="accent">지금</T>}
-                    </Row>
-                    {s.items.map((it, k) => (
-                      <Col key={it.text} gap="chips">
-                        {s.newFrom === k && <Divider label="여기부터 새 기록" isNew />}
-                        <Hit gap="chips" style={{minHeight: 44}} label={`${NAME[it.who]}, ${it.text}, ${it.time}. 대화 보기`}>
-                          <Face who={it.who} size={24} />
-                          <Col style={{flex: 1, minWidth: 0}}>
-                            <T role="body" style={{display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 1, overflow: 'hidden'}}>{it.text}</T>
-                            <T role="micro" tone="secondary">{`${NAME[it.who]} · ${it.time}`}</T>
-                          </Col>
-                        </Hit>
-                      </Col>
-                    ))}
-                  </Col>
-                </Row>
-              ))}
-            </Col>
-          )}
-        </DrawerShell>
-      }
-    />
+    <div style={{position: 'relative', height: '100%', overflow: 'hidden', background: 'var(--color-background-muted, #F2F4F6)'}}>
+      <div aria-hidden style={{position: 'absolute', top: 0, bottom: 0, left: 0, width: 'calc(100% - 72px)', transform: `translateX(${-24 * half}px)`, opacity: 0.5 + 0.5 * half}}>
+        <MenuPanel>{menu}</MenuPanel>
+      </div>
+      <div style={{position: 'absolute', inset: 0, overflow: 'hidden', transformOrigin: '0% 50%', transform: `translateX(calc((100% - 72px) * ${half})) scale(${1 - 0.06 * half})`, borderRadius: 24 * half, boxShadow: 'var(--pa-shadow-2)', background: 'var(--color-background-body, #fff)'}}>
+        <div inert style={{height: '100%'}}>{children}</div>
+        <div aria-hidden style={{position: 'absolute', inset: 0, background: `rgba(0,0,0,${0.24 * half})`}} />
+      </div>
+    </div>
   );
 }
+
+/** 메뉴 머리: 채팅 머리와 같은 높이(위 8, 줄 64), 제목 title 20. 닫기는 밀린 채팅을 누르거나 뒤로 가기. */
+const MenuHead = () => (
+  <Row style={{minHeight: 64, paddingTop: 8, paddingInline: SP.gutter}}>
+    <T role="title" weight="bold" as="h2">대화 기록</T>
+  </Row>
+);
+
+/** 지금 모임 줄: 회색 바탕 위 흰 알약(모서리 12, 안쪽 여백 8 + 바깥 8 = 글이 옆 마진 16에 맞음). 누르면 메뉴를 닫고 모임 방. */
+function MeetingRowB({sub, isLarge}: {sub: string; isLarge?: boolean}) {
+  return (
+    <div style={{paddingInline: SP.chips}}>
+      <Hit label="모임 방으로 돌아가기" gap="component" style={{minHeight: 56, paddingInline: SP.chips, paddingBlock: SP.chips, borderRadius: 12, backgroundColor: 'var(--color-background-surface, #fff)', border: '1px solid var(--color-border)'}}>
+        {!isLarge && <AppIcon name="people" size="md" tone="primary" />}
+        <Col gap="tight" style={{flex: 1, minWidth: 0}}>
+          <T role="label" weight="bold">토요일 저녁 모임</T>
+          <T role="caption" tone="secondary" isMultiline>{sub}</T>
+        </Col>
+      </Hit>
+    </div>
+  );
+}
+
+/** 기록 한 줄: 얼굴 24 + 무엇(label 16) + 누가·언제(caption 13). 줄 높이 56(G4 서랍 줄과 같게). */
+function RecordRow({it, lines = 1, isLarge}: {it: StageItem; lines?: 1 | 2 | 3; isLarge?: boolean}) {
+  return (
+    <Hit gap="component" style={{minHeight: 56, paddingBlock: SP.chips}} label={`${NAME[it.who]}, ${it.text}, ${it.time}. 대화 보기`}>
+      {!isLarge && <Face who={it.who} size={24} />}
+      <Col gap="tight" style={{flex: 1, minWidth: 0}}>
+        <T role="label" style={{display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden'}}>{it.text}</T>
+        <T role="caption" tone="secondary">{`${NAME[it.who]} · ${it.time}`}</T>
+      </Col>
+    </Hit>
+  );
+}
+
+function Timeline({stages, longLines, isLarge}: {stages: Stage[]; longLines?: boolean; isLarge?: boolean}) {
+  return (
+    <Col style={{paddingInline: SP.gutter, paddingTop: SP.component}}>
+      {stages.map((st, i) => (
+        <Row key={st.label} gap="component" align="stretch">
+          <Col style={{alignItems: 'center', width: 20, paddingTop: 1}}>
+            <StageNode state={st.state} />
+            {i < stages.length - 1 && <span aria-hidden style={{flex: 1, width: 2, minHeight: 12, backgroundColor: st.state === 'done' ? 'var(--color-text-primary)' : 'var(--color-border)'}} />}
+          </Col>
+          <Col style={{flex: 1, paddingBottom: i < stages.length - 1 ? SP.block : 0, minWidth: 0}}>
+            <Row gap="chips" style={{justifyContent: 'space-between'}}>
+              <T role="label" weight="bold" tone={st.state === 'next' ? 'secondary' : 'primary'}>{st.label}</T>
+              {st.state === 'next' && <T role="caption" tone="secondary">아직이에요</T>}
+              {st.state === 'now' && <T role="caption" weight="bold" tone="accent">지금</T>}
+            </Row>
+            {st.summary && <T role="caption" tone="secondary" isMultiline style={{marginTop: SP.tight}}>{st.summary}</T>}
+            {st.items.map((it, k) => (
+              <Col key={it.text} gap="tight">
+                {st.newFrom === k && <div style={{paddingBlock: SP.tight}}><Divider label="여기부터 새 기록" isNew /></div>}
+                <RecordRow it={it} lines={isLarge ? 3 : longLines ? 2 : 1} isLarge={isLarge} />
+              </Col>
+            ))}
+          </Col>
+        </Row>
+      ))}
+    </Col>
+  );
+}
+
+type DrawerBKind = 'default' | 'empty' | 'allDone' | 'long' | 'error' | 'loading' | 'large';
+function StageDrawerB({kind = 'default', progress = 1}: {kind?: DrawerBKind; progress?: 0 | 0.5 | 1}) {
+  const isEmpty = kind === 'empty';
+  const sub = isEmpty ? '12월 19일(토) 오후 7:00 · 이야기를 시작하기 전이에요' : kind === 'allDone' ? '12월 19일(토) 오후 7:00 · 예약을 신청했어요' : '12월 19일(토) 오후 7:00 · 친구 요청을 보고 있어요';
+  let body: ReactNode;
+  if (isEmpty) {
+    body = (
+      <Col gap="component" style={{margin: SP.gutter, marginTop: SP.block, padding: SP.gutter, borderRadius: 12, backgroundColor: 'var(--color-background-muted)'}}>
+        <Col gap="text">
+          <T role="label" weight="bold" as="h3">아직 나눈 말이 없어요</T>
+          <T role="body" tone="secondary" isMultiline as="p">이야기가 시작되면 단계마다 누가 무엇을 보냈는지 여기에 쌓여요.</T>
+        </Col>
+        <Tagged label="예시" />
+        <div aria-hidden style={{opacity: 0.72, display: 'flex', flexDirection: 'column', gap: SP.tight}}>
+          <Row gap="component"><StageNode state="done" /><T role="label" weight="bold">조건 모으기</T></Row>
+          <div style={{paddingInlineStart: 32}}><RecordRow it={{who: 'minjiAgent', text: '민지 님 조건을 받았어요', time: '오후 2:05'}} /></div>
+        </div>
+      </Col>
+    );
+  } else if (kind === 'error') {
+    body = (
+      <Col gap="component" style={{paddingInline: SP.gutter, paddingTop: SP.block}}>
+        <Row gap="chips" align="flex-start">
+          <AppIcon name="error" size="md" tone="critical" style={{flexShrink: 0}} />
+          <T role="body" isMultiline as="p">기록을 불러오지 못했어요. 모임 방 대화는 그대로예요. 다시 불러오거나 잠시 뒤 메뉴를 다시 열어 주세요.</T>
+        </Row>
+        <Btn label="다시 불러오기" kind="secondary" size="md" icon="refresh" />
+      </Col>
+    );
+  } else if (kind === 'loading') {
+    body = (
+      <div role="status" aria-label="기록을 불러오는 중" style={{paddingInline: SP.gutter, paddingTop: SP.block, display: 'flex', flexDirection: 'column', gap: SP.block}}>
+        {[0, 1, 2].map((i) => (
+          <Row key={i} gap="component">
+            <span aria-hidden style={{width: 20, height: 20, borderRadius: 20, backgroundColor: 'var(--color-background-muted)'}} />
+            <Col gap="text" style={{flex: 1}}>
+              <span aria-hidden style={{height: 14, width: '40%', borderRadius: 4, backgroundColor: 'var(--color-background-muted)'}} />
+              <span aria-hidden style={{height: 12, width: '70%', borderRadius: 4, backgroundColor: 'var(--color-background-muted)'}} />
+            </Col>
+          </Row>
+        ))}
+      </div>
+    );
+  } else {
+    body = <Timeline stages={kind === 'allDone' ? STAGE_DONE : kind === 'long' ? STAGE_LONG : STAGE_LOG} longLines={kind === 'long'} isLarge={kind === 'large'} />;
+  }
+  const menu = (
+    <>
+      <MenuHead />
+      <MeetingRowB sub={sub} isLarge={kind === 'large'} />
+      {!isEmpty && kind !== 'error' && kind !== 'loading' && <T role="caption" weight="bold" tone="secondary" style={{paddingInline: SP.gutter, marginTop: SP.block}}>단계별 기록</T>}
+      <div style={{flex: 1, minHeight: 0, overflow: 'hidden'}}>{body}</div>
+    </>
+  );
+  return (
+    <DrawerB progress={progress} menu={menu}>
+      <Room isEmpty={isEmpty} />
+    </DrawerB>
+  );
+}
+
+/** B 기록 줄을 누른 뒤: 그 기록이 있는 대화(에이전트끼리). 머리는 서랍과 같은 유리 48, 글자 위계는 서랍과 같게. */
+function ThreadB() {
+  return (
+    <div role="dialog" aria-label="에이전트끼리 나눈 대화 기록" style={{height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--color-background-body, #fff)'}}>
+      <Row gap="component" style={{paddingInline: SP.gutter, paddingTop: 8, minHeight: 64}}>
+        <GlassIconButton icon="back" label="대화 기록으로 돌아가기" />
+        <Col gap="tight" style={{flex: 1, alignItems: 'center', minWidth: 0}}>
+          <T role="label" weight="bold">조건 모으기</T>
+          <T role="caption" tone="secondary">그린이와 민지·서연 님 에이전트</T>
+        </Col>
+        <span aria-hidden style={{width: 48}} />
+      </Row>
+      <div style={{flex: 1, overflow: 'hidden', padding: SP.gutter, paddingTop: SP.block, display: 'flex', flexDirection: 'column', gap: SP.component}}>
+        {AGENT_LINES}
+      </div>
+      <div style={{padding: SP.gutter, paddingBottom: 'calc(var(--pa-space-gutter) + 8px)', borderTop: '1px solid var(--color-border)', textAlign: 'center'}}>
+        <T role="caption" tone="secondary">에이전트끼리 나눈 대화예요. 보기만 할 수 있어요.</T>
+      </div>
+    </div>
+  );
+}
+
 const Tagged = ({label}: {label: string}) => (
   <span style={{alignSelf: 'flex-start', paddingInline: SP.chips, borderRadius: 999, backgroundColor: 'var(--color-background-body, #fff)'}}>
     <T role="micro" weight="bold" tone="secondary">{label}</T>
@@ -553,11 +672,24 @@ export const group: Group = {
     },
     {
       key: 'B',
-      idea: '정보 구조를 단계로: 서랍 안을 사람별이 아니라 조건 모으기 → 친구 요청 → 투표 → 장소 결정 → 예약 순서로, "시나리오"는 서랍 아래로 옮겨 헤더를 비움',
+      idea: '정보 구조를 단계로: 서랍 안을 사람별이 아니라 조건 모으기 → 친구 요청 → 투표 → 장소 결정 → 예약 순서로. 서랍 틀·줄은 G4 A 기록 서랍과 같게',
       refs: '네이버 버드 22·25(빈 상태 예시) 참고만',
-      risk: '친구 한 명과 나눈 말만 이어 보기 어렵고, "시나리오" 버튼이 한 번 더 들어가야 보여요',
+      risk: '친구 한 명과 나눈 말만 이어 보기 어려워요(누가 보냈는지는 줄마다 보여요)',
       render: () => <StageDrawerB />,
-      states: [{label: '빈 기록(예시 미리보기)', render: () => <StageDrawerB isEmpty />}],
+      states: [
+        {label: '닫힘(채팅 그대로)', render: () => <StageDrawerB progress={0} />},
+        {label: '여는 중(절반, 300ms 중 150ms)', render: () => <StageDrawerB progress={0.5} />},
+        {label: '빈 기록(예시 미리보기)', render: () => <StageDrawerB kind="empty" />},
+        {label: '불러오는 중', render: () => <StageDrawerB kind="loading" />},
+        {label: '불러오지 못함', render: () => <StageDrawerB kind="error" />},
+        {label: '긴 글(친구 요청 두 줄)', render: () => <StageDrawerB kind="long" />},
+        {label: '예약까지 끝남(지난 단계 접힘)', render: () => <StageDrawerB kind="allDone" />},
+        {label: '기록 줄을 누른 뒤(대화 보기)', render: () => <ThreadB />},
+        {label: '친구 답 토스트', render: () => <Room isShort overlay={<FriendToast target="대화 기록 보기" />} />},
+        {label: '3초 누르는 중', render: () => <HoldFrame />},
+        {label: '진행자 비밀번호(오류)', render: () => <AdminGate isError />},
+        {label: '글자 크게(200%)', render: () => <LargeText><StageDrawerB kind="large" /></LargeText>},
+      ],
     },
     {
       key: 'C',
@@ -576,24 +708,35 @@ export const group: Group = {
     },
   ],
   details: [
-    '메뉴를 누르면 서랍(86%) 대신 대화 기록 한 장, 뒤로 가기 44(SEED back 24)로 모임 방 복귀',
-    '사람별 목록 + 대화 보기 두 겹 → 시간순 한 줄 + 위 거르기 4칸(높이 44, 회색 알약 바탕, 고른 칸 흰 알약)',
-    '서랍 제목 text lg(18) → subtitle 18/24, 닫기 lucide PanelLeftClose → SEED close 24, 누르는 영역 44',
-    '"12월 19일(토) 저녁 7시 · 3명"(정보 줄) → "12월 19일(토) 오후 7:00 · 3명", 말 속 "저녁 7시"는 그대로',
-    '새 기록 표시 빨간 점 6만 → 점 6 + 글 "새 기록"(micro 12/16 B, 색만으로 뜻을 나르지 않게)',
-    '"에이전트끼리 나눈 대화예요 · 보기만 할 수 있어요" → 두 문장으로("…대화예요. 보기만 할 수 있어요.")',
-    '단계 나눔 줄 "조건 모으기 · 오후 2:05"는 그대로, "여기부터 새 기록"은 선까지 파랑으로',
-    '목록 줄 아바타 32 → 40, 줄 최소 높이 64, 미리보기 caption 13/18 한 줄 말줄임',
-    '빈 기록: 회색 글 두 줄 → 제목 "아직 나눈 말이 없어요" + 설명 + 회색 면의 "예시" 대화 두 줄',
-    '친구 답 토스트: 어두운 불투명 바(88%) → 어두운 유리 카드(떠 있는 것), "보기" 누르는 영역 44, 누르면 그 친구로 거른 기록',
+    '(고른 B, 재원 님 요청, 지금 → B) 서랍 여는 방식: 흰 판이 왼쪽에서 덮고 뒤를 어둡게(86%·최대 360) → 공통 PushDrawer(정한 것 15): 메뉴는 채팅 뒤 회색 바탕(muted)에 깔려 있고, 채팅 화면이 오른쪽으로 (폭 - 72) 밀리며 0.94배·모서리 24·24% 어두움·그림자 shadow-2가 되어 메뉴가 드러남. 버드 18을 참고했지만 색·아이콘·글은 우리 것',
+    '밀린 채팅: 오른쪽에 72가 남고 누를 수 없게(inert) 되며, 남은 부분 전체가 "대화 화면으로 돌아가기" 버튼(폭 72, 높이 전체라 누르는 영역 44를 넘음). 글자 크게(200%)에서는 얼굴·아이콘을 빼고 기록 줄을 세 줄까지 둬서 메뉴 글이 잘리지 않게',
+    '움직임: 열림 300ms(enter), 닫힘 250ms(exit). 메뉴는 24px 뒤에서 50% → 100% 또렷해지며 함께 제자리로. 밀린 화면 누르기·왼쪽으로 80px 또는 휙·Esc로 닫고, 왼쪽 가장자리 20px에서 오른쪽으로 끌면 열림. 열면 초점은 메뉴로, 닫으면 메뉴 버튼으로. 움직임 줄이기면 밀지 않고 메뉴를 겹쳐 투명도만 150ms',
+    '그 밖의 움직임: 기록 줄·지금 모임 줄 누름 0.985(Press card), 기록 줄을 누르면 대화 보기가 오른쪽에서 300ms(ScreenTransition push), 뒤로 250ms. 친구 답 토스트는 MotionToast(입력창 위 12px·0.96 → 1, 250ms, 3초 뒤 200ms로 빠짐). 새 기록 줄 "여기부터 새 기록"은 움직이지 않음. 3초 누르기 고리는 누르는 동안 3초에 걸쳐 똑같은 속도로 차오르고, 떼면 150ms로 비워짐. 불러오는 중 막대는 300ms 지나서만 보이고 한번 보이면 500ms 이상(useWaitStage)',
+    '서랍 머리: 제목 "대화 기록" text lg 18 → title 20/27 굵게, 채팅 머리와 같은 높이(위 8 + 줄 64). 닫기 버튼(lucide PanelLeftClose)은 뺌: 밀린 채팅을 누르거나 뒤로 가기로 닫아요',
+    '맨 위 "그린이와 모임 정하기" 카드(회색 둥근 면 + 꺾쇠) → 회색 바탕 위 흰 알약(모서리 12, 테두리 1, 높이 56, 바깥 8 + 안쪽 8이라 글이 옆 마진 16에 맞음): people 20 + "토요일 저녁 모임"(label 16 굵게) + "12월 19일(토) 오후 7:00 · 친구 요청을 보고 있어요"(caption 13). 누르면 서랍 닫고 모임 방',
+    '알약 아래 20 띄고 작은 제목 "단계별 기록"(caption 13 굵게, 회색) + 12 띄고 단계 목록. 위계: 서랍 제목 20 → 지금 모임 16 굵게 → 단계 이름 16 굵게 → 기록 줄 16 + 누가·언제 13',
+    '사람별 목록(친구 · 에이전트끼리 나눈 대화) + 대화 보기 두 겹 → 모임 단계 5개(조건 모으기 · 친구 요청 · 투표 · 장소 결정 · 예약) 순서의 기록, 단계 점 20(끝남 검정 채움 + check, 지금 파랑 테두리 + "지금", 아직 회색 + "아직이에요"), 단계 사이 20',
+    '기록 줄: 아바타 40 + 이름·미리보기 → 얼굴 24 + 무엇(label 16, 한 줄) + 누가·언제(caption 13 "민지 님 에이전트 · 오후 2:05"), 줄 높이 56(G4 서랍 줄과 같게). 누르면 그 단계 대화 보기',
+    '새 기록 표시 빨간 점 6 → 기록 사이 파란 나눔 줄 "여기부터 새 기록"(G4 A "여기까지 읽었어요"와 같은 방식). 머리 메뉴 버튼의 빨간 점은 그대로',
+    '"시나리오" 버튼은 지금처럼 채팅 머리 오른쪽에 둬요(G20 지금 그대로·G4 A와 같게). 서랍 아래로 옮기던 1차 안은 거둠',
+    '빈 기록: 회색 글 두 줄 → 회색 면(모서리 12) 안에 "아직 나눈 말이 없어요" + 설명 + "예시" 표 + 흐린 예시 한 단계',
+    '불러오는 중(지금 없음): 단계 자리 회색 막대 3줄. 불러오지 못함(지금 없음): error 20 + "기록을 불러오지 못했어요. 모임 방 대화는 그대로예요. 다시 불러오거나 잠시 뒤 메뉴를 다시 열어 주세요." + "다시 불러오기"(md, refresh 20)',
+    '예약까지 끝난 뒤: 지난 단계는 기록 줄 대신 caption 한 줄 요약("세 분 조건이 모였어요 · 오후 2:06"), 마지막 단계만 펼침',
+    '긴 친구 요청은 두 줄에서 줄임, 전체는 대화 보기에서. 글자 크게(200%)에서는 기록 줄을 두 줄까지',
+    '대화 보기 머리: 투명 뒤로 44 + 가운데 제목 → 유리 뒤로 48(서랍·G2와 같은 자리), 제목은 단계 이름(label 16 굵게) + 누구와(caption 13)',
+    '친구 답 토스트: 어두운 불투명 바(88%) → 어두운 유리 카드(떠 있는 것), "보기" 누르는 영역 44, 누르면 서랍이 열리고 그 기록에 맞춰요',
     '3초 누르기: 표시 없음 → 메뉴 버튼 둘레 고리(지름 56, 선 3, 파랑으로 차오름) + 유리 알약 "계속 누르면 진행자 화면으로 가요 · 1초 남음"',
-    '진행자 비밀번호 오류 "로그인할 수 없어요." → "들어가지 못했어요. 비밀번호를 확인하고 다시 넣어 주세요."(안 된 것 → 다시 하는 방법), 입력칸 테두리 빨강 2px + error 16',
-    '진행자 비밀번호 화면에 돌아갈 길이 없음 → 왼쪽 위 뒤로 가기 44 "참가자 화면으로 돌아가기"',
+    '진행자 비밀번호: 돌아갈 길 없음 → 유리 뒤로 48 "참가자 화면으로 돌아가기"(G2와 같은 자리). 오류 "로그인할 수 없어요." → "들어가지 못했어요. 비밀번호를 확인하고 다시 넣어 주세요.", 입력칸 테두리 빨강 2 + error 16',
   ],
   remaining: [
-    'C로 바꾸면 기록 열기·닫기·대화 보기 로그(history_opened, 닫은 방법)를 거르기 이름으로 다시 정해야 해요. 연구 비교에 영향이 없는지 확인이 필요해요.',
+    '(고른 B) 지금 앱 기록은 사람별(친구·에이전트 대화)로 쌓여요. 단계별로 보여 주려면 기록마다 어느 단계에서 나왔는지(조건·친구 요청·투표·결정·예약) 값이 있어야 해요. 서버 기록 형태를 먼저 확인해야 해요.',
+    '(고른 B) 기록 열기·대화 보기 로그(history_opened, 연 대화 이름)를 사람 이름 대신 단계 이름으로 남길지 정해야 해요. 연구 비교에 영향이 없는지 확인이 필요해요.',
+    '(고른 B) G4 A 서랍은 여러 대화(토요일 저녁 모임·잠실역 근처 카페…)와 "새 대화 시작하기"를 보여 줘요. 연구 흐름은 모임 하나라 B는 지금 모임 줄 하나만 두었어요. G4 서랍과 내용까지 하나로 합칠지 통합 담당과 정해요.',
+    '(고른 B) 뒤에서 나오는 서랍은 앱 바깥 틀이 채팅 화면 전체를 밀고 줄여야 해서, 지금처럼 Chat 안에 서랍을 띄우는 구조와 달라요. 앱에서는 채팅 화면을 감싸는 틀(밀기·모서리·그림자)과 그 뒤 메뉴 판으로 나눠야 해요. G4 A 서랍(덮는 방식)도 이 방식으로 맞출지 통합 담당과 정해요.',
+    '(고른 B) 600 넘는 화면(가운데 600 틀)에서는 틀 안에서만 밀어요. 밖 회색과 메뉴 회색이 이어져 보이지 않게 틀 모서리를 둥글게 둘지 통합 담당과 봐요.',
+    '(고른 B) 대화 보기 뒤로 가기는 유리 48(G2·진행자 화면과 같은 자리)이에요. 메뉴 판은 불투명이라 유리 버튼이 맞는지 통합 담당과 한 번 더 봐요.',
     '3초 누르기 안내를 참가자도 보게 되므로, 우연히 1초 넘게 누른 참가자에게 진행자 화면이 있다는 걸 알려도 되는지 팀이 정해야 해요(안 알리려면 고리만 두고 글은 빼요).',
     '서버가 주는 비밀번호 오류 글이 따로 있으면 그 글이 먼저 보여요. 화면 글과 서버 글을 하나로 맞춰야 해요.',
-    '친구 미리보기 글은 친구가 쓴 그대로라 길이를 줄일 수 없어요. 한 줄 말줄임으로만 처리했어요.',
+    '친구가 쓴 글은 그대로라 길이를 줄일 수 없어요. 서랍에서는 한 줄(긴 글·200%는 두 줄)에서 줄이고 대화 보기에서 다 보여요.',
   ],
 };

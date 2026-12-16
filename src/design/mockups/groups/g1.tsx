@@ -1,24 +1,21 @@
 /**
  * G1 소개(A02, 참여자가 처음 보는 화면). 첫 채팅 화면(A01)과 시나리오 창은 G20으로 옮겼습니다.
- * 세 안 모두 지금 앱의 연구 고지(국민대학교 연구, 참여 동의 안내, 개인정보)와 토스페이스 출처 표시를 남깁니다.
+ * 세 안 모두 지금 앱의 연구 고지(국민대학교 연구, 참여 동의 안내, 개인정보)를 남깁니다. 토스페이스 출처 문구는 재원 님 말대로 세 안 모두에서 뺐습니다.
  * A 지금 틀 + 세부, B 정보 순서 바꾸기(무엇 → 이번 약속 → 약속 세 가지 → 동의), C 넘겨 보는 세 장.
  */
 import type {ReactNode} from 'react';
 import {AppIcon, type AppIconName} from '../../index';
-import {Btn, Col, InfoRow, Row, SP, T} from '../_shared/parts';
+import {Btn, Col, InfoRow, MockCard, Row, SP, T} from '../_shared/parts';
 import type {Group} from '../types';
 import scenarioArt from '../../../assets/onboarding/scenario.webp';
-import {Screen, Spinner} from './_polish';
+import {LargeText, Screen, Spinner} from './_polish';
 
 /* 지금 앱 문구(설문 켠 판) */
 const EYEBROW = '플레이스 에이전트 사용성 조사';
 const RESEARCH = '국민대학교 테크노디자인전문대학원에서 플레이스 에이전트로 약속을 정하는 과정을 연구하고 있어요.';
 const CONSENT = '참여에 동의하시면 시작하기를 눌러 주세요.';
-/** 라이선스 표기일 수 있어 지금 문구 그대로 둬요(해요체 안은 remaining). */
-const CREDIT = '이 페이지에는 토스팀에서 제공한 토스페이스가 적용되어 있습니다.';
 const ART_ALT = '저녁에 식당 앞에서 만난 세 친구';
 
-const Credit = () => <T role="micro" tone="secondary" isMultiline as="p">{CREDIT}</T>;
 
 /** 버튼 자리: 보내는 중이면 같은 크기 회색 칸에 도는 표시, 실패면 버튼 위에 안내(안 된 것 → 바뀐 것 없음 → 다시 하기). */
 function StartButton({state, label = '시작하기'}: {state?: 'busy' | 'failed'; label?: string}) {
@@ -71,19 +68,34 @@ function IntroA({state, isLarge}: {state?: 'busy' | 'failed'; isLarge?: boolean}
         <Numbered n={2} title="가상 예약 안내">네이버 기록과 친구들의 답변은 가상이에요. 실제 예약은 진행되지 않아요.</Numbered>
         <Numbered n={3} title="개인정보 보호">설문 답변과 이용 기록은 연구에만 사용해요. 개인을 식별할 수 있는 정보는 공개하지 않아요.</Numbered>
       </Col>
-      <div style={{marginTop: 'auto', paddingTop: SP.section}}><Credit /></div>
     </Screen>
   );
 }
 
-/* ---------- B 정보 순서 바꾸기 ---------- */
+/* ---------- B 정보 순서 바꾸기(고른 안) ---------- */
 
-/** 회색 면 카드(불투명): 아이콘 20 + 굵은 제목 + 회색 한두 줄. */
-function Promise({icon, title, children}: {icon: AppIconName; title: string; children: ReactNode}) {
+/** 이번 약속 카드: G4 "만남 요약" 카드와 같은 틀(MockCard 16, 제목 subtitle 18, 값 줄 InfoRow, 줄 사이 12). */
+function MeetingCard() {
   return (
-    <Row gap="component" align="flex-start" style={{padding: SP.component, borderRadius: 'var(--pa-radius-notice, 12px)', backgroundColor: 'var(--color-background-muted)'}}>
+    <MockCard>
+      <Col gap="component">
+        <T role="subtitle" weight="bold" as="h2">이번에 해 볼 약속</T>
+        <Col gap="component">
+          <InfoRow label="날짜" value="12월 19일(토) 오후 7:00" />
+          <InfoRow label="인원" value="3명 · 나, 민지·서연 님" />
+          <InfoRow label="정할 것" value="만날 지역, 식당, 예약" />
+        </Col>
+      </Col>
+    </MockCard>
+  );
+}
+
+/** 안내 행: 아이콘 20 + 굵은 이름(label 16) + 설명(body 14). 글은 지금 앱 번호 3줄 그대로. */
+function Note({icon, title, children}: {icon: AppIconName; title: string; children: ReactNode}) {
+  return (
+    <Row gap="component" align="flex-start">
       <AppIcon name={icon} size="md" tone="secondary" style={{flexShrink: 0, marginTop: 1}} />
-      <Col gap="tight">
+      <Col gap="tight" style={{minWidth: 0}}>
         <T role="label" weight="bold" as="h3">{title}</T>
         <T role="body" tone="secondary" isMultiline as="p">{children}</T>
       </Col>
@@ -91,35 +103,19 @@ function Promise({icon, title, children}: {icon: AppIconName; title: string; chi
   );
 }
 
-/** 이번 약속 카드. 지금은 시나리오 창(첫 채팅에서 자동으로 열림)에만 있는 사실을 소개에서 먼저 보여 줘요. */
-function MeetingCard() {
+function IntroB({state}: {state?: 'busy' | 'failed'}) {
   return (
-    <div style={{border: '1px solid var(--color-border)', borderRadius: 'var(--radius-page, 16px)', padding: SP.component, display: 'flex', flexDirection: 'column', gap: SP.chips}}>
-      <T role="caption" weight="bold" tone="secondary" as="h2">이번에 해 볼 약속</T>
-      <InfoRow icon="calendar" label="언제" value="12월 19일(토) 오후 7:00" />
-      <InfoRow icon="people" label="누구와" value="민지·서연 님, 3명" />
-      <InfoRow icon="restaurant" label="정할 것" value="만날 지역, 식당, 예약" />
-    </div>
-  );
-}
-
-function IntroB({state, isLarge}: {state?: 'busy' | 'failed'; isLarge?: boolean}) {
-  return (
-    <Screen top={isLarge ? SP.component : SP.section} footer={<>{state !== 'failed' && !isLarge && <T role="caption" tone="secondary" isMultiline style={{textAlign: 'center'}}>{CONSENT}</T>}<StartButton state={state} /></>}>
-      <Col gap="chips">
+    <Screen footer={<>{state !== 'failed' && <T role="caption" tone="secondary" isMultiline style={{textAlign: 'center'}}>{CONSENT}</T>}<StartButton state={state} /></>}>
+      <Col gap="text">
         <T role="caption" weight="bold" tone="accent">{EYEBROW}</T>
-        <T role="display" weight="bold" as="h1">{'그린이가 세 사람 조건을 모아\n만날 곳을 찾아 줘요'}</T>
+        <T role="display" weight="bold" as="h1">{'친구들과 만날 곳을\n함께 정해 보세요'}</T>
+        <T role="body" tone="secondary" isMultiline as="p">{RESEARCH}</T>
       </Col>
       <div style={{marginTop: SP.block}}><MeetingCard /></div>
-      <Col gap="chips" style={{marginTop: SP.block}}>
-        <Promise icon="info" title="실제로 예약되지 않아요">네이버 기록과 친구들의 답변은 가상이에요.</Promise>
-        <Promise icon="checkCircle" title="답변은 연구에만 써요">개인을 식별할 수 있는 정보는 공개하지 않아요.</Promise>
-        <Promise icon="edit" title="중간에 짧은 설문이 열려요">접으면 방금 본 화면을 다시 볼 수 있어요.</Promise>
-      </Col>
-      <Col gap="chips" style={{marginTop: 'auto', paddingTop: SP.block}}>
-        <T role="caption" tone="secondary" isMultiline as="p">{RESEARCH}</T>
-        {isLarge && <T role="caption" tone="secondary" isMultiline as="p">{CONSENT}</T>}
-        <Credit />
+      <Col gap="gutter" style={{marginTop: SP.block}}>
+        <Note icon="calendarDone" title="약속 정하기">만날 지역과 식당을 고르면서 간단한 설문에 답해 주세요.</Note>
+        <Note icon="info" title="가상 예약 안내">네이버 기록과 친구들의 답변은 가상이에요. 실제 예약은 진행되지 않아요.</Note>
+        <Note icon="checkCircle" title="개인정보 보호">설문 답변과 이용 기록은 연구에만 사용해요. 개인을 식별할 수 있는 정보는 공개하지 않아요.</Note>
       </Col>
     </Screen>
   );
@@ -176,7 +172,7 @@ function PageC({at, state}: {at: 0 | 1 | 2; state?: 'busy' | 'failed'}) {
             <Big icon="checkCircle" title="연구에만 써요">설문 답변과 이용 기록은 연구에만 사용해요.</Big>
             <Big icon="people" title="누구인지 공개하지 않아요">개인을 식별할 수 있는 정보는 공개하지 않아요.</Big>
           </Col>
-          <div style={{marginTop: 'auto', paddingTop: SP.block}}><Credit /></div>
+          <div style={{marginTop: 'auto'}} />
         </>
       )}
     </Screen>
@@ -204,24 +200,23 @@ export const group: Group = {
   why: '지금은 날짜·사람(시나리오)이 소개 다음 단계의 창에만 나와요. B는 "무엇을 하는지 → 이번 약속 → 약속 세 가지 → 동의" 순서라 한 화면에서 참여 판단에 필요한 사실이 다 보여요. 동의 안내는 지금처럼 버튼 바로 위에 남겨요.',
   now: ['g1-intro'],
   nowNote: '첫 채팅 화면(g1-entry)은 G20 시작 화면에서 비교해요.',
-  caution: '연구 고지·동의 문구 자리를 옮기면(B는 연구 기관 줄을 아래로, C는 셋째 장으로) 연구 쪽 확인이 먼저예요. 동의 문구 자체는 세 안 모두 그대로예요.',
+  caution: '고른 B는 연구 문장과 동의 문구를 지금 자리·글 그대로 둬요. C처럼 동의를 셋째 장으로 옮기면 연구 쪽 확인이 먼저예요.',
   details: [
-    '제목 "친구들과 만날 곳을 함께 정해 보세요"(26~32px clamp) → "그린이가 세 사람 조건을 모아 만날 곳을 찾아 줘요"(display 26/35): 무엇을 하는 서비스인지 한 줄로',
-    '"이번에 해 볼 약속" 카드 새로 둠: 언제 12월 19일(토) 오후 7:00 · 누구와 민지·서연 님, 3명 · 정할 것 만날 지역, 식당, 예약(지금은 시나리오 창에만 있음)',
-    '번호 3줄(번호 원 32px, 제목 xl 20, 설명 lg 18) → 회색 면 카드 3장(아이콘 20 info·checkCircle·edit, 제목 label 16 굵게, 설명 body 16), 카드 사이 --pa-space-chips',
-    '"가상 예약 안내" 제목 → "실제로 예약되지 않아요": 결론을 제목에',
-    '"개인정보 보호" → "답변은 연구에만 써요", 설명은 지금 문장 뒤 절반만',
-    '"중간에 짧은 설문이 열려요. 접으면 방금 본 화면을 다시 볼 수 있어요."를 시나리오 창에서 소개로 앞당김(설문이 갑자기 열려 놀라지 않게)',
-    '연구 기관 줄 lg 18 회색(제목 바로 아래) → caption 13 회색(아래쪽, 출처 표시 위)',
-    '토스페이스 출처 문구는 라이선스 표기일 수 있어 원래대로 두고, 크기만 sm 14 → micro 12',
-    '동의 안내 "참여에 동의하시면 시작하기를 눌러 주세요."(medium 16, 가운데) → caption 13 가운데, 버튼 바로 위 그대로',
-    '바깥 여백 24 → --pa-space-gutter(지금 다른 화면과 같게), 덩어리 사이 24 → --pa-space-block',
-    '시작하기 누른 뒤: 지금은 버튼만 꺼짐 → 같은 크기 회색 칸에 도는 표시 + "시작하는 중이에요"',
-    '동의 저장 실패: 지금은 화면 위 배너 "보내지 못했어요" + 서버 오류 글 → 버튼 위 한 줄 "동의를 저장하지 못했어요. 아직 아무것도 시작되지 않았어요. 연결을 확인하고 다시 눌러 주세요." + 버튼 "다시 시작하기"',
+    '(고른 B, 지금 → B) 제목·머리말은 지금 글 그대로: "플레이스 에이전트 사용성 조사"(caption 13 굵게 강조색) + "친구들과 만날 곳을 함께 정해 보세요"(26~32px clamp → display 26/35, 두 줄)',
+    '연구 문장 "국민대학교 테크노디자인전문대학원에서…"는 지금처럼 제목 바로 아래(lg 18 → body 14/22 회색), 머리말·제목·연구 문장 사이 6(--pa-space-between-text)',
+    '"이번에 해 볼 약속" 카드 새로 둠: G4 "만남 요약" 카드와 같은 틀(선 1px, 모서리 16, 안 여백 16, 제목 subtitle 18, 값 줄 InfoRow 줄 사이 12). 날짜 12월 19일(토) 오후 7:00 · 인원 3명 · 나, 민지·서연 님(재원 님 고름: G4 만남 요약과 같은 이름 "인원") · 정할 것 만날 지역, 식당, 예약',
+    '번호 3줄 → 안내 행 3줄: 번호 원 32(옅은 파랑) → 아이콘 20(calendarDone·info·checkCircle, 회색 선 모양), 이름 xl 20 → label 16 굵게, 설명 lg 18 → body 14 회색. 이름·설명 글은 지금 그대로, 행 사이 16',
+    '지금의 구분선(제목 묶음 아래 1px)은 없앰: 카드와 덩어리 사이 20으로 나눔',
+    '토스페이스 출처 문구 "이 페이지에는 토스팀에서 제공한 토스페이스가 적용되어 있습니다."는 이 화면에서 뺌(재원 님)',
+    '동의 안내 "참여에 동의하시면 시작하기를 눌러 주세요."(16 가운데) → caption 13 가운데, 버튼 바로 위 8. 시작하기 버튼 lg 52 그대로',
+    '옆 마진 24 → 16(--pa-space-gutter, 정한 것 13), 첫 덩어리 위 32, 덩어리 사이 24 → 20',
+    '시작하기 누른 뒤: 지금은 버튼만 꺼짐 → 같은 크기 회색 칸에 도는 표시 20 + "시작하는 중이에요"',
+    '동의 저장 실패: 지금은 화면 위 배너 "보내지 못했어요" + 서버 오류 글 → 버튼 위 빨간 한 줄 "동의를 저장하지 못했어요. 아직 아무것도 시작되지 않았어요. 연결을 확인하고 다시 눌러 주세요." + 버튼 "다시 시작하기"',
+    '움직임(정한 것 15): 소개 → 시작은 200ms 겹쳐 바꿈(ScreenTransition fade). 시작하기 누름 0.97·4% 막(Press button), 떼면 150ms. "시작하는 중이에요"로 바뀔 때 Swap 200ms, 300ms 안에 끝나면 표시 없음. 동의 저장 실패 줄은 150ms로 나타나고 버튼 글은 "다시 시작하기"로 Swap',
   ],
   remaining: [
-    'B의 "이번에 해 볼 약속" 카드와 G20 시작 화면 B의 약속 카드가 겹쳐요. 둘 다 고르면 G20 쪽을 줄이거나 소개 쪽을 뺄지 정해야 해요.',
-    '토스페이스 출처 문구는 라이선스 표기일 수 있어 원래대로 뒀어요. 바꾸려던 해요체 안은 "이 페이지에는 토스팀에서 제공한 토스페이스가 적용되어 있어요."이고, 라이선스 안내에서 문구를 바꿔도 되는지 확인한 뒤에 적용해요.',
+    '토스페이스 이모지는 채팅 조건 안내(ConditionWarnings)에서 계속 써요. 소개에서 출처 문구를 빼면 라이선스 표기를 다른 곳(설정·정보 화면이나 마지막 설문 끝)에 둬야 하는지 팀이 확인해야 해요.',
+    '"이번에 해 볼 약속" 카드(날짜·인원)와 G20 시작 화면의 시나리오 창("이번 주 토요일 저녁 7시, 민지와 서연을 만나요")이 같은 사실을 두 번 보여 줘요. 소개 카드를 두면 시나리오 창은 그림과 할 일 한 줄만 남기거나, 카드를 빼고 지금처럼 시나리오 창에만 둘지 정해요.',
     '설문을 끈 판(survey off)의 소개는 그리지 않았어요. 연구가 끝난 뒤 공개용이면 따로 정해요.',
   ],
   variants: [
@@ -238,13 +233,14 @@ export const group: Group = {
     },
     {
       key: 'B',
-      idea: '무엇을 하는지 한 줄 → 이번 약속 카드 → 약속 세 가지(회색 카드) → 동의 + 시작하기',
+      idea: '지금 제목·연구 문장 → 이번에 해 볼 약속 카드 → 안내 행 3줄(지금 글) → 동의 + 시작하기',
       refs: 'R01, R09, 버드 07·08(참고만)',
-      risk: '연구 기관 줄이 위에서 아래로 내려가요(연구 쪽 확인)',
+      risk: '시나리오 창과 날짜·사람이 겹쳐요(remaining)',
       render: () => <IntroB />,
       states: [
         {label: '시작하는 중', render: () => <IntroB state="busy" />},
         {label: '동의 저장 실패', render: () => <IntroB state="failed" />},
+        {label: '글자 크게(200%)', render: () => <LargeText><IntroB /></LargeText>},
       ],
     },
     {
