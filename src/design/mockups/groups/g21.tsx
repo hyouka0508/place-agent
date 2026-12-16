@@ -401,7 +401,7 @@ function PushDrawer({progress = 1, isLarge, menu, children}: {progress?: number;
   const textIn = Math.max(0, Math.min(1, (progress - 0.4) / 0.6));
   return (
     <div style={{position: 'relative', height: '100%', overflow: 'hidden', backgroundColor: 'var(--color-background-muted)'}}>
-      <nav aria-label="대화 기록" aria-hidden={progress < 1 ? undefined : undefined} style={{position: 'absolute', top: 0, bottom: 0, left: 0, width: `${shift * 100}%`, display: 'flex', flexDirection: 'column', opacity: textIn, transform: `translateX(${(1 - textIn) * -24}px)`}}>
+      <nav aria-label="대화 기록" style={{position: 'absolute', top: 0, bottom: 0, left: 0, width: `${shift * 100}%`, display: 'flex', flexDirection: 'column', opacity: textIn, transform: `translateX(${(1 - textIn) * -24}px)`}}>
         {menu}
       </nav>
       <div
@@ -409,7 +409,8 @@ function PushDrawer({progress = 1, isLarge, menu, children}: {progress?: number;
         aria-label={progress > 0 ? '대화 기록 닫고 모임 방으로 돌아가기' : undefined}
         style={{position: 'absolute', inset: 0, transformOrigin: 'left center', transform: `translateX(${progress * shift * 100}%) scale(${1 - PUSH.scale * progress})`, borderRadius: PUSH.radius * progress, overflow: 'hidden', boxShadow: progress > 0 ? 'var(--pa-shadow-2)' : undefined}}
       >
-        {children}
+        {/* 밀린 채팅은 보기만: 안의 버튼·입력은 누를 수 없고(inert) 남은 부분 전체가 닫기 버튼이에요. */}
+        <div inert={progress > 0} style={{height: '100%'}}>{children}</div>
         {progress > 0 && <div aria-hidden style={{position: 'absolute', inset: 0, zIndex: 8, backgroundColor: `rgba(255,255,255,${0.35 * progress})`}} />}
       </div>
     </div>

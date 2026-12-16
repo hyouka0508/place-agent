@@ -143,9 +143,9 @@ function PickA({picked = ALL, open = 'calendar', state, isLarge}: {picked?: Serv
   return (
     <Frame footer={footer}>
       <Title />
-      <Row style={{justifyContent: 'space-between', marginTop: SP.block, minHeight: 44}}>
+      <Row style={{justifyContent: 'space-between', marginTop: SP.block, minHeight: 44, flexWrap: 'wrap', columnGap: SP.component}}>
         <T role="body" tone="secondary" aria-live="polite" style={{fontVariantNumeric: 'tabular-nums'}}>{n ? `${ALL.length}개 중 ${n}개를 가져와요` : '가져올 기록을 골라 주세요'}</T>
-        {state !== 'saved' && <span role="button" style={{minHeight: 44, display: 'inline-flex', alignItems: 'center'}}><T role="label" weight="bold">{isAll ? '전체 해제' : '전체 선택'}</T></span>}
+        {state !== 'saved' && <span role="button" style={{minHeight: 44, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap'}}><T role="label" weight="bold">{isAll ? '전체 해제' : '전체 선택'}</T></span>}
       </Row>
       <div style={{marginTop: SP.chips}}><AccordionA picked={picked} open={open ?? undefined} isLarge={isLarge} /></div>
     </Frame>
