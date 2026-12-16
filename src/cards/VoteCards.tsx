@@ -49,7 +49,7 @@ function BallotRow({item, rank, isOn, isLocked}: {item: Ranked; rank: number; is
   const {room, send, openDetail} = useChat();
   const name = PLACES[item.place].name;
   return (
-    <Row gap="chips" style={{minHeight: 72}}>
+    <Row gap="tight" style={{minHeight: 72}}>
       {isLocked ? (
         <Row role={isOn ? 'img' : undefined} aria-label={isOn ? '내가 고른 곳' : undefined} style={{width: 32, height: 'var(--pa-touch-target)', flexShrink: 0}}>
           <CheckPop on={isOn} size="md" />

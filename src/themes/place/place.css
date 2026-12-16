@@ -318,6 +318,7 @@
     --pa-color-text-mid: #444444;
     --pa-color-text-tag: #555555;
     --pa-page-inset: 16px;
+    --pa-chat-agent-width: 90%;
     --pa-bubble-agent: #F2F4F6;
     --pa-bubble-user: #D8F1FF;
     --pa-color-bubble-me: var(--pa-bubble-user);

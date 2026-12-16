@@ -49,7 +49,7 @@ const BUTTON: CSSProperties = {pointerEvents: 'auto', height: 44, paddingInline:
 export function ScenarioButton({onClick}: {onClick: () => void}) {
   const opaque = useReducedTransparency();
   return (
-    <HStack style={{pointerEvents: 'auto', flexShrink: 0}}>
+    <HStack data-scenario-button style={{pointerEvents: 'auto', flexShrink: 0}}>
       <Button label="시나리오" variant="ghost" onClick={onClick}
         style={{...glassSurfaceStyle({}, opaque), ...BUTTON}} />
     </HStack>

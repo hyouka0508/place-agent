@@ -1,22 +1,43 @@
-import {useEffect, useRef} from 'react';
+import {useEffect, useLayoutEffect, useRef} from 'react';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Icon} from '@astryxdesign/core/Icon';
 import {X} from 'lucide-react';
-import {motion, useIsPresent, useReducedMotion} from 'motion/react';
+import {motion, usePresence, useReducedMotion} from 'motion/react';
 import illustration from '../assets/onboarding/scenario.webp';
-import {SKY_EDGE} from '../components/ConversationSky';
+import {GENIE_MS, playGenie} from '../components/genie';
 import {logEvent} from '../survey/log';
-import {scenarioPush} from './scenarioMotion';
 
 const Stack = motion.create(VStack);
+
+/** 지금 화면에 보이는 '시나리오' 버튼입니다. 창이 여기서 나왔다가 여기로 들어갑니다. */
+function scenarioButton(): HTMLElement | null {
+  return [...document.querySelectorAll<HTMLElement>('[data-scenario-button]')].findLast((node) => node.getBoundingClientRect().width > 0) ?? null;
+}
 
 export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; survey: boolean}) {
   const close = useRef<HTMLButtonElement>(null);
   const reduced = useReducedMotion();
-  const isPresent = useIsPresent();
-  const {enter, exit} = scenarioPush(reduced);
-  const offscreen = reduced ? {opacity: 0} : {x: '110%'};
+  const card = useRef<HTMLDivElement>(null);
+  const [isPresent, remove] = usePresence();
+  // 나오는 도중에 닫으면 반쯤 나온 카드가 튀므로, 다 나온 뒤부터 닫힙니다(0.7초).
+  const isSettled = useRef(false);
+  const confirm = () => {
+    if (isSettled.current) onConfirm();
+  };
+  useLayoutEffect(() => {
+    const node = card.current;
+    if (!node) return;
+    const done = () => {
+      if (isPresent) isSettled.current = true;
+      else remove();
+    };
+    if (!reduced) return playGenie(node, scenarioButton(), isPresent ? 'in' : 'out', done);
+    // '동작 줄이기'에서는 투명도만 150ms로 바꿉니다.
+    const fade = node.animate({opacity: isPresent ? [0, 1] : [1, 0]}, {duration: 150, fill: 'forwards'});
+    fade.onfinish = done;
+    return () => fade.cancel();
+  }, [isPresent, remove, reduced]);
   useEffect(() => {
     const start = Date.now();
     logEvent('scenario_start_shown');
@@ -35,9 +56,9 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
       aria-modal="true"
       aria-labelledby="scenario-title"
       paddingInline={5}
-      onClick={event => { if (event.target === event.currentTarget) onConfirm(); }}
+      onClick={event => { if (event.target === event.currentTarget) confirm(); }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') onConfirm();
+        if (event.key === 'Escape') confirm();
       }}
       style={{
         position: 'absolute',
@@ -49,15 +70,13 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
         pointerEvents: isPresent ? 'auto' : 'none',
       }}
     >
-      {/* 뒤 화면과 함께 밀려 들어와 오른쪽에 드러나는 자리의 빛을 이어 줍니다. */}
-      {!reduced && <Stack aria-hidden initial={{x: 0}} animate={{x: '-100%'}} exit={{x: 0, transition: exit}} transition={enter} style={SKY_EDGE} />}
-      {/* 어두움과 흐림만 서서히 나타나고, 카드는 또렷한 채로 들어와 뒤 글자와 겹쳐 보이지 않습니다. */}
+      {/* 어두움과 흐림만 서서히 나타나고, 카드는 또렷한 채로 나와 뒤 글자와 겹쳐 보이지 않습니다. */}
       <Stack
         aria-hidden
         initial={{opacity: 0}}
         animate={{opacity: 1}}
-        exit={{opacity: 0, transition: exit}}
-        transition={enter}
+        exit={{opacity: 0, transition: {duration: reduced ? 0.15 : GENIE_MS.out / 1000, ease: 'easeIn'}}}
+        transition={{duration: reduced ? 0.15 : GENIE_MS.in / 1000, ease: 'easeOut'}}
         style={{
           position: 'absolute',
           inset: 0,
@@ -67,13 +86,10 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
           WebkitBackdropFilter: 'blur(6px)',
         }}
       />
-      <Stack
+      <VStack
+        ref={card}
         padding={5}
         gap={4}
-        initial={offscreen}
-        animate={{x: 0, opacity: 1}}
-        exit={{...offscreen, transition: exit}}
-        transition={enter}
         style={{
           position: 'relative',
           background: 'var(--pa-scenario-bg)',
@@ -95,7 +111,7 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
             as="button"
             ref={close}
             aria-label="시나리오 닫기"
-            onClick={onConfirm}
+            onClick={confirm}
             hAlign="center"
             vAlign="center"
             width="var(--size-element-md)"
@@ -118,7 +134,7 @@ export function ScenarioStart({onConfirm, survey}: {onConfirm: () => void; surve
             {survey ? '도중에 짧은 설문이 열려요. 접으면 방금 본 화면을 다시 볼 수 있어요.' : '친구 두 명과 각자의 에이전트가 자동으로 답해요.'}
           </Text>
         </VStack>
-      </Stack>
+      </VStack>
     </VStack>
   );
 }

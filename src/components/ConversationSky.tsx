@@ -24,23 +24,6 @@ const BASE_SKY: CSSProperties = {
   backgroundRepeat: 'no-repeat',
 };
 
-/**
- * 위쪽 빛의 오른쪽 바깥 12%입니다. 시나리오 창이 뒤 화면을 왼쪽으로 12% 밀 때(scenarioMotion.ts의 SCENARIO_PUSH)
- * 드러나는 자리에 놓으면, BASE_SKY와 같은 그림이 이어져 세로로 끊겨 보이지 않습니다.
- */
-export const SKY_EDGE: CSSProperties = {
-  ...BASE_SKY,
-  inset: undefined,
-  top: 0,
-  left: '100%',
-  width: '12%',
-  height: BACKDROP.height,
-  opacity: 0.72,
-  pointerEvents: 'none',
-  backgroundSize: '1888.9% 234.24%',
-  backgroundPosition: '76.5% 100%',
-};
-
 const DONE_GLOW =
   'radial-gradient(ellipse 84% 78% at 50% 0%, rgba(52, 211, 153, 0.34), rgba(110, 231, 183, 0.14) 55%, transparent 92%)';
 

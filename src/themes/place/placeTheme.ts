@@ -139,6 +139,7 @@ export const placeTheme = defineTheme({
     '--pa-color-text-mid': '#444444', // 중간 글자 (선택 안 한 칩, 조건 칩)
     '--pa-color-text-tag': '#555555', // 캐릭터 이름표, 대기 칩의 글자
     '--pa-page-inset': '16px', // 화면 옆 마진. 폭이 늘어도 그대로입니다(정한 것 13).
+    '--pa-chat-agent-width': '90%', // 에이전트 말풍선과 카드의 가장 넓은 폭(대화 폭 기준)
     '--pa-bubble-agent': '#F2F4F6',
     '--pa-bubble-user': '#D8F1FF',
     '--pa-color-bubble-me': 'var(--pa-bubble-user)',
