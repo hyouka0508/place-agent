@@ -8,33 +8,19 @@ import {AppIcon} from '../../index';
 import {AgentSays, Btn, Col, MySays, Row, SP, T} from '../_shared/parts';
 import type {Group} from '../types';
 import {Chat, LargeText, Turn} from './_polish';
-import {Behind, FailLine, Pair, Scale5, ScaleRows, Segments, Sheet} from './_survey';
+import {Behind, FailLine, HUB, Pair, PanelHead, Scale5, ScaleRows, Segments, Sheet} from './_survey';
 
-type Opts = {section?: Section; index?: number; picked?: number; busy?: boolean; error?: boolean};
+type Opts = {section?: Section; index?: number; picked?: number; busy?: boolean; error?: boolean; isLarge?: boolean};
 const mainLabel = (section: Section, index: number, error?: boolean) =>
   error ? '다시 제출하기' : index < 2 ? '다음' : section === 'remind' ? '사후 설문 시작하기' : '완료';
 
 /* ---------- A 지금 시트 다듬기(가로 5칸 그대로) ---------- */
 
-/** 머리 줄 전체가 접기 버튼(높이 44). 섹션 이름은 회색, 번호만 진하게. 포커스 테두리는 키보드로 왔을 때만. */
-function HeadA({section, index, isOpen = true}: {section: Section; index: number; isOpen?: boolean}) {
-  return (
-    <button type="button" aria-expanded={isOpen} aria-label={`${sections[section]} 설문 ${index + 1}/3, ${isOpen ? '접기' : '펼치기'}`}
-      style={{minHeight: 'var(--pa-touch-target)', width: '100%', display: 'flex', alignItems: 'center', gap: SP.chips, background: 'none', border: 0, padding: 0, paddingInline: SP.gutter, cursor: 'pointer'}}>
-      <T role="caption" weight="bold" tone="secondary">{sections[section]} 설문</T>
-      <T role="caption" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{index + 1}/3</T>
-      <span style={{flex: 1}} />
-      <T role="caption" weight="medium" tone="secondary">{isOpen ? '접기' : '펼치기'}</T>
-      <AppIcon name="chevronDown" size="sm" tone="secondary" style={{transform: isOpen ? undefined : 'rotate(180deg)'}} />
-    </button>
-  );
-}
-
-function BodyA({section = 'region', index = 0, picked, busy, error}: Opts) {
+function BodyA({section = 'region', index = 0, picked, busy, error, isLarge}: Opts) {
   const item = questions(section)[index];
   return (
-    <Sheet label={`${sections[section]} 설문`} top="auto" footer={<Pair prev={index > 0 ? '이전' : undefined} main={mainLabel(section, index, error)} isDisabled={!picked} isBusy={busy} />}>
-      <HeadA section={section} index={index} />
+    <Sheet label={`${sections[section]} 설문`} top="auto" footer={<Pair prev={index > 0 ? '이전' : undefined} main={mainLabel(section, index, error)} isDisabled={!picked} isBusy={busy} isStacked={isLarge} />}>
+      <PanelHead name={`${sections[section]} 설문`} at={index + 1} total={3} />
       <Col gap="block" style={{paddingInline: SP.gutter, paddingTop: SP.tight}}>
         <Col gap="text">
           <T role="subtitle" weight="bold" as="h2" isMultiline>{item.ko}</T>
@@ -48,7 +34,7 @@ function BodyA({section = 'region', index = 0, picked, busy, error}: Opts) {
 }
 const PanelA = (o: Opts) => (
   <div style={{position: 'relative', height: '100%'}}>
-    <Behind />
+    <Behind isLarge={o.isLarge} />
     <BodyA {...o} />
   </div>
 );
@@ -58,9 +44,9 @@ function FoldedA() {
   return (
     <div style={{position: 'relative', height: '100%'}}>
       <Behind />
-      <div role="dialog" aria-label="중간 장소 설문" style={{position: 'absolute', insetInline: 0, bottom: 0, zIndex: 5, borderRadius: '24px 24px 0 0', backgroundColor: 'var(--color-background-body, #fff)', boxShadow: 'var(--pa-shadow-3)', paddingTop: 8, paddingBottom: 'calc(var(--pa-space-gutter) + 8px)'}}>
+      <div role="dialog" aria-label="중간 장소 설문" style={{position: 'absolute', insetInline: 0, bottom: 0, zIndex: 5, borderRadius: '24px 24px 0 0', backgroundColor: 'var(--color-background-body, #fff)', boxShadow: 'var(--pa-shadow-2)', paddingTop: 8, paddingBottom: 'calc(var(--pa-space-gutter) + 8px)'}}>
         <div aria-hidden style={{width: 36, height: 5, borderRadius: 5, backgroundColor: 'var(--pa-color-radio-border)', margin: '0 auto'}} />
-        <HeadA section="region" index={0} isOpen={false} />
+        <PanelHead name={`${sections.region} 설문`} at={1} total={3} isOpen={false} />
       </div>
     </div>
   );
@@ -137,7 +123,7 @@ function ChatC(o: Opts & {values?: number[]; isDone?: boolean; after?: boolean})
   return (
     <Chat placeholder={o.isDone ? '다른 지역이 좋으면 말해 주세요' : '설문에 답하면 이어서 이야기해요'}>
       <Turn>
-        <AgentSays>교대로 모이면 세 분 모두 44분 안에 와요.</AgentSays>
+        <AgentSays>{`${HUB.name}로 모이면 세 분 모두 ${HUB.longest}분 안에 와요.`}</AgentSays>
       </Turn>
       <Row gap="component" aria-hidden>
         <span style={{flex: 1, height: 1, backgroundColor: 'var(--color-border)'}} />
@@ -150,8 +136,8 @@ function ChatC(o: Opts & {values?: number[]; isDone?: boolean; after?: boolean})
       </Turn>
       {o.after && (
         <>
-          <MySays>좋아요, 교대로 할게요</MySays>
-          <AgentSays>그럼 교대 근처 식당을 찾아볼게요.</AgentSays>
+          <MySays>{`좋아요, ${HUB.name}로 할게요`}</MySays>
+          <AgentSays>{`그럼 ${HUB.name} 근처 식당을 찾아볼게요.`}</AgentSays>
         </>
       )}
     </Chat>
@@ -180,7 +166,7 @@ export const group: Group = {
         {label: '접힘', render: () => <FoldedA />},
         {label: '보내는 중', render: () => <PanelA index={2} picked={3} busy />},
         {label: '저장 실패', render: () => <PanelA index={2} picked={3} error />},
-        {label: '글자 크게(200%)', render: () => <LargeText><PanelA index={1} picked={2} /></LargeText>},
+        {label: '글자 크게(200%), 끝 문항', render: () => <LargeText><PanelA section="remind" index={2} picked={2} isLarge /></LargeText>},
       ],
     },
     {
@@ -209,9 +195,14 @@ export const group: Group = {
   ],
   caution: '문항 글과 척도 값(1~5, 양 끝 이름)은 study.ts 그대로예요. B는 척도 방향이 바뀌어 이번 회차 응답과 비교가 흔들려요.',
   details: [
+    '[2차] 뒤 화면: 옛 지역 카드(교대역 · 가장 먼 분 44분 + 사람 세 줄) → 고른 G5 C 모양(지도 232 + "교대역 근처 · 가장 먼 분 44분" 칸 + 사당 끝자락 + "교대로 정하기"), 값은 places/data 그대로',
+    '[2차] 머리 줄: 줄 전체 버튼 + "접기" caption + chevron 16 → G4 A 시트 머리처럼 왼쪽 "중간 장소 설문 1/3"(caption 13 B), 오른쪽 글 버튼 "접기"(body 14 B 회색, 누르는 영역 44)',
+    '[2차] 시트 그림자 --pa-shadow-3 → --pa-shadow-2(정한 것 13), 옆 마진 16',
+    '[2차] 저장 실패 글: 제목 마침표 빼고 body 14 B 빨강, 아래 줄 caption 13 → body 14 회색(G4 A 대화 오류와 같은 짜임)',
+    '[2차] 글자 크게(200%): "이전 | 사후 설문 시작하기" 한 줄 → 주 버튼 위·이전 아래로 쌓고 글은 두 줄까지(잘리던 "사후 설문 시작…" 고침)',
     '시트 바탕: 지금 흰 시트 그대로(정한 것 10, 유리 없음). 위 모서리 24, 손잡이 36×5, 뒤 어둡게 32%',
-    '머리 줄 "중간 장소 설문 1/3"(전부 파랑 13 B) → 섹션 이름 caption 13/18 회색 B + 번호만 검정, 오른쪽에 "접기" + chevronDown 16(SEED)',
-    '머리 줄 높이 지금 약 40 → 44(--pa-touch-target), 줄 전체가 접기·펼치기 버튼. 펼칠 때 검은 포커스 테두리가 늘 보이던 것 → 키보드로 왔을 때만(:focus-visible)',
+    '머리 줄 "중간 장소 설문 1/3"(전부 파랑 13 B) → 섹션 이름 caption 13/18 회색 B + 번호만 검정, 오른쪽에 글 버튼 "접기"',
+    '머리 줄 높이 지금 약 40 → 44(--pa-touch-target). 펼칠 때 검은 포커스 테두리가 늘 보이던 것 → 키보드로 왔을 때만(:focus-visible)',
     '질문 글: --pa-font-size-title-sm 18에 행간 1.45(26) → subtitle 18/24 B(글자 역할)',
     '첫 문항 아래 안내 한 줄 추가(caption 13/18 회색): "방금 본 화면을 떠올리며 골라 주세요. 접으면 다시 볼 수 있어요." 문항 글은 그대로',
     '척도 칸: 흰 바탕+1px 선, 고르면 옅은 파랑 바탕+파랑 선 → 회색 채움(--color-background-muted)·선 없음·모서리 --pa-radius-field, 고르면 파랑 채움+흰 숫자. 높이 52 그대로, 칸 사이 8(--pa-space-between-chips), 숫자 label 16/22 B 고정폭 숫자',
@@ -220,15 +211,17 @@ export const group: Group = {
     '버튼: "이전" 회색 1 : 주 버튼 파랑 2, 높이 52(lg). 첫 문항은 "다음" 하나를 꽉 차게. 답을 고르기 전엔 흐린 파랑(지금과 같음)',
     '보내는 중: 버튼 글이 그대로 남아 두 번 누를 수 있음 → 주 버튼 자리에 진행 원 20, 흐리게(60%)',
     '저장 실패: 버튼 위 빨간 글 한 줄 → 회색 칸(--color-background-muted)에 error 16(SEED) 빨강 + "답변을 저장하지 못했어요." 빨강 B + "고른 답은 그대로 있어요. 연결을 확인하고 다시 제출해 주세요."(안 된 것→바뀐 것 없음→다시 하기)',
-    '접힘: 시트가 머리 줄만 남기고 내려가고 뒤를 어둡게 하지 않음. "펼치기" + chevron 위쪽(180°)',
+    '접힘: 시트가 머리 줄만 남기고 내려가고 뒤를 어둡게 하지 않음. 오른쪽 글 버튼이 "펼치기"로 바뀜',
     '척도 접근성: role=radiogroup(이름=문항 글), 칸마다 role=radio, 읽는 이름 "4점", 양 끝은 "1점, 매우 싫어요"',
   ],
   remaining: [
+    '글자 크게(200%) 상태에서 시트 뒤(어둡게 가린 곳) 입력창 자리 글 "다른 지역이 좋으면 말해 주세요"가 한 줄 말줄임으로 잘려요. 공통 입력창(_shared Composer)이 한 줄이라서이고, 큰 글자에서 두 줄을 허용할지는 통합 담당이 정할 일이에요.',
+    '뒤 화면 지역 카드는 G5 C 코드를 옮겨 그렸어요(g5.tsx의 CardC가 내보내지지 않아서). 장소 작업이 CardC를 내보내 주면 그대로 불러 쓰게 바꿀 수 있어요.',
     '포커스 테두리 고침(:focus-visible)은 운영 StudyPanel.tsx를 고쳐야 해서 시안에서는 모양만 보여요.',
     '끝 이름 말투가 섞여 있어요(study.ts 해요체 "매우 그래요" / v2 items.json ~다 체). 문항 글이라 그대로 두었고 팀이 정할 것이에요.',
     '설문 중 뒤로 가기(useBackClose)는 지금처럼 접기로 두었어요. 시안에는 그리지 않았어요.',
     'C안은 설문 중 입력창을 막는 규칙이 필요해요. 막지 않으면 설문 없이 대화를 이어 갈 수 있어요.',
     '1판 사전 설문(SurveyScreen)·피드백 화면은 2판에서 열리지 않아 이번 시안에서 뺐어요.',
-    '글자 크게(200%)·320px에서는 버튼 글("다음", "다음 문항 보기", "처음으로 되돌리기")이 한 줄에 안 들어가요. 운영 버튼은 두 줄로 늘어나게 해야 해요. 점검표의 아이콘 32·40 표시는 확대 때문에 생긴 것이라 실제 크기는 16·20이에요.',
+    '글자 크게(200%)에서는 버튼을 세로로 쌓고(주 버튼 위) 글이 두 줄로 늘어나게 그렸어요. 운영 Button(Astryx)은 한 줄 말줄임이라 "두 줄 허용"을 더해야 같은 모양이 나와요. 점검표의 아이콘 32·40 표시는 확대 때문에 생긴 것이라 실제 크기는 16·20이에요.',
   ],
 };

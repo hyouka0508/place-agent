@@ -8,26 +8,17 @@ import type {SurveyItem} from '../../../survey/types';
 import {AppIcon} from '../../index';
 import {Btn, Chip, Col, InfoRow, Mark, MockCard, Row, SP, T, Tag} from '../_shared/parts';
 import type {Group} from '../types';
-import {LargeText, Screen} from './_polish';
-import {FailLine, FEATURE_LOOK, IconDisc, Pair, Scale5, Segments} from './_survey';
+import {IconLine, LargeText, Screen} from './_polish';
+import {FailLine, FEATURE_LOOK, IconDisc, PageHead, Pair, Scale5, WrapButton} from './_survey';
 
 const POST = questions('post');
 const MULTI = POST[0];
 const LIKERT = POST.slice(1);
 const OPTIONS = MULTI.options ?? [];
 
-/** 머리: 제목 + 쪽 번호 + 칸 진행 막대. 지금은 제목 옆 파랑 "1/2"뿐이었어요. */
-function Head({page, total = 2, title = '사후 설문'}: {page: number; total?: number; title?: string}) {
-  return (
-    <Col gap="component" style={{paddingBottom: SP.block}}>
-      <Row style={{justifyContent: 'space-between'}}>
-        <T role="title" weight="bold" as="h1">{title}</T>
-        <T role="caption" weight="bold" tone="secondary" style={{fontVariantNumeric: 'tabular-nums'}}>{`${page}/${total}`}</T>
-      </Row>
-      <Segments total={total} done={page} />
-    </Col>
-  );
-}
+/** 머리: G4 A 헤더와 같은 높이(위 8 + 줄 56)에 제목 title 20 + 쪽 번호, 아래 칸 진행 막대. */
+const Head = ({page, total = 2, title = '사후 설문'}: {page: number; total?: number; title?: string}) => <PageHead title={title} page={page} total={total} />;
+const TOP = 'var(--pa-space-between-chips)';
 
 const qTitle = (item: SurveyItem, n: number) => `${n}. ${item.ko}`;
 
@@ -42,13 +33,13 @@ function LikertItem({item, n, picked, isMissing}: {item: SurveyItem; n: number; 
   );
 }
 
-function Page2({picked = [], missing, busy, error, top}: {picked?: (number | undefined)[]; missing?: number; busy?: boolean; error?: boolean; top?: string}) {
+function Page2({picked = [], missing, busy, error, isLarge}: {picked?: (number | undefined)[]; missing?: number; busy?: boolean; error?: boolean; isLarge?: boolean}) {
   const done = picked.filter(Boolean).length;
   return (
-    <Screen top={top ?? SP.block} footer={
+    <Screen top={TOP} footer={
       <>
         {error && <FailLine what="설문을 제출하지 못했어요." kept="고른 답은 그대로 있어요." how="연결을 확인하고 다시 눌러 주세요." />}
-        <Row gap="chips"><Pair prev="이전" main={error ? '다시 제출하기' : '설문 제출하기'} isDisabled={done < LIKERT.length && missing === undefined} isBusy={busy} /></Row>
+        <Row gap="chips"><Pair prev="이전" main={error ? '다시 제출하기' : '설문 제출하기'} isDisabled={done < LIKERT.length && missing === undefined} isBusy={busy} isStacked={isLarge} /></Row>
       </>
     }>
       <Head page={2} />
@@ -83,7 +74,7 @@ function ExampleCard({feature}: {feature: string}) {
 
 function Page1A({picked = []}: {picked?: string[]}) {
   return (
-    <Screen top={SP.block} footer={<Btn label="다음 문항 보기" size="lg" isDisabled={!picked.length} />}>
+    <Screen top={TOP} footer={<Btn label="다음 문항 보기" size="lg" isDisabled={!picked.length} />}>
       <Head page={1} />
       <Col gap="block">
         <T role="subtitle" weight="bold" as="h2" isMultiline>{qTitle(MULTI, 1)}</T>
@@ -119,10 +110,10 @@ function Page1A({picked = []}: {picked?: string[]}) {
 function StartB() {
   return (
     <Screen top="calc(var(--pa-space-section) * 3)" footer={<Btn label="사후 설문 시작하기" size="lg" />}>
-      <Col gap="section">
+      <Col gap="block">
         <IconDisc icon="edit" tone="accent" size={56} />
-        <Col gap="component">
-          <T role="display" weight="bold" as="h1" isMultiline>{'마지막으로\n사후 설문이 남았어요'}</T>
+        <Col gap="text">
+          <T role="title" weight="bold" as="h1" isMultiline>{'마지막으로\n사후 설문이 남았어요'}</T>
           <T role="body" tone="secondary" isMultiline>오늘 써 본 기능을 돌아보는 질문이에요.</T>
         </Col>
         <Col gap="component">
@@ -130,41 +121,43 @@ function StartB() {
             ['calendar', '2쪽, 1분 정도 걸려요'],
             ['checkCircle', '다섯 문항 모두 답해야 제출돼요'],
             ['refresh', '제출 전에는 앞 쪽으로 돌아가 고칠 수 있어요'],
-          ].map(([icon, text]) => (
-            <Row key={text} gap="component"><AppIcon name={icon as 'calendar'} size="md" tone="secondary" /><T role="label">{text}</T></Row>
-          ))}
+          ].map(([icon, text]) => <IconLine key={text} icon={icon as 'calendar'} tone="primary">{text}</IconLine>)}
         </Col>
       </Col>
     </Screen>
   );
 }
 
-function FeatureRow({feature, isOn, isLast}: {feature: string; isOn: boolean; isLast?: boolean}) {
+/** 기능 한 줄(누르는 곳 전체 64). 글자 크게에서는 예시 글이 아이콘 원 아래까지 넓게 흐르도록 두 단으로 내립니다. */
+function FeatureRow({feature, isOn, isLast, isLarge}: {feature: string; isOn: boolean; isLast?: boolean; isLarge?: boolean}) {
   const look = FEATURE_LOOK[feature];
+  const example = <T role="caption" tone="secondary" isMultiline>{`예: “${look.example}”`}</T>;
   return (
-    <Row gap="component" style={{minHeight: 64, paddingBlock: SP.component, borderBottom: isLast ? undefined : '1px solid var(--color-border)'}}>
-      <span role="checkbox" aria-checked={isOn} aria-label={feature} style={{display: 'contents'}}>
+    <div role="checkbox" aria-checked={isOn} aria-label={`${feature}, 예: ${look.example}`}
+      style={{minHeight: 64, paddingBlock: SP.component, display: 'flex', flexDirection: 'column', gap: SP.tight, borderBottom: isLast ? undefined : '1px solid var(--color-border)'}}>
+      <Row gap="component">
         <IconDisc icon={look.icon} tone={isOn ? 'accent' : 'secondary'} />
-        <Col gap="tight" style={{flex: 1}}>
-          <T role="label" weight="bold">{feature}</T>
-          <T role="caption" tone="secondary">{`예: “${look.example}”`}</T>
+        <Col gap="tight" style={{flex: 1, minWidth: 0}}>
+          <T role="label" weight="bold" isMultiline>{feature}</T>
+          {!isLarge && example}
         </Col>
         <Mark isOn={isOn} />
-      </span>
-    </Row>
+      </Row>
+      {isLarge && example}
+    </div>
   );
 }
 
-function Page1B({picked = []}: {picked?: string[]}) {
+function Page1B({picked = [], isLarge}: {picked?: string[]; isLarge?: boolean}) {
   return (
-    <Screen top={SP.block} footer={<Btn label="다음 문항 보기" size="lg" isDisabled={!picked.length} />}>
+    <Screen top={TOP} footer={isLarge ? <WrapButton label="다음 문항 보기" isDisabled={!picked.length} /> : <Btn label="다음 문항 보기" size="lg" isDisabled={!picked.length} />}>
       <Head page={1} />
-      <Col gap="component">
+      <Col gap="text">
         <T role="subtitle" weight="bold" as="h2" isMultiline>{qTitle(MULTI, 1)}</T>
-        <T role="caption" tone="secondary">{picked.length ? `${picked.length}개 골랐어요` : '여러 개 골라도 돼요'}</T>
+        {picked.length > 0 && <T role="caption" weight="bold" tone="accent" aria-live="polite">{`${picked.length}개 골랐어요`}</T>}
       </Col>
       <div role="group" aria-label={MULTI.ko} style={{marginTop: SP.component}}>
-        {OPTIONS.map((o, i) => <FeatureRow key={o} feature={o} isOn={picked.includes(o)} isLast={i === OPTIONS.length - 1} />)}
+        {OPTIONS.map((o, i) => <FeatureRow key={o} feature={o} isOn={picked.includes(o)} isLast={i === OPTIONS.length - 1} isLarge={isLarge} />)}
       </div>
     </Screen>
   );
@@ -175,7 +168,7 @@ function Page1B({picked = []}: {picked?: string[]}) {
 function OneC({n, picked}: {n: number; picked?: number}) {
   const item = LIKERT[n - 2];
   return (
-    <Screen top={SP.block} footer={<Row gap="chips"><Pair prev="이전" main="다음" isDisabled={!picked} /></Row>}>
+    <Screen top={TOP} footer={<Row gap="chips"><Pair prev="이전" main="다음" isDisabled={!picked} /></Row>}>
       <Head page={n} total={5} />
       <Col style={{flex: 1}}>
         <T role="title" weight="bold" as="h2" isMultiline>{item.ko}</T>
@@ -189,7 +182,7 @@ function OneC({n, picked}: {n: number; picked?: number}) {
 function ReviewC() {
   const vals = [4, 5, 3, 5];
   return (
-    <Screen top={SP.block} footer={<Btn label="설문 제출하기" size="lg" />}>
+    <Screen top={TOP} footer={<Btn label="설문 제출하기" size="lg" />}>
       <Head page={5} total={5} title="답한 내용 확인" />
       <Col gap="component">
         <T role="body" tone="secondary" isMultiline>고칠 문항을 누르면 그 문항으로 돌아가요.</T>
@@ -242,7 +235,8 @@ export const group: Group = {
         {label: '2쪽 빠진 문항', render: () => <Page2 picked={[4, undefined, 3, 5]} missing={1} />},
         {label: '2쪽 제출 중', render: () => <Page2 picked={[4, 5, 3, 5]} busy />},
         {label: '2쪽 제출 실패', render: () => <Page2 picked={[4, 5, 3, 5]} error />},
-        {label: '1쪽 글자 크게(200%)', render: () => <LargeText><Page1B picked={TWO} /></LargeText>},
+        {label: '1쪽 글자 크게(200%)', render: () => <LargeText><Page1B picked={TWO} isLarge /></LargeText>},
+        {label: '2쪽 글자 크게(200%)', render: () => <LargeText><Page2 picked={[4, 5, 3, 5]} isLarge /></LargeText>},
       ],
     },
     {
@@ -259,6 +253,11 @@ export const group: Group = {
   ],
   caution: '문항 글·보기 글·척도 값과 순서는 study.ts 그대로예요. B와 C는 1번을 보는 방식이 바뀌어 이번 회차 안에서 바꾸면 응답 분포를 비교하기 어려워요.',
   details: [
+    '[2차] 머리: 위 20부터 시작 → G4 A 헤더와 같은 자리(위 8 + 줄 56)에 "사후 설문" title 20 + 쪽 번호, 아래 칸 진행 막대',
+    '[2차] 1쪽 "여러 개 골라도 돼요": 문항 글("모두 골라 주세요")과 같은 말이라 뺌(지금 FeatureVote도 두지 않음). 고른 뒤에만 "2개 골랐어요"(caption 13 B 파랑)',
+    '[2차] 시작 화면 제목 display 26 → title 20(정한 것 13: display는 소개·설문 끝 제목만), 안내 세 줄 label 16 + 아이콘 20 → 다른 화면 안내 줄과 같은 아이콘 16 + body 14(IconLine)',
+    '[2차] 글자 크게(200%): 기능 줄의 예시 글을 아이콘 원 아래로 내려 넓게, 2쪽 버튼은 "설문 제출하기" 위·"이전" 아래로 쌓음',
+    '[2차] 제출 실패 글: 제목 마침표 빼고 body 14 B 빨강 + body 14 회색(G4 A 대화 오류와 같은 짜임)',
     '머리: 제목 "사후 설문" 18 + 파랑 "1/2" → title 20/27 B + 회색 caption "1/2"(고정폭 숫자) + 칸 진행 막대 2칸(높이 4, 사이 4)',
     '머리와 첫 문항 사이 지금 약 24 → 20(--pa-space-block), 문항 사이 32(--pa-space-section)',
     '1번 문항: 18/26 → subtitle 18/24 B, 아래에 "여러 개 골라도 돼요"(caption 13/18 회색) → 고른 뒤 "2개 골랐어요"로 바뀜',
@@ -276,7 +275,7 @@ export const group: Group = {
     '예시 카드의 정보 줄 값은 시안에서 첫 예시(출발지 잠실역, 예산 2~3만 원)만 그렸어요. 운영에서는 FeatureVote.tsx 예시 글을 그대로 씁니다.',
     '시작 화면(B)을 넣으려면 SurveyGate에 단계를 하나 더 두어야 해서, 진행자 화면의 "n/20문항" 세는 법은 그대로 두어야 해요.',
     '빠진 문항으로 스크롤하는 동작은 그림이 아니라 운영 코드에서 정해야 해요.',
-    '"마지막으로 사후 설문이 남았어요", "여러 개 골라도 돼요" 같은 문항 밖 안내 글은 팀이 문구를 한 번 더 보면 좋아요.',
-    '글자 크게(200%)·320px에서는 버튼 글("다음", "다음 문항 보기", "처음으로 되돌리기")이 한 줄에 안 들어가요. 운영 버튼은 두 줄로 늘어나게 해야 해요. 점검표의 아이콘 32·40 표시는 확대 때문에 생긴 것이라 실제 크기는 16·20이에요.',
+    '시작 화면 글("마지막으로 사후 설문이 남았어요", "오늘 써 본 기능을 돌아보는 질문이에요.", 안내 세 줄)은 앱에 없던 새 글이라 문구 후보로 올렸어요.',
+    '글자 크게(200%)에서는 버튼을 세로로 쌓고(주 버튼 위) 글이 두 줄로 늘어나게 그렸어요. 운영 Button(Astryx)은 한 줄 말줄임이라 "두 줄 허용"을 더해야 같은 모양이 나와요. 점검표의 아이콘 32·40 표시는 확대 때문에 생긴 것이라 실제 크기는 16·20이에요.',
   ],
 };

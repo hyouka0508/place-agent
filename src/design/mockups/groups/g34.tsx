@@ -7,8 +7,8 @@ import {AppIcon} from '../../index';
 import {Btn, Col, MockCard, Row, SP, T, Tag, TextBtn} from '../_shared/parts';
 import type {Group} from '../types';
 import {LargeText, Screen} from './_polish';
-import {FailLine} from './_survey';
-import {ConfirmDialog, current, isSubmitted, LiveDot, PEOPLE, Progress, stageName, STAGES, TOTAL, type Person} from './_admin';
+import {FailLine, WrapButton} from './_survey';
+import {COLOR, ConfirmDialog, current, isSubmitted, LiveDot, PEOPLE, Progress, stageName, STAGES, STATUS, statusOf, StatusTag, TOTAL, who, type Person} from './_admin';
 
 const R5 = PEOPLE.find((p) => p.rid === 'R005')!;
 const R7 = PEOPLE.find((p) => p.rid === 'R007')!;
@@ -18,12 +18,10 @@ const R4 = PEOPLE.find((p) => p.rid === 'R004')!;
 
 function Password({value = '', isWrong}: {value?: string; isWrong?: boolean}) {
   return (
-    <Screen top="calc(var(--pa-space-section) * 3)" footer={<Btn label="들어가기" size="lg" isDisabled={!value} />}>
-      <Col gap="section">
-        <Col gap="text">
-          <T role="display" weight="bold" as="h1">진행자 화면</T>
-          <T role="body" tone="secondary">진행자 비밀번호를 넣어 주세요.</T>
-        </Col>
+    <Screen top={TOP} footer={<Btn label="들어가기" size="lg" isDisabled={!value} />}>
+      <Row style={{minHeight: 56}}><T role="title" weight="bold" as="h1">진행자 화면</T></Row>
+      <Col gap="block" style={{paddingTop: SP.component}}>
+        <T role="body" tone="secondary">진행자 비밀번호를 넣어 주세요.</T>
         <Col gap="text">
           <T role="caption" weight="bold" tone="secondary">비밀번호</T>
           <Row style={{height: 'var(--pa-field-height)', borderRadius: 'var(--pa-radius-field)', border: `1px solid ${isWrong ? 'var(--pa-color-critical)' : value ? 'var(--color-accent)' : 'var(--color-border)'}`, paddingInline: SP.component}}>
@@ -36,11 +34,12 @@ function Password({value = '', isWrong}: {value?: string; isWrong?: boolean}) {
   );
 }
 
-/** 휴대폰 머리: 제목 + 상태 + 나가기. */
+/** 휴대폰 머리: G4 A 헤더와 같은 높이(위 8 + 줄 56)에 제목 title 20 + '나가기', 아래 자동 갱신 한 줄. */
+const TOP = 'var(--pa-space-between-chips)';
 function Head({isLost}: {isLost?: boolean}) {
   return (
-    <Col gap="text" style={{paddingBottom: SP.block}}>
-      <Row style={{justifyContent: 'space-between'}}>
+    <Col gap="tight" style={{paddingBottom: SP.block}}>
+      <Row style={{minHeight: 56, justifyContent: 'space-between'}}>
         <T role="title" weight="bold" as="h1">진행자 화면</T>
         <div style={{width: 72}}><TextBtn label="나가기" tone="secondary" /></div>
       </Row>
@@ -55,7 +54,7 @@ function SessionA({p = R5, overlay}: {p?: Person; overlay?: ReactNode}) {
   const s = current(p);
   return (
     <div style={{position: 'relative', height: '100%'}}>
-      <Screen top={SP.block}>
+      <Screen top={TOP}>
         <Head />
         <Col gap="component">
           <MockCard>
@@ -65,7 +64,7 @@ function SessionA({p = R5, overlay}: {p?: Person; overlay?: ReactNode}) {
                 <div style={{width: 88}}><TextBtn label="개별 초기화" tone="critical" /></div>
               </Row>
               <Col gap="tight">
-                <T role="subtitle" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{`${p.rid} · ${p.attempt}번째 진행`}</T>
+                <T role="subtitle" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{who(p)}</T>
                 <T role="caption" tone="secondary">{p.device}</T>
               </Col>
               <T role="body" isMultiline>{s ? `지금 ${stageName(s)} 설문에 답하고 있어요.` : '설문을 모두 제출했어요.'}</T>
@@ -95,23 +94,24 @@ function StepRow({p, s, isLast}: {p: Person; s: (typeof STAGES)[number]; isLast?
   const n = p.done[s] ?? 0;
   const isDone = n === TOTAL[s];
   const isNow = current(p) === s;
+  const tone = STATUS[statusOf(p)].tone;
   return (
     <Row gap="component" style={{minHeight: 48, borderBottom: isLast ? undefined : '1px solid var(--color-border)'}}>
-      {isDone ? <AppIcon name="checkCircle" size="md" tone="accent" /> : <span aria-hidden style={{width: 20, height: 20, borderRadius: 20, border: `2px solid ${isNow ? (p.isFailed ? 'var(--pa-color-critical)' : 'var(--color-accent)') : 'var(--color-border)'}`, flexShrink: 0}} />}
+      {isDone ? <AppIcon name="checkCircle" size="md" tone="accent" /> : <span aria-hidden style={{width: 20, height: 20, borderRadius: 20, border: `2px solid ${isNow ? COLOR[tone] : 'var(--color-border)'}`, flexShrink: 0}} />}
       <T role="label" weight={isNow ? 'bold' : 'normal'} tone={isDone || isNow ? 'primary' : 'secondary'} style={{flex: 1}}>{`${stageName(s)} 설문`}</T>
-      <T role="caption" weight={isNow ? 'bold' : 'normal'} tone={isNow ? (p.isFailed ? 'critical' : 'accent') : 'secondary'} style={{fontVariantNumeric: 'tabular-nums'}}>{`${n}/${TOTAL[s]}`}</T>
+      <T role="caption" weight={isNow ? 'bold' : 'normal'} tone={isNow ? tone : 'secondary'} style={{fontVariantNumeric: 'tabular-nums'}}>{`${n}/${TOTAL[s]}`}</T>
     </Row>
   );
 }
 
-function SessionB({p = R5, overlay, isLost}: {p?: Person; overlay?: ReactNode; isLost?: boolean}) {
+function SessionB({p = R5, overlay, isLost, isLarge}: {p?: Person; overlay?: ReactNode; isLost?: boolean; isLarge?: boolean}) {
   const s = current(p);
   const done = isSubmitted(p);
   return (
     <div style={{position: 'relative', height: '100%'}}>
-      <Screen top={SP.block} footer={
+      <Screen top={TOP} footer={
         <>
-          <Btn label="처음으로 되돌리기" kind={done ? 'primary' : 'secondary'} size="lg" />
+          {isLarge ? <WrapButton label="처음으로 되돌리기" kind={done ? 'primary' : 'secondary'} /> : <Btn label="처음으로 되돌리기" kind={done ? 'primary' : 'secondary'} size="lg" />}
           <TextBtn label="개별 초기화" tone="critical" />
         </>
       }>
@@ -119,9 +119,10 @@ function SessionB({p = R5, overlay, isLost}: {p?: Person; overlay?: ReactNode; i
         <Col gap="block">
           {isLost && <FailLine what="최신 상태를 받지 못하고 있어요." kept="아래는 오후 5:02에 받은 기록이에요." how="연결을 확인하면 저절로 다시 받아요." />}
           <Col gap="text">
-            <T role="caption" weight="bold" tone="secondary" style={{fontVariantNumeric: 'tabular-nums'}}>{`${p.rid} · ${p.attempt}번째 진행 · ${p.device}`}</T>
-            <T role="display" weight="bold" as="h2" isMultiline>{done ? '설문을 모두\n제출했어요' : `${stageName(s!)} 설문\n${(p.done[s!] ?? 0) + 1}번에 답하는 중`}</T>
-            <Progress p={p} width={160} />
+            <StatusTag p={p} />
+            <T role="title" weight="bold" as="h2" isMultiline>{done ? '설문을 모두 제출했어요' : `${stageName(s!)} 설문 ${(p.done[s!] ?? 0) + 1}번 문항`}</T>
+            <T role="caption" tone="secondary" style={{fontVariantNumeric: 'tabular-nums'}}>{`${who(p)} · ${p.device} · ${p.started} 시작`}</T>
+            <div style={{paddingTop: SP.tight}}><Progress p={p} width={160} /></div>
           </Col>
           {p.note && !done && <FailLine what={p.note} kept="고른 답은 참여자 화면에 그대로 있어요." how="참여자에게 다시 제출하기를 눌러 달라고 해 주세요." />}
           <div>{STAGES.map((st, i) => <StepRow key={st} p={p} s={st} isLast={i === STAGES.length - 1} />)}</div>
@@ -146,12 +147,12 @@ const LOG: [string, string, 'done' | 'now' | 'bad'][] = [
 
 function SessionC() {
   return (
-    <Screen top={SP.block} footer={<Btn label="처음으로 되돌리기" kind="secondary" size="lg" />}>
+    <Screen top={TOP} footer={<Btn label="처음으로 되돌리기" kind="secondary" size="lg" />}>
       <Head />
       <Col gap="block">
         <Row gap="component">
           <Col gap="tight" style={{flex: 1}}>
-            <T role="subtitle" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{`${R5.rid} · ${R5.attempt}번째 진행`}</T>
+            <T role="subtitle" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{who(R5)}</T>
             <T role="caption" tone="secondary">{R5.device}</T>
           </Col>
           <Progress p={R5} width={64} />
@@ -173,7 +174,7 @@ function SessionC() {
   );
 }
 
-const resetOne = <ConfirmDialog title={`${R5.rid} · ${R5.attempt}차를 초기화할까요?`} body="이 참여자의 화면만 시작 화면으로 돌아가요. 저장된 응답은 이전 시도로 남아요." confirm="초기화하기" />;
+const resetOne = <ConfirmDialog title={`${who(R5)}를 초기화할까요?`} body="이 참여자의 화면만 시작 화면으로 돌아가요. 저장된 응답은 이전 시도로 남아요." confirm="초기화하기" />;
 
 export const group: Group = {
   id: 'g34',
@@ -209,7 +210,7 @@ export const group: Group = {
         {label: '비밀번호', render: () => <Password />},
         {label: '비밀번호 넣는 중', render: () => <Password value="place26" />},
         {label: '비밀번호 틀림', render: () => <Password value="place2" isWrong />},
-        {label: '글자 크게(200%)', render: () => <LargeText><SessionB p={R7} /></LargeText>},
+        {label: '글자 크게(200%)', render: () => <LargeText><SessionB p={R7} isLarge /></LargeText>},
       ],
     },
     {
@@ -221,6 +222,9 @@ export const group: Group = {
     },
   ],
   details: [
+    '[2차] 머리: 위 20 → G4 A 헤더와 같은 자리(위 8 + 줄 56)에 "진행자 화면" title 20 + "나가기". 비밀번호 화면도 같은 자리에 제목(display 26, 위 96 → title 20, 위 8)',
+    '[2차] 상태: 현황판(G33)과 같은 상태 표(점 8 + caption 13 B: 답하는 중·오래 머묾·저장 실패·제출 완료)를 제목 위에. 제목은 display 26 "출발 알림 설문 2번에 답하는 중" → title 20 "출발 알림 설문 2번 문항"(같은 말 반복을 빼고 위치만)',
+    '[2차] 사람 표기 "R005 · 2번째 진행" → "R005 · 2차"(현황판과 같게), 단계 목록의 지금 원·숫자와 20문항 막대도 상태 색을 따름',
     '비밀번호 화면 제목 "플레이스 관리자" 20 → "진행자 화면" display 26/35 B(참여자에게 보이는 이름과 맞춤), 설명 body 회색 그대로',
     '비밀번호 칸: 높이 40·라벨 13 → 48(--pa-field-height), 라벨 caption 13/18 B 회색 위 6, 넣는 중 파랑 선, 틀리면 빨간 선 + error 16 + "비밀번호가 맞지 않아요. 다시 넣어 주세요."',
     '"들어가기": 칸 바로 아래 40 → 화면 아래 고정 52(엄지 자리, 키보드 위로 올라감), 빈 칸이면 흐리게',
@@ -236,6 +240,6 @@ export const group: Group = {
     '비밀번호 보기 버튼은 SEED에 눈 모양 아이콘이 없어 그리지 않았어요. 넣으려면 아이콘을 먼저 정해야 해요.',
     'C의 시간 순 기록은 서버가 사건마다 시각을 남겨야 해서 지금 데이터로는 못 만들어요.',
     '진행자가 휴대폰으로 여러 참여자 목록을 볼 일은 적다고 보고 그리지 않았어요. 필요하면 G33 B 표를 세로 목록으로 접어야 해요.',
-    '글자 크게(200%)·320px에서는 버튼 글("다음", "다음 문항 보기", "처음으로 되돌리기")이 한 줄에 안 들어가요. 운영 버튼은 두 줄로 늘어나게 해야 해요. 점검표의 아이콘 32·40 표시는 확대 때문에 생긴 것이라 실제 크기는 16·20이에요.',
+    '글자 크게(200%)에서는 버튼을 세로로 쌓고(주 버튼 위) 글이 두 줄로 늘어나게 그렸어요. 운영 Button(Astryx)은 한 줄 말줄임이라 "두 줄 허용"을 더해야 같은 모양이 나와요. 점검표의 아이콘 32·40 표시는 확대 때문에 생긴 것이라 실제 크기는 16·20이에요.',
   ],
 };

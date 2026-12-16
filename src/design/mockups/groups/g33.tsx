@@ -8,17 +8,17 @@ import {Btn, Chip, Col, MockCard, Row, SP, T, Tag, TextBtn} from '../_shared/par
 import type {Group} from '../types';
 import {Spinner} from './_polish';
 import {FailLine} from './_survey';
-import {answered, ConfirmDialog, ConfirmField, current, DangerButton, isSubmitted, LiveDot, Numbers, PEOPLE, Progress, stageName, STAGES, StageCell, type Person} from './_admin';
+import {answered, ConfirmDialog, ConfirmField, current, DangerButton, isSubmitted, LiveDot, needsLook, Numbers, PEOPLE, Progress, stageName, STAGES, StageCell, statusOf, StatusTag, who, type Person} from './_admin';
 
 const inProgress = PEOPLE.filter((p) => !isSubmitted(p)).length;
 const submitted = PEOPLE.length - inProgress;
-const needs = PEOPLE.filter((p) => p.isStuck || p.isFailed);
+const needs = PEOPLE.filter(needsLook);
 
-/** 넓은 화면 틀: 위 머리(제목 + 상태 + 버튼) + 내용(가운데 최대 1120). */
+/** 넓은 화면 틀(정한 것 13): 머리 72와 내용 모두 옆 32, 내용 위 32, 열 사이 20. 1280에서 내용 폭 1216. */
 function Desk({children, isLost, overlay}: {children: ReactNode; isLost?: boolean; overlay?: ReactNode}) {
   return (
     <div style={{position: 'relative', height: '100%', overflow: 'hidden', backgroundColor: 'var(--color-background-muted)'}}>
-      <Row style={{height: 72, paddingInline: 40, backgroundColor: 'var(--color-background-body, #fff)', borderBottom: '1px solid var(--color-border)', justifyContent: 'space-between'}}>
+      <Row style={{height: 72, paddingInline: SP.section, backgroundColor: 'var(--color-background-body, #fff)', borderBottom: '1px solid var(--color-border)', justifyContent: 'space-between'}}>
         <Row gap="component">
           <T role="title" weight="bold" as="h1">참여 현황</T>
           <T role="caption" tone="secondary">플레이스 에이전트 · 진행자</T>
@@ -31,7 +31,7 @@ function Desk({children, isLost, overlay}: {children: ReactNode; isLost?: boolea
           </Row>
         </Row>
       </Row>
-      <div style={{padding: '24px 40px', display: 'flex', flexDirection: 'column', gap: SP.block, maxWidth: 1200, marginInline: 'auto'}}>
+      <div style={{padding: SP.section, display: 'flex', flexDirection: 'column', gap: SP.block}}>
         {isLost && <FailLine what="최신 상태를 받지 못하고 있어요." kept="아래는 오후 5:02에 받은 기록이에요." how="연결을 확인하면 저절로 다시 받아요." />}
         {children}
       </div>
@@ -42,12 +42,12 @@ function Desk({children, isLost, overlay}: {children: ReactNode; isLost?: boolea
 
 const STATS = [
   {label: '전체', value: PEOPLE.length},
-  {label: '진행 중', value: inProgress, tone: 'accent' as const},
+  {label: '답하는 중', value: inProgress, tone: 'accent' as const},
   {label: '제출 완료', value: submitted},
 ];
 const Filters = ({pick = 0, isEmpty}: {pick?: number; isEmpty?: boolean}) => (
   <Row gap="chips">
-    {(isEmpty ? ['전체 0', '진행 중 0', '제출 완료 0'] : [`전체 ${PEOPLE.length}`, `진행 중 ${inProgress}`, `제출 완료 ${submitted}`]).map((l, i) => <Chip key={l} label={l} isSelected={i === pick} />)}
+    {(isEmpty ? ['전체 0', '답하는 중 0', '제출 완료 0'] : [`전체 ${PEOPLE.length}`, `답하는 중 ${inProgress}`, `제출 완료 ${submitted}`]).map((l, i) => <Chip key={l} label={l} isSelected={i === pick} />)}
   </Row>
 );
 
@@ -101,7 +101,7 @@ function NeedsB() {
         {needs.map((p) => (
           <Row key={p.rid} gap="component" style={{minHeight: 'var(--pa-touch-target)'}}>
             <Col gap="tight" style={{flex: 1}}>
-              <T role="body" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{`${p.rid} · ${p.attempt}차`}</T>
+              <Row gap="chips"><T role="body" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{who(p)}</T><StatusTag p={p} /></Row>
               <T role="caption" tone="secondary" isMultiline>{p.note ?? ''}</T>
             </Col>
             <div style={{width: 64}}><Btn label="보기" kind="secondary" size="sm" /></div>
@@ -135,20 +135,21 @@ function FileB({state, isEmpty}: {state?: 'busy' | 'failed'; isEmpty?: boolean})
 }
 
 function TableB({rows = PEOPLE, picked}: {rows?: Person[]; picked?: string}) {
-  const cols = '120px repeat(6, 1fr) 132px 96px';
+  const cols = '120px 104px repeat(6, 1fr) 104px 80px';
   return (
     <MockCard padding={false}>
       <div role="table" aria-label="참여자별 설문 진행">
         <div role="row" style={{display: 'grid', gridTemplateColumns: cols, alignItems: 'center', minHeight: 40, paddingInline: SP.gutter, borderBottom: '1px solid var(--color-border)', backgroundColor: 'var(--color-background-surface, #fff)'}}>
-          {['참여자', ...STAGES.map(stageName), '마지막 활동', ''].map((h, i) => (
-            <span key={i} role="columnheader" style={{textAlign: i > 0 && i < 7 ? 'center' : 'left'}}><T role="micro" weight="bold" tone="secondary">{h}</T></span>
+          {['참여자', '상태', ...STAGES.map(stageName), '마지막 활동', ''].map((h, i) => (
+            <span key={i} role="columnheader" style={{textAlign: i > 1 && i < 8 ? 'center' : 'left'}}><T role="micro" weight="bold" tone="secondary">{h}</T></span>
           ))}
         </div>
         {rows.map((p, r) => (
-          <div key={p.rid} role="row" style={{display: 'grid', gridTemplateColumns: cols, alignItems: 'center', minHeight: 56, paddingInline: SP.gutter, borderBottom: r === rows.length - 1 ? undefined : '1px solid var(--color-border)', backgroundColor: picked === p.rid ? 'var(--color-accent-muted)' : undefined, boxShadow: p.isStuck || p.isFailed ? 'inset 3px 0 0 var(--pa-color-critical)' : undefined}}>
-            <span role="cell"><Col gap="tight"><T role="body" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{`${p.rid} · ${p.attempt}차`}</T><T role="micro" tone="secondary">{p.device}</T></Col></span>
+          <div key={p.rid} role="row" style={{display: 'grid', gridTemplateColumns: cols, alignItems: 'center', minHeight: 56, paddingInline: SP.gutter, borderBottom: r === rows.length - 1 ? undefined : '1px solid var(--color-border)', backgroundColor: picked === p.rid ? 'var(--color-accent-muted)' : undefined, boxShadow: needsLook(p) ? 'inset 3px 0 0 var(--pa-color-critical)' : undefined}}>
+            <span role="cell"><Col gap="tight"><T role="body" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{who(p)}</T><T role="micro" tone="secondary">{p.device}</T></Col></span>
+            <span role="cell"><StatusTag p={p} /></span>
             {STAGES.map((s) => <span key={s} role="cell" style={{display: 'flex', justifyContent: 'center'}}><StageCell p={p} s={s} /></span>)}
-            <span role="cell"><T role="caption" tone={p.isStuck ? 'critical' : 'secondary'} style={{fontVariantNumeric: 'tabular-nums'}}>{p.last}</T></span>
+            <span role="cell"><T role="caption" tone={statusOf(p) === 'stuck' ? 'critical' : 'secondary'} style={{fontVariantNumeric: 'tabular-nums'}}>{p.last}</T></span>
             <span role="cell" style={{display: 'flex', justifyContent: 'flex-end'}}><div style={{width: 72}}><Btn label="초기화" kind="ghost" size="sm" /></div></span>
           </div>
         ))}
@@ -227,7 +228,7 @@ function DashC({pick = 'R005', overlay}: {pick?: string; overlay?: ReactNode}) {
                 <Col gap="tight" style={{flex: 1}}>
                   <Row gap="chips">
                     <T role="body" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{`${x.rid} · ${x.attempt}차`}</T>
-                    {(x.isStuck || x.isFailed) && <AppIcon name="warning" size="sm" tone="critical" />}
+                    {needsLook(x) && <StatusTag p={x} />}
                   </Row>
                   <Progress p={x} width={64} />
                 </Col>
@@ -300,6 +301,9 @@ export const group: Group = {
     },
   ],
   details: [
+    '[2차] 상태 이름·색을 휴대폰(G34)과 하나로: 답하는 중(파랑) · 오래 머묾(빨강) · 저장 실패(빨강) · 제출 완료(초록), 점 8 + caption 13 B. 표에 "상태" 칸을 더하고, "지금 볼 것"에도 같은 표를 붙임',
+    '[2차] "진행 중" → "답하는 중"(숫자·거르기 칩·상태 표가 같은 말), 하는 중 칸 "2/3"과 20문항 막대도 사람 상태 색을 따름(오래 머묾도 빨강)',
+    '[2차] 옆 마진 40·내용 최대 1200 가운데 → 머리와 내용 모두 옆 32, 내용 위 32, 열 사이 20(정한 것 13, 1280에서 내용 폭 1216)',
     '넓은 화면: 휴대폰 폭 카드를 늘린 모양 → 머리 72(제목 title 20/27 B + "플레이스 에이전트 · 진행자" caption 회색) + 내용 최대 1200, 가장자리 40',
     '서비스 이름 "플레이스 에이전트 · 플로우 A"(파랑 micro) → 회색 caption, 파랑은 고른 것·하는 중에만',
     '상태: 파랑 알약 "자동 갱신 중" + "마지막 확인 5시 2분 37초" → 초록 점 8 + "자동 갱신 중" + "오후 5:02 기준"(정보 줄 시간 표기)',
@@ -307,7 +311,7 @@ export const group: Group = {
     '단계 머리(G13 시안): fontSize 11 → micro 12/16 B 회색(글자 역할, 날 fontSize 없음)',
     '"보기" 버튼: 36 → 보이는 크기 sm 36 그대로, 누르는 영역 44(mk-hit)',
     '표 줄 높이 56, 멈춤·실패 줄은 왼쪽 빨간 선 3(바탕은 그대로), 마지막 활동이 오래된 칸은 빨강 caption',
-    '단계 칸: 다 마침 checkCircle 20 파랑, 하는 중 "1/3" caption B 파랑(실패면 빨강), 아직 "-" 회색',
+    '단계 칸: 다 마침 checkCircle 20 파랑, 하는 중 "1/3" caption B(사람 상태 색), 아직 "-" 회색',
     '"지금 볼 것" 판: warning 16 빨강 + "지금 볼 것 2" + 사람마다 "R006 · 1차" B + "14분째 조건 취합 설문 3번에 머물러 있어요" caption + "보기"',
     'CSV: 파랑 꽉 찬 버튼 → 회색 버튼(한 화면 파랑 하나 규칙), 만드는 중엔 진행 원 + "파일을 만들고 있어요", 실패는 세 마디 안내 + "다시 내려받기"',
     '전체 초기화: 카드 머리 오른쪽 회색 버튼 → 결과 파일 판 맨 아래 빨간 글 버튼(누르는 영역 44)',
@@ -316,6 +320,8 @@ export const group: Group = {
     '아무도 없을 때: "표시할 참여자가 없어요." → "아직 참여한 분이 없어요" B + "참여자가 시작 화면을 열면 여기에 바로 보여요."',
   ],
   remaining: [
+    '노랑(주의) 색 토큰이 없어 "오래 머묾"도 빨강이에요. 둘을 색으로 나누려면 토큰을 먼저 정해야 해요(공통).',
+    '숫자 셋(7명·4명·3명)은 display 26이에요. 정한 것 13의 "display는 소개·설문 끝 제목만"과 다르지만, 진행자만 보는 넓은 화면의 숫자판이라 그대로 두었어요. 맞추려면 title 20으로 내리면 돼요.',
     '멈춤 기준(몇 분 동안 같은 문항이면 "지금 볼 것"에 올릴지)과 저장 실패 기록은 지금 서버가 따로 주지 않아요. 새로 모아야 해요.',
     '설문 문항별 응답 분포(지금 개별 화면의 "전체 문항별 응답 분포")는 이 현황판에서 빼고 결과 파일로 넘겼어요. 화면에서 꼭 봐야 하면 따로 그려야 해요.',
     '1판 단계(만남 만들기·투표·예약 등) 이름은 2판에서 쓰지 않아 표에 넣지 않았어요.',
