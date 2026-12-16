@@ -289,7 +289,7 @@ function ReturnA() {
   );
 }
 
-const BUDGETS = ['1~2만 원', '2~3만 원', '3~4만 원', '상관없어요'];
+const BUDGETS = ['1만~2만 원', '2만~3만 원', '3만~4만 원', '상관없어요'];
 
 /** 채팅 속 입력: 말로 쓰기 어려운 값은 대화 안 작은 폼으로 받고(버드 입력 폼 참고), 보내면 정보 줄로 접힙니다. */
 function InlineFormA({isSent}: {isSent?: boolean}) {
@@ -303,7 +303,7 @@ function InlineFormA({isSent}: {isSent?: boolean}) {
               <MockCard>
                 <Row gap="chips">
                   <AppIcon name="checkCircle" size="sm" tone="positive" />
-                  <div style={{flex: 1}}><InfoRow label="예산" value="1인 2~3만 원" /></div>
+                  <div style={{flex: 1}}><InfoRow label="예산" value="1인 2만~3만 원" /></div>
                   <TextBtn label="고치기" tone="secondary" center={false} />
                 </Row>
               </MockCard>
@@ -312,13 +312,13 @@ function InlineFormA({isSent}: {isSent?: boolean}) {
                 <Col gap="component">
                   <T role="label" weight="bold" as="h3">한 사람 예산을 골라 주세요</T>
                   <Row gap="chips" style={{flexWrap: 'wrap'}}>
-                    {BUDGETS.map((b) => <Chip key={b} label={b} isSelected={b === '2~3만 원'} />)}
+                    {BUDGETS.map((b) => <Chip key={b} label={b} isSelected={b === '2만~3만 원'} />)}
                   </Row>
                   <Btn label="이렇게 보내기" size="sm" />
                 </Col>
               </MockCard>
             )}
-            {isSent && <AgentSays>예산을 1인 2~3만 원으로 바꿨어요. 다른 조건은 그대로예요.</AgentSays>}
+            {isSent && <AgentSays>예산을 1인 2만~3만 원으로 바꿨어요. 다른 조건은 그대로예요.</AgentSays>}
           </Turn>
         </>
       } />
@@ -525,7 +525,7 @@ function ChatCSheet() {
       <ChatC />
       <SheetFrame title="모인 조건" height="58%" closeLabel="접기">
         <InfoRow label="출발지" value="잠실역 · 안양역" />
-        <InfoRow label="예산" value="1인 2~3만 원" />
+        <InfoRow label="예산" value="1인 2만~3만 원" />
         <InfoRow label="먹고 싶은 것" value="한식, 고기, 국물" />
         <InfoRow label="빼고 싶은 것" value="날것" />
         <InfoRow label="서연 님" value="고르는 중" valueTone="secondary" />
