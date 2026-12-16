@@ -23,6 +23,8 @@ place-agent 화면을 고치거나 새로 만들 때 읽는 문서입니다. 사
 | [foundation/liquid-glass.md](foundation/liquid-glass.md) | 리퀴드 글라스를 쓰는 곳과 쓰지 않는 곳, 부품 사용법, 접근성, 성능 |
 | [references/README.md](references/README.md) | 화면 12개별 레퍼런스(사진 57장)와 공통 패턴 |
 | [references/sites.md](references/sites.md) | 조사한 사이트별 요점 |
+| [screen-specs.md](screen-specs.md) | 화면 13묶음별 3안(A 다듬기·B 구조 재편·C 대담)과 추천안 명세 |
+| [mockups.md](mockups.md) | 명세를 실제 React로 그린 시안 비교 페이지(`/mockups.html`) 보는 법·찍는 법·추천 |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 아이콘, 스킬 문서, 레퍼런스 사진의 출처와 라이선스 |
 
 기존 문서도 그대로 유효합니다: `docs/writing-principles.md`(문구 원칙), `docs/qa-spacing-2026-12-07.md`(간격 점검), `docs/handoff-2026-12-05.md`(피그마 수치).
