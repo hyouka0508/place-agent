@@ -28,6 +28,29 @@ const ask = <AgentSays>{`${S}에 토요일 저녁 7시, 3명으로 예약을 신
 
 /* =================== B 추천: 한 카드 안에서 고치고, 동의하고, 상태까지 =================== */
 
+
+/** 조건 점수 한 줄: "조건 7/9"(기본 글자색, 숫자 tabular). 모두 맞으면 "조건 9/9" 뒤에 초록 체크(채움).
+ *  알아둘 점은 주황 느낌표 삼각 + "미리 알아둘 점 2개". 색만으로 나누지 않게 아이콘이 서로 달라요.
+ *  대비는 회색 면(#F5F6F8) 위 초록 4.7:1, 주황 5.0:1. 파랑은 선택에만 써서 피해요. */
+function Score({allOk, small}: {allOk?: boolean; small?: boolean}) {
+  const role = small ? 'caption' : 'body';
+  const total = FINAL.ok + FINAL.check + FINAL.no;
+  return (
+    <Row gap="component" style={{flexWrap: 'wrap', rowGap: 4}}>
+      <span style={{display: 'inline-flex', alignItems: 'center', gap: 4, fontVariantNumeric: 'tabular-nums'}}>
+        <T role={role} weight="bold">{`조건 ${allOk ? total : FINAL.ok}/${total}`}</T>
+        {allOk && <span style={{color: 'var(--color-text-success)', display: 'inline-flex'}}><AppIcon name="checkCircle" size="sm" isFilled label="모두 충족" /></span>}
+      </span>
+      {!allOk && (
+        <span style={{color: 'var(--color-text-warning)', display: 'inline-flex', alignItems: 'center', gap: 4}}>
+          <AppIcon name="warning" size="sm" />
+          <T role={role} weight="bold" style={{color: 'inherit'}}>{`미리 알아둘 점 ${FINAL.diffs.length}개`}</T>
+        </span>
+      )}
+    </Row>
+  );
+}
+
 function Place() {
   return (
     <Row gap="component">
@@ -35,6 +58,7 @@ function Place() {
       <Col gap="tight" style={{flex: 1}}>
         <T role="subtitle" weight="bold">{SHOP}</T>
         <T role="caption" tone="secondary">{c.category} · 교대역 {c.exit} 걸어서 {c.walk}분</T>
+        <Score small />
       </Col>
     </Row>
   );
@@ -386,7 +410,7 @@ export const group: Group = {
     },
   ],
   details: [
-    '요약 회색 상자(이름·날짜·인원·상품·56 사진) → 최종 카드와 같은 머리: 사진 64(모서리 12) + 정식 이름 18/24 굵게 + "국물·탕·찌개 · 교대역 6번 출구 걸어서 2분" 13/18, 아래 InfoRow 5개(calendar·clock·people·restaurant·edit 16, chevronRightSmall 16, 줄 높이 44). 상품 아이콘은 저장과 헷갈리는 bookmark 대신 restaurant',
+    '요약 회색 상자(이름·날짜·인원·상품·56 사진) → 최종 카드와 같은 머리: 사진 64(모서리 12) + 정식 이름 18/24 굵게 + "국물·탕·찌개 · 교대역 6번 출구 걸어서 2분" 13/18, 아래 InfoRow 5개(calendar·clock·people·restaurant·edit 16, chevronRightSmall 16, 줄 높이 44). 상품 아이콘은 저장과 헷갈리는 bookmark 대신 restaurant. 이름 아래 최종 카드와 같은 점수 줄(13/18) "조건 7/9" + 주황 "미리 알아둘 점 2개"',
     '"예약 변경" 버튼 → 줄마다 눌러서 바꾸기 + "줄을 누르면 바꿀 수 있어요" 13/18',
     '"이 장소는 사장님 확인 후 예약이 확정돼요. 확정되면 네이버앱 알림으로 안내 드릴게요."(펼쳐보기 안) → 회색 상자 한 줄(clock 16) "가게가 확인한 뒤 확정돼요. 확정되면 바로 알려 드릴게요."(14/22)',
     '동의 글 "예약에 필요한 정보가 업체에 전달됩니다…"(습니다체) → 체크 한 줄 "(필수) 예약 정보를 유성옥에 전해요" 14/22 굵게 + "개인정보 수집·이용과 제3자 제공 동의" 13/18 + "보기"(chevronDown 12, 누르는 영역 44)',
