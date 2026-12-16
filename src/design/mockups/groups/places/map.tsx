@@ -106,7 +106,7 @@ function Pin({pin}: {pin: MapPin}) {
         </span>
         </PopScale>
       }
-      label={pin.name ? <MapLabel text={pin.sub ? `${pin.name} · ${pin.sub}` : pin.name} tone={pin.isOn ? (pin.n === 1 ? 'first' : 'dark') : pin.n === 1 ? 'first' : 'plain'} /> : undefined}
+      label={pin.name ? <MapLabel text={pin.sub ? `${pin.name} · ${pin.sub}` : pin.name} tone={pin.isOn ? (pin.n === 1 ? 'first' : 'dark') : pin.n === 1 && !pin.isDim ? 'first' : 'plain'} /> : undefined}
     />
   );
 }
@@ -188,7 +188,7 @@ export function PlacesMap({
 
       {mode === 'region' && showOrigins &&
         Object.values(ORIGIN_XY).map((o) => (
-          <Marker key={o.label} p={o} dot={<Dot size={isMini ? '10px' : 'var(--pa-map-dot-size, 16px)'} color="var(--pa-color-map-route)" thin={isMini} />} label={isMini ? undefined : <MapLabel text={o.label} />} />
+          <Marker key={o.label} p={o} dot={<Dot size={isMini ? '10px' : 'var(--pa-map-dot-size, 16px)'} color="var(--pa-color-map-route)" thin={isMini} />} label={isMini ? undefined : <MapLabel text={o.label} />} labelAt={o.label === '수유역' ? 'right' : 'below'} />
         ))}
 
       {mode === 'region' &&

@@ -261,11 +261,10 @@ export const group: Group = {
         {
           label: '순위가 바뀌었을 때',
           render: () => (
-            <Frame key="m102">
+            <Frame key="m102" anchor="top">
               <AgentSays>다선칼국수를 뺐어요. 다음 후보를 넣었어요.</AgentSays>
               <T role="body" tone="secondary">가츠오 순위가 내려갔어요.</T>
               <ListB list={[YU, MITABLE, GATSU]} />
-              <MoreChip />
             </Frame>
           ),
         },
