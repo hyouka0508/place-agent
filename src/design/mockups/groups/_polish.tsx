@@ -21,12 +21,21 @@ export function Screen({children, footer, top = 'var(--pa-space-section)', bg, s
   );
 }
 
-/** 지금 앱 헤더의 캐릭터(그린이)와 이름표. 지금 느낌을 지키려고 가운데 슬롯에 그대로 둡니다. */
-export function Mascot({size = 40, isTyping}: {size?: number; isTyping?: boolean}) {
+/** 헤더 이름표 아래 상태 한 줄(G4). 'ask'는 사람이 확인할 일이 있을 때 강조색 + 꺾쇠로 누를 수 있어요. */
+export type MascotStatus = {text: string; kind?: 'quiet' | 'ask'};
+
+/** 지금 앱 헤더의 캐릭터(그린이)와 이름표. 지금 느낌을 지키려고 가운데 슬롯에 그대로 둡니다. status가 있으면 이름 아래 한 줄을 더합니다. */
+export function Mascot({size = 40, isTyping, status}: {size?: number; isTyping?: boolean; status?: MascotStatus}) {
   return (
-    <Col style={{alignItems: 'center', gap: 2}}>
+    <Col style={{alignItems: 'center', gap: 'var(--pa-space-tight)'}}>
       <img src={(isTyping ? mascotMedia.Typing : mascotMedia.Default).image} alt="" width={size} height={size} style={{display: 'block'}} />
       <T role="micro" weight="bold" tone="secondary">그린이</T>
+      {status && (
+        <Row gap="tight" aria-live="polite">
+          <T role="micro" tone={status.kind === 'ask' ? 'accent' : 'secondary'} weight={status.kind === 'ask' ? 'bold' : 'normal'}>{status.text}</T>
+          {status.kind === 'ask' && <AppIcon name="chevronRightSmall" size="xs" tone="accent" />}
+        </Row>
+      )}
     </Col>
   );
 }
@@ -41,14 +50,14 @@ export function GlassTextButton({label}: {label: string}) {
 }
 
 /** G4 A 헤더: 왼쪽 1칸(기록), 가운데 캐릭터, 오른쪽 '시나리오'. 버튼 지름 44, 가장자리 16, 높이 56. */
-export function ChatHeader({hasDot = true, center, right = <GlassTextButton label="시나리오" />, isTyping}: {hasDot?: boolean; center?: ReactNode; right?: ReactNode; isTyping?: boolean}) {
+export function ChatHeader({hasDot = true, center, right = <GlassTextButton label="시나리오" />, isTyping, status}: {hasDot?: boolean; center?: ReactNode; right?: ReactNode; isTyping?: boolean; status?: MascotStatus}) {
   return (
     <Row style={{position: 'absolute', top: 0, insetInline: 0, height: 56 + 16, paddingInline: SP.gutter, paddingTop: 8, justifyContent: 'space-between', alignItems: 'flex-start', zIndex: 3, background: 'linear-gradient(var(--color-background-body, #fff) 55%, rgba(255,255,255,0))'}}>
       <span style={{position: 'relative'}}>
         <GlassIconButton icon="menu" label="대화 기록 열기" />
         {hasDot && <span aria-label="새 기록 있음" style={{position: 'absolute', top: 2, right: 2, width: 8, height: 8, borderRadius: 8, backgroundColor: 'var(--pa-color-critical)', border: '1.5px solid #fff'}} />}
       </span>
-      {center ?? <Mascot isTyping={isTyping} />}
+      {center ?? <Mascot isTyping={isTyping} status={status} />}
       {right}
     </Row>
   );

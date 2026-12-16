@@ -80,9 +80,11 @@ for (const g of list) {
           if (r.height < 43.5 && r.width < 200) say('터치', el, `${Math.round(r.width)}×${Math.round(r.height)}`);
           else if (r.height < 43.5) say('터치', el, `높이 ${Math.round(r.height)}`);
         }
+        // 가로로 넘기게 만든 줄(overflow-x auto/scroll) 안은 화면 밖으로 이어지는 게 의도라 넘침으로 세지 않습니다.
+        const inScroller = (el) => { for (let p = el.parentElement; p && p !== root; p = p.parentElement) { if (['auto', 'scroll'].includes(getComputedStyle(p).overflowX)) return true; } return false; };
         for (const el of root.querySelectorAll('*')) {
           const r = el.getBoundingClientRect();
-          if (r.width && r.right > vw + 1 && getComputedStyle(el).position !== 'fixed') { say('넘침', el, `오른쪽 ${Math.round(r.right - vw)}px 나감`); }
+          if (r.width && r.right > vw + 1 && getComputedStyle(el).position !== 'fixed' && !inScroller(el)) { say('넘침', el, `오른쪽 ${Math.round(r.right - vw)}px 나감`); }
           if (el.children.length === 0 && el.scrollWidth > el.clientWidth + 1 && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX) && el.innerText) say('잘림', el, `${el.scrollWidth}>${el.clientWidth}`);
         }
         for (const svg of root.querySelectorAll('svg')) {
