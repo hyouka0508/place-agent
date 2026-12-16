@@ -7,7 +7,7 @@ import {photosOf} from '../../../pages/placeDetail/generic/data';
 import {PLACES} from '../../../shared/places';
 import {AppIcon, GlassIconButton, type AppIconName} from '../../index';
 import {FINAL, HUBS, photo} from '../_fixtures/data';
-import {Btn, Chip, Col, Hairline, InfoRow, MapStandIn, PeopleTally, Photo, Row, SP, T, Tag} from '../_shared/parts';
+import {Btn, Chip, Col, Hairline, InfoRow, MapStandIn, Photo, Row, SP, T, Tag} from '../_shared/parts';
 import type {Group} from '../types';
 import {IconLine, LargeText} from './_polish';
 
@@ -16,11 +16,8 @@ const PHOTOS = photosOf(REC, ['food', 'interior', 'exterior']);
 const SAT = REC.hours.weekly.find((d) => d.day === '토');
 const BREAK = SAT?.breakTime?.replace('-', '~');
 const LONG_NAME = '유성옥 돼지국밥 서초본점 교대역 6번 출구 1층 별관';
-const TALLY = [
-  {label: '맞아요', count: FINAL.ok, tone: 'good' as const},
-  {label: '확인 필요', count: FINAL.check, tone: 'check' as const},
-  {label: '안 맞아요', count: FINAL.no, tone: 'bad' as const},
-];
+/** 최종 카드(G9 B)와 같은 요약 한 줄. 앱 기존 글 "조건 N개 중 M개 충족" + "미리 알아둘 점". */
+const SUMMARY = `조건 ${FINAL.ok + FINAL.check + FINAL.no}개 중 ${FINAL.ok}개 충족 · 미리 알아둘 점 ${FINAL.diffs.length}개`;
 const SLOTS = (REC.booking?.timeSlots ?? []).map((t) => {
   const h = Number(t.slice(0, 2));
   return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${t.slice(3)}`;
@@ -109,11 +106,8 @@ function Action({icon, label}: {icon: AppIconName; label: string}) {
 function FitStrip() {
   return (
     <button type="button" aria-haspopup="dialog" style={{display: 'flex', alignItems: 'center', gap: SP.component, minHeight: 'var(--pa-touch-target)', width: '100%', padding: SP.component, borderRadius: 12, border: 0, backgroundColor: 'var(--color-background-muted)', textAlign: 'left', cursor: 'pointer'}}>
-      <AppIcon name="people" size="sm" tone="secondary" />
-      <Col gap="tight" style={{flex: 1}}>
-        <T role="body" weight="bold">세 분 조건 9개 중 {FINAL.ok}개 맞아요</T>
-        <PeopleTally items={TALLY} unit="개" />
-      </Col>
+      <AppIcon name="checkCircle" size="sm" tone="positive" />
+      <T role="body" weight="bold" isMultiline style={{flex: 1}}>{SUMMARY}</T>
       <AppIcon name="chevronRightSmall" size="sm" tone="secondary" />
     </button>
   );
@@ -160,7 +154,7 @@ function MenuTab() {
             {m.description && <T role="caption" tone="secondary">{m.description}</T>}
             <T role="body" weight="bold" style={{fontVariantNumeric: 'tabular-nums'}}>{m.priceText}</T>
           </Col>
-          {m.photo && <Photo src={PHOTOS.find((p) => p.src.includes(m.photo!.split('/').pop()!))?.src ?? PHOTOS[0]?.src} alt={`${m.name} 사진`} size={64} radius="10px" />}
+          {m.photo && <Photo src={PHOTOS.find((p) => p.src.includes(m.photo!.split('/').pop()!))?.src ?? PHOTOS[0]?.src} alt={`${m.name} 사진`} size={64} radius="8px" />}
         </Row>
       ))}
     </Col>
@@ -171,7 +165,7 @@ function DetailA({stage = 'final', noPhoto, isEmpty, longName, tab = '홈'}: Opt
   const name = longName ? LONG_NAME : REC.name;
   return (
     <Frame stage={stage} noPhoto={noPhoto} name={name}>
-      {noPhoto ? <div style={{height: 64}} /> : <Photo src={PHOTOS[0]?.src} alt={`${name} 음식 사진`} ratio="16 / 10" radius="0" />}
+      {noPhoto ? <div style={{height: 64}} /> : <Photo src={PHOTOS[0]?.src} alt={`${name} 음식 사진`} ratio="3 / 2" radius="0" />}
       <Col gap="text" style={{padding: SP.gutter, paddingBottom: 0}}>
         <T role="caption" tone="secondary">{REC.categoryLabel}</T>
         <T role="title" weight="bold" as="h1">{name}</T>
@@ -214,9 +208,12 @@ function DetailB() {
         <T role="title" weight="bold" as="h1">{REC.name}</T>
         <T role="body" tone="secondary">{REC.categoryLabel} · 교대역 {REC.station.exit} 걸어서 {REC.station.walkMinutes}분</T>
       </Col>
-      <Section title="우리 모임에는" sub="세 분 조건 9개">
-        <PeopleTally items={TALLY} unit="개" />
-        <IconLine icon="info">{FINAL.diffs[0]}</IconLine>
+      <Section title="우리 모임에는">
+        <Row gap="chips" align="flex-start">
+          <AppIcon name="checkCircle" size="sm" tone="positive" style={{marginTop: 3, flexShrink: 0}} />
+          <T role="body" weight="bold" isMultiline as="p">{SUMMARY}</T>
+        </Row>
+        {FINAL.diffs.map((d) => <IconLine key={d} icon="info">{d}</IconLine>)}
       </Section>
       <Section title="토요일 저녁 7시에는">
         <InfoRow icon="clock" label="영업" value={`영업 중 · ${SAT?.close}까지`} />
@@ -242,7 +239,7 @@ function DetailC({isOpen}: {isOpen?: boolean}) {
         <div aria-hidden style={{width: 36, height: 5, borderRadius: 5, backgroundColor: 'var(--pa-color-radio-border)', margin: '8px auto 0'}} />
         <Col gap="component" style={{flex: 1, overflow: 'hidden', padding: SP.gutter}}>
           <Row gap="component">
-            <Photo src={photo(FINAL.id)} alt={`${REC.name} 사진`} size={64} radius="12px" />
+            <Photo src={photo(FINAL.id)} alt={`${REC.name} 사진`} size={64} radius="8px" />
             <Col gap="tight" style={{flex: 1}}>
               <T role="subtitle" weight="bold" as="h1">{REC.name}</T>
               <Rating />
@@ -272,7 +269,7 @@ export const group: Group = {
   pick: 'A',
   chosen: 'A',
   chosenNote: '추천대로(재원 님).',
-  why: '연구 참여자가 네이버 지도에서 익숙한 순서(사진 → 이름·별점·영업 → 전화·길찾기 → 탭)를 그대로 두어 설문 비교가 흔들리지 않아요. 대신 이름 아래 "세 분 조건 9개 중 7개 맞아요" 한 줄과 단계에 맞는 아래 버튼(투표 중엔 투표, 정한 뒤엔 예약 신청)만 더해 왜 이곳인지와 다음 행동을 바로 이어요.',
+  why: '연구 참여자가 네이버 지도에서 익숙한 순서(사진 → 이름·별점·영업 → 전화·길찾기 → 탭)를 그대로 두어 설문 비교가 흔들리지 않아요. 대신 이름 아래 "조건 9개 중 7개 충족 · 미리 알아둘 점 2개" 한 줄과 단계에 맞는 아래 버튼(투표 중엔 투표, 정한 뒤엔 예약 신청)만 더해 왜 이곳인지와 다음 행동을 바로 이어요.',
   now: ['g11-detail'],
   variants: [
     {
@@ -306,6 +303,7 @@ export const group: Group = {
     },
   ],
   details: [
+    '맨 위 대표 사진 3:2(화면 끝까지), 메뉴·이름 옆 썸네일 64(모서리 8). 옆 마진은 어디서나 16',
     '탭 8개(홈·소식·메뉴·예약·리뷰·사진·주변·정보) → 6개(홈·메뉴·예약·리뷰·사진·정보), 같은 너비(flex 1)로 320px에서도 한 줄',
     '탭 글자 16/21.7 → label 16/22, 고른 탭 굵게·밑줄 2, 높이 44',
     '"★5.0" 글 속 별 → SEED star 12(채움, 기본 글자색. 파랑은 고른 것에만) + "5.0" 13/18 굵게 + "방문자 리뷰 4" 13/18',
@@ -313,7 +311,7 @@ export const group: Group = {
     '분류를 이름 위 13/18로 올리고 이름 20/27 한 줄, 긴 이름은 두 줄로 줄바꿈(말줄임 없음)',
     '행동 칩 6개(출발·도착·예약·공유·전화·알림) → 4개(전화·길찾기·예약·공유), 아이콘 20 + 12/16 글, 칸 높이 56',
     '사진 위 유리 버튼은 뒤로 · 공유 2개(44 원). 저장은 앱에 기능이 없어 빼요(공통 큰 후보 카드와 같게)',
-    '새 한 줄 "세 분 조건 9개 중 7개 맞아요"(people 16 + 건수 점, 회색 상자, 높이 44 이상, 누르면 근거 시트)',
+    '새 한 줄 "조건 9개 중 7개 충족 · 미리 알아둘 점 2개"(checkCircle 16 초록 + 16 굵게, 회색 상자, 높이 44 이상, 누르면 근거 시트). 최종 카드와 같은 말이고 건수 점(맞아요·확인 필요·안 맞아요)은 두지 않아요',
     '네이버 예약 칸: "방문예약 2~6명 · 신청후확정" → "방문 예약 · 2~6명 · 12월 19일(토)" + 이름표 "가게 확인 후 확정" + 시간 칩(오후 5:00~9:00, 실제 칸)',
     '정보 줄: pin·clock·car·phone 16 + 14 라벨 + 14 굵은 값, 전화만 눌러서 걸기(chevronRightSmall)',
     '아래 고정 버튼 새로: 투표 중 "이곳에 투표하기", 정한 뒤 "예약 신청하기"(lg 52, 위 선 1px)',
