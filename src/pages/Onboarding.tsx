@@ -1,7 +1,8 @@
 /** 참여 동의 → 연결 설정 → 연결 결과 → 시나리오와 첫 대화. 이후 조건은 채팅에서 받습니다. */
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {Button} from '@astryxdesign/core/Button';
-import {ActionChip} from '../components/ActionChip';
+import {ConversationSky} from '../components/ConversationSky';
+import {ScenarioButton} from '../components/AppHeader';
 import {Card} from '@astryxdesign/core/Card';
 import {Divider} from '@astryxdesign/core/Divider';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -10,6 +11,7 @@ import {Spinner} from '@astryxdesign/core/Spinner';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {ChatLayout, ChatMessageList} from '@astryxdesign/core/Chat';
+import {motion} from 'motion/react';
 import {Check} from 'lucide-react';
 import {onboardingImages} from '../assets';
 import {MeetingRows} from '../cards/InviteCards';
@@ -51,16 +53,7 @@ export default function Onboarding(props: StepProps) {
 
 /* ---------- A01 서비스 진입 ---------- */
 
-const ENTRY_GRADIENT: CSSProperties = {
-  position: 'absolute',
-  insetInline: 0,
-  insetBlockEnd: 0,
-  height: '380px',
-  backgroundImage: 'var(--pa-entry-gradient)',
-  pointerEvents: 'none',
-};
-// 첫 화면의 입력창은 파란 그러데이션 위에 있어서 배경을 더 하얗게 합니다(입력창 Card가 읽는 --pa-composer-bg를 이 화면에서만 바꿈).
-const ENTRY_BODY = {position: 'relative', flex: '1 1 0', minHeight: 0, '--pa-composer-bg': 'var(--pa-composer-bg-entry)'} as CSSProperties;
+const ENTRY_BODY: CSSProperties = {position: 'relative', flex: '1 1 0', minHeight: 0};
 const GREETING: CSSProperties = {fontSize: 'var(--pa-font-size-greeting)', lineHeight: 'var(--pa-line-height-greeting)'};
 // 추천 줄은 버튼이지만 피그마처럼 왼쪽 끝(좌우 여백 20)에 붙입니다.
 const SUGGESTION: CSSProperties = {justifyContent: 'flex-start', paddingInline: 0, height: 'auto'};
@@ -82,10 +75,10 @@ function EntryScreen({person, send, isSending}: StepProps) {
 
   return (
     <VStack height="100%" style={ENTRY_BODY}>
-      <VStack style={ENTRY_GRADIENT} />
-      <HStack height={52} paddingInline={4} hAlign="between" vAlign="center" style={{paddingBlockStart: 'env(safe-area-inset-top, 0px)', boxSizing: 'content-box'}}>
+      <ConversationSky />
+      <HStack height={60} hAlign="between" vAlign="center" style={{position: 'relative', paddingInline: 'var(--pa-page-inset)', paddingBlockStart: 'env(safe-area-inset-top, 0px)', boxSizing: 'content-box'}}>
         <Text style={ENTRY_TITLE}>플레이스 에이전트</Text>
-        <ActionChip label="시나리오" onClick={study.showScenario} />
+        <ScenarioButton onClick={study.showScenario} />
       </HStack>
       {isInvited ? (
         <VStack style={INVITED_BODY}>
@@ -97,7 +90,7 @@ function EntryScreen({person, send, isSending}: StepProps) {
         </VStack>
       ) : (
         <>
-          <VStack hAlign="center" vAlign="center" style={{flex: '1 1 0'}}>
+          <VStack hAlign="center" vAlign="center" style={{position: 'relative', flex: '1 1 0', paddingInline: 'var(--pa-page-inset)'}}>
             <Text as="h1" weight="bold" justify="center" style={GREETING}>
               {/* 응답자의 기본 이름은 '나'라서 '나 님'이 되지 않게, 설문에서 적은 이름이 있을 때만 부릅니다. */}
               {greetingName ? `${greetingName} 님,` : '토요일 모임,'}
@@ -105,7 +98,7 @@ function EntryScreen({person, send, isSending}: StepProps) {
               {greetingName ? '어떤 맛집을 찾으세요?' : '어디서 만날까요?'}
             </Text>
           </VStack>
-          <VStack gap={6} paddingInline={4} paddingBlock={5}>
+          <VStack gap={6} style={{paddingInline: 'var(--pa-page-inset)'}} paddingBlock={5}>
             {suggestions.map((item) => (
               <Button
                 key={item.text}
@@ -134,9 +127,7 @@ function EntryScreen({person, send, isSending}: StepProps) {
 
 /* ---------- 수락자가 초대받았을 때: 초대 메시지 ---------- */
 
-// 초대받은 뒤 첫 화면 아래쪽은 대화창이 됩니다. 팀 테마는 대화 목록 위에 떠 있는 헤더 자리(--pa-chat-top)를 비워 두는데,
-// 이 화면의 헤더는 떠 있지 않으므로 그 자리를 좁힙니다.
-const INVITED_BODY = {flex: '1 1 0', minHeight: 0, '--pa-chat-top': 'var(--spacing-8)'} as CSSProperties;
+const INVITED_BODY: CSSProperties = {flex: '1 1 0', minHeight: 0};
 type InviteProps = Pick<StepProps, 'send' | 'isSending'> & {isNew: boolean};
 const openInvite = (send: StepProps['send']) => send({type: 'goOnboarding', step: 'intro'});
 
@@ -196,7 +187,7 @@ function IntroScreen({send, isSending}: StepProps) {
   ];
   return (
     <VStack height="100%" style={{wordBreak: 'keep-all', overflowWrap: 'anywhere'}}>
-      <VStack paddingInline={6} style={{flex: '1 1 0', minHeight: 0, overflowY: 'auto'}}>
+      <VStack style={{paddingInline: 'var(--pa-page-inset)', flex: '1 1 0', minHeight: 0, overflowY: 'auto'}}>
         <VStack gap={6} style={{marginBlock: 'auto', paddingBlock: 'clamp(var(--spacing-4), 4dvh, var(--spacing-8))', flexShrink: 0}}>
           <VStack gap={3}>
             <Text color="accent" weight="bold">플레이스 에이전트{enabled && ' 사용성 조사'}</Text>
@@ -228,7 +219,7 @@ function IntroScreen({send, isSending}: StepProps) {
         </VStack>
       </VStack>
       {/* 아래 고정 버튼은 다른 화면과 같게 좌우 16, Button lg 모양 그대로 둡니다(전에는 모서리 16, 좌우 20으로 따로 정했음). */}
-      <VStack gap={3} paddingInline={4} paddingBlockStart={3} style={{paddingBlockEnd: 'var(--pa-cta-bottom)', flexShrink: 0}}>
+      <VStack gap={3} paddingBlockStart={3} style={{paddingInline: 'var(--pa-page-inset)', paddingBlockEnd: 'var(--pa-cta-bottom)', flexShrink: 0}}>
         {enabled && <Text weight="medium" style={{textAlign: 'center'}}>참여에 동의하시면 시작하기를 눌러 주세요.</Text>}
         <Button variant="primary" size="lg" label="시작하기" width="100%" isDisabled={isSending}
           onClick={() => send({type: 'goOnboarding', step: 'connect'})} />
@@ -257,6 +248,30 @@ const ROW_TEXT: CSSProperties = {flex: '1 1 0', minWidth: 0};
 const SELECT_ALL: CSSProperties = {marginInlineEnd: 'calc(-1 * var(--pa-button-sm-padding))'};
 
 type LoadingState = {ids: ServiceId[]; done: number; isFinished: boolean};
+
+const CheckPop = motion.create(HStack);
+
+function ServiceRowStatus({isDone}: {isDone: boolean}) {
+  if (!isDone) return <Spinner size="sm" aria-label="가져오는 중" />;
+  return (
+    <CheckPop
+      hAlign="center"
+      vAlign="center"
+      initial={{scale: 0.55, opacity: 0}}
+      animate={{scale: 1, opacity: 1}}
+      transition={{type: 'spring', bounce: 0.35, duration: 0.32}}
+      style={{
+        width: '24px',
+        height: '24px',
+        borderRadius: 'var(--pa-radius-full)',
+        backgroundColor: 'var(--pa-color-positive)',
+        color: '#FFFFFF',
+        flexShrink: 0,
+      }}>
+      <Icon icon={Check} size="sm" color="inherit" label="가져왔어요" />
+    </CheckPop>
+  );
+}
 
 function ConnectScreen({person, send, isSending}: StepProps) {
   const {waitingForConnection} = useStudy();
@@ -301,16 +316,17 @@ function ConnectScreen({person, send, isSending}: StepProps) {
     const ids = SERVICE_IDS.filter(id => selected.split(',').includes(id));
     if (!ids.length) return;
 
-    // 가져오는 모습을 보여 줍니다. 여러 서비스를 연결해도 반 초 안에 결과를 보여 줍니다. '동작 줄이기'면 바로 끝냅니다.
+    // 로딩 스피너가 충분히 보인 뒤 서비스마다 차례로 체크로 바뀌도록 리듬을 둡니다. '동작 줄이기'면 바로 끝냅니다.
     const reduced = prefersReducedMotion();
     const first = window.setTimeout(() => setLoading({ids, done: reduced ? ids.length : 0, isFinished: reduced}), 0);
     if (reduced) return () => window.clearTimeout(first);
     timers.current.push(first);
-    const step = Math.min(80, 360 / ids.length);
+    const initialSpinMs = 450;
+    const stepMs = Math.max(280, Math.min(420, Math.round(1600 / ids.length)));
     ids.forEach((_, index) => {
-      timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, done: index + 1}), 60 + step * (index + 1)));
+      timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, done: index + 1}), initialSpinMs + stepMs * (index + 1)));
     });
-    timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, isFinished: true}), 60 + step * ids.length + 80));
+    timers.current.push(window.setTimeout(() => setLoading((prev) => prev && {...prev, isFinished: true}), initialSpinMs + stepMs * ids.length + 380));
     const running = timers.current;
     return () => running.forEach(id => window.clearTimeout(id));
   }, [saved, waitingForConnection, selected]);
@@ -349,7 +365,7 @@ function ConnectScreen({person, send, isSending}: StepProps) {
         }>
         {/* 피그마 부제('아래 연동은 가상 연동이에요. 실제 연동과는 관련 없어요.')는 같은 뜻을 더 짧게 썼습니다. */}
         <OnboardingTitle title="가져올 기록을 확인해 주세요" description="체험용 가상 연결이에요. 실제 네이버 기록은 가져오지 않아요." />
-        <VStack gap={2} paddingInline={4} paddingBlockEnd={6}>
+        <VStack gap={2} style={{paddingInline: 'var(--pa-page-inset)'}} paddingBlockEnd={6}>
           {/* 2026-12-07 팀이 정한 '전체 선택' 줄입니다. 피그마에는 없지만 모두 끈 뒤 다시 켜는 길이 필요해서 목록 위에 작게 둡니다. */}
           <HStack gap={2} hAlign="between" vAlign="center">
             <Text type="supporting" aria-live="polite">
@@ -394,7 +410,7 @@ function ConnectScreen({person, send, isSending}: StepProps) {
                   {SERVICE_BY_ID[id].takes[0]}
                 </Text>
               </VStack>
-              {index < loading.done ? <Icon icon={Check} size="md" color="success" label="가져왔어요" /> : <Spinner size="sm" aria-label="가져오는 중" />}
+              <ServiceRowStatus isDone={index < loading.done} />
             </HStack>
           ))}
         </VStack>

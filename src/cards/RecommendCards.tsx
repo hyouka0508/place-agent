@@ -8,20 +8,26 @@
  * - ReasonsSheet (D05 추천 근거): 후보별로 맞지 않는 조건만 묶습니다.
  */
 import {ActionChip, CardButton, SuggestionRow} from '../components/ActionChip';
-import {useState, type CSSProperties} from 'react';
+import {Fragment, useState, type CSSProperties} from 'react';
+import {Avatar} from '@astryxdesign/core/Avatar';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
+import {Divider} from '@astryxdesign/core/Divider';
+import {Icon} from '@astryxdesign/core/Icon';
+import {AlertTriangle, CheckCircle2, ChevronRight} from 'lucide-react';
 import {ConditionWarnings} from './ConditionWarnings';
 import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
+import {Pressable} from '../components/Pressable';
 import {ButtonRow, CardTitle, InfoRow, SectionLabel, StatusBand} from '../components/cards';
 import {ChoiceChips, StatusChip} from '../components/chips';
 import PersonRow from '../components/PersonRow';
 import PlaceSheet from '../components/PlaceSheet';
 import {PEOPLE, josa, type UserId} from '../shared/people';
 import {PLACES, type PlaceId, type Ranked} from '../shared/places';
+import type {PlaceDetailKey} from '../pages/placeDetail';
 import {
   countWord,
   currentPlaces,
@@ -43,11 +49,11 @@ import NaverMapView from '../components/NaverMapView';
 import {HUB_LOCATIONS, START_LOCATIONS, type LatLng} from '../shared/locations';
 import {ORIGINS, isOriginId} from '../shared/v2/travel';
 import {CandidateMap, CompactCandidate, OptionCard, PlaceCandidate, RankRow} from './common';
-import {useIsLatest} from './cardHelpers';
+import {placePhoto, useIsLatest} from './cardHelpers';
 import {VotingCandidates} from './VoteCards';
 import {logEvent} from '../survey/log';
 import {useScreenLog} from '../survey/useScreenLog';
-import {conditionLine, findRanked, legText, originName, useReasonsPlace} from './v2helpers';
+import {conditionLine, conditionSummary, findRanked, legText, originName, placeMetaLine, setReasonsPlace, useReasonsPlace} from './v2helpers';
 
 /* ---------- D01 모인 조건 ---------- */
 
@@ -109,6 +115,77 @@ function startPoint(room: Room, id: UserId): LatLng {
   return start && isOriginId(start) ? {lat: ORIGINS[start].lat, lng: ORIGINS[start].lng} : START_LOCATIONS[id];
 }
 
+/** 지도 타일이 없을 때도 G5 C 시안처럼 출발지·점선 경로·만날 지역 초록 알약을 그리는 경량 SVG 지도입니다. */
+function RegionRouteMap({hub, room}: {hub: HubView; room: Room}) {
+  const anchors = [
+    {x: 310, y: 82, dx: 0, dy: -22},
+    {x: 68, y: 128, dx: 0, dy: 24},
+    {x: 204, y: 36, dx: 52, dy: 4},
+  ];
+  const center = {x: 186, y: 92};
+  return (
+    <VStack
+      role="img"
+      aria-label={`${hub.station} 중심 경로 지도`}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: 'var(--pa-map-height)',
+        borderRadius: 'var(--pa-radius-photo)',
+        overflow: 'hidden',
+        backgroundColor: 'var(--pa-color-map-bg)',
+        border: '1px solid var(--color-border)',
+      }}>
+      <svg viewBox="0 0 360 170" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={{display: 'block'}}>
+        <rect width="360" height="170" fill="#EDF2F7" />
+        {/* 부드러운 간선 도로망 */}
+        <path d="M-10 46 L370 28 M-10 112 L370 124 M120 -10 L166 180 M248 -10 L214 180" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" opacity="0.85" />
+        <path d="M20 -10 L86 180 M292 -10 L338 180 M-10 78 L370 84" stroke="#E2EAF2" strokeWidth="2.5" />
+        {/* 출발지 → 만날 지역 점선 경로 */}
+        {hub.legs.slice(0, 3).map((legItem, idx) => {
+          const pt = anchors[idx] ?? anchors[0];
+          return (
+            <line
+              key={legItem.who}
+              x1={pt.x}
+              y1={pt.y}
+              x2={center.x}
+              y2={center.y}
+              stroke="#2B7BF7"
+              strokeWidth="2.2"
+              strokeDasharray="5 4"
+              strokeLinecap="round"
+            />
+          );
+        })}
+        {/* 출발지 점 + 역 이름표 */}
+        {hub.legs.slice(0, 3).map((legItem, idx) => {
+          const pt = anchors[idx] ?? anchors[0];
+          const label = originName(legItem.who, room.people[legItem.who].conditions);
+          const boxW = Math.max(54, label.length * 11 + 18);
+          const lx = Math.max(8, Math.min(352 - boxW, pt.x + pt.dx - boxW / 2));
+          const ly = Math.max(8, Math.min(138, pt.y + pt.dy - 11));
+          return (
+            <g key={legItem.who}>
+              <circle cx={pt.x} cy={pt.y} r="6.5" fill="#2B7BF7" stroke="#FFFFFF" strokeWidth="2.5" />
+              <rect x={lx} y={ly} width={boxW} height="22" rx="11" fill="#FFFFFF" stroke="#D7E0EA" strokeWidth="1" />
+              <text x={lx + boxW / 2} y={ly + 15} textAnchor="middle" fontSize="11" fontWeight="700" fill="#1E293B">
+                {label}
+              </text>
+            </g>
+          );
+        })}
+        {/* 만날 지역 초록 중심점 + 초록 알약 */}
+        <circle cx={center.x} cy={center.y} r="10" fill="#00873A" stroke="#FFFFFF" strokeWidth="3" />
+        <rect x={center.x - 48} y={center.y + 14} width="96" height="24" rx="12" fill="#00873A" />
+        <text x={center.x} y={center.y + 30} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#FFFFFF">
+          {hub.area} {hub.longest}분
+        </text>
+      </svg>
+    </VStack>
+  );
+}
+
 export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number; hubs?: HubView[]; people?: UserId[]}) {
   const {room, send, isSending} = useChat();
   const isActive = useIsLatest(entryId, 'region') && room.recommend === 'region';
@@ -129,32 +206,52 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
             {key: 'center', position: HUB_LOCATIONS[first.hub], label: first.area, isCenter: true, hasDot: true, isLabelBelow: true},
           ]}
           routes={people.map((id) => ({key: id, from: startPoint(room, id), to: HUB_LOCATIONS[first.hub]}))}
-          fallback={
-            <VStack gap={3} padding={4} style={{background:'var(--color-background-muted)', borderRadius:'var(--pa-radius-photo)'}}>
-              {first.legs.map(leg => (
-                <HStack key={leg.who} hAlign="between" gap={2} vAlign="center">
-                  <Text weight="medium">{originName(leg.who,room.people[leg.who].conditions)} → {first.station}</Text>
-                  <Text size="sm" color="secondary">{leg.mode === 'car' ? '자동차' : leg.route ?? '대중교통'} · 약 {leg.minutes}분</Text>
-                </HStack>
-              ))}
-            </VStack>
-          }
+          fallback={<RegionRouteMap hub={first} room={room} />}
         />
-        {/* 처음에는 한 줄만 보입니다(2026-12-15 사용자 요청). 자세한 이동은 펼쳐서 봅니다. */}
-        <VStack gap={1.5}>
+        {/* G5 C: 지역명·환승 칩 + 굵은 핵심 요약 + 사람별 이동 시간 한 줄 스트립 */}
+        <VStack gap={2}>
           <HStack gap={2} vAlign="center">
-            <Text size="lg" weight="bold">
+            <Text size="base" weight="bold">
               {first.station} 근처
             </Text>
             <StatusChip label={hasTransfers ? (maxTransfers ? '환승 최대 ' + maxTransfers + '회' : '환승 없이') : '자동차'} kind="done" />
           </HStack>
-          <Text type="supporting">
-            {`${countWord(people.length)} 분 모두 ${first.longest}분 안에 와요${first.gap > 0 ? ` · 서로 ${first.gap}분 차이` : ''}`}
-          </Text>
+          <VStack gap={0.5}>
+            <Text size="lg" weight="bold" style={{wordBreak: 'keep-all'}}>
+              {`${countWord(people.length)} 분 모두 ${first.longest}분 안에 와요`}
+            </Text>
+            {first.gap > 0 && (
+              <Text type="supporting">
+                {`서로 ${first.gap}분 차이`}
+              </Text>
+            )}
+          </VStack>
+          <HStack gap={3} vAlign="center" wrap="wrap" paddingBlockStart={1}>
+            {people.map((id) => {
+              const legItem = legsOf(id);
+              const color = PEOPLE[id].avatarColor;
+              const label = id === 'me' ? '나' : nameOf(room, id).slice(0, 1);
+              return (
+                <HStack key={id} gap={1.5} vAlign="center">
+                  <HStack
+                    style={{
+                      '--pa-avatar-bg': `var(--pa-color-person-${color}-bg)`,
+                      '--pa-avatar-text': `var(--pa-color-person-${color}-text)`,
+                      flexShrink: 0,
+                    } as CSSProperties}>
+                    <Avatar name={label} size={24} tooltip={false} />
+                  </HStack>
+                  <Text size="base" weight="bold" hasTabularNumbers>
+                    {legItem ? `${legItem.minutes}분` : '계산 중'}
+                  </Text>
+                </HStack>
+              );
+            })}
+          </HStack>
         </VStack>
+        <Divider />
         <Collapsible
           trigger={
-            // 누를 곳 높이를 44 이상으로 둡니다(V2 흐름 검수 8).
             <HStack vAlign="center" style={TAP_ROW}>
               <Text weight="medium" color="secondary">
                 사람별 이동 보기
@@ -163,7 +260,7 @@ export function RegionCard({entryId, hubs = [], people: shown}: {entryId: number
           }
           defaultIsOpen={false}
           onOpenChange={(isOpen) => isOpen && logEvent('travel_detail_opened', {hub: first.hub})}>
-          <VStack gap={3} paddingBlockStart={3}>
+          <VStack gap={3} paddingBlockStart={2}>
             {people.map((id) => {
               const leg = legsOf(id);
               return (
@@ -254,6 +351,217 @@ export function ResumeVoteCard({entryId}: {entryId: number}) {
 
 type RecommendFeedCard = Extract<FeedCard, {kind: 'recommend'}>;
 
+const HERO_PHOTO_WRAP: CSSProperties = {
+  position: 'relative',
+  width: '100%',
+  aspectRatio: '3 / 2',
+  borderRadius: 'var(--pa-radius-photo)',
+  overflow: 'hidden',
+  backgroundColor: 'var(--color-background-muted)',
+};
+const RANK_BADGE_HERO: CSSProperties = {
+  position: 'absolute',
+  insetBlockStart: '10px',
+  insetInlineStart: '10px',
+  width: '28px',
+  height: '28px',
+  borderRadius: 'var(--pa-radius-full)',
+  backgroundColor: 'var(--color-accent)',
+  color: 'var(--color-on-accent)',
+  boxShadow: '0 2px 8px rgba(0, 108, 255, 0.32)',
+};
+const RANK_BADGE_SM: CSSProperties = {
+  position: 'absolute',
+  insetBlockStart: '6px',
+  insetInlineStart: '6px',
+  width: '22px',
+  height: '22px',
+  borderRadius: 'var(--pa-radius-full)',
+  backgroundColor: 'rgba(17, 17, 17, 0.84)',
+  color: '#FFFFFF',
+};
+const SUMMARY_BAR: CSSProperties = {
+  borderRadius: 'var(--pa-radius-notice)',
+  backgroundColor: 'var(--color-background-muted)',
+  paddingBlock: '10px',
+  paddingInline: '12px',
+};
+const THUMB_WRAP: CSSProperties = {
+  position: 'relative',
+  width: '68px',
+  height: '68px',
+  flexShrink: 0,
+  borderRadius: 'var(--pa-radius-photo)',
+  overflow: 'hidden',
+  backgroundColor: 'var(--color-background-muted)',
+};
+
+/** G7 B 진화형: 1순위 대형 대표 사진 + 조건 요약 띠 + 2·3순위 컴팩트 리스트를 한 카드 안에 위계 있게 묶습니다. */
+function CandidateSpotlightCard({places, isFirstList}: {places: Ranked[]; isFirstList: boolean}) {
+  const {room, openDetail, openReasons} = useChat();
+  const [hero, ...rest] = places;
+  if (!hero) return null;
+  const heroPlace = PLACES[hero.place];
+  const heroPhoto = placePhoto(hero.place);
+  const heroCond = conditionSummary(room, hero);
+
+  const showReasons = (place: PlaceId, rank: number) => {
+    setReasonsPlace(place);
+    openReasons();
+    logEvent('evidence_opened', {place, from: 'candidate_card', rank});
+  };
+
+  return (
+    <Card variant="candidate" width="100%">
+      <VStack gap={4} data-vote-start>
+        {/* 1순위 히어로 스포트라이트 */}
+        <VStack gap={3}>
+          {heroPhoto && (
+            <Pressable
+              label={`${heroPlace.name} 상세보기`}
+              onClick={() => openDetail(hero.place as PlaceDetailKey)}
+              style={HERO_PHOTO_WRAP}>
+              <img src={heroPhoto} alt={`${heroPlace.name} 대표 사진`} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} />
+              <HStack hAlign="center" vAlign="center" style={RANK_BADGE_HERO} aria-hidden>
+                <Text size="sm" weight="bold" color="inherit">1</Text>
+              </HStack>
+            </Pressable>
+          )}
+          <VStack gap={1}>
+            <HStack gap={1.5} vAlign="center">
+              {heroCond.isCaution ? (
+                <Icon icon={AlertTriangle} size="sm" style={{color: 'var(--color-text-warning)', flexShrink: 0}} />
+              ) : (
+                <Icon icon={CheckCircle2} size="sm" style={{color: 'var(--pa-color-positive)', flexShrink: 0}} />
+              )}
+              <Text
+                size="sm"
+                weight="bold"
+                maxLines={1}
+                style={{color: heroCond.isCaution ? 'var(--color-text-warning)' : 'var(--pa-color-positive)'}}>
+                {heroCond.highlight}
+              </Text>
+            </HStack>
+            <HStack hAlign="between" vAlign="center" gap={2}>
+              <Text size="xl" weight="bold" style={{wordBreak: 'keep-all', flex: 1, minWidth: 0}}>
+                {heroPlace.name}
+              </Text>
+              <Button
+                size="sm"
+                variant="outline"
+                label="상세보기"
+                onClick={() => openDetail(hero.place as PlaceDetailKey)}
+              />
+            </HStack>
+            <Text type="supporting" maxLines={1}>
+              {placeMetaLine(hero.place)}
+            </Text>
+          </VStack>
+
+          {/* 조건 N/M · 미리 알아둘 점 K개 · 제외된 조건 › 요약 띠 */}
+          <Pressable
+            isRow
+            hAlign="between"
+            vAlign="center"
+            gap={2}
+            width="100%"
+            label={`${heroPlace.name} 제외된 조건 보기`}
+            onClick={() => showReasons(hero.place, 1)}
+            style={SUMMARY_BAR}>
+            <HStack gap={2} vAlign="center" wrap="wrap" style={{flex: 1, minWidth: 0}}>
+              <HStack gap={1} vAlign="center">
+                <Text size="sm" weight="bold" style={heroCond.allMet ? {color: 'var(--pa-color-positive)'} : undefined}>
+                  {heroCond.fraction}
+                </Text>
+                {heroCond.allMet && <Icon icon={CheckCircle2} size="sm" style={{color: 'var(--pa-color-positive)'}} />}
+              </HStack>
+              {heroCond.warnings > 0 && (
+                <HStack gap={1} vAlign="center">
+                  <Icon icon={AlertTriangle} size="sm" style={{color: 'var(--color-text-warning)'}} />
+                  <Text size="sm" weight="bold" style={{color: 'var(--color-text-warning)'}}>
+                    미리 알아둘 점 {heroCond.warnings}개
+                  </Text>
+                </HStack>
+              )}
+            </HStack>
+            <HStack gap={0.5} vAlign="center" style={{flexShrink: 0}}>
+              <Text size="sm" weight="medium" color="secondary">
+                제외된 조건
+              </Text>
+              <Icon icon={ChevronRight} size="sm" color="secondary" />
+            </HStack>
+          </Pressable>
+        </VStack>
+
+        {/* 2·3순위 컴팩트 리스트 */}
+        {rest.length > 0 && (
+          <VStack gap={0}>
+            {rest.map((item, idx) => {
+              const rank = idx + 2;
+              const place = PLACES[item.place];
+              const photo = placePhoto(item.place);
+              const cond = conditionSummary(room, item);
+              const showNew = !(isFirstList && item.change === 'new') && item.change === 'new';
+              return (
+                <Fragment key={item.place}>
+                  <Divider />
+                  <HStack gap={3} vAlign="center" paddingBlock={3}>
+                    <Pressable
+                      isRow
+                      gap={3}
+                      vAlign="center"
+                      label={`${place.name} 상세보기`}
+                      onClick={() => openDetail(item.place as PlaceDetailKey)}
+                      style={{flex: 1, minWidth: 0}}>
+                      {photo && (
+                        <VStack style={THUMB_WRAP}>
+                          <img src={photo} alt={`${place.name} 사진`} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} />
+                          <HStack hAlign="center" vAlign="center" style={RANK_BADGE_SM} aria-hidden>
+                            <Text size="xsm" weight="bold" color="inherit">{rank}</Text>
+                          </HStack>
+                        </VStack>
+                      )}
+                      <VStack gap={0.5} style={{flex: 1, minWidth: 0}}>
+                        <HStack gap={1} vAlign="center">
+                          {cond.isCaution && <Icon icon={AlertTriangle} size="sm" style={{color: 'var(--color-text-warning)', flexShrink: 0}} />}
+                          <Text
+                            size="sm"
+                            weight="medium"
+                            maxLines={1}
+                            style={{color: cond.isCaution ? 'var(--color-text-warning)' : 'var(--pa-color-positive)'}}>
+                            {cond.highlight}
+                          </Text>
+                        </HStack>
+                        <HStack gap={1.5} vAlign="center">
+                          <Text size="lg" weight="bold" maxLines={1}>
+                            {place.name}
+                          </Text>
+                          {showNew && <StatusChip label="새 후보" kind="rankSoft" />}
+                        </HStack>
+                        <Text type="supporting" maxLines={1}>
+                          {cond.fraction} · {placeMetaLine(item.place)}
+                        </Text>
+                      </VStack>
+                    </Pressable>
+                    <HStack gap={1} vAlign="center" style={{flexShrink: 0}}>
+                      <Button
+                        size="sm"
+                        variant="soft"
+                        label="제외된 조건"
+                        onClick={() => showReasons(item.place, rank)}
+                      />
+                    </HStack>
+                  </HStack>
+                </Fragment>
+              );
+            })}
+          </VStack>
+        )}
+      </VStack>
+    </Card>
+  );
+}
+
 export function RecommendCard({entryId, card}: {entryId: number; card: RecommendFeedCard}) {
   const {me, room, send, isSending} = useChat();
   const person = room.people[me];
@@ -284,16 +592,20 @@ export function RecommendCard({entryId, card}: {entryId: number; card: Recommend
           {`${places.filter((item) => item.change === 'down').map((item) => PLACES[item.place].name).join(', ')} 순위가 내려갔어요.`}
         </Text>
       )}
-      {appendedFrom > 0 && (
-        <Text size="sm" color="secondary">
-          {`앞의 ${appendedFrom}곳은 그대로예요. 새로 찾은 곳만 보여 드릴게요.`}
-        </Text>
-      )}
-      {places.map(
-        (item, index) =>
-          index >= appendedFrom && (
-            <PlaceCandidate key={item.place} item={item} rank={index + 1} hasChange={!(isFirstList && item.change === 'new')} />
-          ),
+      {appendedFrom > 0 ? (
+        <>
+          <Text size="sm" color="secondary">
+            {`앞의 ${appendedFrom}곳은 그대로예요. 새로 찾은 곳만 보여 드릴게요.`}
+          </Text>
+          {places.map(
+            (item, index) =>
+              index >= appendedFrom && (
+                <PlaceCandidate key={item.place} item={item} rank={index + 1} hasChange={!(isFirstList && item.change === 'new')} />
+              ),
+          )}
+        </>
+      ) : (
+        <CandidateSpotlightCard places={places} isFirstList={isFirstList} />
       )}
       {!room.regionFirst && isVoteHost && <VoteStartButton count={places.length} />}
       {/* 기본 3곳, 더 원하면 2곳씩 더 받습니다(2026-12-15 사용자 요청). */}

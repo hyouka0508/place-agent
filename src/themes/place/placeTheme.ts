@@ -137,7 +137,14 @@ export const placeTheme = defineTheme({
     '--pa-study-radius': '16px',
     '--pa-color-text-mid': '#444444', // 중간 글자 (선택 안 한 칩, 조건 칩)
     '--pa-color-text-tag': '#555555', // 캐릭터 이름표, 대기 칩의 글자
-    '--pa-color-bubble-me': '#EDEDED', // 내 말풍선
+    '--pa-page-inset': 'clamp(16px, calc(8vw - 9px), 32px)',
+    '--pa-bubble-agent': '#F2F4F6',
+    '--pa-bubble-user': '#D8F1FF',
+    '--pa-color-bubble-me': 'var(--pa-bubble-user)',
+    '--pa-drawer-width': 'calc(100% - clamp(48px, 17%, 80px))',
+    '--pa-drawer-bg': '#F4F6F8',
+    '--pa-scroll-overlap': '30px',
+    '--pa-sky-active': 'radial-gradient(ellipse 87% 100% at 27% 0%, #8DC7FF, transparent 99%), radial-gradient(ellipse 87% 95% at 90% 0%, #7AEEDF, transparent 99%)',
     // 대화 글자: 에이전트가 하는 말과 내 말풍선입니다. SEED의 대화, 게시물 본문 글자(articleBody)와 같은 16/24, 굵기 400입니다(2026-12-07 팀 요청).
     // SEED는 자간을 따로 정하지 않으므로 0(글꼴 기본)으로 둡니다.
     '--pa-chat-text-size': 'var(--font-size-lg)', // 16 (SEED t5)
@@ -155,8 +162,9 @@ export const placeTheme = defineTheme({
     '--pa-color-place-tab': '#707070', // 고르지 않은 탭 글자
     '--pa-color-place-tab-selected': '#000000', // 고른 탭 글자와 밑줄
     '--pa-color-place-tab-divider': '#E8E8E8', // 탭 줄 아래 선
-    '--pa-font-size-place-tab': '13px',
-    '--pa-place-tab-padding': '15px', // 탭 글자 양옆 여백 (탭 사이 간격 30)
+    '--pa-font-size-place-tab': 'clamp(13px, 3.6vw, 15px)',
+    '--pa-place-tab-padding': '2px',
+    '--pa-detail-top': 'calc(60px + env(safe-area-inset-top, 0px))',
 
     // 누를 때 작아지는 비율입니다(카드, 목록 줄, Pressable). Astryx Button과 ToggleButton은 이미 0.98로 작아지므로 따로 정하지 않습니다.
     '--pa-press-scale-card': '0.985',
@@ -236,8 +244,8 @@ export const placeTheme = defineTheme({
     '--pa-header-fog-height': 'calc(100px + var(--pa-header-top))',
     '--pa-header-fog-blur': 'blur(12px)',
     '--pa-header-fog-mask': 'linear-gradient(to top, transparent, black 36px)',
-    '--pa-header-button-size': '48px', // 왼쪽과 오른쪽 원형 버튼
-    '--pa-mascot-size': '64px', // 캐릭터 원
+    '--pa-header-button-size': '44px', // 왼쪽과 오른쪽 원형 버튼
+    '--pa-mascot-size': 'clamp(46px, 13vw, 56px)', // 캐릭터 원
     '--pa-name-tag-height': '28px', // 캐릭터 이름표
     // 헤더의 유리 모양(메뉴 버튼, 캐릭터 원, 이름표)입니다(2026-12-07 팀 요청).
     // Liquid Glass UI(liquidglass.onemorethink.dev)의 clear GlassButton을 CSS로 옮겼습니다. 그 라이브러리는 WebGL로 그리므로 설치하지 않습니다.
@@ -246,7 +254,7 @@ export const placeTheme = defineTheme({
     // - 가장자리의 두께(안쪽 흰 선, 위쪽 빛, 안쪽 회색 음영)는 그리지 않습니다(2026-12-07 팀 요청으로 뺌).
     '--pa-glass-bg': 'rgba(255, 255, 255, 0.6)',
     '--pa-glass-backdrop': 'blur(3.5px) saturate(150%)',
-    '--pa-glass-shadow': '0 8px 18px -8px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.08)',
+    '--pa-glass-shadow': 'inset 0 0 0 1px rgba(255,255,255,.8), 0 2px 8px rgba(30,68,101,.08)',
     '--pa-shadow-tag': '0 0 12px rgba(0, 0, 0, 0.12)', // 캐릭터와 이름표 묶음 그림자
 
     // 입력창 (2026-12-07 팀 요청으로 바꿈)
@@ -256,9 +264,9 @@ export const placeTheme = defineTheme({
     '--pa-composer-bg': 'rgba(255, 255, 255, 0.74)',
     '--pa-composer-bg-entry': 'rgba(255, 255, 255, 0.85)', // 첫 화면(A01) 입력창 배경. 파란 그러데이션 위에서 떠 보이지 않도록 더 하얗게 둡니다(2026-12-05 팀 요청)
     '--pa-composer-backdrop': 'blur(3.5px) saturate(150%)',
-    '--pa-composer-placeholder': '#B0B3BA', // SEED fg.placeholder (gray-600)
-    '--pa-composer-shadow': '0 2px 10px 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6)', // SEED shadow.s2 + 유리 위쪽 빛
-    '--pa-send-button-size': '32px',
+    '--pa-composer-placeholder': '#686D76',
+    '--pa-composer-shadow': '0 3px 16px rgba(26,55,81,.09), 0 0 0 1px rgba(40,78,108,.11)', // SEED shadow.s2 + 유리 위쪽 빛
+    '--pa-send-button-size': '44px',
     '--pa-color-input-text': '#222222', // 입력창에 쓴 글자
     '--pa-color-contacts-bg': '#F5F6F8', // 초대 시트의 연락처 줄, 회색 정보 칸 바탕
 
@@ -366,19 +374,19 @@ export const placeTheme = defineTheme({
     // 리퀴드 글라스(src/design/LiquidGlass.tsx). 떠 있는 조작 요소(헤더 버튼, 입력창, 지도 위 버튼, 시트 머리)에만 씁니다.
     // CSS에는 빛의 굴절이 없으므로 Apple보다 흐림을 키우고 바탕을 더 하얗게 두어 글자를 읽히게 합니다.
     // 근거: docs/design/foundation/liquid-glass.md
-    '--pa-lg-tint': 'rgba(255, 255, 255, 0.72)', // 기본: 흰 화면, 대화 위
+    '--pa-lg-tint': 'rgba(255, 255, 255, 0.46)', // 기본: 흰 화면, 대화 위
     '--pa-lg-tint-strong': 'rgba(255, 255, 255, 0.86)', // 지도, 사진, 복잡한 배경 위
     '--pa-lg-tint-clear': 'rgba(0, 0, 0, 0.28)', // 어두운 사진 위(흰 아이콘)
     '--pa-lg-tint-accent': 'rgba(0, 108, 255, 0.92)', // 주 행동 하나만(브랜드 파랑 유리)
-    '--pa-lg-blur': 'blur(20px) saturate(180%)',
+    '--pa-lg-blur': 'blur(18px) saturate(155%) brightness(1.04)',
     '--pa-lg-blur-sm': 'blur(12px) saturate(160%)',
     // 위쪽이 밝고 옆으로 갈수록 사라지는 1px 가장자리 빛(border-box 그러데이션)
-    '--pa-lg-rim': 'linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 35%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.45))',
+    '--pa-lg-rim': 'linear-gradient(142deg, #fff 2%, rgba(255,255,255,.35) 31%, transparent 55%, rgba(255,255,255,.93) 90%)',
     '--pa-lg-rim-clear': 'linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1) 40%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.2))',
-    '--pa-lg-highlight': 'inset 0 1px 0 rgba(255, 255, 255, 0.6)',
-    '--pa-lg-hairline': '0 0 0 0.5px rgba(0, 0, 0, 0.08)',
-    '--pa-lg-shadow': '0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.08)',
-    '--pa-lg-shadow-float': '0 2px 8px rgba(0, 0, 0, 0.12), 0 10px 28px rgba(0, 0, 0, 0.1)', // 지도 위
+    '--pa-lg-highlight': 'inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1px 1.5px rgba(255,255,255,.6), inset 1px 0 2px rgba(255,255,255,.45)',
+    '--pa-lg-hairline': '0 0 0 .5px rgba(31,61,84,.12)',
+    '--pa-lg-shadow': '0 1px 2px rgba(35,67,101,.045), 0 5px 14px rgba(35,67,101,.095)',
+    '--pa-lg-shadow-float': '0 1px 4px rgba(20,54,94,.08), 0 6px 22px rgba(20,54,94,.1)', // 지도 위
     '--pa-lg-opaque': '#F7F8FA', // 흐림을 쓸 수 없을 때(투명도 줄이기, 오래된 브라우저)
   },
 
@@ -451,7 +459,7 @@ export const placeTheme = defineTheme({
         borderColor: 'transparent',
         borderRadius: 'var(--pa-radius-full)',
         boxShadow: 'var(--pa-composer-shadow)',
-        padding: 'var(--spacing-2)',
+        padding: '4px 5px 4px 11px',
       },
       // 회색 정보 칸 (주최자가 정한 조건, 예약 완료 요약): 회색 바탕, 선 없음
       'variant:muted': {
@@ -537,6 +545,14 @@ export const placeTheme = defineTheme({
         borderRadius: 'var(--pa-radius-button-lg)',
         fontSize: 'var(--pa-button-lg-font-size)',
         lineHeight: 'var(--pa-button-lg-leading)',
+      },
+      // 주 버튼 비활성: 연한 파랑 위 흰 글자 대신 회색 면에 선명한 글자로 대비(6.0:1)를 확보합니다.
+      'variant:primary': {
+        ':is(:disabled, [aria-disabled="true"])': {
+          backgroundColor: 'var(--color-border)',
+          color: 'var(--pa-color-text-tag)',
+          opacity: '1',
+        },
       },
       // 회색 버튼 (기다리기, 취소, 고치기). variant를 적지 않은 버튼도 이 모양입니다.
       'variant:secondary': {
@@ -815,12 +831,12 @@ export const placeTheme = defineTheme({
       },
     },
 
-    // 대화 목록: 위에서 --pa-chat-top부터 시작하고, 좌우 여백은 16입니다(SEED global gutter, 2026-12-07 간격 QA).
+    // 헤더는 대화와 별도 행을 사용합니다.
     // 목록 안쪽에 Astryx가 넣는 여백 16을 뺀 값입니다(ChatLayout density가 balanced일 때).
     'chat-message-list': {
       base: {
-        paddingBlockStart: 'calc(var(--pa-chat-top) - var(--spacing-4))',
-        paddingInline: '0',
+        paddingBlockStart: 'var(--pa-scroll-overlap)',
+        paddingInline: 'calc(var(--pa-page-inset) - var(--spacing-4))',
       },
     },
 
@@ -829,6 +845,7 @@ export const placeTheme = defineTheme({
       base: {
         // 넘기는 영역의 스크롤 막대: 응답자 화면 틀(src/App.tsx의 data-pa-frame) 안에서는 막대를 숨기고 넘기기는 그대로 둡니다.
         // 데스크톱 브라우저에서 600px 틀 안에 회색 막대가 보이던 문제(2026-12-16). 진행자 화면은 틀 밖이라 막대가 보입니다.
+        ':is([data-pa-composer]) input::placeholder': {fontSize: 'clamp(13px, 4.1vw, 16px)', color: 'var(--pa-composer-placeholder)'},
         ':is([data-pa-frame]) *': {scrollbarWidth: 'none'},
         ':is([data-pa-frame]) *::-webkit-scrollbar': {display: 'none'},
         ':is([data-astryx-press], :active):is([data-astryx-pressable]):not(:disabled)': {transform: 'scale(var(--pa-press-scale-card))'},
@@ -853,7 +870,7 @@ export const placeTheme = defineTheme({
       base: {backgroundColor: 'var(--pa-color-place-tab-selected)', transition: 'none'},
     },
 
-    // 내 말풍선: 배경 #EDEDED, 모서리 24, 안쪽 여백 12/16, 글자 16/24(SEED articleBody, 2026-12-07 팀 요청으로 14에서 바꿈)
+    // 발화자의 방향으로 아래쪽 모서리를 작게 둡니다.
     'chat-message-bubble': {
       'sender:user': {
         backgroundColor: 'var(--pa-color-bubble-me)',
@@ -863,7 +880,9 @@ export const placeTheme = defineTheme({
         fontWeight: 'var(--font-weight-regular)',
         letterSpacing: '0',
         padding: 'var(--spacing-3) var(--spacing-4)',
-        borderRadius: 'var(--radius-chat)',
+        borderRadius: '20px 20px 5px 20px',
+        wordBreak: 'keep-all',
+        overflowWrap: 'anywhere',
       },
     },
   },

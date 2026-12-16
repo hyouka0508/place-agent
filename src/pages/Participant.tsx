@@ -1,3 +1,4 @@
+import ConversationFrame from '../components/ConversationFrame';
 /**
  * 참가자 한 사람의 화면입니다(?user=p1, p2, p3. 예전 링크 ?user=ara 등도 열립니다).
  * 방을 1초마다 불러오고, 참가자 상태에 따라 사전설문, 온보딩, 예약 완료(주최자)나 예약 확인(수락자), 음식점 상세, 대화 화면 중 하나를 보여 줍니다.
@@ -121,7 +122,7 @@ function Session({room, me, disconnected}: {room: Room; me: UserId; disconnected
       {!disconnected && action.isError && (
         <Banner status="error" title="보내지 못했어요" description={action.error.message} isDismissable container="section" />
       )}
-      {screen}
+      <ConversationFrame>{screen}</ConversationFrame>
     </ChatContext>
   );
 }

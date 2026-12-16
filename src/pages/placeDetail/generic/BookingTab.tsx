@@ -32,7 +32,7 @@ export default function BookingTab() {
         {products.map((product, index) => (
           <Fragment key={`${product.title}-${index}`}>
             {index > 0 && (
-              <VStack paddingInline={4}>
+              <VStack style={{paddingInline: 'var(--pa-page-inset)'}}>
                 <Line />
               </VStack>
             )}
@@ -49,7 +49,7 @@ export default function BookingTab() {
           </Fragment>
         ))}
       </VStack>
-      <VStack gap={2} paddingInline={4}>
+      <VStack gap={2} style={{paddingInline: 'var(--pa-page-inset)'}}>
         <Text size="base" weight="bold" style={tone.text}>
           예약 가능한 시간
         </Text>
@@ -59,7 +59,7 @@ export default function BookingTab() {
           ))}
         </HStack>
       </VStack>
-      <VStack paddingInline={4}>
+      <VStack style={{paddingInline: 'var(--pa-page-inset)'}}>
         <NoteBox>
           <Text size="sm" weight="bold" style={tone.text}>
             예약 전에 확인해 주세요
@@ -67,7 +67,7 @@ export default function BookingTab() {
           <Text size="sm" style={tone.mid}>
             {record.booking?.confirmType === 'instant'
               ? '이 장소는 예약 즉시 확정돼요.'
-              : '이 장소는 사장님 확인 후 예약이 확정돼요. 확정되면 네이버앱 알림으로 안내 드릴게요.'}
+              : '이 장소는 사장님 확인 후 예약이 확정돼요. 사장님이 승인하면 다시 알려드릴게요.'}
           </Text>
           {record.booking?.notice && (
             <Text size="sm" style={tone.mid}>

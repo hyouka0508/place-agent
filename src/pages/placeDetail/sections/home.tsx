@@ -24,8 +24,6 @@ import {
   ArrowDownToLine,
   ArrowUp,
   BadgeCheck,
-  BellPlus,
-  BellRing,
   Bus,
   CalendarDays,
   Car,
@@ -41,6 +39,7 @@ import {
   Globe,
   Info,
   MapPin,
+  Navigation,
   Maximize2,
   MessageCircleMore,
   Pencil,
@@ -57,7 +56,7 @@ import {
 import NaverMapView from '../../../components/NaverMapView';
 import {Pressable} from '../../../components/Pressable';
 import type {LatLng} from '../../../shared/locations';
-import {ChipRow, GapBand, HScroll, Line, MoreButton, PlacePhoto, PlaceSection, type PlacePhotoData} from '../parts';
+import {ChipRow, DateRow, GapBand, HScroll, Line, MoreButton, PlacePhoto, PlaceSection, type PlacePhotoData} from '../parts';
 import {scrollToSection} from '../scrollToSection';
 import {tone} from '../tone';
 
@@ -203,19 +202,13 @@ const COUPON_MARK: CSSProperties = {
 };
 const TV_CHIP: CSSProperties = {height: '16px', paddingInline: '5px', borderRadius: 'var(--radius-full)', border: '1px solid var(--pa-place-text-sub)'};
 const ACTION: CSSProperties = {
-  flexShrink: 0,
-  height: '35px',
-  minWidth: '63px',
-  paddingInline: '9px',
-  borderRadius: 'var(--radius-full)',
-  whiteSpace: 'nowrap',
+  flex: '1 1 0', minWidth: 0, minHeight: 54, borderRadius: 14,
+  paddingBlock: 4, wordBreak: 'keep-all', overflowWrap: 'anywhere',
 };
-const ACTION_SOFT: CSSProperties = {...ACTION, backgroundColor: 'var(--pa-place-accent-soft)'};
-const ACTION_STRONG: CSSProperties = {...ACTION, backgroundColor: 'var(--pa-place-accent)'};
-const ACTION_LINE: CSSProperties = {...ACTION, border: '1px solid var(--pa-place-line)', backgroundColor: 'var(--color-background-surface)'};
-/** 켜 둔 버튼(알림받는중)입니다. 회색 바탕으로 차분하게 둡니다. */
-const ACTION_ON: CSSProperties = {...ACTION, border: '1px solid var(--pa-place-box)', backgroundColor: 'var(--pa-place-box)'};
-const ACTION_STYLES = {soft: ACTION_SOFT, strong: ACTION_STRONG, line: ACTION_LINE, on: ACTION_ON};
+const ACTION_STYLES = {
+  soft: ACTION, strong: ACTION, line: ACTION,
+  on: {...ACTION, backgroundColor: 'var(--pa-place-accent-soft)'},
+};
 
 /** 머리 부분의 둥근 버튼입니다. 알림 버튼만 켜고 끄고, 나머지는 누를 때 반응만 보입니다. */
 function ActionButton({
@@ -231,24 +224,47 @@ function ActionButton({
   isPressed?: boolean;
   onClick?: () => void;
 }) {
-  const color = kind === 'strong' ? WHITE : kind === 'soft' ? tone.accent : kind === 'on' ? tone.sub : tone.text;
+  const color = isPressed ? tone.accent : tone.text;
   return (
-    <Pressable isRow gap={1} hAlign="center" vAlign="center" isPressed={isPressed} onClick={onClick} style={ACTION_STYLES[kind]}>
-      {icon && <Icon icon={icon} size="sm" style={color} />}
-      <Text size="base" weight="medium" style={color}>
+    <Pressable gap={1} hAlign="center" vAlign="center" isPressed={isPressed} onClick={onClick} style={ACTION_STYLES[kind]}>
+      {icon && <Icon icon={icon} size="lg" style={color} />}
+      <Text size="sm" weight="medium" style={color}>
         {label}
       </Text>
     </Pressable>
   );
 }
 
-/** 탭 줄 위에 놓는 가게 머리 부분입니다. '알림'을 누르면 '알림받는중'으로 바뀌고, 다시 누르면 돌아옵니다. */
-export function HomeHeaderView({data, onReserve}: {data: HomeHeaderData; onReserve?: () => void}) {
-  const [isAlarmOn, setAlarmOn] = useState(false);
+/** 탭 줄 위에 놓는 가게 머리 부분입니다(G11 A: 대표 사진 우선 + 핵심 4액션 + 모임 조건 요약 배너). */
+export function HomeHeaderView({data, onReserve, contextBanner}: {data: HomeHeaderData; onReserve?: () => void; contextBanner?: ReactNode}) {
   const headerPhotos = data.photos.map((item) => item.photo);
   return (
-    <VStack gap={4} paddingBlockStart={1} paddingBlockEnd={4}>
-      <VStack gap={1} paddingInline={4}>
+    <VStack gap={4} paddingBlockEnd={3}>
+      {data.photos.length ? (
+        <HStack data-place-photos="" width="100%" style={{overflowX: 'auto', scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain'}}>
+          {data.photos.map((item, index) => (
+            <VStack key={item.photo.src} width="100%" style={{position: 'relative', flexShrink: 0, scrollSnapAlign: 'start'}}>
+              <PlacePhoto
+                photo={item.photo}
+                width="100%"
+                height="clamp(180px, min(66.67vw, 35dvh), 352px)"
+                radius="0px"
+                isVideo={item.isVideo}
+                gallery={headerPhotos}
+                galleryIndex={index}
+              />
+              {data.photos.length > 1 && (
+                <Text size="sm" weight="medium" style={{
+                  position: 'absolute', bottom: 12, right: 'var(--pa-page-inset)', borderRadius: 14,
+                  padding: '3px 10px', color: 'white', backgroundColor: 'rgba(0,0,0,.58)',
+                  pointerEvents: 'none', fontVariantNumeric: 'tabular-nums',
+                }}>{index + 1} / {data.photos.length}</Text>
+              )}
+            </VStack>
+          ))}
+        </HStack>
+      ) : <VStack height="var(--pa-detail-top)" aria-hidden />}
+      <VStack gap={1.5} style={{paddingInline: 'var(--pa-page-inset)'}}>
         {data.hasPlusBadge !== false && (
           <HStack vAlign="center" style={PLUS_BADGE}>
             <Text size="sm" weight="bold" style={WHITE}>
@@ -257,7 +273,7 @@ export function HomeHeaderView({data, onReserve}: {data: HomeHeaderData; onReser
           </HStack>
         )}
         <HStack gap={1.5} vAlign="center" wrap="wrap">
-          <Text size="xl" weight="bold" style={tone.text}>
+          <Text size="2xl" weight="bold" style={{...tone.text, wordBreak: 'keep-all', overflowWrap: 'anywhere'}}>
             {data.name}
           </Text>
           {data.hasCoupon && (
@@ -341,34 +357,13 @@ export function HomeHeaderView({data, onReserve}: {data: HomeHeaderData; onReser
           )}
         </VStack>
       </VStack>
-      <HScroll gap={1}>
-        <ActionButton label="출발" kind="soft" />
-        <ActionButton label="도착" kind="strong" />
+      <HStack vAlign="start" style={{paddingInline: 'var(--pa-page-inset)'}}>
+        <ActionButton label="전화" icon={Phone} kind="line" />
+        <ActionButton label="길찾기" icon={Navigation} kind="strong" />
         <ActionButton label="예약" icon={CalendarDays} kind="soft" onClick={onReserve} />
         <ActionButton label="공유" icon={Share} kind="line" />
-        <ActionButton label="전화" icon={Phone} kind="line" />
-        <ActionButton
-          label={isAlarmOn ? '알림받는중' : '알림'}
-          icon={isAlarmOn ? BellRing : BellPlus}
-          kind={isAlarmOn ? 'on' : 'line'}
-          isPressed={isAlarmOn}
-          onClick={() => setAlarmOn((value) => !value)}
-        />
-      </HScroll>
-      <HScroll gap={1.5}>
-        {data.photos.map((item, index) => (
-          <PlacePhoto
-            key={item.photo.src}
-            photo={item.photo}
-            width={item.width}
-            height={196}
-            radius="14px"
-            isVideo={item.isVideo}
-            gallery={headerPhotos}
-            galleryIndex={index}
-          />
-        ))}
-      </HScroll>
+      </HStack>
+      {contextBanner}
     </VStack>
   );
 }
@@ -494,8 +489,10 @@ const SEARCH_BOX: CSSProperties = {
 };
 const DATE_CHIP: CSSProperties = {
   flexShrink: 0,
-  width: '85px',
-  height: '33px',
+  minWidth: 0,
+  height: '38px',
+  paddingInline: 'var(--spacing-2)',
+  whiteSpace: 'nowrap',
   borderRadius: 'var(--pa-place-radius)',
   border: '1px solid var(--pa-place-line)',
   backgroundColor: 'var(--color-background-surface)',
@@ -514,7 +511,7 @@ function BookingItemView({item, dates, selectedDate}: {item: BookingItem; dates:
   const [selected, setSelected] = useState<number | undefined>(selectedDate);
   return (
     <VStack gap={3}>
-      <HStack paddingInline={4}>
+      <HStack style={{paddingInline: 'var(--pa-page-inset)'}}>
         <Pressable isRow gap={2} vAlign="center">
           {item.photo && <PlacePhoto photo={item.photo} width={37} height={37} radius="6px" isStatic />}
           <VStack>
@@ -525,7 +522,7 @@ function BookingItemView({item, dates, selectedDate}: {item: BookingItem; dates:
           </VStack>
         </Pressable>
       </HStack>
-      <HScroll gap={1}>
+      <DateRow>
         {dates.map((date, index) => {
           const isOff = index === 0;
           const isSelected = index === selected;
@@ -539,13 +536,13 @@ function BookingItemView({item, dates, selectedDate}: {item: BookingItem; dates:
               isDisabled={isOff}
               onClick={() => setSelected(isSelected ? undefined : index)}
               style={isOff ? DATE_CHIP_OFF : isSelected ? DATE_CHIP_SELECTED : DATE_CHIP}>
-              <Text size="base" weight={isSelected ? 'bold' : 'normal'} style={isOff ? tone.weak : isSelected ? WHITE : tone.text}>
+              <Text size="sm" weight={isSelected ? 'bold' : 'normal'} style={isOff ? tone.weak : isSelected ? WHITE : tone.text}>
                 {date}
               </Text>
             </Pressable>
           );
         })}
-      </HScroll>
+      </DateRow>
     </VStack>
   );
 }
@@ -555,7 +552,7 @@ export function BookingSection({count, items, dates, selectedDate}: {count?: str
   return (
     <PlaceSection title="네이버 예약" count={count} hasChevron hasBand={false} isFlush background="var(--pa-place-box)">
       <VStack gap={4}>
-        <VStack paddingInline={4}>
+        <VStack style={{paddingInline: 'var(--pa-page-inset)'}}>
           <Pressable isRow gap={2} vAlign="center" width="100%" style={{...SEARCH_BOX, paddingInline: 'var(--spacing-4)'}}>
             <Icon icon={CalendarDays} size="sm" style={tone.sub} />
             <Text size="base" weight="medium" style={{...tone.text, ...FLEX_1}}>

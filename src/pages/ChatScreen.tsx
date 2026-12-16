@@ -19,7 +19,8 @@ import {Button} from '@astryxdesign/core/Button';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {useStudy} from '../survey/studyContext';
-import AppHeader from '../components/AppHeader';
+import {SCROLL_EDGE} from '../components/conversationLayout';
+import AppHeader, {ScenarioButton} from '../components/AppHeader';
 import {logEvent} from '../survey/log';
 import ChatInput from '../components/ChatInput';
 import {BottomCTA, NoticeBand} from '../components/cards';
@@ -257,7 +258,7 @@ function scrollToNew(endElement: HTMLElement | null, behavior: ScrollBehavior) {
   if (!node || !target) return scrollToEnd(endElement, behavior);
   const box = node.getBoundingClientRect();
   const header = document.querySelector('header');
-  const overlap = header ? Math.max(0, ...[header, ...header.children].map(el => el.getBoundingClientRect().bottom - box.top)) : 0;
+  const overlap = header ? Math.max(0, header.getBoundingClientRect().bottom - box.top) : 0;
   const rect = target.getBoundingClientRect();
   // 아래 입력창과 위 캐릭터가 차지하는 공간을 모두 빼고 목록의 첫 행을 맞춥니다.
   const bottomSpace = node.scrollHeight - (rect.bottom - box.top + node.scrollTop);
@@ -273,18 +274,10 @@ function scrollToNew(endElement: HTMLElement | null, behavior: ScrollBehavior) {
 function scrollToVote(endElement: HTMLElement | null): boolean {
   const node = scrollerOf(endElement);
   if (!node) return false;
-  const vote = [...node.querySelectorAll('button')].find((button) => /^(투표하기|✓?\s*투표함)$/.test(button.innerText.trim()));
+  const vote = [...node.querySelectorAll('[data-vote-start]')].at(-1);
   if (!vote) return false;
-  const voteTop = vote.getBoundingClientRect().top;
-  const badges = [...node.querySelectorAll<HTMLElement>('*')].filter(
-    (el) => el.children.length === 0 && el.textContent?.trim() === '1순위' && el.getBoundingClientRect().top < voteTop,
-  );
-  const first = badges.at(-1) ?? vote;
-  const box = node.getBoundingClientRect();
-  const header = document.querySelector('header');
-  const overlap = header ? Math.max(0, ...[header, ...header.children].map(el => el.getBoundingClientRect().bottom - box.top)) : 0;
-  // 이름표 위에 카드 안쪽 여백(16)과 머리 아래 틈(12)을 둡니다.
-  node.scrollTo({top: node.scrollTop + first.getBoundingClientRect().top - box.top - overlap - 28, behavior: 'smooth'});
+  const top = document.querySelector('header')?.getBoundingClientRect().bottom ?? node.getBoundingClientRect().top;
+  node.scrollTo({top: node.scrollTop + vote.getBoundingClientRect().top - top - 12, behavior: 'instant'});
   return true;
 }
 
@@ -337,21 +330,29 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
   const [saved] = useState(() => savedScroll.get(seenKey));
   const lastSeenRef = useRef(saved?.lastId ?? 0);
   // 투표 중에 다시 그려진 화면은 '투표를 막 시작함'으로 보지 않습니다(돌아올 때 첫 후보로 튀던 원인).
-  const wasVoting = useRef(isVoting);
+  const wasVoting = useRef(isVoting && !!saved);
   const lastId = Math.min(shownId, person.feed[person.feed.length - 1]?.id ?? 0);
   useEffect(() => {
     const startedVote = isVoting && !wasVoting.current;
-    wasVoting.current = isVoting;
+    if (!isVoting) wasVoting.current = false;
     if (!startedVote && lastId === lastSeenRef.current) return;
     const isFirst = lastSeenRef.current === 0;
-    lastSeenRef.current = lastId;
-    const entry = savedScroll.get(seenKey);
-    if (entry) entry.lastId = lastId;
     const behavior = isFirst || reduced ? 'instant' : 'smooth';
     // Astryx가 새 메시지 높이를 반영한 직후 긴 카드의 시작점에 맞춥니다.
-    const timer = window.setTimeout(() => {
-      if (!(startedVote && !isFirst && scrollToVote(endRef.current))) scrollToNew(endRef.current, behavior);
-    }, reduced ? 40 : 250);
+    const align = () => {
+      // 취소된 타이머가 표시되지 않은 발화까지 읽음으로 남기지 않게 합니다.
+      lastSeenRef.current = lastId;
+      wasVoting.current = isVoting;
+      const entry = savedScroll.get(seenKey);
+      if (entry) entry.lastId = lastId;
+      if (!(startedVote && scrollToVote(endRef.current))) scrollToNew(endRef.current, behavior);
+    };
+    if (isFirst || reduced) {
+      // Astryx의 첫 자동 스크롤을 마친 다음 프레임에 맞춥니다. 느린 기기에서도 순서를 지킵니다.
+      let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(align); });
+      return () => cancelAnimationFrame(frame);
+    }
+    const timer = window.setTimeout(align, 250);
     return () => window.clearTimeout(timer);
   }, [lastId, reduced, isVoting, seenKey]);
 
@@ -425,25 +426,41 @@ export default function ChatScreen({isReasonsOpen, onReasonsOpenChange}: {isReas
           </MotionEntry>
         ))}
       {isTyping && <TypingDots />}
-      <VStack ref={endRef} aria-hidden />
+      <VStack ref={endRef} aria-hidden style={isVoting ? {height: 140, flexShrink: 0} : undefined} />
     </ChatMessageList>
   );
   return (
     <>
-      <AppHeader historyUntil={historyUntil} endButton={<ActionChip label="시나리오" onClick={showScenario} />} mascotState={streamedText ? 'Talking' : currentMascot(person)} />
+      <AppHeader
+        historyUntil={historyUntil}
+        endButton={<ScenarioButton onClick={showScenario} />}
+        mascotState={streamedText ? 'Talking' : currentMascot(person)}
+        isWorking={isTyping || !!streamedText || pending !== undefined}
+        statusText={streamedText ? '답을 쓰고 있어요' : pending ? '잠시만 기다려 주세요' : isTyping ? '생각 중이에요' : undefined}
+      />
       {isVoting || showSurvey ? (
-        <VStack paddingBlock={4} style={{flex: '1 1 0', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain'}}>
+        <VStack style={{...SCROLL_EDGE, position: 'relative', flex: '1 1 0', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', paddingBlockEnd: 16}}>
           {messages}
         </VStack>
       ) : (
-        <ChatLayout scrollButton={null} composer={
-          <VStack>
+        <ChatLayout style={SCROLL_EDGE} scrollButton={null} composer={
+          <VStack style={canStart ? {position: 'relative'} : undefined}>
             {canStart && (
-              <VStack paddingInline={1} paddingBlockStart={2}>
+              <VStack aria-hidden style={{
+                position: 'absolute', inset: '-44px -12px -12px', pointerEvents: 'none',
+                background: 'linear-gradient(to bottom, transparent 0%, rgba(255,255,255,.92) 26px, white 44px)',
+                backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+                maskImage: 'linear-gradient(transparent, black 30px)', WebkitMaskImage: 'linear-gradient(transparent, black 30px)',
+              }} />
+            )}
+            {canStart && (
+              <VStack style={{position: 'relative', zIndex: 1, paddingInline: 'calc(var(--pa-page-inset) - var(--spacing-3))'}} paddingBlockStart={3}>
                 <VoteStartButton count={currentPlaces(room).length} isFixed />
               </VStack>
             )}
-            <ChatInput onSubmit={say} isDisabled={isSending || pending !== undefined} />
+            <VStack style={canStart ? {position: 'relative', zIndex: 1} : undefined}>
+              <ChatInput onSubmit={say} isDisabled={isSending || pending !== undefined} />
+            </VStack>
           </VStack>
         }>
           {messages}

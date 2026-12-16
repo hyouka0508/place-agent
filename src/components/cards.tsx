@@ -68,6 +68,7 @@ export function InfoRow({label, value, size = 'md', weight = 'bold', isValueMute
  * 사파리에서 버튼이 바닥에서 떠 보이던 문제를 막으려고 모든 하단 버튼이 이 띠를 씁니다(2026-12-16 설문 전 정리 1).
  */
 const BOTTOM_CTA: CSSProperties = {
+  paddingInline: 'var(--pa-page-inset)',
   flexShrink: 0,
   paddingBlockEnd: 'var(--pa-cta-bottom)',
   backgroundColor: 'var(--color-background-body)',
@@ -77,7 +78,7 @@ const BOTTOM_CTA_DIVIDER: CSSProperties = {...BOTTOM_CTA, borderBlockStart: 'var
 /** 안에는 Button size="lg" width="100%"를 둡니다. hint는 버튼 위 한 줄 안내입니다. */
 export function BottomCTA({children, hint, hasDivider = false}: {children: ReactNode; hint?: string; hasDivider?: boolean}) {
   return (
-    <VStack gap={2} hAlign="center" paddingInline={4} paddingBlockStart={3} style={hasDivider ? BOTTOM_CTA_DIVIDER : BOTTOM_CTA}>
+    <VStack gap={2} hAlign="center" paddingBlockStart={3} style={hasDivider ? BOTTOM_CTA_DIVIDER : BOTTOM_CTA}>
       {hint && (
         <Text size="sm" color="secondary">
           {hint}

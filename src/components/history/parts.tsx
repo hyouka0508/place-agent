@@ -14,7 +14,7 @@ import {mascotMedia} from '../../assets';
 import type {TalkFrom} from '../../shared/v2/script';
 import {clockText, speakerColor, speakerName, type HistoryMessage} from './model';
 
-type AvatarSize = 'sm' | 'md' | 32;
+type AvatarSize = 'xsm' | 'sm' | 'md' | 24 | 32 | 36;
 
 /** 말한 사람의 아바타입니다. 그린이는 캐릭터 그림, 사람과 친구 에이전트는 이름 첫 글자입니다. */
 export function SpeakerAvatar({from, size = 32, hasAgentMark = true}: {from: TalkFrom; size?: AvatarSize; hasAgentMark?: boolean}) {
@@ -31,6 +31,7 @@ export function SpeakerAvatar({from, size = 32, hasAgentMark = true}: {from: Tal
   const colors = {
     '--pa-avatar-bg': `var(--pa-color-person-${color}-bg)`,
     '--pa-avatar-text': `var(--pa-color-person-${color}-text)`,
+    flexShrink: 0,
   } as CSSProperties;
   const isAgent = hasAgentMark && (from === 'minjiAgent' || from === 'seoyeonAgent');
   return (
@@ -56,22 +57,26 @@ const AGENT_MARK: CSSProperties = {
   border: 'var(--spacing-0-5) solid var(--color-background-body)',
 };
 
-const GREENI_AVATAR: CSSProperties = {borderRadius: 'var(--pa-radius-full)', backgroundColor: 'var(--color-accent-muted)'};
+const GREENI_AVATAR: CSSProperties = {borderRadius: 'var(--pa-radius-full)', backgroundColor: 'var(--color-accent-muted)', flexShrink: 0};
+const MIN_0: CSSProperties = {minWidth: 0};
+const SHRINK_0: CSSProperties = {flexShrink: 0};
 
-// 말풍선: 메인 채팅의 내 말풍선과 같은 모양입니다(테마 chat-message-bubble: 모서리 --radius-chat, 여백 12/16).
-// 우리 쪽(그린이·나)은 메인 채팅 내 말풍선과 같은 회색, 친구 쪽은 흰 바탕에 얇은 선으로 나눕니다(V1 시각 검수).
+// 말풍선: 흰 배경 위 회색 상대방(--pa-bubble-agent)과 하늘색 나의 말풍선(--pa-bubble-user), 16/24 한글 본문.
 const BUBBLE: CSSProperties = {
-  maxWidth: '78%',
+  maxWidth: '80%',
   paddingBlock: 'var(--spacing-3)',
   paddingInline: 'var(--spacing-4)',
   borderRadius: 'var(--radius-chat)',
   whiteSpace: 'pre-wrap',
   overflowWrap: 'anywhere',
+  wordBreak: 'keep-all',
 };
-const BUBBLE_START: CSSProperties = {...BUBBLE, backgroundColor: 'var(--color-background-body)', border: '1px solid var(--color-border)'};
-const BUBBLE_OURS: CSSProperties = {...BUBBLE, backgroundColor: 'var(--pa-color-bubble-me)'};
-const BUBBLE_GREENI = BUBBLE_OURS;
-const BUBBLE_ME = BUBBLE_OURS;
+const BUBBLE_START: CSSProperties = {...BUBBLE, borderRadius: '20px 20px 20px 5px', backgroundColor: 'var(--pa-bubble-agent, var(--color-background-muted))'};
+const BUBBLE_OURS: CSSProperties = {...BUBBLE, borderRadius: '20px 20px 5px 20px', backgroundColor: 'var(--pa-bubble-user, var(--color-accent-muted))'};
+const BUBBLE_TEXT: CSSProperties = {
+  fontSize: 'var(--pa-text-article-size)',
+  lineHeight: 'var(--pa-text-article-leading)',
+};
 
 /** 말 한 줄입니다. 왼쪽 말은 아바타와 이름, 오른쪽 말은 이름(또는 설명)과 시각을 위에 씁니다. */
 export function HistoryLine({message, showHead = true}: {message: HistoryMessage; showHead?: boolean}) {
@@ -81,32 +86,38 @@ export function HistoryLine({message, showHead = true}: {message: HistoryMessage
     return (
       <VStack gap={1} hAlign="end" width="100%">
         {showHead && (
-          <Text type="supporting" size="xsm">
+          <Text type="supporting" size="xsm" hasTabularNumbers>
             {label} · {time}
           </Text>
         )}
-        <VStack style={message.from === 'me' ? BUBBLE_ME : BUBBLE_GREENI}>
-          <Text color="primary">{message.text}</Text>
+        <VStack style={message.from === 'greeni' ? {...BUBBLE_OURS, backgroundColor: 'var(--pa-bubble-agent)'} : BUBBLE_OURS}>
+          <Text color="primary" style={BUBBLE_TEXT}>
+            {message.text}
+          </Text>
         </VStack>
       </VStack>
     );
   }
   return (
     <HStack gap={2} vAlign="start" width="100%">
-      <HStack style={showHead ? undefined : HIDDEN_AVATAR} aria-hidden={!showHead}>
+      <HStack style={showHead ? SHRINK_0 : HIDDEN_AVATAR} aria-hidden={!showHead}>
         <SpeakerAvatar from={message.from} />
       </HStack>
-      <VStack gap={1} width="100%">
+      <VStack gap={1} width="100%" style={MIN_0}>
         {showHead && (
-          <Text type="supporting" size="xsm">
+          <HStack gap={1.5} vAlign="center">
             <Text as="span" size="xsm" weight="bold" color="primary">
               {speakerName(message.from)}
-            </Text>{' '}
-            · {time}
-          </Text>
+            </Text>
+            <Text as="span" type="supporting" size="xsm" hasTabularNumbers>
+              {time}
+            </Text>
+          </HStack>
         )}
         <VStack style={BUBBLE_START}>
-          <Text color="primary">{message.text}</Text>
+          <Text color="primary" style={BUBBLE_TEXT}>
+            {message.text}
+          </Text>
         </VStack>
       </VStack>
     </HStack>
@@ -114,13 +125,13 @@ export function HistoryLine({message, showHead = true}: {message: HistoryMessage
 }
 
 // 같은 사람이 이어서 말하면 아바타 자리는 비워 두고 말풍선만 이어 붙입니다.
-const HIDDEN_AVATAR: CSSProperties = {visibility: 'hidden'};
+const HIDDEN_AVATAR: CSSProperties = {visibility: 'hidden', flexShrink: 0};
 
 const DOT: CSSProperties = {
   width: 'var(--spacing-1-5)',
   height: 'var(--spacing-1-5)',
   borderRadius: 'var(--pa-radius-full)',
-  backgroundColor: 'var(--pa-place-red)',
+  backgroundColor: 'var(--pa-color-critical, var(--pa-place-red))',
   flexShrink: 0,
 };
 
@@ -133,7 +144,24 @@ const DOT_ON_BUTTON: CSSProperties = {
   boxSizing: 'content-box',
 };
 
+const UNREAD_TEXT: CSSProperties = {
+  color: 'var(--pa-color-critical, var(--pa-place-red))',
+  whiteSpace: 'nowrap',
+};
+
 /** 새 기록이 있다는 작은 빨간 점입니다. 화면 읽기 프로그램에는 label을 읽어 줍니다. */
 export function NewDot({label = '새 기록', isOnButton = false}: {label?: string; isOnButton?: boolean}) {
   return <HStack role="img" aria-label={label} style={isOnButton ? DOT_ON_BUTTON : DOT} />;
+}
+
+/** 색만으로 뜻을 전하지 않도록 점과 짧은 글을 함께 보여 줍니다. */
+export function UnreadMark({label = '새 기록'}: {label?: string}) {
+  return (
+    <HStack gap={1} vAlign="center" style={SHRINK_0}>
+      <HStack aria-hidden style={DOT} />
+      <Text size="xsm" weight="bold" style={UNREAD_TEXT}>
+        {label}
+      </Text>
+    </HStack>
+  );
 }

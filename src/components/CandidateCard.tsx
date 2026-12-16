@@ -66,7 +66,7 @@ export default function CandidateCard({
 
   return (
     <Card variant={isVoted ? 'voted' : 'candidate'} width="100%">
-      <VStack gap={4}>
+      <VStack gap={4} data-vote-start={rank === 1 ? true : undefined}>
         <HStack gap={3} vAlign="start">
           {photo && <img src={photo} alt={`${name} 사진`} style={PHOTO} />}
           <VStack gap={1.5} style={{flex: 1, minWidth: 0}}>
