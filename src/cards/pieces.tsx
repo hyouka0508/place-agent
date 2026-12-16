@@ -50,7 +50,7 @@ export function fitsOf(evidence: Evidence[] = []): Fits {
   return {ok: evidence.length - notes.length, total: evidence.length, notes};
 }
 
-/** 후보 이름 위 한 줄입니다. 그림 없이 색으로만 나눕니다. 다른 점은 주황, 모두 맞으면 초록입니다(2026-12-16 사용자 요청). */
+/** 후보 이름 위 한 줄입니다. 그림 없이 작은 글씨의 색으로만 나눕니다. 다른 점은 주황, 모두 맞으면 초록입니다(2026-12-16 사용자 요청). */
 export function reasonOf(room: Room, item: Ranked): {text: string; kind: 'diff' | 'fit'} | undefined {
   const {total, notes} = fitsOf(item.evidence);
   if (!total) return undefined;
@@ -62,7 +62,7 @@ export function reasonOf(room: Room, item: Ranked): {text: string; kind: 'diff' 
 export function ReasonLine({room, item}: {room: Room; item: Ranked}) {
   const reason = reasonOf(room, item);
   if (!reason) return null;
-  return <T role="caption" weight="bold" tone={reason.kind === 'diff' ? 'caution' : 'positive'}>{reason.text}</T>;
+  return <T role="micro" weight="medium" tone={reason.kind === 'diff' ? 'caution' : 'positive'}>{reason.text}</T>;
 }
 
 export function FitLine({evidence, size = 'sm'}: {evidence?: Evidence[]; size?: 'sm' | 'md'}) {

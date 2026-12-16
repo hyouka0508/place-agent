@@ -15,6 +15,7 @@ import {ButtonRow, CardTitle, StatusBand} from '../components/cards';
 import {ChoiceChips} from '../components/chips';
 import PlaceSheet from '../components/PlaceSheet';
 import {Pressable} from '../components/Pressable';
+import {AppIcon, type AppIconName} from '../design';
 import {Chevron, Expand} from '../design/motion';
 import {Avatar, Col, ConditionCount, Hairline, Row, SP, T} from '../design/parts';
 import {CONDITION_KEYS, CONDITION_LABEL, TRANSPORT_LABEL, budgetText, type ConditionKey, type UserId} from '../shared/people';
@@ -45,6 +46,8 @@ import {findRanked, legsFor, originName, useReasonsPlace} from './v2helpers';
 
 /* ---------- 모인 조건 ---------- */
 
+const CONDITION_ICON: Record<ConditionKey, AppIconName> = {start: 'pin', transport: 'subway', budget: 'won', foods: 'restaurant', avoid: 'close'};
+
 type Cell = {value: string; who: UserId[]};
 
 /** 조건 한 가지를 값별로 묶습니다. 친구가 공개하지 않은 조건은 값이 없으므로 넣지 않습니다. */
@@ -65,8 +68,15 @@ function cellsOf(room: Room, people: UserId[], viewer: UserId, key: ConditionKey
       cells.set(value, cell);
     }
   }
+  // 같은 사람이 고른 값은 한 번에 씁니다(시안 G6 B의 '회·해산물').
+  const grouped = new Map<string, Cell>();
+  for (const cell of cells.values()) {
+    const key = cell.who.join();
+    const same = grouped.get(key);
+    grouped.set(key, same ? {...same, value: `${same.value}·${cell.value}`} : cell);
+  }
   // 여러 사람이 함께 고른 값을 앞에 둡니다.
-  return [...cells.values()].sort((a, b) => b.who.length - a.who.length);
+  return [...grouped.values()].sort((a, b) => b.who.length - a.who.length);
 }
 
 /** 먹고 싶은 것을 고른 사람이 둘 이상인데 겹치는 음식이 하나도 없으면 서로 다릅니다. */
@@ -81,13 +91,16 @@ function ConditionTable({room, people, me}: {room: Room; people: UserId[]; me: U
       {CONDITION_KEYS.map((key) => {
         const cells = cellsOf(room, people, me, key);
         if (!cells.length) return null;
+        // 서로 다른 항목만 이름을 주황으로 씁니다. 느낌표는 쓰지 않습니다(2026-12-16 사용자 요청).
+        const isSplit = key === 'foods' && isFoodSplit(cells);
         return (
           // 좁거나 글자가 크면 값 줄이 이름 아래로 내려갑니다.
           <Row key={key} gap="component" align="flex-start" style={{flexWrap: 'wrap', rowGap: SP.text}}>
-            <Row style={{width: 84, flexShrink: 0, minHeight: 24}}>
-              <T role="caption" weight="bold" tone="caution">{CONDITION_LABEL[key]}</T>
+            <Row gap="text" style={{width: 100, flexShrink: 0, minHeight: 24}}>
+              <AppIcon name={CONDITION_ICON[key]} size="sm" tone="secondary" isFilled={false} />
+              <T role="caption" weight={isSplit ? 'medium' : undefined} tone={isSplit ? 'caution' : 'secondary'}>{CONDITION_LABEL[key]}</T>
             </Row>
-            <Row gap="chips" style={{flex: '1 1 168px', flexWrap: 'wrap', rowGap: SP.text, columnGap: SP.component}}>
+            <Row gap="chips" style={{flex: '1 1 168px', flexWrap: 'wrap', rowGap: SP.text}}>
               {cells.map((cell) => (
                 <Row key={cell.value} gap="text" style={{minHeight: 24}}>
                   <Row role="img" aria-label={cell.who.map((id) => nameOf(room, id)).join(', ')} style={{flexShrink: 0}}>
@@ -139,13 +152,20 @@ export function AggregateCard({entryId}: {entryId: number}) {
             })}
           </Row>
           <Col gap="tight">
-            <T role="subtitle" weight="bold" as="h3" tone={isAllIn && isSplit ? 'caution' : 'primary'}>{title}</T>
+            {isAllIn && isSplit
+              ? <T role="label" weight="medium" as="h3" tone="caution">{title}</T>
+              : <T role="subtitle" weight="bold" as="h3">{title}</T>}
             <T tone="secondary" isMultiline as="p">{guide}</T>
           </Col>
         </Col>
         <Hairline />
         <ConditionTable room={room} people={done} me={me} />
-        {hidden > 0 && <T tone="secondary" isMultiline as="p">{`친구가 공개하지 않은 조건 ${hidden}개는 내용 없이 추천에만 써요.`}</T>}
+        {hidden > 0 && (
+          <Row gap="text" align="flex-start">
+            <AppIcon name="lock" size="sm" tone="secondary" isFilled={false} style={{marginBlockStart: 3}} />
+            <T tone="secondary" isMultiline as="p" style={{flex: 1, minWidth: 0}}>{`친구가 공개하지 않은 조건 ${hidden}개는 내용 없이 추천에만 써요.`}</T>
+          </Row>
+        )}
         <ButtonRow>
           {missing.length > 0 && (
             <CardButton variant="secondary" label="기다리기" isDisabled={!isActive || isSending} onClick={() => send({type: 'wait'})} />

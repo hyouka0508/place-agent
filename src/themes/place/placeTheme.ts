@@ -110,10 +110,10 @@ export const placeTheme = defineTheme({
 
     // 주의
     // 2026-12-15(2판): 알림 띠 글자가 연주황 바탕에서 3.89:1이라 조금 진하게 했습니다(4.93).
-    // 2026-12-16: 느낌표 그림 없이 글자색만으로 알아둘 점을 나누므로, 갈색으로 보이던 #9A5C00을 주황으로 바꿨습니다(흰 바탕 5.0:1, 회색 면 4.6:1).
-    '--color-text-warning': '#BF4A00',
+    // 2026-12-16 사용자 요청: 알아둘 점은 느낌표 없이 #FF6600 글씨로만 나눕니다. 흰 바탕 대비는 2.9:1이라, 무엇이 다른지 글에 적고 꼭 읽어야 하는 안내에는 쓰지 않습니다.
+    '--color-text-warning': '#FF6600',
     '--color-warning-muted': '#FFF4E0',
-    '--color-on-warning-muted': '#BF4A00', // --color-text-warning과 같은 값
+    '--color-on-warning-muted': '#BF4A00', // 옅은 주황 바탕 위 글씨(진행자 화면의 이름표, 알림 띠)
 
     // 모서리
     '--radius-element': '16px', // 큰 버튼
@@ -452,7 +452,7 @@ export const placeTheme = defineTheme({
         borderColor: 'transparent',
         borderRadius: 'var(--pa-radius-notice)',
         padding: '10px 14px',
-        color: 'var(--color-text-warning)',
+        color: 'var(--color-on-warning-muted)',
       },
       // 입력창 바탕: 서리 낀 유리, 알약 모양, 선 없음, SEED 그림자 s2, 안쪽 여백 위아래 8 좌우 8
       // 높이 48 = 여백 8 + 보내기 버튼 32 + 여백 8 (Liquid Glass UI 입력창 lg와 같은 높이)
@@ -669,7 +669,7 @@ export const placeTheme = defineTheme({
       // 주의: 후보 3곳 중 2곳
       'color:warning': {
         backgroundColor: 'var(--color-warning-muted)',
-        color: 'var(--color-text-warning)',
+        color: 'var(--color-on-warning-muted)',
         fontWeight: 'var(--font-weight-medium)',
       },
       // 헤더의 캐릭터 이름표: 유리 바탕(메뉴 버튼과 같음), 높이 28, 좌우 12, 글자 12 Bold #555

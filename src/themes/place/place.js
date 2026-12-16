@@ -141,7 +141,7 @@ export const placeTheme = {
     "--color-on-info": "light-dark(#ffffff, #111111)",
     "--color-text-info": "light-dark(#0067ce, #a1caff)",
     "--color-text-success": "light-dark(#2f7d33, #90ca90)",
-    "--color-text-warning": "#BF4A00",
+    "--color-text-warning": "#FF6600",
     "--color-text-error": "light-dark(#c0262c, #ffaea7)",
     "--color-on-info-muted": "light-dark(#003978, #a1caff)",
     "--color-on-success-muted": "light-dark(#00490b, #90ca90)",
@@ -1018,7 +1018,7 @@ export const placeTheme = {
         "borderColor": "transparent",
         "borderRadius": "var(--pa-radius-notice)",
         "padding": "10px 14px",
-        "color": "var(--color-text-warning)"
+        "color": "var(--color-on-warning-muted)"
       },
       "variant:composer": {
         "backgroundColor": "var(--pa-composer-bg)",
@@ -1109,7 +1109,7 @@ export const placeTheme = {
       },
       "color:warning": {
         "backgroundColor": "var(--color-warning-muted)",
-        "color": "var(--color-text-warning)",
+        "color": "var(--color-on-warning-muted)",
         "fontWeight": "var(--font-weight-medium)"
       },
       "color:tag": {

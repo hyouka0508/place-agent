@@ -8,7 +8,7 @@ import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Pressable} from '../components/Pressable';
 import {AppIcon} from '../design';
-import {Col, Hairline, Photo, RankDot, Row, SP, T} from '../design/parts';
+import {Col, Hairline, Photo, RankDot, Row, SP, T, Tag} from '../design/parts';
 import {PLACES, type Evidence, type PlaceId, type Ranked} from '../shared/places';
 import {useChat} from '../state/room';
 import {logEvent} from '../survey/log';
@@ -72,7 +72,7 @@ export function CandidateRow({item, rank, isNew = false}: {item: Ranked; rank: n
       style={{gap: SP.component, minHeight: 80, paddingBlock: SP.chips, flexWrap: 'nowrap'}}>
       <Thumb place={item.place} rank={rank} />
       <Col gap="tight" style={{flex: 1}}>
-        {isNew && <T role="caption" weight="bold" tone="positive">새로 찾은 곳</T>}
+        {isNew && <Row><Tag label="새로 찾은 곳" /></Row>}
         <ReasonLine room={room} item={item} />
         <T role="label" weight="bold" style={CLAMP_2}>{name}</T>
         <Meta parts={metaParts(item.place)} />
