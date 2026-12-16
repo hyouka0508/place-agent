@@ -10,14 +10,14 @@ place-agent(친구 셋이 만날 지역·식당을 그린이와 정하고 예약
   - `mockups-compare.html`: 묶음마다 지금 화면 + A·B·C 세 안 + 세부 변경 + 남은 문제
   - 둘 다 서버 없이 열리는 한 파일이고, 사진이 안에 들어 있습니다.
 - **움직이는 흐름:** `npm run dev` 뒤 `http://localhost:5173/mockups.html#/flow`에서 고른 안을 눌러 가며 이어 볼 수 있습니다(햄버거는 버드처럼 대화 화면이 오른쪽으로 밀려나며 뒤에서 메뉴가 나옵니다). `#/motion` 탭에는 누르기·시트·서랍·토스트·펼치기·선택·지도 핀·투표·헤더 유리·보내기·화면 전환 견본 11개가 있습니다. 따로 배포하려면 `npx vite build --config vite.mockups.config.ts --outDir <폴더>`로 mockups.html만 만듭니다(배포는 재원 님이 합니다).
-- **시작 화면 D안(새 안):** 재원 님이 버드 피그마를 보고 따로 부탁한 안입니다. `npm run dev` 뒤 `mockups.html#/g20/D`(시작 화면), `#/g20/D/1`(눌러 보기: 보낼 때마다 조건→지역→식당→투표→예약), `#/g20/D/2~5`(반응·작업 중·끝남·대화 대기). 규칙은 [decisions.md](decisions.md) 16, 그림은 `research/mockups-images/design-mockups/start/round2/g20-D-*`.
-- **코드:** GitHub `hyouka0508/place-agent`의 `design/mockups` 가지. main과 배포 사이트에는 아무것도 넣지 않았습니다.
+- **시작 화면 D안(새 안):** 재원 님이 버드 피그마를 보고 따로 부탁한 안입니다. `npm run dev` 뒤 `mockups.html#/g20/D`(시작 화면), `#/g20/D/1`(눌러 보기: 보낼 때마다 조건→지역→식당→투표→예약), `#/g20/D/2~5`(반응·작업 중·끝남·대화 대기). 규칙은 [decisions.md](decisions.md) 16, 그림은 `research/mockups-images/start/round2/g20-D*.webp`(zip 안).
+- **코드:** GitHub `hyouka0508/place-agent`의 `design/mockups` 가지(마지막 통합 커밋 `6aad5ca`). 12-16 오후에 이 가지를 main에 합쳐(`35cac60`) Vercel이 자동 배포했습니다. main에 들어간 것은 디자인 기반(토큰·아이콘·유리 부품), 시안 갤러리, 문서, 설문 끝 문구 "참여해 주셔서 감사해요."이고, 고른 안을 실제 앱 화면(`src/cards`, `src/pages`)에 옮기는 일은 아직입니다.
 - **다음 할 일:** 고른 안을 실제 앱 화면(`src/cards`, `src/pages`)에 옮기기. 옮기기 전에 9장의 확인할 점(법무·운영)을 먼저 봅니다.
 
 ## 2. 이어 하는 법
 
 1. 저장소를 받아 `design/mockups` 가지로 갑니다.
-2. 읽는 순서: 이 문서 → [principles.md](principles.md) → [decisions.md](decisions.md)(특히 10~15) → [README.md](README.md)의 기준 문서 표 → 작업할 화면의 [screen-specs.md](screen-specs.md) 절과 [references/README.md](references/README.md) 절.
+2. 읽는 순서: 저장소 맨 위 [START-HERE.md](../../START-HERE.md) → [user-voice.md](user-voice.md)(재원 님 말씀 원문과 취향 규칙) → 이 문서 → [principles.md](principles.md) → [decisions.md](decisions.md)(특히 10~15) → [README.md](README.md)의 기준 문서 표 → 작업할 화면의 [screen-specs.md](screen-specs.md) 절과 [references/README.md](references/README.md) 절.
 3. `npm install` → `npm run dev` → `http://localhost:5173/mockups.html`에서 묶음을 엽니다. 한 장 주소는 `#/g5/C`, 상태는 `#/g5/C/2`입니다.
 4. 시안을 고치면 묶음 파일 하나(`groups/gN.tsx`)만 고칩니다. 공통 모양은 `groups/_polish.tsx`(대화 틀·헤더), `_shared/parts.tsx`(정보 줄·칩·버튼·시트), 고정 값은 `_fixtures/data.ts`에 있습니다.
 5. 점검하고 다시 만듭니다([mockups.md](mockups.md) '찍는 법').
@@ -64,6 +64,7 @@ place-agent(친구 셋이 만날 지역·식당을 그린이와 정하고 예약
 | 6. 2차(고른 안) | 재원 님 선택 반영, 화면 폭·옆 마진·간격·글자·모양 표, 다섯 작업이 고른 안을 다시 다듬고 통합이 한 흐름으로 맞춤 | 정한 것 13, [round2-brief.md](round2-brief.md) |
 | 7. 인터랙션 | 앱 전체 움직임 기준과 공통 부품(`_shared/motion.tsx`), 햄버거를 버드처럼 뒤에서 나오는 서랍으로, `#/flow`·`#/motion` | 정한 것 15 |
 | 8. 시작 화면 D안(12-16 06시) | 피그마 버드 시작 화면을 보고 상태 따라 움직이는 위쪽 빛, 단계별 그린이 상태 글, 회색 판 위 양옆 말풍선, 우리 흐름에 맞춘 시작 제안. 크레딧이 빠듯해 재원 님 요청으로 전체 검사·검수는 생략(tsc만 통과, 그림 몇 장으로 눈으로 확인) | 정한 것 16. 흐름은 D안 데모 안에서만 이어지고 실제 화면 사이 연결은 아직 |
+| 9. 마지막 검수·배포(12-16 오후) | 남은 크레딧으로 통합 작업이 검수·수정(버튼 잘림, 320 입력창, 서랍 폭, 🎉, D안 머리 줄바꿈), 세 폭 점검 지적 0. `design/mockups`를 main에 합쳐(`35cac60`) Vercel 자동 배포. 인계 문서(START-HERE, user-voice)와 레퍼런스 zip 정리 | 10장 |
 
 ## 5. 결정 기록
 
@@ -105,25 +106,25 @@ place-agent(친구 셋이 만날 지역·식당을 그린이와 정하고 예약
 ## 9. 브랜치·커밋·검사
 
 - **가지:** `design/foundation`(기반) → `design/mockups`(시안, 통합). 작업별 가지는 `design/mockups-start`·`-conditions`·`-places`·`-decide`·`-survey`이고, 모두 `design/mockups`로 합쳤습니다.
-- **커밋 규칙:** 메시지는 한국어로 쓰고 무엇을 왜 했는지 적습니다. PR과 main 병합은 하지 않았습니다.
+- **커밋 규칙:** 메시지는 한국어로 쓰고 무엇을 왜 했는지 적습니다. PR은 만들지 않았습니다.
+- **배포 절차:** `main`에 푸시하면 Vercel이 자동으로 배포합니다(주소 https://place-agent.vercel.app). 배포 여부와 시점은 재원 님이 정합니다. 이번 배포: 12-16 `design/mockups`(89a5c07까지)를 main에 병합 커밋 `35cac60`으로 합쳐 푸시, Vercel 배포 완료. 배포된 주소를 직접 열어 확인하지는 못했습니다(배포 사이트는 캡처하지 않는 기준).
 - **검사(마지막 통합 커밋 기준):** `npx tsc -p tsconfig.app.json --noEmit` 통과, `npm run build` 통과, `npm run lint` 오류 0(경고만), `npx astryx doctor` 23 통과·0 경고·0 실패, `check:v2` 180/0, `check:chat` 72/0, `check:press` 43/0, `check:study` 통과, `node scripts/audit-mockups.mjs` 320·375·402·430 모두 지적 0. `check:survey`는 scipy가 필요해 이 환경에서 돌리지 못했습니다.
 - **감사 도구:** 기본은 고른 안(없으면 추천안)만 보고, '지금 그대로' 묶음은 `--all`일 때만 봅니다. 서랍에 밀려난 대화(`data-parked`)·`inert`·`aria-hidden` 영역은 넘침·터치·아이콘 검사에서 뺍니다.
-- **하지 않을 것:** main·배포 사이트(설문 진행 중)·설문 사이트 건드리기, PR, `npx prettier --write`, `vercel env pull`, 비밀값 넣기, 새 실사람 사진, 레퍼런스 사진을 제품 화면에 쓰기. `place.css`·`place.js`는 빌드 결과라 손으로 고치지 않습니다.
+- **하지 않을 것:** 재원 님 말 없이 main 푸시·배포(설문 진행 중), 설문 사이트 건드리기, PR, `npx prettier --write`, `vercel env pull`, 비밀값 넣기, 새 실사람 사진, 레퍼런스 사진을 제품 화면에 쓰기. `place.css`·`place.js`는 빌드 결과라 손으로 고치지 않습니다.
 
 ## 10. 남은 문제와 확인할 점
+
+12-16 마지막 통합 검수(`design/mockups` `f496da4`~`6aad5ca`)에서 고친 것: 큰 글자에서 버튼 글 잘림(공통 버튼·입력창 글이 두 줄로 감김), 320px 입력창 안내 글(15px), 서랍이 남기는 대화 폭(20%, 44~72px), 예약 완료 🎉 → 초록 원 안 체크, 시작 화면 D안 머리(가운데 그린이·상태 알약을 버튼 사이 폭에서 빼서 320에서 상태 글과 '시나리오'가 꺾이지 않음). `node scripts/audit-mockups.mjs` 320·375·402·430 지적 0입니다.
 
 먼저 확인할 것(법무·운영):
 1. **예약 동의:** 한 줄 체크 + 펼쳐 보기, 버튼 "동의하고 예약 신청하기"는 법무 확인이 필요합니다.
 2. **확정 안내:** 지금 앱은 "사장님 승인 후 알려 드릴게요"라고 말한 뒤 바로 확정합니다(`src/shared/reducer.ts` agreeBooking). 설문이 끝난 뒤 말과 동작을 맞춥니다.
 3. **설문 척도 세로 배치:** 응답 비교가 달라질 수 있어 설문 기간에는 바꾸지 않습니다.
-4. **토스페이스 출처 표기:** 앱의 조건 안내(`src/cards/ConditionWarnings.tsx`)가 토스페이스 이모지를 씁니다. 소개에서 문구를 뺀 뒤 출처를 둘 다른 자리가 필요한지 라이선스를 확인합니다.
-
-5. **설문 끝 문구 원본:** 앱의 `src/survey/items.ts` 끝 문구를 "참여해 주셔서 감사해요."로 바꿨습니다. 이 파일은 공유 `survey/v2/items.json`에서 만든 것이라, 원본 JSON에도 같은 수정이 필요합니다(이 저장소에는 원본이 없습니다).
-6. **실제 앱 입력창(320px):** 시안은 320px에서 입력창 안내 글을 15px로 줄여 잘리지 않게 했습니다(`mockups.css`의 `.mk-composer-ph`). 실제 앱 `ChatInput`의 `::placeholder`에도 같은 규칙을 옮겨야 합니다.
-7. **버튼 문구:** 조건 묶음에서 정한 버튼 글을 실제 앱에 옮길 때는 `chatButtons.ts`와 `server/agent-prompt.ts`를 함께 바꿔야 합니다.
-8. **큰 글자 확인:** 시안의 큰 글자 보기는 200% 확대(zoom)라 실제 Dynamic Type보다 거칩니다. 공통 버튼·서랍 메뉴는 줄바꿈되게 고쳤지만, 실제 앱에 옮긴 뒤 기기에서 한 번 더 봐야 합니다.
-
-9. **시작 화면 D안(검수 안 함):** 재원 님 요청으로 audit·큰 글자·320 확인을 하지 않았습니다. 큰 글자에서 강조 카드 버튼 두 개가 나란히라 잘릴 수 있고, 320에서 입력창 안내 글·칩 줄바꿈을 봐야 합니다. 위쪽 빛 색이 초록=맞음·파랑=누를 수 있음과 섞여 읽히지 않는지, 실제 묶음 화면 사이(`#/flow`)에 빛·상태 글을 이을지 정해야 합니다.
-10. **큰 글자 버튼 잘림:** 네이버 연결 A 200%에서 "6개 서비스 연결하기"가 말줄임됩니다(공통 Btn).
+4. **토스페이스 출처 표기:** 첫 안내 화면의 출처 문구는 main `aeb8020`에서 뺐습니다. 앱의 조건 안내(`src/cards/ConditionWarnings.tsx`)는 여전히 토스페이스 이모지를 쓰므로, 출처를 둘 다른 자리가 필요한지 라이선스를 확인합니다.
+5. **설문 끝 문구 원본(남음):** 앱의 `src/survey/items.ts` 끝 문구는 "참여해 주셔서 감사해요."로 바꿔 배포했습니다. 이 파일은 공유 `survey/v2/items.json`에서 만든 것이라 원본 JSON에도 같은 수정이 필요합니다(이 저장소에는 원본이 없습니다).
+6. **배포 주소 확인(남음):** 이번 배포(`35cac60`)는 배포된 주소를 직접 열어 보지 못했습니다. 재원 님이 휴대폰에서 첫 화면·설문 끝 문구를 한 번 봐 주시면 됩니다.
+7. **실제 앱에 옮길 때:** 시안의 320px 입력창 안내 글 15px 규칙(`mockups.css`의 `.mk-composer-ph`)을 실제 앱 `ChatInput`의 `::placeholder`에도 옮깁니다. 조건 묶음 버튼 글은 `chatButtons.ts`와 `server/agent-prompt.ts`를 함께 바꿉니다.
+8. **큰 글자 확인:** 시안의 큰 글자 보기는 200% 확대(zoom)라 실제 Dynamic Type보다 거칩니다. 실제 앱에 옮긴 뒤 기기에서 한 번 더 봅니다.
+9. **시작 화면 D안에서 정할 것:** 위쪽 빛 색이 초록=맞음·파랑=누를 수 있음과 섞여 읽히지 않는지, 실제 묶음 화면 사이(`#/flow`)에 빛·상태 글을 이을지 재원 님과 정합니다.
 
 묶음별 남은 문제는 각 묶음 파일의 `remaining`과 비교 HTML의 '남은 문제' 칸에 있습니다.

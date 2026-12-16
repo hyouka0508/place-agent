@@ -4,6 +4,8 @@ place-agent 화면을 고치거나 새로 만들 때 읽는 문서입니다. 사
 
 ## 읽는 순서
 
+0. 저장소 맨 위 [START-HERE.md](../../START-HERE.md): 폴더 지도, 원칙·표준 값 요약, 일하는 방법.
+0. [user-voice.md](user-voice.md): 재원 님이 한 말 전체(원문, 날짜)와 취향 규칙. 판단이 애매할 때 먼저 봅니다.
 0. [HANDOFF.md](HANDOFF.md): 넘겨받는 사람·AI의 시작점(요청, 과정, 고른 안, 남은 문제).
 1. [principles.md](principles.md): 기획·디자인 공통 작업 원칙(사용자가 정한 것, 모든 작업에 적용).
 2. [decisions.md](decisions.md): 지금까지 정한 것과 이유, 팀이 정할 것.
