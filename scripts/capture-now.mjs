@@ -86,6 +86,20 @@ async function clickText(text) {
   await sleep(1500);
 }
 
+/** 이름(aria-label)으로 버튼을 찾아 누릅니다(글 없는 아이콘 버튼). */
+async function clickLabel(labels) {
+  const hit = await page.evaluate((ls) => {
+    const all = [...document.querySelectorAll('button, [role="button"]')];
+    for (const l of ls) {
+      const el = all.find((b) => [b.getAttribute('aria-label'), b.getAttribute('title'), b.textContent].some((v) => (v ?? '').trim().includes(l)));
+      if (el) { el.click(); return l; }
+    }
+    return null;
+  }, labels);
+  if (!hit) console.warn('[warn] 이름으로 버튼 없음:', labels.join(', '));
+  await sleep(1500);
+}
+
 await shot('g1-intro');
 await post({type: 'goOnboarding', step: 'intro'});
 await post({type: 'goOnboarding', step: 'connect'});
@@ -95,9 +109,16 @@ await shot('g3-conditions', {toBottom: false, before: async () => { await clickT
 await post({type: 'setConditions', conditions: {start: 'jamsil', transport: 'transit', budget: '2~3만원', foods: ['한식', '고기'], avoid: ['시끄러운 곳'], hidden: ['avoid']}});
 await post({type: 'finishOnboarding'});
 await shot('g1-entry');
+// 시작 화면의 '시나리오' 창(g20). 왼쪽 위 메뉴(대화 기록, g21)는 대화가 시작된 뒤에 생겨서 g4 다음에 찍습니다.
+await shot('g20-scenario', {toBottom: false, before: () => clickText('시나리오')});
+
 await post({type: 'say', text: '토요일 저녁 모임 장소 정해 줘'});
 await shot('g6-aggregate');
 await shot('g4-chat', {toBottom: false});
+// 왼쪽 위 메뉴를 눌러 대화 기록 서랍을 연 모습(g21).
+await shot('g21-menu', {toBottom: false, before: () => clickLabel(['대화 기록 열기', '메뉴'])});
+// --stop menu: 여기까지만 찍고 끝냅니다(시작·메뉴 사진만 다시 찍을 때).
+if (arg('stop', '') === 'menu') { await browser.close(); process.exit(0); }
 await post({type: 'requestRecommend'});
 await shot('g5-region');
 const region = lastCard(await getRoom(), 'region');
